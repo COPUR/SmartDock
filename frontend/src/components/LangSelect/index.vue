@@ -7,6 +7,7 @@
       <el-dropdown-menu>
         <el-dropdown-item :disabled="appStore.language === 'zh_CN'" command="zh_CN"> 中文 </el-dropdown-item>
         <el-dropdown-item :disabled="appStore.language === 'en_US'" command="en_US"> English </el-dropdown-item>
+        <el-dropdown-item :disabled="appStore.language === 'tr_TR'" command="tr_TR"> Türkçe </el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
@@ -22,7 +23,8 @@ const { locale } = useI18n();
 
 const message: any = {
   zh_CN: '切换语言成功！',
-  en_US: 'Switch Language Successful!'
+  en_US: 'Switch Language Successful!',
+  tr_TR: 'Dil başarıyla değiştirildi!'
 };
 const handleLanguageChange = (lang: any) => {
   locale.value = lang;

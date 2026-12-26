@@ -1,5 +1,6 @@
 import zhCN from 'element-plus/es/locale/lang/zh-cn';
 import enUS from 'element-plus/es/locale/lang/en';
+import trTR from 'element-plus/es/locale/lang/tr';
 import { defineStore } from 'pinia';
 import { useStorage } from '@vueuse/core';
 import { ref, reactive, computed } from 'vue';
@@ -23,7 +24,8 @@ export const useAppStore = defineStore('app', () => {
   const language = useStorage('language', 'zh_CN');
   const languageObj: any = {
     en_US: enUS,
-    zh_CN: zhCN
+    zh_CN: zhCN,
+    tr_TR: trTR
   };
   const locale = computed(() => {
     return languageObj[language.value];

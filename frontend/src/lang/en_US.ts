@@ -1,10 +1,10 @@
 export default {
-  // 路由国际化
+  
   route: {
     dashboard: 'Dashboard',
     document: 'Document'
   },
-  // 登录页面国际化
+  
   login: {
     welcome: 'Welcome back',
     tenant: 'Tenant',
@@ -80,7 +80,7 @@ export default {
       github: 'Github Login'
     }
   },
-  // 注册页面国际化
+  
   register: {
     selectPlaceholder: 'Please select/enter a company name',
     username: 'Username',
@@ -134,7 +134,7 @@ export default {
       }
     }
   },
-  // 导航栏国际化
+  
   navbar: {
     full: 'Full Screen',
     language: 'Language',

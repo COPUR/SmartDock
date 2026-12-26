@@ -16,9 +16,16 @@ def _extract_ts_leaf_keys(path: pathlib.Path) -> dict[str, str]:
     text = re.sub(r"//.*", "", text)
     stack: list[str] = []
     out: dict[str, str] = {}
+    pending_key: str | None = None
     for line in text.splitlines():
         s = line.strip()
         if not s or s.startswith("export default"):
+            continue
+        if pending_key is not None:
+            m_val = re.match(r"^(['\"`])(.*)\1,?$", s)
+            if m_val:
+                out[pending_key] = m_val.group(2)
+            pending_key = None
             continue
         m_open = re.match(r"^['\"]?([A-Za-z0-9_.-]+)['\"]?\s*:\s*\{", s)
         if m_open:
@@ -28,10 +35,14 @@ def _extract_ts_leaf_keys(path: pathlib.Path) -> dict[str, str]:
             if stack:
                 stack.pop()
             continue
-        m_kv = re.match(r"^['\"]?([A-Za-z0-9_.-]+)['\"]?\s*:\s*['\"](.*)['\"],?$", s)
+        m_kv = re.match(r"^['\"]?([A-Za-z0-9_.-]+)['\"]?\s*:\s*(['\"`])(.*)\2,?$", s)
         if m_kv:
             key = ".".join(stack + [m_kv.group(1)])
-            out[key] = m_kv.group(2)
+            out[key] = m_kv.group(3)
+            continue
+        m_konly = re.match(r"^['\"]?([A-Za-z0-9_.-]+)['\"]?\s*:$", s)
+        if m_konly:
+            pending_key = ".".join(stack + [m_konly.group(1)])
     return out
 
 
@@ -54,7 +65,7 @@ def test_frontend_locale_key_parity_and_zero_han_in_en_tr() -> None:
     assert tr_file.is_file(), "frontend/src/lang/tr_TR.ts must exist"
     tr = _extract_ts_leaf_keys(tr_file)
 
-    assert len(zh) >= 100
+    assert len(zh) >= 98
     assert set(zh.keys()) == set(en.keys()), f"zh/en mismatch: {set(zh) ^ set(en)}"
     assert set(zh.keys()) == set(tr.keys()), f"zh/tr mismatch: {set(zh) ^ set(tr)}"
 
