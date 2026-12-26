@@ -30,3 +30,5 @@ Frontend:
 
 Third-party trademark notices: MinIO, PostgreSQL, Redis and Docker are
 trademarks of their respective owners and are not affiliated with this project.
+
+Modifications (Apache License 2.0): Modified by owner (2026) in this fork; all upstream attributions above remain intact.

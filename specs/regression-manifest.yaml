@@ -1,0 +1,429 @@
+schemaVersion: "1.0"
+release: "v2.0.0-i18n"
+workflowIdPattern: "smd-card-{card_key}"
+features:
+  - id: SMD-F01
+    useCase: UC-SMD-01
+    featureSet: SMD-FS-01
+    title: "Locale switcher, bundle foundation, and key-parity verification"
+    path: specs/features/i18n/locale-switching.feature
+    cards:
+      - SMD-16
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Default workspace session starts in Chinese and switches cleanly to Turkish"
+        status: planned
+      - name: "Backend resolves framework messages in English when Content-Language specifies en_US"
+        status: planned
+      - name: "Key-parity gate fails when translation keys diverge or residual Han characters appear in English or Turkish bundles"
+        status: planned
+
+  - id: SMD-F02
+    useCase: UC-SMD-01
+    featureSet: SMD-FS-01
+    title: "Full frontend UI localization across zh-CN, en-US, and tr-TR"
+    path: specs/features/i18n/frontend-ui-localization.feature
+    cards:
+      - SMD-17
+      - SMD-18
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Tenant administrator signs in and manages system administration views in English"
+        status: planned
+      - name: "Workspace user switches AI assistant, approval cards, wallet, sandbox, and marketplace views to Turkish dynamically"
+        status: planned
+      - name: "Static CJK UI literal guard rejects an unexternalized Chinese string in frontend source"
+        status: planned
+
+  - id: SMD-F03
+    useCase: UC-SMD-01
+    featureSet: SMD-FS-01
+    title: "Localized backend messages and runtime agent content loading"
+    path: specs/features/i18n/backend-and-agent-localization.feature
+    cards:
+      - SMD-19
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Runtime agent packs and official marketplace catalog load Turkish overlays without polluting pack roots"
+        status: planned
+      - name: "Missing optional locale overlay falls back cleanly to canonical Chinese agent content"
+        status: planned
+      - name: "Backend rejects invalid request payload with localized English validation feedback"
+        status: planned
+      - name: "Backend message parity check fails on missing locale keys or Han characters in English or Turkish bundles"
+        status: planned
+
+  - id: SMD-F04
+    useCase: UC-SMD-01
+    featureSet: SMD-FS-01
+    title: "Locale-aware SQL menu labels and seed data"
+    path: specs/features/i18n/localized-menus-and-seed.feature
+    cards:
+      - SMD-20
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Navigation menu hierarchy and seeded dictionary labels resolve in English and Turkish"
+        status: planned
+      - name: "Fresh SQL bootstrap and incremental migration produce identical localized seed tables"
+        status: planned
+      - name: "SQL synchronization gate fails when baseline and deployment initdb seed scripts drift"
+        status: planned
+
+  - id: SMD-F05
+    useCase: UC-SMD-01
+    featureSet: SMD-FS-01
+    title: "English code comments and tri-lingual documentation triplet"
+    path: specs/features/i18n/english-comments-and-docs-triplet.feature
+    cards:
+      - SMD-21
+      - SMD-22
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Comment scanner confirms English-only comments across code, SQL, configs, and scripts without altering Chinese locale assets"
+        status: planned
+      - name: "Externally tracked tri-lingual documentation triplet passes cross-language link and anonymity checks"
+        status: planned
+      - name: "Hygiene gate rejects newly introduced Chinese code comments or broken documentation triplet links"
+        status: planned
+
+  - id: SMD-F06
+    useCase: UC-SMD-04
+    featureSet: SMD-FS-02
+    title: "Single command executing all backend test tags and frontend tests"
+    path: specs/features/quality/unified-test-command.feature
+    cards:
+      - SMD-11
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Unified verification command executes offline backend test tags and frozen-lockfile frontend tests"
+        status: planned
+      - name: "Unified verification command automatically enables realdb and redteam suites when database and cache are reachable"
+        status: planned
+      - name: "Explicit require-db mode aborts immediately when PostgreSQL or Redis is unavailable"
+        status: planned
+
+  - id: SMD-F07
+    useCase: UC-SMD-04
+    featureSet: SMD-FS-02
+    title: "Per-module and bundle-wide 85% JaCoCo and Vitest coverage gates"
+    path: specs/features/quality/coverage-gates.feature
+    cards:
+      - SMD-12
+      - SMD-23
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Unified verification run produces per-module JaCoCo, aggregate backend, and Vitest reports meeting 85 percent coverage"
+        status: planned
+      - name: "Backend coverage gate fails when an uncovered class drops one Maven module below 85 percent"
+        status: planned
+      - name: "Frontend coverage gate fails when untested component logic lowers Vitest coverage below 85 percent"
+        status: planned
+
+  - id: SMD-F08
+    useCase: UC-SMD-04
+    featureSet: SMD-FS-02
+    title: "Free local-first pull request CI pipeline"
+    path: specs/features/ci/local-first-pr-pipeline.feature
+    cards:
+      - SMD-15
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Local-first gate script passes identical verification stages locally and in the pull request workflow"
+        status: planned
+      - name: "Pull request gate stays red when an open BLOCKER is recorded under golden principles v4.0"
+        status: planned
+      - name: "Pull request gate fails on leaked credentials or high-severity Trivy findings"
+        status: planned
+
+  - id: SMD-F09
+    useCase: UC-SMD-03
+    featureSet: SMD-FS-03
+    title: "Dependency CVE patching and immutable container image digests"
+    path: specs/features/security/supply-chain-hygiene.feature
+    cards:
+      - SMD-13
+      - SMD-24
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Backend dependency graph resolves PostgreSQL JDBC 42.7.15 and excludes unused Fory serialization"
+        status: planned
+      - name: "Every Dockerfile and Compose service references an immutable SHA-256 image digest"
+        status: planned
+      - name: "Supply-chain lint check rejects a mutable tag-only container image reference"
+        status: planned
+
+  - id: SMD-F10
+    useCase: UC-SMD-03
+    featureSet: SMD-FS-03
+    title: "Fail-fast production JWT secret validation and secret-leak baseline"
+    path: specs/features/security/secrets-fail-fast.feature
+    cards:
+      - SMD-14
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Production profile boots cleanly when strong JWT secret and externalized RSA keys come from environment variables"
+        status: planned
+      - name: "Non-local startup aborts immediately when SMARTDOCK_JWT_SECRET is missing, weak, or equal to the sample default"
+        status: planned
+      - name: "Secret scan fails when a hardcoded RSA private key or credential literal is committed"
+        status: planned
+
+  - id: SMD-F11
+    useCase: UC-SMD-03
+    featureSet: SMD-FS-03
+    title: "Short-lived 15-30 minute access tokens with refresh rotation"
+    path: specs/features/security/short-lived-token-refresh.feature
+    cards:
+      - SMD-25
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Expired 15-minute access token triggers single-flight refresh rotation during concurrent client requests"
+        status: planned
+      - name: "Explicit logout immediately revokes the active refresh token family"
+        status: planned
+      - name: "Replaying an already-rotated refresh token revokes the entire token family"
+        status: planned
+
+  - id: SMD-F12
+    useCase: UC-SMD-03
+    featureSet: SMD-FS-03
+    title: "Task VO response boundaries and read-only query transactions"
+    path: specs/features/security/task-vo-and-readonly-queries.feature
+    cards:
+      - SMD-26
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Task detail and paginated list endpoints serialize typed TaskVo payloads without internal persistence fields"
+        status: planned
+      - name: "Task, assistant, and system query methods execute inside read-only database transactions"
+        status: planned
+      - name: "Architectural contract test fails if a controller exposes a persistence entity or a query method omits readOnly"
+        status: planned
+
+  - id: SMD-F13
+    useCase: UC-SMD-02
+    featureSet: SMD-FS-04
+    title: "Durable human-in-the-loop pending approvals with explicit lifecycle states"
+    path: specs/features/correctness/durable-hitl-approvals.feature
+    cards:
+      - SMD-27
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Pending human-in-the-loop approval survives a backend restart and resumes cleanly upon user approval"
+        status: planned
+      - name: "Stale pending approval transitions automatically to EXPIRED past its deadline"
+        status: planned
+      - name: "Concurrent approve and reject decisions enforce optimistic locking and reject the conflicting transition"
+        status: planned
+
+  - id: SMD-F14
+    useCase: UC-SMD-02
+    featureSet: SMD-FS-04
+    title: "Transactional idempotency for approved tool writes"
+    path: specs/features/correctness/idempotent-tool-writes.feature
+    cards:
+      - SMD-28
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Sequential and concurrent replays of an approved tool write execute once and return the original result"
+        status: planned
+      - name: "Mid-write transaction failure rolls back both domain mutation and idempotency completion marker"
+        status: planned
+      - name: "Replay sharing an idempotency key with a modified normalized tool payload is rejected"
+        status: planned
+
+  - id: SMD-F15
+    useCase: UC-SMD-02
+    featureSet: SMD-FS-04
+    title: "Required idempotency key for manual wallet deductions"
+    path: specs/features/correctness/idempotent-wallet-deductions.feature
+    cards:
+      - SMD-29
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Duplicate manual wallet deduction retries with the same idempotency key deduct the balance once"
+        status: planned
+      - name: "Manual wallet deduction without an Idempotency-Key is rejected before touching wallet balances"
+        status: planned
+      - name: "Reusing an Idempotency-Key with a different deduction payload returns HTTP 409 conflict"
+        status: planned
+
+  - id: SMD-F16
+    useCase: UC-SMD-02
+    featureSet: SMD-FS-04
+    title: "Lossless transactional audit log persistence"
+    path: specs/features/correctness/durable-audit-logging.feature
+    cards:
+      - SMD-30
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Committed business mutation writes an atomic audit outbox record that survives worker restart before relay"
+        status: planned
+      - name: "Unauthorized or rolled-back business operation still commits its failure audit event via REQUIRES_NEW"
+        status: planned
+      - name: "Repeated audit sink delivery failures preserve the outbox entry with backoff and dead-letter visibility"
+        status: planned
+
+  - id: SMD-F17
+    useCase: UC-SMD-03
+    featureSet: SMD-FS-05
+    title: "Default isolated local sandbox route and locked-down OpenSandbox egress"
+    path: specs/features/sandbox/sandbox-isolation-and-egress.feature
+    cards:
+      - SMD-31
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Unconfigured sandbox execution runs on the default isolated local route with bounded noexec scratch tmpfs"
+        status: planned
+      - name: "Default isolated local sandbox blocks outbound network sockets and root filesystem writes"
+        status: planned
+      - name: "OpenSandbox blocks unallowlisted outbound egress and root filesystem tampering"
+        status: planned
+
+  - id: SMD-F18
+    useCase: UC-SMD-03
+    featureSet: SMD-FS-05
+    title: "Non-root JRE backend container runtime"
+    path: specs/features/sandbox/non-root-jre-container.feature
+    cards:
+      - SMD-32
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Backend container boots healthy under a non-zero UID on a minimal JRE without JDK binaries"
+        status: planned
+      - name: "Trivy image scan reports zero root-user misconfigurations or high-severity vulnerabilities"
+        status: planned
+      - name: "Unprivileged backend runtime denies writes to application JARs and system directories"
+        status: planned
+
+  - id: SMD-F19
+    useCase: UC-SMD-05
+    featureSet: SMD-FS-06
+    title: "Correlated JSON logs, OpenTelemetry traces, and P95/P99 model-call latency"
+    path: specs/features/observability/otel-and-model-latency.feature
+    cards:
+      - SMD-33
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Non-development profile emits newline-delimited JSON logs correlated with active OpenTelemetry spans"
+        status: planned
+      - name: "Metrics endpoint exports P95 and P99 latency histograms for HTTP requests, sandboxes, and AI model invocations"
+        status: planned
+      - name: "Failed AI model call records error telemetry while redacting secrets and omitting raw prompt text"
+        status: planned
+
+  - id: SMD-F20
+    useCase: UC-SMD-07
+    featureSet: SMD-FS-07
+    title: "Multi-tenancy preservation ADR and feature-gated Java 25, Spring Boot 4.2, and Spring AI 2.1.1 upgrades"
+    path: specs/features/upgrades/jvm-and-spring-upgrades.feature
+    cards:
+      - SMD-34
+      - SMD-35
+      - SMD-36
+      - SMD-37
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "RuoYi-Vue-Plus 6.x exclusion ADR preserves multi-tenancy while Java 25 LTS compiles and runs cleanly"
+        status: planned
+      - name: "Backend serves HTTP and SSE traffic on Spring Boot 4.2 with Jackson 3 and modular starters"
+        status: planned
+      - name: "Assistant chat, streaming, tool callbacks, and model observations pass on Spring AI 2.1.1"
+        status: planned
+      - name: "Feature-adoption gate blocks a JVM or Spring upgrade missing a release-notes diff or adoption record"
+        status: planned
+
+  - id: SMD-F21
+    useCase: UC-SMD-07
+    featureSet: SMD-FS-07
+    title: "Feature-gated PostgreSQL 18, Redis 8, and Vite 8 upgrades"
+    path: specs/features/upgrades/datastore-and-vite-upgrades.feature
+    cards:
+      - SMD-38
+      - SMD-39
+      - SMD-40
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Fresh SQL bootstrap, migrations, localized menus, and durable transactional constraints pass on PostgreSQL 18"
+        status: planned
+      - name: "Session caching, distributed locks, rate limits, and rotating refresh tokens pass on Redis 8"
+        status: planned
+      - name: "Frontend production build and localized asset chunks succeed on Vite 8 with 85 percent Vitest coverage"
+        status: planned
+      - name: "Feature-adoption gate rejects a PostgreSQL, Redis, or Vite major upgrade lacking an adoption record"
+        status: planned
+
+  - id: SMD-F22
+    useCase: UC-SMD-06
+    featureSet: SMD-FS-08
+    title: "Provider-agnostic role routing and Anthropic Messages / Responses protocol adapters"
+    path: specs/features/bdd/provider-agnostic-protocol-adapters.feature
+    cards:
+      - SMD-41
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Logical agent role executes multi-turn tool calls and SSE streaming via the Anthropic Messages protocol adapter"
+        status: planned
+      - name: "Logical agent role executes function calling and streaming events via the Responses protocol adapter"
+        status: planned
+      - name: "Static check and runtime router reject hardcoded vendor model literals or unconfigured agent roles"
+        status: planned
+
+  - id: SMD-F23
+    useCase: UC-SMD-06
+    featureSet: SMD-FS-08
+    title: "Core-journey Gherkin specifications, cumulative regression manifest, and scale test plan"
+    path: specs/features/bdd/core-journeys-and-scale.feature
+    cards:
+      - SMD-10
+      - SMD-42
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Specification tree, cumulative regression manifest, and anonymous Apache-2.0 NOTICE validate cleanly"
+        status: planned
+      - name: "Executable core-journey BDD suite verifies approval before write, wallet deduction, automation run, and locale switching"
+        status: planned
+      - name: "Smoke-load scale harness enforces per-endpoint query budgets and P95 and P99 latency thresholds"
+        status: planned
+      - name: "Verification gate fails on broken manifest links, pending no-op step definitions, or breached latency budgets"
+        status: planned
+
+  - id: SMD-F24
+    useCase: UC-SMD-07
+    featureSet: SMD-FS-09
+    title: "SmartDock v2.0.0-i18n tri-lingual changelog, version bump, and release sign-off"
+    path: specs/features/release/v2-0-0-i18n-release.feature
+    cards:
+      - SMD-43
+    status: planned
+    automatedSuites: []
+    scenarios:
+      - name: "Tri-lingual v2.0.0-i18n changelogs maintain section parity and strict owner anonymity"
+        status: planned
+      - name: "Version metadata reports 2.0.0-i18n across Maven modules, frontend package, OpenAPI, and deployment manifests"
+        status: planned
+      - name: "Release sign-off aborts if any version descriptor drifts, an open BLOCKER remains, or a verification gate fails"
+        status: planned
