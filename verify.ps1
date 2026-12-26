@@ -1,4 +1,4 @@
-<#
+﻿<#
 SmartDock verification gate.
 
 Runs, in order and stops at the first failure:
@@ -87,10 +87,11 @@ if (-not $SkipBackend) {
         Fail "Maven not found. Add mvn.cmd to PATH or pass -Mvn."
     }
     Write-Host "Maven: $resolvedMvn"
-    $backendArgs = @('-DskipTests=false', '-Dsurefire.groups=local')
-    if (-not $IncludeRedteam) {
-        $backendArgs += '-Dsurefire.excludes=**/RedteamCore8Test.java'
+    $groups = 'local,dev,p0probe'
+    if ($IncludeRedteam) {
+        $groups = 'local,dev,p0probe,realdb,redteam'
     }
+    $backendArgs = @('-DskipTests=false', "-Dgroups=$groups")
     if ($Settings) { $backendArgs = @('-s', $Settings) + $backendArgs }
     if ($Repo) { $backendArgs = @("-Dmaven.repo.local=$Repo") + $backendArgs }
     $backendArgs += @('-pl', 'ruoyi-admin', '-am', 'test')
