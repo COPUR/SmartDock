@@ -1,0 +1,30 @@
+%% Simplified technical architecture: two independently reusable engines + one built-in demo; platform capabilities are the foundation, not glue
+flowchart TB
+  C["Client · Vue 3.5 SPA<br/>Profiles · Assistant · Tasks · File Security · System Management"]
+  C -->|"REST / SSE · JSON"| S
+  subgraph S["Backend · Spring Boot 3.5 · ruoyi-admin (Java 21) · Multi-Module Monolith · Same Process"]
+    direction LR
+    subgraph P["User Profiling · Independently Reusable"]
+      direction TB
+      P1["Event Ingestion<br/>ProfileEventPublisher"] --> P2["Dimension Computation<br/>6 Operators · Time Windows"] --> P3["Snapshots & Recalculation<br/>Versioned · Replayable"]
+    end
+    subgraph D["Built-in Demo · Sample + Event Source"]
+      direction TB
+      D1["Tasks & Fields<br/>Publish → Submit → Review"] --> D2["State Machine<br/>DRAFT / COLLECTING / CLOSED"] --> D3["Event Adapter<br/>Business Actions → Profile Events"]
+    end
+    subgraph A["Agent Runtime · Independently Reusable"]
+      direction TB
+      A1["Registration by agentId<br/>Factory Routing · Tenant Isolation"] --> A2["ReAct Tool Loop<br/>6 Tools + Business SPI"] --> A3["AGUI Streaming Output<br/>28 Event Types · SSE"]
+    end
+    P ~~~ D
+    D ~~~ A
+  end
+  S --> B["Platform Baseline: Multi-Tenancy · Permissions · Billing · File Security · Risk Control · Scheduling · Monitoring · Object Storage"]
+  B --> DATA
+  subgraph DATA["Data & External Services"]
+    direction LR
+    DS1[("PostgreSQL 17<br/>Business · Profiles · Billing Ledger")]
+    DS2[("Redis 7<br/>Sessions · Cache · Locks · Rate Limiting")]
+    DS3[("MinIO / S3<br/>Attachment Object Storage")]
+    DS4["Model Providers<br/>OpenAI-Compatible · 19 Presets + Custom"]
+  end

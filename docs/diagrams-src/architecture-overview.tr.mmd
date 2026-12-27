@@ -1,0 +1,30 @@
+%% Basitleştirilmiş teknik mimari: bağımsız olarak yeniden kullanılabilir iki motor + bir yerleşik demo; platform yetenekleri yapıştırıcı değil, temeldir
+flowchart TB
+  C["İstemci · Vue 3.5 SPA<br/>Profiller · Asistan · Görevler · Dosya Güvenliği · Sistem Yönetimi"]
+  C -->|"REST / SSE · JSON"| S
+  subgraph S["Arka Uç · Spring Boot 3.5 · ruoyi-admin (Java 21) · Çok Modüllü Monolit · Aynı Süreç"]
+    direction LR
+    subgraph P["Kullanıcı Profilleme · Bağımsız Olarak Yeniden Kullanılabilir"]
+      direction TB
+      P1["Olay Girişi<br/>ProfileEventPublisher"] --> P2["Boyut Hesaplama<br/>6 Operatör · Zaman Penceresi"] --> P3["Anlık Görüntü ve Yeniden Hesaplama<br/>Sürümlü · Yeniden Oynatılabilir"]
+    end
+    subgraph D["Yerleşik Demo · Örnek + Olay Kaynağı"]
+      direction TB
+      D1["Görevler ve Alanlar<br/>Yayınlama → Doldurma → İnceleme"] --> D2["Durum Makinesi<br/>DRAFT / COLLECTING / CLOSED"] --> D3["Olay Adaptörü<br/>İş Eylemleri → Profil Olayları"]
+    end
+    subgraph A["Ajan Çalışma Zamanı · Bağımsız Olarak Yeniden Kullanılabilir"]
+      direction TB
+      A1["agentId Bazlı Kayıt<br/>Fabrika Yönlendirme · Kiracı İzolasyonu"] --> A2["ReAct Araç Döngüsü<br/>6 Araç + İş SPI"] --> A3["AGUI Akış Çıktısı<br/>28 Olay Türü · SSE"]
+    end
+    P ~~~ D
+    D ~~~ A
+  end
+  S --> B["Platform Temeli: Çoklu Kiracı · Yetkilendirme · Faturalandırma · Dosya Güvenliği · Risk Kontrolü · Zamanlama · İzleme · Nesne Depolama"]
+  B --> DATA
+  subgraph DATA["Veri ve Harici Servisler"]
+    direction LR
+    DS1[("PostgreSQL 17<br/>İş Verileri · Profiller · Faturalandırma Defteri")]
+    DS2[("Redis 7<br/>Oturum · Önbellek · Kilit · Hız Sınırlama")]
+    DS3[("MinIO / S3<br/>Ek Dosya Nesne Depolama")]
+    DS4["Model Sağlayıcıları<br/>OpenAI Uyumlu · 19 Ön Tanımlı + Özel"]
+  end

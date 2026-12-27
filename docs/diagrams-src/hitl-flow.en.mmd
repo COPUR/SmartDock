@@ -1,0 +1,18 @@
+%% Write-operation confirmation (HITL): read-only tools execute directly; write tools pause before persisting to the database to show a confirmation card
+flowchart LR
+  M["Model selects tool"]
+  R{"Risk gate"}
+  Q["Execute directly"]
+  C["Confirmation card<br/>States what will change"]:::accent
+  X["Persist after confirmation"]
+  N["Not executed<br/>Draft retained"]:::dash
+  A["Audit trail"]
+  M --> R
+  R -->|"Read-only"| Q
+  R -->|"Write operation"| C
+  C -->|"Confirm execution"| X
+  C -->|"Cancel"| N
+  X --> A
+  Q --> A
+  classDef accent fill:#e5533d,stroke:#e5533d,color:#ffffff;
+  classDef dash fill:none,stroke:#6b7280,stroke-width:1.5px,stroke-dasharray:5 4;

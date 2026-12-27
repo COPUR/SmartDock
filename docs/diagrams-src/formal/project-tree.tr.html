@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>SmartDock Proje Yapısı</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .tree-head { margin-bottom: 18px; }
+  .tree-box { background: #f6f8fb; border: 1.5px solid #d8e1ee; border-radius: 14px; overflow: hidden; }
+  .tree-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #eef2f8; border-bottom: 1.5px solid #d8e1ee; }
+  .tree-bar .file { font-size: 15px; font-weight: 700; color: #334155; display: flex; align-items: center; gap: 9px; }
+  .tree-bar .file svg { width: 18px; height: 18px; color: #64748b; }
+  .tree-bar .copy { font-size: 12.5px; color: #64748b; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; padding: 3px 9px; }
+  .tree { padding: 16px 22px 18px; font-family: Consolas, "Cascadia Code", "JetBrains Mono", "Microsoft YaHei", monospace; font-size: 15.5px; line-height: 1.72; }
+  .row { display: grid; grid-template-columns: 520px 1fr; align-items: baseline; }
+  .row .name { white-space: pre; color: #0f172a; }
+  .row .comment { color: #64748b; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 15px; }
+  .dir { font-weight: 700; color: #0f3d91 !important; }
+  .root { font-weight: 800; color: #0f172a !important; font-size: 17px; }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="project-tree.html" style="color:inherit">中文</a> | <a href="project-tree.en.html" style="color:inherit">English</a> | <b>Türkçe</b></nav>
+<div class="poster">
+  <header class="top tree-head">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="../../images/brand-mark.svg" alt="">
+      </div>
+      <div>
+        <div class="eyebrow">SMARTDOCK · REPOSITORY MAP</div>
+        <h1>Proje Yapısı</h1>
+        <p class="subtitle">Arka Uç Maven Çoklu Modül + Ön Uç Vue 3 SPA · Monorepo Yapısı</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip"><i></i>Spring Boot 3.5 · Java 21</span>
+      <span class="chip b"><i></i>Vue 3.5 · Vite</span>
+      <span class="chip g"><i></i>Apache-2.0</span>
+    </div>
+  </header>
+
+  <div class="tree-box">
+    <div class="tree-bar">
+      <span class="file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+        smart-dock / Depo Dizini
+      </span>
+      <span class="copy">Özet Görünüm</span>
+    </div>
+    <div class="tree">
+      <div class="row"><span class="name root">smart-dock/</span><span class="comment">Monorepo: ön uç + arka uç + dağıtım + belgeler</span></div>
+      <div class="row"><span class="name dir">├── backend/</span><span class="comment">Spring Boot 3.5 · Java 21 · Maven çoklu modül</span></div>
+      <div class="row"><span class="name">│   ├── <b>ruoyi-admin/</b></span><span class="comment">Bileşim kökü · başlatma · port adaptörleri</span></div>
+      <div class="row"><span class="name dir">│   ├── ruoyi-modules/</span><span class="comment">İş modülleri · tek yönlü bağımlılıklar</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-mission/</b></span><span class="comment">Yerleşik veri toplama demosu</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-profile-engine/</b></span><span class="comment">Kullanıcı profili motoru</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-assistant/</b></span><span class="comment">AI asistan motoru</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-assistant-spi/</b></span><span class="comment">İş aracı SPI</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-ai-billing/</b></span><span class="comment">Cüzdan / kredi faturalandırma</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-file-security/</b></span><span class="comment">Dosya güvenliği denetimi</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-system/</b></span><span class="comment">Platform temeli · eklenti pazarı</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-risk/</b></span><span class="comment">Risk kontrolü raporlama</span></div>
+      <div class="row"><span class="name">│   │   └── <b>ruoyi-job/</b></span><span class="comment">Zamanlanmış görevler</span></div>
+      <div class="row"><span class="name">│   ├── ruoyi-common/</span><span class="comment">MyBatis · Sa-Token · Redis · OSS · SSE</span></div>
+      <div class="row"><span class="name">│   ├── ruoyi-extend/</span><span class="comment">İzleme ve zamanlama eklentileri</span></div>
+      <div class="row"><span class="name">│   ├── config.example.yml</span><span class="comment">Harici YAML şablonu (gizli anahtarlar depoya eklenmez)</span></div>
+      <div class="row"><span class="name">│   ├── script/</span><span class="comment">SQL temel şeması / göçler · başlatma/durdurma betikleri</span></div>
+      <div class="row"><span class="name">│   └── mcp-demo/</span><span class="comment">MCP örnek servisi</span></div>
+      <div class="row"><span class="name dir">├── frontend/</span><span class="comment">Vue 3.5 · Vite · Element Plus · TS</span></div>
+      <div class="row"><span class="name">│   └── src/</span><span class="comment"></span></div>
+      <div class="row"><span class="name">│       ├── api/</span><span class="comment">API sarmalayıcıları · sözleşme katmanı</span></div>
+      <div class="row"><span class="name">│       ├── views/</span><span class="comment">Çalışma alanı · profiller · analitik · yönetim sayfaları</span></div>
+      <div class="row"><span class="name">│       ├── components/</span><span class="comment">Kabuk · asistan · kart bileşenleri</span></div>
+      <div class="row"><span class="name">│       ├── router/ store/ utils/</span><span class="comment">Yönlendirme · durum · birleşik istek katmanı</span></div>
+      <div class="row"><span class="name">│       └── assets/styles/</span><span class="comment">Tasarım belirteçleri ve temalar</span></div>
+      <div class="row"><span class="name dir">├── deploy/</span><span class="comment">Docker Compose · Nginx · dönüştürme / sandbox</span></div>
+      <div class="row"><span class="name">│   └── .env.example</span><span class="comment">Compose ortam değişkenleri şablonu</span></div>
+      <div class="row"><span class="name dir">├── docs/</span><span class="comment">Mimari belgeler · diyagram galerisi · diyagram kaynakları</span></div>
+      <div class="row"><span class="name">├── tools/</span><span class="comment">Veri düzlemi MCP araçları</span></div>
+      <div class="row"><span class="name">├── scripts/</span><span class="comment">Belge / ekran görüntüsü / yol kapı kontrolleri</span></div>
+      <div class="row"><span class="name">└── .workshop/</span><span class="comment">Yerel çalışma notları (gitignored)</span></div>
+    </div>
+  </div>
+
+  <div class="footer-line">
+    <span><b>Bağımlılık Kuralları:</b> Mikro çekirdek kardeş modülleri import etmez · modüller arası portlar tüketicide tanımlanır · yeni kod <code>com.smartdock.&lt;alan&gt;.&lt;katman&gt;</code> altında yer alır</span>
+    <span>SmartDock · Apache-2.0 · docs/architecture.md</span>
+  </div>
+</div>
+</body>
+</html>

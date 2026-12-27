@@ -1,0 +1,10 @@
+%% Deployment topology: browser connects only to frontend; backend connects to data plane and model providers; sandbox runs in an isolated container, disabled by default
+flowchart LR
+  B["Browser"] --> F["Frontend Vue 3.5 SPA<br/>Dev 5188 · Container 80"]
+  F -->|"REST / SSE"| S["Backend 8090<br/>Spring Boot 3.5"]
+  S --> P[("PostgreSQL 17<br/>Business · Profiles · Billing")]
+  S --> R[("Redis 7<br/>Sessions · Cache · Locks")]
+  S --> M[("MinIO / S3<br/>Attachment Object Storage")]
+  S -->|"Outbound after PII masking"| L["Model Providers<br/>OpenAI-Compatible"]
+  S -.->|"Optional · Disabled by default"| X["Sandbox Container<br/>Ephemeral · Non-root"]:::dash
+  classDef dash fill:none,stroke:#6b7280,stroke-width:1.5px,stroke-dasharray:5 4;

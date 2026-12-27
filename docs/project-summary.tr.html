@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDock Mevcut Sürüm Tek Sayfa Özeti · İş Süreçleri / Teknoloji / Çerçeveler</title>
+<meta name="description" content="Tek sayfada SmartDock mevcut sürümü: ürün konumlandırması, gerçek arayüz, uçtan uca iş döngüsü, sistem mimarisi, temel teknik noktalar, çerçeve görev dağılımı ve mühendislik kontrol listesi.">
+<style>
+:root{
+  --paper:#fbfbfa; --surface:#ffffff; --surface-2:#f5f7fa;
+  --ink:#1e2a38; --ink-2:#334155; --muted:#5c6c81; --faint:#94a3b8;
+  --line:#e3e7ee; --line-strong:#cfd8e3;
+  --accent:#2f6feb; --accent-ink:#1d4ed8; --accent-soft:#eef4ff;
+  --ok:#0f766e; --ok-soft:#ecfdf5;
+  --warn:#b45309; --warn-soft:#fff7ed;
+  --danger:#b91c1c; --danger-soft:#fef2f2;
+  --code-bg:#f6f8fb; --radius:8px; --top-h:56px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top-h) + 20px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.75 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+strong{color:var(--ink);font-weight:650}
+code,kbd,pre{font-family:var(--mono)}
+code{background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:.08em .35em;font-size:.88em;color:var(--ink-2);overflow-wrap:anywhere}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:6px;z-index:999}
+.skip:focus{left:12px;color:#fff}
+.grow{flex:1}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--top-h);display:flex;align-items:center;gap:16px;padding:0 20px;background:rgba(251,251,250,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-weight:700;letter-spacing:.01em}
+.brand:hover{text-decoration:none}
+.brand-mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--ink);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em}
+.brand-sub{color:var(--muted);font-weight:500;font-size:12.5px;border-left:1px solid var(--line-strong);padding-left:9px}
+.topnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.topnav a{color:var(--ink-2);font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid transparent}
+.topnav a:hover{background:var(--surface-2);text-decoration:none}
+.topnav a.active{background:var(--accent-soft);border-color:#d8e5ff;color:var(--accent-ink);font-weight:600}
+.top-btn{height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink-2);font:12.5px var(--font);cursor:pointer;white-space:nowrap}
+.top-btn:hover{color:var(--ink);border-color:var(--faint)}
+.top-btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{position:fixed;top:var(--top-h);left:0;height:2px;width:0;background:var(--accent);z-index:59;transition:width .1s linear}
+
+/* ---------- 布局 ---------- */
+.main{max-width:1180px;margin:0 auto;padding:calc(var(--top-h) + 48px) 32px 120px}
+.cover{padding:8px 0 8px;border-bottom:1px solid var(--line);margin-bottom:56px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);font-weight:650;margin-bottom:14px}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--accent)}
+.cover h1{font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0 0 14px}
+.hero-shot{margin:0 0 24px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.hero-shot img{display:block;width:100%;height:auto}
+.hero-shot figcaption{padding:9px 13px;border-top:1px solid var(--line);background:var(--paper);color:var(--muted);font-size:12.5px}
+.lede{font-size:17px;line-height:1.75;color:var(--ink-2);max-width:820px;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:5px 11px;font-size:12.5px;color:var(--ink-2)}
+.chip b{color:var(--muted);font-weight:600}
+.chip.accent{border-color:#d8e5ff;background:var(--accent-soft);color:var(--accent-ink)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mini{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:14px 15px}
+.mini h4{margin:0 0 5px;font-size:13px;color:var(--accent-ink);letter-spacing:.02em}
+.mini p{margin:0;color:var(--ink-2);font-size:13px;line-height:1.65}
+.mini.center{background:var(--accent-soft);border-color:#d8e5ff}
+.mini.center h4{color:var(--accent-ink)}
+
+/* ---------- 章 ---------- */
+.chapter{padding-top:8px;margin-top:56px}
+.chapter-head{margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.chapter-no{font-size:11.5px;letter-spacing:.14em;color:var(--muted);font-weight:650;margin-bottom:4px}
+.chapter h2{font-size:30px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
+.lead{color:var(--ink-2);font-size:15px;margin:0;max-width:900px}
+h3{font-size:20px;line-height:1.4;margin:34px 0 10px;letter-spacing:-.005em}
+h4{font-size:15px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:3px 0}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+
+/* ---------- 图卡 ---------- */
+.figure{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:18px 0 22px;overflow:hidden}
+.fig-head{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:16px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,var(--paper))}
+.fig-no{display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:var(--accent-soft);border:1px solid #d8e5ff;color:var(--accent-ink);font-weight:750;font-size:13px}
+.fig-head h3{margin:0 0 2px;font-size:17px}
+.fig-q{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}
+.fig-body{padding:16px 18px}
+.fig-body.flush{padding:0}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.svgbox svg{display:block;width:100%;height:auto;min-width:880px}
+.scroll-hint{display:none;margin:0 0 8px;font-size:11.5px;color:var(--muted);text-align:center}
+.scroll-hint.show{display:block}
+.mobile-toc{display:none}
+.read{margin-top:14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;padding:11px 14px}
+.read-title{font-size:12px;font-weight:700;color:var(--accent-ink);letter-spacing:.06em;margin:0 0 4px}
+.read ol{margin:0;padding-left:20px}
+.read li{font-size:12.8px;line-height:1.65;color:var(--ink-2);margin:2px 0}
+.fig-links{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--paper);font-size:12px;color:var(--muted)}
+.fig-links a{font-size:12px}
+.hint-note{color:var(--muted)}
+
+/* ---------- 分层横条 ---------- */
+.bands{display:flex;flex-direction:column;gap:0}
+.band{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:11px 13px}
+.band-k{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:7px}
+.band-k b{color:var(--ink-2);font-weight:650;letter-spacing:0;font-size:11.5px}
+.band-v{display:flex;flex-wrap:wrap;gap:7px}
+.chip-node{display:inline-flex;flex-direction:column;gap:1px;border:1px solid var(--line-strong);border-radius:6px;padding:6px 10px;background:var(--paper);font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+.chip-node small{color:var(--muted);font-size:11px}
+.chip-node.accent{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.chip-node.muted{border-style:dashed;color:var(--muted)}
+.band-arrow{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:11.5px;padding:2px 0}
+.band-arrow::before{content:"↓";color:var(--accent);font-weight:700;font-size:12px;line-height:1}
+
+/* ---------- 流程 ---------- */
+.flow{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;position:relative;padding:9px 0}
+.step .n{width:26px;height:26px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-strong);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--accent-ink);margin-top:2px}
+.step:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:36px;bottom:-6px;width:1px;background:var(--line)}
+.step .b b{display:block;font-size:14px;line-height:1.45}
+.step .b small{display:block;color:var(--muted);font-size:12.4px;line-height:1.6;margin-top:1px}
+.step .phase{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--accent-ink);background:var(--accent-soft);border:1px solid #d8e5ff;border-radius:999px;padding:0 7px;margin-bottom:2px}
+.step .bad{display:inline-block;font-size:10.5px;font-weight:600;color:var(--danger);background:var(--danger-soft);border:1px solid #fecaca;border-radius:999px;padding:0 7px;margin-left:6px}
+.flow-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:16px}
+.gates{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:13px 14px}
+.gates-title{font-size:12px;font-weight:700;color:var(--danger);letter-spacing:.05em;margin:0 0 8px}
+.gate{display:grid;grid-template-columns:22px 1fr;gap:7px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.gate:last-child{border-bottom:0}
+.gate .n{color:var(--danger);font-size:11.5px;font-weight:700}
+.gate b{font-size:12.4px;font-weight:600}
+.gate small{display:block;color:var(--muted);font-size:11.5px;line-height:1.5}
+
+/* ---------- 流水线（竖向轨道） ---------- */
+.pipe{position:relative;display:flex;flex-direction:column;margin-left:2px}
+.pipe::before{content:"";position:absolute;left:13px;top:18px;bottom:18px;width:1px;background:var(--line)}
+.stage{position:relative;display:grid;grid-template-columns:28px 1fr;gap:12px;padding:7px 0}
+.stage .k{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);border:1px solid #d8e5ff;color:var(--accent-ink);display:grid;place-items:center;font-size:11px;font-weight:700;z-index:1;margin-top:10px}
+.stage .sb{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface)}
+.stage .klabel{display:block;font-size:10.5px;color:var(--accent-ink);font-weight:700;letter-spacing:.04em;line-height:1.4}
+.stage .sb b{display:block;font-size:13.5px;line-height:1.4;margin:1px 0 2px}
+.stage .sb small{display:block;color:var(--muted);font-size:12px;line-height:1.6}
+
+/* ---------- 安全门 ---------- */
+.gategrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sgate{display:grid;grid-template-columns:28px 1fr;gap:9px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface)}
+.sgate .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:11px;font-weight:700}
+.sgate b{font-size:13px;display:block}
+.sgate small{display:block;color:var(--muted);font-size:11.6px;line-height:1.55}
+
+/* ---------- 表格 ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:12.8px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:var(--muted);font-weight:700;font-size:11.5px;letter-spacing:.03em;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td b{font-weight:650}
+
+/* ---------- 提示 / 卡片 ---------- */
+.callout{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--surface);padding:12px 15px;margin:14px 0 18px}
+.callout .t{display:block;font-size:12px;font-weight:700;color:var(--accent-ink);letter-spacing:.04em;margin-bottom:3px}
+.callout p{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.callout.warn .t{color:var(--warn)}
+.callout.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+.callout.danger .t{color:var(--danger)}
+.callout.ok{border-left-color:var(--ok);background:var(--ok-soft)}
+.callout.ok .t{color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px 15px}
+.card h4{margin:0 0 5px;font-size:14px}
+.card p{margin:0;font-size:12.8px;line-height:1.65;color:var(--ink-2)}
+.card ul{margin:6px 0 0;padding-left:18px}
+.card li{font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.card.accent{border-color:#d8e5ff;background:var(--accent-soft)}
+.card.accent h4{color:var(--accent-ink)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:1px 7px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);margin-right:4px}
+.tag.blue{background:var(--accent-soft);border-color:#d8e5ff;color:var(--accent-ink)}
+.tag.green{background:var(--ok-soft);border-color:#bbf7d0;color:var(--ok)}
+.tag.amber{background:var(--warn-soft);border-color:#fed7aa;color:var(--warn)}
+
+/* ---------- 问答 ---------- */
+details{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0;margin:8px 0;overflow:hidden}
+summary{cursor:pointer;padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--ink);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-block;width:18px;color:var(--accent-ink);font-weight:700}
+details[open] summary::before{content:"－"}
+details .ans{padding:0 14px 12px 32px;color:var(--ink-2);font-size:13px;line-height:1.7}
+details .ans p{margin:0 0 6px}
+
+/* ---------- 页脚 ---------- */
+.footer{margin-top:64px;padding:22px 0 0;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.8}
+.fig-index{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;margin:10px 0 0}
+.fig-index a{display:flex;align-items:baseline;gap:8px;font-size:12.8px;color:var(--ink-2);padding:5px 0;border-bottom:1px dashed var(--line)}
+.fig-index a:hover{color:var(--accent-ink);text-decoration:none}
+.fig-index b{color:var(--accent-ink);font-weight:700;min-width:22px}
+.fig-index i{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.fig-index .idx-note{grid-column:1 / -1;margin-top:10px;font-size:12.3px;color:var(--muted)}
+.footer p{margin:0 0 4px}
+.to-top{position:fixed;right:18px;bottom:18px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);font-size:16px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .16s;z-index:50}
+.to-top.show{opacity:1;pointer-events:auto}
+
+/* ---------- SVG ---------- */
+svg text{font-family:var(--font);fill:var(--ink)}
+.n-title{font-size:14px;font-weight:700}
+.n-sub{font-size:11.5px;fill:var(--muted)}
+.n-small{font-size:10.5px;fill:var(--muted)}
+.edge{stroke:var(--line-strong);stroke-width:1.4;fill:none;marker-end:url(#arw)}
+.edge-plain{stroke:var(--line-strong);stroke-width:1.3;fill:none}
+.edge-dash{stroke:var(--line-strong);stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#arw)}
+.box{fill:var(--surface);stroke:var(--line-strong);stroke-width:1}
+.box-accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+.box-soft{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
+.box-warn{fill:var(--warn-soft);stroke:#fed7aa;stroke-width:1}
+.lbl{font-size:11px;fill:var(--muted)}
+.lbl-ink{font-size:11.5px;fill:var(--ink-2);font-weight:600}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:1000px){
+  .grid4{grid-template-columns:1fr 1fr}
+  .flow-grid{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  .main{padding:calc(var(--top-h) + 30px) 18px 90px}
+  .cover h1{font-size:30px}
+  .lede{font-size:15.5px}
+  .topnav{display:none}
+  .grid4,.grid2,.grid3,.gategrid{grid-template-columns:1fr}
+  .fig-head{grid-template-columns:36px 1fr;padding:13px 14px 10px}
+  .fig-body{padding:12px 14px}
+  .chapter h2{font-size:25px}
+  h3{font-size:18px}
+  .fig-index{grid-template-columns:1fr}
+  .mobile-toc{display:flex;flex-wrap:wrap;gap:6px;margin:-34px 0 34px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+  .mobile-toc a{border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink-2);background:var(--surface)}
+}
+@media(max-width:420px){
+  .cover h1{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media print{
+  .topbar,.progress,.to-top,.topnav,.scroll-hint{display:none!important}
+  .main{max-width:none;padding:0}
+  body{background:#fff;font-size:10.5pt}
+  .figure,.callout,.table-wrap,.card,.mini{break-inside:avoid}
+  .chapter{break-before:auto}
+  a{color:inherit;text-decoration:none}
+  .fig-body{padding:10px 12px}
+  .svgbox{overflow:visible}
+  .svgbox svg{min-width:0}
+}
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="project-summary.html" style="color:inherit">中文</a> | <a href="project-summary.en.html" style="color:inherit">English</a> | <b>Türkçe</b></nav>
+<a class="skip" href="#main">Ana içeriğe atla</a>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">SD</span><span>SmartDock</span><span class="brand-sub">Mevcut Sürüm Genel Bakış</span></a>
+  <nav class="topnav" aria-label="Bölümler">
+    <a href="#ch-1" data-nav>İş Süreçleri</a>
+    <a href="#ch-2" data-nav>Mimari</a>
+    <a href="#ch-3" data-nav>Teknoloji</a>
+    <a href="#ch-4" data-nav>Çerçeveler</a>
+    <a href="../README.tr.md">← README</a>
+  </nav>
+  <span class="grow"></span>
+  <button class="top-btn" type="button" data-print title="Yazdır veya PDF olarak kaydet">Yazdır / PDF</button>
+</header>
+<div class="progress" data-progress></div>
+
+<main class="main" id="main">
+
+<!-- ================= 封面 ================= -->
+<section class="cover" id="top">
+  <div class="eyebrow">Current Version · Project Overview · SmartDock</div>
+  <h1>AI asistanını doğrudan iş sistemlerinize bağlayın.</h1>
+  <p class="lede">SmartDock, açık kaynaklı bir AI ajan çalışma alanıdır: sohbet içinden gerçek verileri sorgulayabilir ve gerçek iş akışlarını yürütebilirsiniz; beceriler Markdown ile yazılır ve tek tıklamayla çalışmaya başlar; yazma işlemleri varsayılan olarak yürütülmeden önce onay gerektirir. Aynı süreç (process) içinde bağımsız olarak da kullanılabilen bir kullanıcı profilleme ve davranış analizi motoru barındırır; isteğe bağlı sanal alan (sandbox) ise asistanın tek kullanımlık konteynerlerde betik çalıştırmasını ve işlem biter bitmez konteyneri kaldırmasını sağlar (varsayılan olarak kapalıdır).</p>
+  <div class="meta">
+    <span class="chip"><b>Konumlandırma</b> Açık Kaynaklı AI Ajan Çalışma Alanı</span>
+    <span class="chip"><b>Sürüm</b> 2026-12-19 · master @ e3f0512c</span>
+    <span class="chip"><b>Teknoloji Yığını</b> Java 21 · Spring Boot 3.5 · Vue 3.5</span>
+    <span class="chip"><img src="images/opensandbox-logo.svg" width="14" height="14" alt="OpenSandbox logo"><b>Sanal Alan</b> OpenSandbox · Apache-2.0</span>
+    <span class="chip"><b>Lisans</b> Apache-2.0</span>
+    <span class="chip accent">Kapsam İlkesi: Mevcut sürümdeki nesnel gerçekler ve doğrulanabilir davranışlar</span>
+  </div>
+
+  <figure class="hero-shot" id="hero-r7">
+    <a href="images/hero-r7.png" target="_blank" rel="noopener"><img src="images/hero-r7.png" alt="SmartDock mevcut sürüm açılış ekranı: solda "AI asistanını doğrudan iş sistemlerinize bağlayın." başlığı, sağda gerçek AI ajan çalışma alanı arayüzü"></a>
+    <figcaption>Mevcut sürümün gerçek arayüzü (README açılış görseli, 2026-12-18'de yeniden çekildi) · Orijinal boyutu görmek için görsele tıklayın · <a href="../README.tr.md">README'ye dön</a></figcaption>
+  </figure>
+
+  <div class="grid4">
+    <div class="mini">
+      <h4>İş Süreçleri</h4>
+      <p>Kurumsal SOP'leri AI tarafından adım adım yürütülen Markdown becerilerine dönüştürün; yazma işlemlerinde HITL onayı, otomasyonda salt okunur çalışma; isteğe bağlı sanal alanda tek kullanımlık konteynerlerle betik çalıştırma (varsayılan olarak kapalı).</p>
+    </div>
+    <div class="mini">
+      <h4>Teknoloji</h4>
+      <p>Aynı süreçte ayrıştırılmış çift motor: Agent, araç SPI'ı üzerinden iş sistemlerine bağlanırken Profilleme motoru olay protokolü üzerinden veri toplar; AGUI/SSE ile 28 olay türünde akışlı (streaming) çıktı sunulur.</p>
+    </div>
+    <div class="mini">
+      <h4>Veri</h4>
+      <p>Olay kaynağı (event sourcing) + idempotency + kimlik grafiği + oturumlaştırma + puanlama anlık görüntü zinciri sayesinde profiller yeniden oynatılabilir ve mutabakatı yapılabilir.</p>
+    </div>
+    <div class="mini">
+      <h4>Mühendislik</h4>
+      <p>Çok kiracılı yapı / yetkilendirme / faturalandırma / dosya güvenliği / risk kontrolü altyapısı; mimari kalite kapıları + kırmızı-yeşil test döngüsü + çift perspektifli canlı kabul doğrulaması.</p>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <span class="t">Bu Sayfa Nasıl Kullanılır</span>
+    <p>Yukarıdaki dört kart mevcut sürüme hızlı bir bakış sunar. Aşağıda sırasıyla uçtan uca iş döngüsü, sistem mimarisi, temel teknik noktalar ve çerçeve görev dağılımı yer almakta olup toplam 12 mimari ve akış diyagramı bulunur; yakınlaştırılabilir daha fazla özel diyagram için <a href="diagrams.tr.html">Mimari Atlası</a> sayfasına bakın. Tüm içerik yalnızca projenin nesnel gerçeklerini ve doğrulanabilir davranışlarını yansıtır.</p>
+  </div>
+</section>
+
+<nav class="mobile-toc" aria-label="Bölüm Gezinmesi">
+  <a href="#ch-1">01 İş Süreçleri</a>
+  <a href="#ch-2">02 Mimari</a>
+  <a href="#ch-3">03 Teknoloji</a>
+  <a href="#ch-4">04 Çerçeveler</a>
+</nav>
+
+<!-- ================= 01 业务 ================= -->
+<section class="chapter" id="ch-1">
+  <div class="chapter-head">
+    <div class="chapter-no">BÖLÜM 01 · İŞ SÜREÇLERİ</div>
+    <h2>Bu Proje Tam Olarak Hangi Sorunu Çözüyor</h2>
+    <p class="lead">Önce uçtan uca iş döngüsüne bakalım: çalışanlar iş sistemlerinde işlemler yapar ve bu eylemler olaylara (event) dönüşür; olaylar profilleme ve analiz motorlarını besleyerek içgörüler üretir; AI asistanı bu içgörülerle veri sorgular, araçları çağırır, becerileri çalıştırır ve sonuçları tekrar iş sistemine geri iletir.</p>
+  </div>
+
+  <figure class="figure" id="f1">
+    <div class="fig-head">
+      <span class="fig-no">01</span>
+      <div>
+        <h3>Uçtan Uca İş Döngüsü: Eylem → Olay → İçgörü → AI Asistanı → İş Sistemine Dönüş</h3>
+        <p class="fig-q">İş eylemleri nasıl veriye, veriler AI'ın kullanabileceği içgörülere dönüşür ve AI sonuçları iş süreçlerine nasıl geri iletir?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Tam diyagramı görmek için sola veya sağa kaydırın →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 960 540" role="img" aria-label="Uçtan uca iş döngüsü diyagramı: İş Eylemleri, Olay Alımı, İçgörüler ve AI Ajanı olmak üzere birbirine uç uca bağlı dört aşama">
+          <defs>
+            <marker id="arw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 顶部：业务动作 -->
+          <rect class="box-accent" x="320" y="24" width="320" height="76" rx="8"/>
+          <text class="n-title" x="480" y="54" text-anchor="middle">İş Eylemleri</text>
+          <text class="n-sub" x="480" y="78" text-anchor="middle">Giriş · Yayınlama · Gönderim · İnceleme</text>
+
+          <!-- 右侧：事件接入 -->
+          <rect class="box" x="648" y="210" width="280" height="104" rx="8"/>
+          <text class="n-title" x="788" y="242" text-anchor="middle">Olay Alımı</text>
+          <text class="n-sub" x="788" y="266" text-anchor="middle">Idempotency · Şema · Olay Defteri</text>
+          <text class="n-small" x="788" y="288" text-anchor="middle">Profilleme Motoru / Analiz Merkezi</text>
+
+          <!-- 底部：洞察 -->
+          <rect class="box" x="320" y="430" width="320" height="76" rx="8"/>
+          <text class="n-title" x="480" y="460" text-anchor="middle">İçgörüler</text>
+          <text class="n-sub" x="480" y="484" text-anchor="middle">Kim aktif · Nerede takılıyor · Sıradaki adım ne</text>
+
+          <!-- 左侧：AI 智能体 -->
+          <rect class="box" x="32" y="210" width="280" height="104" rx="8"/>
+          <text class="n-title" x="172" y="242" text-anchor="middle">AI Ajanı</text>
+          <text class="n-sub" x="172" y="266" text-anchor="middle">Veri sorgula · Araç çağır · Beceri çalıştır · Otomatikleştir</text>
+          <text class="n-small" x="172" y="288" text-anchor="middle">Yazma öncesi onay</text>
+
+          <!-- 中心：双引擎 -->
+          <rect class="box-accent" x="356" y="218" width="248" height="88" rx="10"/>
+          <text class="n-title" x="480" y="250" text-anchor="middle">Tek Süreçte Çift Motor</text>
+          <text class="n-small" x="480" y="274" text-anchor="middle">Araç SPI'ı üzerinden Agent</text>
+          <text class="n-small" x="480" y="290" text-anchor="middle">Olay Protokolü üzerinden Profilleme</text>
+
+          <!-- 环形箭头 -->
+          <path class="edge" d="M 640 100 C 720 120, 760 150, 788 210"/>
+          <text class="lbl" x="736" y="140" text-anchor="middle">Olaylar / İşlemler</text>
+          <path class="edge" d="M 788 314 C 790 380, 700 410, 640 446"/>
+          <text class="lbl" x="742" y="390" text-anchor="middle">Metrikler / Anlık Görüntüler</text>
+          <path class="edge" d="M 320 446 C 240 430, 200 380, 172 314"/>
+          <text class="lbl" x="236" y="390" text-anchor="middle">İçgörüler / Öneriler</text>
+          <path class="edge" d="M 172 210 C 190 150, 240 110, 320 100"/>
+          <text class="lbl" x="236" y="140" text-anchor="middle">Eylemler / Bildirimler</text>
+
+          <text class="n-small" x="480" y="530" text-anchor="middle">İş Eylemleri → Olaylar → Profilleme/Analiz → İçgörüler → AI Asistanı → İş Sistemine Dönüş; iki motor aynı süreçte birbirinden bağımsız çalışır.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Diyagramı Okuma Sırası</p>
+        <ol>
+          <li>En üstteki "İş Eylemleri" adımından başlayarak saat yönünde ilerleyin: Eylem → Olay → İçgörü → AI Asistanı → İş Sistemine Dönüş.</li>
+          <li>Sağ taraf veri katmanıdır: olaylar doğrudan puanlamaya alınmaz; profilleme ve analize girmeden önce idempotency ve şema doğrulamasından geçer.</li>
+          <li>Sol taraf yürütme katmanıdır: AI asistanı, araç SPI'ı aracılığıyla iş yeteneklerini çağırır; yazma işlemlerinden önce bir onay kartı çıkarır, otomasyon görevleri ise yalnızca salt okunur çalışır.</li>
+          <li>İki motor aynı süreçte çalışır ancak birbirine bağımlı değildir: Agent modülü Profilleme modülünü, Profilleme modülü de Agent modülünü import etmez; aralarında yalnızca olay protokolü ve araç portları bulunur.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Üç Ana İş Ekseni</h3>
+  <div class="grid3">
+    <div class="card accent">
+      <h4>AI Ajan Çalışma Alanı</h4>
+      <p>AI'ın kurum içinde yalnızca sohbet etmesini değil, gerçekten iş yapmasını sağlar.</p>
+      <ul>
+        <li>Çoklu agent kaydı (<code>agentId</code>) ve yönlendirme</li>
+        <li>ReAct araç döngüsü, AGUI/SSE akışlı (streaming) çıktı (28 olay türü)</li>
+        <li>Beceriler Markdown dosyalarıdır; yönetim panelinde yapılan değişiklikler bir sonraki turda devreye girer</li>
+        <li>Üç katmanlı araç yapısı: 8 platform aracı + SPI iş araçları + MCP</li>
+        <li>Yazma işlemlerinde HITL onayı; otomasyonda salt okunur çalışma</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Kullanıcı Profilleme Motoru</h4>
+      <p>İş eylemlerini "bu kullanıcı son zamanlarda ne durumda" sorusunun yanıtına dönüştürür.</p>
+      <ul>
+        <li>Olay alımı: iş sistemlerinden <code>ProfileEventPublisher</code> ile, çevrimdışı veriler için CSV üzerinden</li>
+        <li>Kimlik grafiği: anonim ID ↔ oturum açmış kullanıcı kimliği birleştirme</li>
+        <li>Puanlama modeli: metrikler → dilimleme (binning) → ağırlıklar → seviye</li>
+        <li>Segmentasyon (kural tabanlı / statik listeler) ve düşük puan incelemesi</li>
+        <li>Anlık görüntü zinciri: <code>prev_snapshot_id</code> ile eğilimleri birbirine bağlar ve yeniden oynatılabilir</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Davranış Analizi Merkezi</h4>
+      <p>Ek izleme kodu (tracking) gerektirmeden aynı olay defterini yeniden kullanır.</p>
+      <ul>
+        <li>Oturum yeniden oluşturma: açık sessionId veya 30 dakikalık dilimleme</li>
+        <li>Günlük özetler → trafik / sayfa / huni (funnel) / elde tutma (retention) / özel analizler</li>
+        <li>CSV ile geriye dönük veri yükleme: çevrimdışı verilerin sisteme aktarılması</li>
+        <li>Olay yazımı → 2 sn sıçrama önleme (debounce) → oturum yeniden oluşturma → günlük özet</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="figure" id="f2">
+    <div class="fig-head">
+      <span class="fig-no">02</span>
+      <div>
+        <h3>İş Durum Makinesi: Görev ve Gönderim (Yerleşik Demo)</h3>
+        <p class="fig-q">Çoklu görev veri toplama modülü artık yerleşik bir demo konumuna çekilmiştir; ancak durum makinelerinin nasıl tasarlandığını göstermek amacıyla "Görev → Gönderim → İnceleme → Denetim İzi" şeklindeki en küçük kapalı döngüyü korur.</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Tam diyagramı görmek için sola veya sağa kaydırın →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 900 400" role="img" aria-label="Görev ve gönderim durum makinesi: Görev durumları DRAFT, COLLECTING, CLOSED; Gönderim durumları PENDING_AUDIT, APPROVED, REJECTED">
+          <defs>
+            <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 任务状态机 -->
+          <text class="lbl-ink" x="50" y="28">Görev</text>
+          <rect class="box" x="50" y="40" width="170" height="56" rx="7"/>
+          <text class="n-title" x="135" y="66" text-anchor="middle">DRAFT</text>
+          <text class="n-small" x="135" y="84" text-anchor="middle">Taslak</text>
+          <rect class="box-accent" x="330" y="40" width="200" height="56" rx="7"/>
+          <text class="n-title" x="430" y="66" text-anchor="middle">COLLECTING</text>
+          <text class="n-small" x="430" y="84" text-anchor="middle">Toplanıyor · Üyeler gönderim yapabilir</text>
+          <rect class="box" x="640" y="40" width="170" height="56" rx="7"/>
+          <text class="n-title" x="725" y="66" text-anchor="middle">CLOSED</text>
+          <text class="n-small" x="725" y="84" text-anchor="middle">Kapatıldı</text>
+          <path class="edge" d="M 220 68 L 330 68"/>
+          <text class="lbl" x="275" y="58" text-anchor="middle">publish</text>
+          <path class="edge" d="M 530 68 L 640 68"/>
+          <text class="lbl" x="585" y="58" text-anchor="middle">close · Bekleyen incelemeler tamamlandığında</text>
+
+          <!-- 提交状态机 -->
+          <text class="lbl-ink" x="50" y="200">Gönderim</text>
+          <circle cx="62" cy="258" r="5" fill="#94a3b8"/>
+          <path class="edge-plain" d="M 67 258 L 110 258"/>
+          <rect class="box" x="110" y="230" width="210" height="56" rx="7"/>
+          <text class="n-title" x="215" y="256" text-anchor="middle">PENDING_AUDIT</text>
+          <text class="n-small" x="215" y="274" text-anchor="middle">İnceleme Bekliyor</text>
+          <rect class="box-accent" x="470" y="180" width="180" height="56" rx="7"/>
+          <text class="n-title" x="560" y="206" text-anchor="middle">APPROVED</text>
+          <text class="n-small" x="560" y="224" text-anchor="middle">Onaylandı</text>
+          <rect class="box-warn" x="470" y="290" width="180" height="56" rx="7"/>
+          <text class="n-title" x="560" y="316" text-anchor="middle">REJECTED</text>
+          <text class="n-small" x="560" y="334" text-anchor="middle">Reddedildi</text>
+          <path class="edge" d="M 320 244 C 380 230, 420 215, 470 208"/>
+          <text class="lbl" x="390" y="212" text-anchor="middle">approve</text>
+          <path class="edge" d="M 320 272 C 380 285, 420 305, 470 318"/>
+          <text class="lbl" x="390" y="312" text-anchor="middle">reject</text>
+          <path class="edge-dash" d="M 470 318 C 420 360, 300 350, 215 286"/>
+          <text class="lbl" x="330" y="352" text-anchor="middle">Yeniden gönder (yeni sürüm)</text>
+
+          <text class="n-small" x="50" y="388">Üyeler yalnızca COLLECTING aşamasında gönderim yapabilir; reddedildikten sonra yeniden gönderim yeni bir sürüm oluşturur ve eski sürümler salt okunur olarak korunur; audit tablosu yalnızca ekleme (append-only) modunda çalışır.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Diyagramı Okuma Sırası</p>
+        <ol>
+          <li>Önce üstteki akışa bakın: görev yalnızca DRAFT → COLLECTING → CLOSED olmak üzere üç duruma sahiptir; üyeler ancak publish işleminden sonra gönderim yapabilir.</li>
+          <li>Alttaki akış gönderimleri gösterir: PENDING_AUDIT tek giriş noktasıdır, approve ve reject ise iki çıkış yoludur; reddedilme sonrası yeniden gönderim eski satırı güncellemez, yeni bir sürüm oluşturur.</li>
+          <li>Kesikli çizgi "Yeniden Gönder" adımını gösterir: REJECTED durumu yeni bir sürüm oluşturarak PENDING_AUDIT durumuna döner; eski sürümler salt okunur kalır ve denetim geçmişi yeniden oynatılabilir.</li>
+          <li>Bu diyagram yalnızca yerleşik demoyu temsil eder; projenin ana iş alanını değil, "durum makinesi + denetim izi" tasarım yaklaşımını açıklamak için kullanılır.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>İş Değeri: Kullanıcılar, Sorunlar, Çözümler ve Doğrulanabilir Ürün Davranışları</h3>
+  <p class="scroll-hint">Tablo geniştir, görmek için sola veya sağa kaydırın →</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kim</th><th>Temel Sorun</th><th>Sunulan Çözüm</th><th>Doğrulanabilir Ürün Davranışı</th></tr></thead>
+      <tbody>
+        <tr><td><b>İş Birimi Üyeleri</b></td><td>SOP'ler belgelerde kalıyor; AI'a soru sorarken herkes kendi istemini (prompt) sıfırdan kurgulamak zorunda</td><td>Beceri kartlarına tek tıklamayla başlama; beceriler "nasıl yapılacağını" açıkça anlatan Markdown dosyalarıdır</td><td>Beceri güncellemeleri yeni sürüm yayınlamaya gerek kalmadan bir sonraki sohbet turunda devreye girer</td></tr>
+        <tr><td><b>Operasyon Ekibi</b></td><td>Veriler farklı tablolara dağılmış durumda; kimin aktif olduğu veya nerede takıldığı bilinmiyor</td><td>Olay → Profilleme → Segmentasyon → Düşük puan incelemesi; Analiz Merkezi oturum, huni ve elde tutma analizlerini sunar</td><td>Anlık görüntüler yeniden oynatılabilir; segmentasyon kuralları önizlenebilir; düşük puan incelemesi mükerrer bildirimlerle rahatsız etmez</td></tr>
+        <tr><td><b>Yöneticiler</b></td><td>AI yazma işlemleri kontrolsüz; yetkileri ve maliyetleri yönetmek zor</td><td>Üç parçalı yetki yapısı, araç açma/kapama matrisi, HITL onayı ve cüzdan/kredi çift hatlı kotası</td><td>Yazma işlemleri öncesinde onay alınır; otomasyon salt okunur çalışır; bakiye/kota yetersizliğinde okunabilir uyarılar gösterilir</td></tr>
+        <tr><td><b>Geliştiriciler</b></td><td>Yeni bir iş sistemini entegre etmek için motor çekirdeğini değiştirmek gerekiyor</td><td>Araç SPI'ı / Olay Protokolü / CSV ile Veri Yükleme</td><td>Yeni iş olayları motora dokunmadan bağlanır; araç Provider'ları kaydedildiği anda kullanıma hazır olur</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn">
+    <span class="t">Kapsam Uyarısı</span>
+    <p>Bu sütun ticari ROI'yi değil, "ürün tarafında doğrulanabilir davranışları" gösterir. Dış tanıtımlarda bunu "dönüşümü %X artırır" şeklinde sunmayın; canlı ortam istatistikleriyle desteklenmeyen bu tür ifadeler okuyucuyu yanıltır.</p>
+  </div>
+</section>
+
+<!-- ================= 02 架构 ================= -->
+<section class="chapter" id="ch-2">
+  <div class="chapter-head">
+    <div class="chapter-no">BÖLÜM 02 · MİMARİ</div>
+    <h2>Sistem Nasıl Kuruldu: Tek Monolit, İki Motor, Tek Yönlü Bağımlılık</h2>
+    <p class="lead">Tek cümleyle mimari: bileşim kökünün (composition root) montajdan sorumlu olduğu tek bir Spring Boot monoliti; aynı süreçte çalışan ve birbirine bağımlı olmayan iki motor; birbirini doğrudan import etmek yerine portlar üzerinden yürütülen modüller arası iş birliği.</p>
+  </div>
+
+  <figure class="figure" id="f3">
+    <div class="fig-head">
+      <span class="fig-no">03</span>
+      <div>
+        <h3>Sistem Mimarisi Katmanları: Tarayıcıdan Veriye ve Dış Servislere</h3>
+        <p class="fig-q">İstemci, giriş katmanı, bileşim kökü, iş motorları, ortak bileşenler, veri ve dış servisler hangi katmanda yer alır? Bağımlılık yönü nasıldır?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="bands">
+        <div class="band">
+          <div class="band-k"><span>İstemci</span></div>
+          <div class="band-v">
+            <span class="chip-node">Vue 3 Sayfaları<small>views / components</small></span>
+            <span class="chip-node">AGUI İstemcisi<small>Sohbet akışı · fetch + ReadableStream</small></span>
+            <span class="chip-node">Element Plus<small>Tablolar / Formlar / Açılır Pencereler</small></span>
+          </div>
+        </div>
+        <div class="band-arrow">HTTP / SSE</div>
+        <div class="band">
+          <div class="band-k"><span>Giriş Katmanı ve Bileşim Kökü</span></div>
+          <div class="band-v">
+            <span class="chip-node">Vite Proxy / Nginx<small>Geliştirme / Üretim</small></span>
+            <span class="chip-node">Filter Zinciri<small>TraceId → XSS → Repeatable body</small></span>
+            <span class="chip-node accent">Sa-Token<small>Giriş / Yetki / Kiracı (Tenant)</small></span>
+            <span class="chip-node">ruoyi-admin<small>Bileşim kökü · web/adapter port uygulamaları</small></span>
+          </div>
+        </div>
+        <div class="band-arrow">Montaj / Çağrı</div>
+        <div class="band">
+          <div class="band-k"><span>İş Motorları ve Modüller</span></div>
+          <div class="band-v">
+            <span class="chip-node accent">ruoyi-assistant<small>AI Asistanı · AgentScope</small></span>
+            <span class="chip-node accent">ruoyi-profile-engine<small>Profilleme + Analiz</small></span>
+            <span class="chip-node">ruoyi-mission<small>Veri toplama demosu</small></span>
+            <span class="chip-node">ruoyi-ai-billing<small>Modeller ve Faturalandırma</small></span>
+            <span class="chip-node">ruoyi-risk<small>Risk Kontrolü</small></span>
+            <span class="chip-node">ruoyi-file-security<small>Dosya Güvenliği</small></span>
+            <span class="chip-node">ruoyi-system / job<small>Kullanıcı / Rol / Menü / Zamanlama</small></span>
+          </div>
+        </div>
+        <div class="band-arrow">Ortak bileşenlere bağımlıdır</div>
+        <div class="band">
+          <div class="band-k"><span>Platform Ortak Bileşenleri</span></div>
+          <div class="band-v">
+            <span class="chip-node muted">ruoyi-common/*<small>mybatis · satoken · redis · oss · excel · sse …</small></span>
+          </div>
+        </div>
+        <div class="band-arrow">SQL / Önbellek / Nesne / Model</div>
+        <div class="band">
+          <div class="band-k"><span>Veri ve Dış Servisler</span></div>
+          <div class="band-v">
+            <span class="chip-node">PostgreSQL<small>İş tabloları + agentscope schema</small></span>
+            <span class="chip-node">Redis / Redisson<small>Önbellek / Kilit / Oturum</small></span>
+            <span class="chip-node">MinIO<small>Nesne depolama</small></span>
+            <span class="chip-node">Model Sağlayıcıları / MCP<small>OpenAI uyumlu / Harici araçlar</small></span>
+          </div>
+        </div>
+      </div>
+      <div class="read">
+        <p class="read-title">Diyagramı Okuma Sırası</p>
+        <ol>
+          <li>Yukarıdan aşağıya doğru akış bağımlılık yönünü gösterir: İstemci → Giriş / Bileşim Kökü → İş Motorları → Ortak Bileşenler → Veri ve Dış Servisler.</li>
+          <li>Tek giriş noktası tüm modüllerin montajından sorumlu olan ruoyi-admin modülüdür; modüller arası port uygulamaları <code>web/adapter</code> altında yer alır.</li>
+          <li>İş modülleri birbirini import etmez: mikro çekirdek kardeş modüllere bağımlı değildir; dosya güvenliği ise yalnızca system port arayüzlerine ve risk raporlamasına bağımlıdır.</li>
+          <li>Tüm iş verileri nihai olarak PostgreSQL'e yazılır; Redis yalnızca önbellek/kilit/oturum için kullanılır; modeller ve MCP harici HTTPS üzerinden çalışır.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f4">
+    <div class="fig-head">
+      <span class="fig-no">04</span>
+      <div>
+        <h3>Modül Bağımlılık Diyagramı: Kim Kimi Çağırabilir</h3>
+        <p class="fig-q">admin, iş modülleri, SPI ve common arasındaki bağımlılık yönü; mikro çekirdek neden kardeş modülleri import etmez?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Diyagramın tamamını görmek için sola/sağa kaydırın →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 520" role="img" aria-label="Modül bağımlılık diyagramı: ruoyi-admin iş modüllerine, iş modülleri common modülüne bağımlıdır; assistant, assistant-spi'ye bağımlıdır; mission ve profile-engine ise SPI'yi uygular">
+          <defs>
+            <marker id="arw4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- admin -->
+          <rect class="box-accent" x="370" y="20" width="260" height="58" rx="8"/>
+          <text class="n-title" x="500" y="44" text-anchor="middle">ruoyi-admin</text>
+          <text class="n-small" x="500" y="64" text-anchor="middle">Kompozisyon Kökü · web/adapter port uygulamaları</text>
+          <!-- 模块 -->
+          <g>
+            <rect class="box" x="42" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="94.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">mission</text><text class="n-small" x="94.5" y="211" text-anchor="middle">Veri toplama demo</text>
+            <rect class="box" x="157" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="209.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">profile-engine</text><text class="n-small" x="209.5" y="211" text-anchor="middle">Profilleme + Analitik</text>
+            <rect class="box-accent" x="272" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="324.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1d4ed8">assistant</text><text class="n-small" x="324.5" y="211" text-anchor="middle">AI Asistanı</text>
+            <rect class="box" x="387" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="439.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">ai-billing</text><text class="n-small" x="439.5" y="211" text-anchor="middle">Modeller ve Faturalandırma</text>
+            <rect class="box" x="502" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="554.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">risk</text><text class="n-small" x="554.5" y="211" text-anchor="middle">Risk Kontrolü</text>
+            <rect class="box" x="617" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="669.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">file-security</text><text class="n-small" x="669.5" y="211" text-anchor="middle">Dosya Güvenliği</text>
+            <rect class="box" x="732" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="784.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">system</text><text class="n-small" x="784.5" y="211" text-anchor="middle">Kullanıcılar / Roller</text>
+            <rect class="box" x="847" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="899.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">job</text><text class="n-small" x="899.5" y="211" text-anchor="middle">Zamanlama</text>
+          </g>
+          <!-- admin -> modules 总线 -->
+          <path class="edge-plain" d="M 500 78 L 500 118"/>
+          <path class="edge-plain" d="M 94.5 118 L 899.5 118"/>
+          <g>
+            <path class="edge" d="M 94.5 118 L 94.5 170"/>
+            <path class="edge" d="M 209.5 118 L 209.5 170"/>
+            <path class="edge" d="M 324.5 118 L 324.5 170"/>
+            <path class="edge" d="M 439.5 118 L 439.5 170"/>
+            <path class="edge" d="M 554.5 118 L 554.5 170"/>
+            <path class="edge" d="M 669.5 118 L 669.5 170"/>
+            <path class="edge" d="M 784.5 118 L 784.5 170"/>
+            <path class="edge" d="M 899.5 118 L 899.5 170"/>
+          </g>
+          <text class="lbl" x="516" y="110">Tüm modülleri bağlar</text>
+          <!-- modules -> common 总线 -->
+          <path class="edge-plain" d="M 94.5 224 L 94.5 252"/>
+          <path class="edge-plain" d="M 209.5 224 L 209.5 252"/>
+          <path class="edge-plain" d="M 324.5 224 L 324.5 252"/>
+          <path class="edge-plain" d="M 439.5 224 L 439.5 252"/>
+          <path class="edge-plain" d="M 554.5 224 L 554.5 252"/>
+          <path class="edge-plain" d="M 669.5 224 L 669.5 252"/>
+          <path class="edge-plain" d="M 784.5 224 L 784.5 252"/>
+          <path class="edge-plain" d="M 899.5 224 L 899.5 252"/>
+          <path class="edge-plain" d="M 94.5 252 L 899.5 252"/>
+          <path class="edge" d="M 500 252 L 500 410"/>
+          <text class="lbl" x="516" y="270">Ortak bileşenlere bağımlı</text>
+          <!-- SPI -->
+          <rect class="box-soft" x="370" y="300" width="260" height="52" rx="8"/>
+          <text class="n-sub" x="500" y="322" text-anchor="middle" style="font-weight:700;fill:#334155">ruoyi-assistant-spi</text>
+          <text class="n-small" x="500" y="340" text-anchor="middle">Araç Portu · BizToolProvider</text>
+          <path class="edge" d="M 324.5 224 C 324.5 270, 400 285, 470 300"/>
+          <text class="lbl" x="382" y="276">Porta bağımlı</text>
+          <path class="edge-dash" d="M 94.5 224 L 94.5 280 L 340 280 L 340 326 L 370 326"/>
+          <path class="edge-dash" d="M 209.5 224 L 209.5 280"/>
+          <text class="lbl" x="196" y="272">mission / profile SPI uygular</text>
+          <!-- common -->
+          <rect class="box" x="250" y="410" width="500" height="56" rx="8"/>
+          <text class="n-title" x="500" y="434" text-anchor="middle">ruoyi-common/*</text>
+          <text class="n-small" x="500" y="454" text-anchor="middle">Ortak bileşenler: mybatis · satoken · redis · oss · excel · sse …</text>
+          <text class="n-small" x="50" y="500">Bağımlılık yönü daima aşağı doğrudur; mikro çekirdek kardeş modülleri import etmez; modüller arası portlar tüketici tarafta tanımlanır, uygulamaları admin kompozisyon kökünde yer alır.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Diyagramı Okuma Sırası</p>
+        <ol>
+          <li>En üstte admin yer alır ve aşağı doğru tüm iş modüllerine bağımlıdır; modüller de aşağı doğru common modülüne bağımlıdır.</li>
+          <li>assistant, assistant-spi'ye (araç portu) bağımlıdır; mission / profile gibi iş modülleri assistant'a ters bağımlılık kurmadan SPI'yi uygular.</li>
+          <li>Mikro çekirdek mission hiçbir kardeş modülü import etmez; yalnızca common modülüne bağımlıdır.</li>
+          <li>Bu diyagram dağıtım yapısını değil, "kim kimi çağırabilir" sınırlarını gösterir; dağıtım için bir sonraki diyagrama bakın.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f5">
+    <div class="fig-head">
+      <span class="fig-no">05</span>
+      <div>
+        <h3>Dağıtım Topolojisi: Tarayıcı → Ağ Geçidi → Arka Uç → Veri ve Harici Servisler</h3>
+        <p class="fig-q">Bir Docker Compose ortamında önyüz, arka uç, veritabanı, önbellek, nesne depolama, modeller ve MCP birbirine nasıl bağlanır?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Diyagramın tamamını görmek için sola/sağa kaydırın →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 430" role="img" aria-label="Dağıtım topolojisi: tarayıcı Nginx üzerinden 8090 portundaki arka uca ulaşır; arka uç PostgreSQL, Redis, MinIO, model sağlayıcıları, MCP ve converter'a bağlanır">
+          <defs>
+            <marker id="arw5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <rect class="box" x="30" y="150" width="180" height="90" rx="8"/>
+          <text class="n-title" x="120" y="182" text-anchor="middle">Tarayıcı</text>
+          <text class="n-sub" x="120" y="204" text-anchor="middle">Vue 3 SPA</text>
+          <text class="n-small" x="120" y="222" text-anchor="middle">REST / SSE</text>
+
+          <rect class="box" x="270" y="150" width="180" height="90" rx="8"/>
+          <text class="n-title" x="360" y="182" text-anchor="middle">Nginx / Statik</text>
+          <text class="n-sub" x="360" y="204" text-anchor="middle">Önyüz dist + ters proxy</text>
+          <text class="n-small" x="360" y="222" text-anchor="middle">Geliştirmede Vite proxy</text>
+
+          <rect class="box-accent" x="520" y="120" width="220" height="150" rx="8"/>
+          <text class="n-title" x="630" y="150" text-anchor="middle">ruoyi-admin :8090</text>
+          <text class="n-sub" x="630" y="174" text-anchor="middle">Spring Boot Monolit</text>
+          <text class="n-small" x="630" y="196" text-anchor="middle">Filter · Sa-Token</text>
+          <text class="n-small" x="630" y="214" text-anchor="middle">Agent · Profilleme · Faturalandırma</text>
+          <text class="n-small" x="630" y="232" text-anchor="middle">HITL · Otomasyon</text>
+
+          <rect class="box" x="790" y="30" width="180" height="56" rx="8"/>
+          <text class="n-sub" x="880" y="54" text-anchor="middle" style="font-weight:700;fill:#1e2a38">PostgreSQL</text>
+          <text class="n-small" x="880" y="72" text-anchor="middle">İş tabloları + agentscope</text>
+          <rect class="box" x="790" y="100" width="180" height="56" rx="8"/>
+          <text class="n-sub" x="880" y="124" text-anchor="middle" style="font-weight:700;fill:#1e2a38">Redis</text>
+          <text class="n-small" x="880" y="142" text-anchor="middle">Önbellek / Kilit / Oturum</text>
+          <rect class="box" x="790" y="170" width="180" height="56" rx="8"/>
+          <text class="n-sub" x="880" y="194" text-anchor="middle" style="font-weight:700;fill:#1e2a38">MinIO</text>
+          <text class="n-small" x="880" y="212" text-anchor="middle">Nesne depolama</text>
+          <rect class="box" x="790" y="240" width="180" height="56" rx="8"/>
+          <text class="n-sub" x="880" y="264" text-anchor="middle" style="font-weight:700;fill:#1e2a38">Model Sağlayıcıları / MCP</text>
+          <text class="n-small" x="880" y="282" text-anchor="middle">HTTPS</text>
+
+          <rect class="box-soft" x="520" y="320" width="220" height="50" rx="8"/>
+          <text class="n-sub" x="630" y="342" text-anchor="middle" style="font-weight:700;fill:#334155">converter</text>
+          <text class="n-small" x="630" y="358" text-anchor="middle">Belge dönüşümü (opsiyonel)</text>
+
+          <path class="edge" d="M 210 195 L 270 195"/>
+          <text class="lbl" x="240" y="185" text-anchor="middle">HTTP</text>
+          <path class="edge" d="M 450 195 L 520 195"/>
+          <text class="lbl" x="485" y="185" text-anchor="middle">HTTP / SSE</text>
+          <path class="edge" d="M 740 150 L 790 80"/>
+          <text class="lbl" x="770" y="110" text-anchor="middle">SQL</text>
+          <path class="edge" d="M 740 180 L 790 130"/>
+          <text class="lbl" x="770" y="150" text-anchor="middle">Önbellek</text>
+          <path class="edge" d="M 740 210 L 790 198"/>
+          <text class="lbl" x="770" y="200" text-anchor="middle">Nesne</text>
+          <path class="edge" d="M 740 240 L 790 266"/>
+          <text class="lbl" x="770" y="250" text-anchor="middle">Model</text>
+          <path class="edge" d="M 630 270 L 630 320"/>
+          <text class="lbl" x="646" y="300">Dönüşüm</text>
+
+          <text class="n-small" x="30" y="405">Çoklu örnek: LB, X-Thread-Id ile yapışkan yönlendirme yapar; SSE yeniden oynatma tamponu süreç belleğindedir ve örnekler arası erişilemez; agentscope schema PG'de tutulur.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Diyagramı Okuma Sırası</p>
+        <ol>
+          <li>Tarayıcı yalnızca REST/SSE çağrısı yapar; Nginx hem önyüz statik kaynaklarını sunar hem de ters proxy görevi görür; geliştirme aşamasında yerini Vite proxy alır.</li>
+          <li>Arka uç 8090 portunda tek süreç olarak çalışır ve içeride Filter / Sa-Token / Agent / Profilleme bileşenlerini bağlar; agentscope schema PG'ye kaydedilir.</li>
+          <li>PG iş tablolarını ve çalışma durumunu tutar; Redis önbellek/kilit/oturum işlerini üstlenir; MinIO ekleri depolar; modeller ve MCP harici olarak çalışır.</li>
+          <li>Çoklu örnek kurulumunda LB, <code>X-Thread-Id</code> değerine göre yapışkan yönlendirme yapar; SSE yeniden oynatma tamponu süreç belleğinde olduğundan diğer örneklerden erişilemez.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Temel Ödünleşimler: Neden Böyle Kuruldu</h3>
+  <p class="scroll-hint">Tablo geniştir, görmek için sola/sağa kaydırın →</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Karar</th><th>Tercih</th><th>Feragat Edilen</th><th>Gerekçe</th></tr></thead>
+      <tbody>
+        <tr><td><b>Motor Yapısı</b></td><td>Tek süreçte çift motor</td><td>Bağımsız mikroservislerin ölçeklenmesi ve yalıtımı</td><td>Saf gömülü SDK ile kısa çağrı zinciri; ayrıştırma araç SPI'si ve olay protokolleriyle sağlanır; çoklu örnek yapışkan yönlendirme ve yarım kalan run'ların toplanmasıyla yönetilir</td></tr>
+        <tr><td><b>Modüller Arası İşbirliği</b></td><td>Portlar tüketicide tanımlanır, uygulama admin kompozisyon kökünde yer alır</td><td>Modüller arası doğrudan çağrı</td><td>Bağımlılık yönünü tek yönde toplar, döngüsel bağımlılıkları önler</td></tr>
+        <tr><td><b>Eski Kod</b></td><td>legacy kök dizininde yalnızca düzenlemeye izin verilir, yeni ekleme yapılamaz</td><td>Tek seferde büyük yeniden yapılandırma</td><td>Yeniden adlandırma riskini düşürür, sınırları kalite kapılarıyla sabitler</td></tr>
+        <tr><td><b>Veri Yalıtımı</b></td><td><code>tenant_id</code> satır düzeyi + alan şifrelemesi</td><td>Kiracı başına ayrı veritabanı</td><td>Birleşik altyapı, düşük taşıma maliyeti; anahtarlar ortam değişkenlerinde veya gitignored harici YAML dosyasında tutulur</td></tr>
+        <tr><td><b>Tablo Şeması</b></td><td>baseline + migration çift yazım</td><td>Tek kopya yazma</td><td>Hem yeni hem de mevcut ortamlar sorunsuz kurulabilir</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 03 技术 ================= -->
+<section class="chapter" id="ch-3">
+  <div class="chapter-head">
+    <div class="chapter-no">CHAPTER 03 · Teknoloji</div>
+    <h2>Zorluklar Nasıl Çözülüyor: Bir İstek, Bir Profil, Bir Yetki Zinciri</h2>
+    <p class="lead">Bu bölüm üç zorluğu açıklığa kavuşturur: bir AI isteğinin nasıl ilerlediği, profilin olaylardan puana nasıl hesaplandığı, yetkilerin nasıl zincirlenip kalitenin nasıl denetlendiği.</p>
+  </div>
+
+  <figure class="figure" id="f6">
+    <div class="fig-head">
+      <span class="fig-no">06</span>
+      <div>
+        <h3>Bir AI İsteği: Beş Aşama + On Kapı</h3>
+        <p class="fig-q">Tarayıcıdan başlatılıp SSE çerçeveleri dönene kadar hangi aşamalardan geçilir? İstek modele ulaşmadan önce hangi on kontrol yapılır?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="flow-grid">
+        <div class="flow">
+          <div class="step">
+            <span class="n">1</span>
+            <div class="b"><span class="phase">Giriş</span><b>Önyüz aguiClient isteği başlatır</b><small>Authorization, clientid ve X-Thread-Id ile <code>POST /agui/run/{agentId}</code>.</small></div>
+          </div>
+          <div class="step">
+            <span class="n">2</span>
+            <div class="b"><span class="phase">Kimlik Doğrulama / Bağlam</span><b>İki Filter + Çalışma Zamanı Bağlamı</b><small>Oturum açılmamışsa doğrudan gerçek HTTP 401 döner; askıda kalan onay kartlarına otomatik olarak <code>resume=cancelled</code> enjekte edilir; kimlik, yetkiler, kota, bütçe ve kalıcılık politikası tek seferde hesaplanır.</small><span class="bad">401 / 403</span></div>
+          </div>
+          <div class="step">
+            <span class="n">3</span>
+            <div class="b"><span class="phase">Agent Kurulumu</span><b>agentId çözümleme → thread oturumu yeniden kullanımı → ReActAgent oluşturma</b><small>Üç zincir aynı anda bağlanır: 6 model dekoratörü (faturalandırma / PII / bellek / tarih / beceriler / düşünme), araçlar + yetkiler (8 platform + SPI + MCP) ve 6 ara katman (PlanGate / SkillGate / SkillUsage / Heartbeat / Eviction / Compaction).</small></div>
+          </div>
+          <div class="step">
+            <span class="n">4</span>
+            <div class="b"><span class="phase">Yürütme</span><b>ReAct Araç Döngüsü + HITL</b><small><code>readOnly=false</code> olan araçlar veritabanına yazmadan önce durup onay kartı çıkarır; onay beklenirken giriş duraklatılır ve taslak korunur; çalışma durumu JdbcAgentStateStore'a kaydedilir.</small><span class="bad">Red / Kesinti</span></div>
+          </div>
+          <div class="step">
+            <span class="n">5</span>
+            <div class="b"><span class="phase">Çıktı</span><b>EventEnricher → RunStreamHub → SSE</b><small>Standart olaylar + CUSTOM çerçeveleri + veritabanına kayıt; yeniden oynatma tamponu bağlantı koptuktan sonra devam edebilmeyi sağlar; faturalandırma mahsuplaşması; run son durumu için koşullu UPDATE.</small></div>
+          </div>
+        </div>
+        <aside class="gates">
+          <p class="gates-title">On Kapı · Modele Ulaşmadan Önce</p>
+          <div class="gate"><span class="n">1</span><div><b>Oturum ve Kiracı</b><small>401 / 403; önyüz token'ı temizleyip giriş ekranına döner</small></div></div>
+          <div class="gate"><span class="n">2</span><div><b>agentId Çözümleme</b><small>agent bulunamadı → açık hata çerçevesi</small></div></div>
+          <div class="gate"><span class="n">3</span><div><b>Oturum Sahipliği</b><small>Senin thread'in değil → varlığını sızdırmadan reddet</small></div></div>
+          <div class="gate"><span class="n">4</span><div><b>Model Kullanılabilirliği</b><small>Model / kanal devre dışı → okunabilir hata, yeniden deneme yok</small></div></div>
+          <div class="gate"><span class="n">5</span><div><b>Kota ve Bakiye</b><small>Yetersiz bakiye → faturalandırma olayı + son yanıt uyarısı</small></div></div>
+          <div class="gate"><span class="n">6</span><div><b>Araç Yetkileri</b><small>Kiracı / rol kapısına takıldı → aday listesine alınmaz</small></div></div>
+          <div class="gate"><span class="n">7</span><div><b>Beceri Kapısı</b><small>Plan / beceri kapıdan geçemedi → enjekte edilmez</small></div></div>
+          <div class="gate"><span class="n">8</span><div><b>PII ve Maskeleme</b><small>Hassas desen eşleşti → değiştirildikten sonra modele gönderilir</small></div></div>
+          <div class="gate"><span class="n">9</span><div><b>Eşzamanlılık Kilidi</b><small>Aynı thread üzerinde aktif run var → 409 veya kuyruğa alma</small></div></div>
+          <div class="gate"><span class="n">10</span><div><b>Faturalandırma İdempotentliği</b><small>Aynı abonelikte yinelenen çerçeve → mükerrer düşüm yapılmaz</small></div></div>
+        </aside>
+      </div>
+      <div class="read">
+        <p class="read-title">Diyagramı Okuma Sırası</p>
+        <ol>
+          <li>Önce beş aşamaya bakın: Giriş → Kimlik Doğrulama/Bağlam → Agent Kurulumu → Yürütme → Çıktı.</li>
+          <li>Uygulama çatısından önce iki Filter çalışır: biri oturumsuz isteklerde gerçek 401 döndürür, diğeri askıda kalan onay kartları için resume enjeksiyonunu yönetir.</li>
+          <li>Agent kurulumu üç paralel zincir bağlar: 6 model dekoratörü, araçlar + yetkiler (8 platform + SPI + MCP) ve 6 ara katman.</li>
+          <li>On kapının tamamı istek modele ulaşmadan önce çalışır: herhangi bir kapıdaki ret, önyüzün anlayabileceği bir olayla sonlanır.</li>
+          <li>Çıktı tarafında bağlantı kopmalarından sonra devam edebilmeyi sağlayan bir yeniden oynatma tamponu bulunur; run son durumu koşullu UPDATE ile yazılır, geç gelen son durum güncellemeleri doğrudan atılır.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f7">
+    <div class="fig-head">
+      <span class="fig-no">07</span>
+      <div>
+        <h3>Profil Motoru Hattı: Olay → Kimlik → Oturum → Puanlama → Anlık Görüntü</h3>
+        <p class="fig-q">Bir iş olayı veri alımından başlayıp operasyonel bir profile nasıl dönüşür? En kolay hangi adımlarda hesap hatası yapılır?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="pipe">
+        <div class="stage"><span class="k">01</span><div class="sb"><span class="klabel">Veri Alımı</span><b>İş Olayları</b><small>İş sistemleri <code>ProfileEventPublisher</code> üzerinden gönderir; çevrimdışı veriler CSV ile geriye dönük tamamlanır.</small></div></div>
+        <div class="stage"><span class="k">02</span><div class="sb"><span class="klabel">Doğrulama</span><b>İdempotentlik + Schema</b><small>Yinelenen <code>(tenant, source, event_uid)</code> false döndürür; kayıt defteri append-only yapısındadır.</small></div></div>
+        <div class="stage"><span class="k">03</span><div class="sb"><span class="klabel">Kimlik</span><b>Kimlik Grafı</b><small>Anonim ID ↔ oturum açmış özne <code>resolveAndLink</code> ile eşleştirilir; yalnızca anonim bağlantılar yeniden bağlanır.</small></div></div>
+        <div class="stage"><span class="k">04</span><div class="sb"><span class="klabel">Oturum</span><b>Oturumlaştırma</b><small>Açık sessionId önceliklidir; aksi halde 30 dakikalık hareketsizlikte bölünür.</small></div></div>
+        <div class="stage"><span class="k">05</span><div class="sb"><span class="klabel">Puanlama</span><b>Puanlama Modeli</b><small>Metrikler → dilimleme → ağırlıklar → seviye; tek bir JSON yapılandırması.</small></div></div>
+        <div class="stage"><span class="k">06</span><div class="sb"><span class="klabel">Anlık Görüntü</span><b>Anlık Görüntü ve Operasyon</b><small><code>prev_snapshot_id</code> eğilimleri zincirler; segmentasyon / düşük puan incelemesi / analitik.</small></div></div>
+      </div>
+      <div class="read">
+        <p class="read-title">Diyagramı Okuma Sırası</p>
+        <ol>
+          <li>Yukarıdan aşağıya: İş Olayları → Veri Alımı Doğrulaması → Kimlik Grafı → Oturumlaştırma → Puanlama Modeli → Anlık Görüntü ve Operasyon.</li>
+          <li>İdempotentlik anahtarı <code>(tenant, source, event_uid)</code> şeklindedir; yinelenen iletimler hata vermeden false döndürür; kayıt defteri append-only olduğundan yeniden oynatma eksikleri tamamlayabilir.</li>
+          <li>Kimlik birleştirme yalnızca anonim bağlantıları yeniden bağlar, başka bir kullanıcının kimliğini asla taşımaz; paylaşılan tarayıcılarda hesap değiştirmek bile güvenlidir.</li>
+          <li>Oturumlarda açık sessionId önceliklidir, yoksa 30 dakikalık hareketsizlikte bölünür; örtük oturum anahtarı ilk olaya sabitlenir.</li>
+          <li>Puanlama, "metrikler → dilimleme → ağırlıklar → seviye" şeklinde bir JSON yapılandırmasıdır; her hesaplama bir anlık görüntüye yazılır ve <code>prev_snapshot_id</code> eğilimleri birbirine bağlar.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f8">
+    <div class="fig-head">
+      <span class="fig-no">08</span>
+      <div>
+        <h3>Yetki ve Güvenlik Zinciri: Giriş → Menü → Uç Nokta → Düğme → Veri → Alan</h3>
+        <p class="fig-q">Bir istek kaç yetki katmanından geçer? İki parçalı yetki dizgesi neden süper yöneticiye bile 403 döndürür?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="gategrid">
+        <div class="sgate"><span class="n">1</span><div><b>Giriş</b><small>Sa-Token; oturum ID'si <code>userType:userId</code> biçimindedir; clientId tutarlılık doğrulaması yapılır.</small></div></div>
+        <div class="sgate"><span class="n">2</span><div><b>Belirteç</b><small><code>Authorization: Bearer</code>; oturum yoksa 401; clientid aynı kaynakla eşleşmelidir.</small></div></div>
+        <div class="sgate"><span class="n">3</span><div><b>Menü Yetkileri</b><small><code>sys_menu.perms</code> üç parçalı biçimdedir (örn. <code>analytics:center:edit</code>); roller menülere bağlanır.</small></div></div>
+        <div class="sgate"><span class="n">4</span><div><b>Uç Nokta Anotasyonu</b><small><code>@SaCheckPermission</code>; iki parçalı dizgeler süper yöneticinin <code>*:*:*</code> joker yetkisiyle eşleşmez.</small></div></div>
+        <div class="sgate"><span class="n">5</span><div><b>Önyüz Düğmeleri</b><small><code>v-hasPermi</code> aynı yetki dizgesini kullanır; yetki yoksa düğme hiç çizilmez.</small></div></div>
+        <div class="sgate"><span class="n">6</span><div><b>Veri Sahipliği</b><small><code>tenant_id</code> satır düzeyi yalıtım; id ile veri çekerken sahiplik doğrulanır; <code>TenantHelper</code> bağlamı önce saklar, sonra geri yükler.</small></div></div>
+        <div class="sgate"><span class="n">7</span><div><b>Alan Şifrelemesi</b><small><code>@EncryptField</code> yalnızca yer tutucu yazar; ortam değişkenlerinden gelen üç anahtar kullanılır (AI / MCP anahtarları yapılandırılmamışsa başlatma reddedilir; harici bilgi tabanı için üçüncü anahtar, etkin bağlantı varken eksikse başlatma reddedilir, etkin bağlantı yoksa geçici olarak boş bırakılabilir).</small></div></div>
+        <div class="sgate"><span class="n">8</span><div><b>Dış Ağ Koruması</b><small>PII maskeleme, araç sonucu enjeksiyon etiketlemesi, 16K giriş kapısı ve araç anahtar matrisi.</small></div></div>
+      </div>
+      <div class="read">
+        <p class="read-title">Diyagramı Okuma Sırası</p>
+        <ol>
+          <li>Oturum durumu Sa-Token tarafından yönetilir, oturum ID'si <code>userType:userId</code> biçimindedir; istek başlıkları Authorization ve clientid taşır.</li>
+          <li>Menü yetki dizgeleri üç segmentli yapıdadır (örn. <code>analytics:center:edit</code>); arka uç anotasyonları ile ön uç <code>v-hasPermi</code> birebir aynı dizgeyi kullanır.</li>
+          <li>İki segmentli dizgeler süper yönetici <code>*:*:*</code> jokeriyle eşleşmez; en sık karşılaşılan 403 hatası kaynağı budur.</li>
+          <li>Veri düzeyinde <code>tenant_id</code> ve sahipliği ayrıca doğrulayın; kiracılar arası işlemlerde <code>TenantHelper</code> kullanılırken bağlam "önce saklanıp sonra geri yüklenmelidir".</li>
+          <li>Alan şifreleme anahtarlarını ortam değişkenlerinde veya gitignored harici bir YAML dosyasında saklayın; anahtar yapılandırılmamışsa, uzunluğu hatalıysa veya eskiyse servis başlamayı reddeder.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f9">
+    <div class="fig-head">
+      <span class="fig-no">09</span>
+      <div>
+        <h3>Kalite Kapıları: Derleme → Birim Testi → Mimari → Canlı Test → Veri → Kapanış</h3>
+        <p class="fig-q">Bir iş partisinin kodlaması bittikten sonra kapanışa hazır hale gelmesi için hangi aşamalardan geçmesi gerekir? En kolay atlanan adım hangisidir?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="flow">
+        <div class="step"><span class="n">1</span><div class="b"><b>Derleme</b><small>Arka uç <code>mvn compile</code>; ön uç <code>vite build</code>. Derleme geçmezse sonraki adımların hiçbir anlamı yoktur.</small></div></div>
+        <div class="step"><span class="n">2</span><div class="b"><b>Birim Testi + Kırmızı-Yeşil Döngüsü</b><small>Yeni özellikler <code>@Tag("local")</code> saf fonksiyon birim testleriyle gelmelidir; hata düzeltmeleri "düzeltme öncesi iki kez kırmızı → düzeltme sonrası yeşil → geri alınca tekrar kırmızı" döngüsünü sağlamalıdır.</small></div></div>
+        <div class="step"><span class="n">3</span><div class="b"><b>Mimari Kapısı</b><small><code>PackageHygieneTest</code> / <code>LayeringTest</code> / <code>CodeRedlineTest</code>; katmanlama, adlandırma ve kırmızı çizgi kuralları tek seferde geçmelidir.</small></div></div>
+        <div class="step"><span class="n">4</span><div class="b"><b>Canlı Test + Çift Perspektif</b><small>Servisleri ayağa kaldırıp canlı test edin; hem süper yönetici hem standart kullanıcı olarak tüm akışı geçin; ilk soğuk başlatmayı da test edin; "API çalışıyor = UI kullanılabilir" varsayımı yasaktır.</small></div></div>
+        <div class="step"><span class="n">5</span><div class="b"><b>Veri Geri Yükleme</b><small>Test verileri için bağımsız bir eventUid öneki kullanın; doğrulama sonrası silip rebuild çalıştırarak metrikleri demo temel çizgisine geri döndürün.</small></div></div>
+        <div class="step"><span class="n">6</span><div class="b"><b>Kapanış</b><small>Dokümantasyon güncellemesi, değişiklik günlüğü, öncesi/sonrası karşılaştırma sayfası ve süreç temizliği; biri bile eksikse kapanış tamamlanmış sayılmaz.</small></div></div>
+      </div>
+      <div class="read">
+        <p class="read-title">Okuma Sırası</p>
+        <ol>
+          <li>Derleme → Birim Testi → Mimari Kapısı → Canlı Test → Veri Geri Yükleme → Kapanış; bu altı adımın hiçbiri atlanamaz.</li>
+          <li>Hata düzeltmelerinde kırmızı-yeşil döngüsü zorunludur: düzeltme öncesi kararlı biçimde kırmızı (aynı test arka arkaya iki kez başarısız olur) → düzeltme sonrası yeşil → geri alındığında tekrar kırmızı.</li>
+          <li>Canlı test çift perspektif gerektirir: süper yönetici + standart kullanıcı; yalnızca süper yöneticiyi test etmek yarım test demektir ve ilk soğuk başlatma da mutlaka denenmelidir.</li>
+          <li>Test verilerinde bağımsız bir eventUid öneki kullanın; doğrulama bitince silip rebuild ederek metrikleri demo temel çizgisine geri yükleyin.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>İki Ek Diyagram: Veride İz Bırakma ve Çoklu Örnekte İş Sonlandırma</h3>
+
+  <figure class="figure" id="f10">
+    <div class="fig-head">
+      <span class="fig-no">10</span>
+      <div>
+        <h3>Anlık Görüntü Zinciri: Olaylar Nasıl İz Bırakır, Puanlar Nasıl Yeniden Oynatılır</h3>
+        <p class="fig-q">Bir olay deftere girdikten sonra nasıl izlenebilir bir puan anlık görüntüsüne dönüşür? Eğilimleri zincirlemek için neden <code>prev_snapshot_id</code> kullanılır?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Diyagramın tamamını görmek için yatay kaydırın →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 420" role="img" aria-label="Anlık görüntü zinciri: olay defteri yeniden hesaplama partilerini tetikler ve puan anlık görüntüleri yazar; görüntüler prev_snapshot_id ile eğilim zinciri oluşturur">
+          <defs>
+            <marker id="arw11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 事件账本 -->
+          <rect class="box" x="24" y="24" width="240" height="300" rx="10"/>
+          <text class="n-title" x="144" y="50" text-anchor="middle">Olay Defteri</text>
+          <text class="n-small" x="144" y="70" text-anchor="middle">profile_event · append-only</text>
+          <rect class="box-soft" x="44" y="88" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="107" text-anchor="middle">e1 · Giriş</text>
+          <rect class="box-soft" x="44" y="128" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="147" text-anchor="middle">e2 · Yayınlama</text>
+          <rect class="box-soft" x="44" y="168" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="187" text-anchor="middle">e3 · Gönderim</text>
+          <rect class="box-soft" x="44" y="208" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="227" text-anchor="middle">e4 · İnceleme</text>
+          <rect class="box-soft" x="44" y="248" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="267" text-anchor="middle">e5 · Kapatma</text>
+
+          <!-- 重算批次 -->
+          <rect class="box" x="320" y="100" width="200" height="160" rx="10"/>
+          <text class="n-title" x="420" y="128" text-anchor="middle">Yeniden Hesaplama Partisi</text>
+          <text class="n-small" x="420" y="148" text-anchor="middle">profile_recalc_batch</text>
+          <rect class="box-accent" x="346" y="174" width="60" height="28" rx="5"/><text class="n-sub" x="376" y="193" text-anchor="middle">b1</text>
+          <rect class="box-accent" x="434" y="174" width="60" height="28" rx="5"/><text class="n-sub" x="464" y="193" text-anchor="middle">b2</text>
+          <text class="n-small" x="420" y="232" text-anchor="middle">Kural / bayrak ile tetiklenir</text>
+
+          <!-- 快照链 -->
+          <rect class="box" x="580" y="24" width="396" height="320" rx="10"/>
+          <text class="n-title" x="778" y="50" text-anchor="middle">Puan Anlık Görüntü Zinciri</text>
+          <text class="n-small" x="778" y="70" text-anchor="middle">profile_score_snapshot · Her hesaplama kaydedilir</text>
+          <rect class="box-accent" x="610" y="86" width="336" height="62" rx="7"/>
+          <text class="n-sub" x="778" y="110" text-anchor="middle" style="font-weight:700;fill:#1d4ed8">s3 · En Yeni</text>
+          <text class="n-small" x="778" y="130" text-anchor="middle">score / level / model_version</text>
+          <rect class="box-soft" x="610" y="178" width="336" height="62" rx="7"/>
+          <text class="n-sub" x="778" y="202" text-anchor="middle" style="font-weight:700;fill:#334155">s2</text>
+          <text class="n-small" x="778" y="222" text-anchor="middle">score / level / model_version</text>
+          <rect class="box-soft" x="610" y="270" width="336" height="62" rx="7"/>
+          <text class="n-sub" x="778" y="294" text-anchor="middle" style="font-weight:700;fill:#334155">s1 · En Eski</text>
+          <text class="n-small" x="778" y="314" text-anchor="middle">score / level / model_version</text>
+          <path class="edge" d="M 778 148 L 778 178"/>
+          <text class="lbl" x="800" y="166">prev_snapshot_id</text>
+          <path class="edge" d="M 778 240 L 778 270"/>
+          <text class="lbl" x="800" y="258">prev_snapshot_id</text>
+
+          <path class="edge" d="M 264 180 L 320 180"/>
+          <text class="lbl" x="292" y="170" text-anchor="middle">Hesaplamayı tetikler</text>
+          <path class="edge" d="M 520 160 C 550 140, 570 120, 610 110"/>
+          <text class="lbl" x="560" y="138" text-anchor="middle">Yazar</text>
+
+          <text class="n-small" x="24" y="372">Anlık görüntüler segmentasyon, düşük puan incelemesi ve analitik tarafından referans alınır; yeniden hesaplama partileri iz bırakır; prev_snapshot_id eğilimleri bağlayarak yeniden oynatma ve mutabakat sağlar.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Okuma Sırası</p>
+        <ol>
+          <li>Soldan sağa: Olay Defteri → Yeniden Hesaplama Partisi → Puan Anlık Görüntüsü; olaylar puanı doğrudan değiştirmez, mutlaka bir yeniden hesaplamadan geçer.</li>
+          <li>Anlık görüntüler <code>prev_snapshot_id</code> ile zincirlenir: en yeni görüntü bir öncekini işaret eder, böylece eğilimler yeniden oynatılabilir.</li>
+          <li>Her anlık görüntü score / level / model_version bilgilerini taşır; böylece "o anda hangi modele göre hesaplandığı" konusunda mutabakat yapılabilir.</li>
+          <li>Segmentasyon, düşük puan incelemesi ve analitik ham olayları doğrudan okumak yerine anlık görüntülere başvurur; bu sayede metrik tutarlılığı korunur.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f11">
+    <div class="fig-head">
+      <span class="fig-no">11</span>
+      <div>
+        <h3>Çoklu Örnekte Toplama Zamanlaması: Takılan Run'ı Kim Toplar?</h3>
+        <p class="fig-q">Örnek çökmesi, istemci bağlantısının kopması ve geciken nihai durumlar ayrı ayrı nasıl ele alınır? Örnekler arası erken devralma neden yapılmaz?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Diyagramın tamamını görmek için yatay kaydırın →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 540" role="img" aria-label="Çoklu örnek toplama zamanlama diyagramı: Örnek A çalışmayı başlatıp kiralamayı yeniler, istemci kopunca koşullu güncellemeyle durumu kesintiye çevirir; Örnek B kiralamayı kontrol eder ve erken devralmaz; RetentionJob 15 dakikada son güvenceyi sağlar">
+          <defs>
+            <marker id="arw12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 参与者 -->
+          <rect class="box-accent" x="30" y="20" width="150" height="46" rx="7"/><text class="n-sub" x="105" y="48" text-anchor="middle" style="font-weight:700;fill:#1d4ed8">Örnek A</text>
+          <rect class="box" x="210" y="20" width="150" height="46" rx="7"/><text class="n-sub" x="285" y="48" text-anchor="middle" style="font-weight:700;fill:#1e2a38">Örnek B</text>
+          <rect class="box" x="390" y="20" width="160" height="46" rx="7"/><text class="n-sub" x="470" y="48" text-anchor="middle" style="font-weight:700;fill:#1e2a38">Redis Kiralaması</text>
+          <rect class="box" x="580" y="20" width="160" height="46" rx="7"/><text class="n-sub" x="660" y="48" text-anchor="middle" style="font-weight:700;fill:#1e2a38">assistant_run</text>
+          <rect class="box" x="770" y="20" width="160" height="46" rx="7"/><text class="n-sub" x="850" y="48" text-anchor="middle" style="font-weight:700;fill:#1e2a38">RetentionJob</text>
+          <!-- 生命线 -->
+          <path class="edge-dash" d="M 105 66 L 105 510" style="marker-end:none"/>
+          <path class="edge-dash" d="M 285 66 L 285 510" style="marker-end:none"/>
+          <path class="edge-dash" d="M 470 66 L 470 510" style="marker-end:none"/>
+          <path class="edge-dash" d="M 660 66 L 660 510" style="marker-end:none"/>
+          <path class="edge-dash" d="M 850 66 L 850 510" style="marker-end:none"/>
+          <!-- 消息 -->
+          <path class="edge" d="M 105 105 L 660 105"/>
+          <text class="lbl" x="380" y="96" text-anchor="middle">insertIgnoreRun → RUNNING；owner=A；lease 45s</text>
+          <path class="edge" d="M 105 145 L 470 145"/>
+          <text class="lbl" x="287" y="136" text-anchor="middle">Her 15s'de kira yenile</text>
+          <path class="edge" d="M 105 185 L 660 185"/>
+          <text class="lbl" x="380" y="176" text-anchor="middle">Her 10s'de last_event_at güncelle</text>
+          <rect class="box-warn" x="30" y="208" width="300" height="34" rx="6"/>
+          <text class="n-small" x="180" y="230" text-anchor="middle">İstemci kopması / 60s olaysız</text>
+          <path class="edge" d="M 105 275 L 660 275"/>
+          <text class="lbl" x="380" y="266" text-anchor="middle">Koşullu UPDATE → INTERRUPTED</text>
+          <path class="edge" d="M 285 315 L 470 315"/>
+          <text class="lbl" x="377" y="306" text-anchor="middle">Kiralamayı sorgula</text>
+          <path class="edge-dash" d="M 470 345 L 285 345"/>
+          <text class="lbl" x="377" y="336" text-anchor="middle">Süresi dolmadı → Devralma</text>
+          <path class="edge" d="M 850 385 L 660 385"/>
+          <text class="lbl" x="755" y="376" text-anchor="middle">15min son güvence</text>
+          <rect class="box-soft" x="580" y="408" width="350" height="34" rx="6"/>
+          <text class="n-small" x="755" y="430" text-anchor="middle">Geciken nihai durum WHERE status='RUNNING' → 0 satır → Yoksay</text>
+          <text class="n-small" x="30" y="480">Onay bekleyen çalışmalar RUNNING durumunda kalır (toplamadan muaftır); örnekler arası kontrolde owner bu makine değilse ve kiralama süresi dolmamışsa atlanır.</text>
+          <text class="n-small" x="30" y="502">Üç kademe: yerel 60s olaysızlık / yalnızca kalp atışı 10min / RetentionJob 15min.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Okuma Sırası</p>
+        <ol>
+          <li>Örnek A çalışmayı başlattığında RUNNING yazar, aynı anda owner=A ve 45s kiralama bağlar; ardından her 15s'de kiralamayı yeniler ve her 10s'de <code>last_event_at</code> alanını günceller.</li>
+          <li>İstemci bağlantısı koptuğunda veya 60s boyunca olay gelmediğinde: A, koşullu UPDATE ile run durumunu INTERRUPTED olarak değiştirir; yalnızca RUNNING durumundan geçişe izin verilir.</li>
+          <li>Örnek B sonlandırma yapmadan önce kiralamayı kontrol eder; owner kendisi değilse ve kiralama süresi dolmamışsa çalışmayı devralmaz.</li>
+          <li>Örnek gerçekten çökmüşse: RetentionJob her 15min'de bir son güvence olarak devreye girer; gecikmeli gelen ikinci nihai durum ise WHERE koşulu sağlanmadığından yoksayılır.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Altı Teknik Zorluk: Kritik Tasarım Ödünleşimleri</h3>
+  <div class="grid3">
+    <div class="card">
+      <h4>1. Olay İdempotentliği ve Defter</h4>
+      <p><code>(tenant, source, event_uid)</code> yinelenen gönderimlerde false döndürür; defter append-only yapısındadır ve yeniden oynatma ile eksikler tamamlanabilir.</p>
+      <p><b>Kritik nokta:</b> Neden "önce sorgula sonra ekle" kullanılmıyor? Eşzamanlılık altında yarış durumu üretir; benzersiz indeks + çakışma yönetimi daha güvenilirdir.</p>
+    </div>
+    <div class="card">
+      <h4>2. Kimlik Birleştirme</h4>
+      <p>Anonim ID ↔ oturum açmış özne <code>resolveAndLink</code> üzerinden birleştirilir; paylaşılan tarayıcıda hesap değiştirmek yalnızca anonim bağlantıyı yeniden bağlar.</p>
+      <p><b>Kritik nokta:</b> Anonim ID paylaşımlı, oturum açmış özne ise özeldir; yanlış taşıma veri karışmasına yol açacağından karşı tarafın kimliği asla taşınmaz.</p>
+    </div>
+    <div class="card">
+      <h4>3. Oturum Bölme</h4>
+      <p>Açıkça belirtilen sessionId önceliklidir; aksi halde 30 dakika hareketsizlik sonrasında oturum bölünür ve örtük oturum anahtarı ilk olaya sabitlenir.</p>
+      <p><b>Kritik nokta:</b> Neden ilk olaya sabitlenir? Oturum anahtarının kayarak aynı oturumu parçalamasını önlemek için.</p>
+    </div>
+    <div class="card">
+      <h4>4. HITL Yazma İşlemleri</h4>
+      <p><code>readOnly=false</code> duraklayarak onay kartı çıkarır; onay beklenirken giriş askıya alınır ve taslak korunur; devam ettirme işlemi tüm interrupt id değerlerini taşır.</p>
+      <p><b>Kritik nokta:</b> Onay bir açılır pencere değil, run içindeki devam ettirilebilir bir kesmedir.</p>
+    </div>
+    <div class="card">
+      <h4>5. Run Durum Makinesi ve Çoklu Örnek</h4>
+      <p>Dört durum; nihai durumda koşullu UPDATE; 60s / 10min / 15min üç kademeli toplama; owner + Redis kiralaması; LB yapışkanlığı.</p>
+      <p><b>Kritik nokta:</b> Neden WAITING durumu yok? Onay bekleyen çalışmalar RUNNING kalır, yalnızca toplamadan muaf tutulur.</p>
+    </div>
+    <div class="card">
+      <h4>6. Bağlam Sıkıştırma</h4>
+      <p>İki aşamalı yük azaltma: önce araç sonuçları temizlenir, ardından özetleme yapılır; bütçe modelin bağlam penceresiyle eşleştirilir.</p>
+      <p><b>Kritik nokta:</b> Sıkıştırma kırpma değildir; konuşmanın kesintisiz sürdürülebileceği bağlam korunmalıdır.</p>
+    </div>
+  </div>
+  <div class="callout note">
+    <span class="t">Dürüstçe Belirtilmesi Gereken Bir Sınır</span>
+    <p>Faturalandırma idempotentliği yalnızca aynı abonelik içindeki yinelenen çerçeveleri kapsar; abonelikler arası veya agent yeniden oluşturulduktan sonraki yeniden oynatmalarda mükerrer ücretlendirme hâlâ yaşanabilir—bu, dokümantasyonda açıkça belirtilmiş bir sınırdır. Sınırları dürüstçe yazmak, "asla tekrarlanmaz" iddiasından çok daha güvenilirdir.</p>
+  </div>
+</section>
+
+<!-- ================= 04 框架 ================= -->
+<section class="chapter" id="ch-4">
+  <div class="chapter-head">
+    <div class="chapter-no">CHAPTER 04 · Çerçeveler</div>
+    <h2>Ne Kullanıldı: Teknoloji Yığını Zihin Haritası ve Görev Dağılımı</h2>
+    <p class="lead">Çerçeveler salt bir liste değil, "neden kullanıldığının" yanıtıdır. Önce zihin haritasına, ardından görev dağılımı tablosuna bakın.</p>
+  </div>
+
+  <figure class="figure" id="f12">
+    <div class="fig-head">
+      <span class="fig-no">12</span>
+      <div>
+        <h3>Teknoloji Yığını Zihin Haritası: Altı Dal</h3>
+        <p class="fig-q">Ön uç, arka uç, veri, AI, platform mühendisliği ve dokümantasyon katmanlarında neler kullanıldı?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Diyagramın tamamını görmek için yatay kaydırın →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 620" role="img" aria-label="Teknoloji yığını zihin haritası: merkezde SmartDock; dallarda Ön Uç, Arka Uç, Veri ve Altyapı, AI ve Ajanlar, Platform ve Mühendislik, Dokümantasyon">
+          <defs>
+            <marker id="arw10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 中心 -->
+          <rect class="box-accent" x="390" y="278" width="220" height="64" rx="12"/>
+          <text class="n-title" x="500" y="304" text-anchor="middle">SmartDock</text>
+          <text class="n-small" x="500" y="324" text-anchor="middle">Teknoloji Yığını · Altı Dal</text>
+
+          <!-- 连接线 -->
+          <path class="edge-plain" d="M 390 292 C 340 250, 300 210, 300 180"/>
+          <path class="edge-plain" d="M 610 292 C 660 250, 700 210, 700 180"/>
+          <path class="edge-plain" d="M 610 310 C 680 310, 720 305, 760 305"/>
+          <path class="edge-plain" d="M 610 342 C 660 380, 700 410, 700 430"/>
+          <path class="edge-plain" d="M 390 342 C 340 380, 300 410, 300 430"/>
+          <path class="edge-plain" d="M 390 310 C 340 310, 300 305, 260 305"/>
+
+          <!-- 前端 -->
+          <rect class="box" x="40" y="30" width="260" height="150" rx="10"/>
+          <text class="n-title" x="56" y="54">Ön Uç</text>
+          <text class="n-sub" x="56" y="78">Vue 3.5 · TypeScript</text>
+          <text class="n-sub" x="56" y="98">Vite · Element Plus</text>
+          <text class="n-sub" x="56" y="118">Pinia · Vue Router</text>
+          <text class="n-sub" x="56" y="138">Vitest · AGUI İstemcisi</text>
+          <text class="n-small" x="56" y="162">Composition API · Tip Kısıtları</text>
+
+          <!-- 后端 -->
+          <rect class="box" x="700" y="30" width="260" height="150" rx="10"/>
+          <text class="n-title" x="716" y="54">Arka Uç</text>
+          <text class="n-sub" x="716" y="78">Spring Boot 3.5 · Java 21</text>
+          <text class="n-sub" x="716" y="98">MyBatis-Plus · Sa-Token</text>
+          <text class="n-sub" x="716" y="118">Redisson · Spring AI</text>
+          <text class="n-sub" x="716" y="138">AgentScope 2.1</text>
+          <text class="n-small" x="716" y="162">RuoYi-Vue-Plus 5.6.1 Temeli</text>
+
+          <!-- 数据 -->
+          <rect class="box" x="760" y="230" width="220" height="140" rx="10"/>
+          <text class="n-title" x="776" y="254">Veri / Altyapı</text>
+          <text class="n-sub" x="776" y="278">PostgreSQL</text>
+          <text class="n-sub" x="776" y="298">Redis · Redisson</text>
+          <text class="n-sub" x="776" y="318">MinIO</text>
+          <text class="n-small" x="776" y="342">agentscope schema</text>
+
+          <!-- AI -->
+          <rect class="box" x="680" y="420" width="280" height="150" rx="10"/>
+          <text class="n-title" x="696" y="444">AI / Ajanlar</text>
+          <text class="n-sub" x="696" y="468">ReAct Araç Döngüsü</text>
+          <text class="n-sub" x="696" y="488">AGUI / SSE · 28 Olay Türü</text>
+          <text class="n-sub" x="696" y="508">HITL · Araç SPI</text>
+          <text class="n-sub" x="696" y="528">Yetenekler (Markdown) · Faturalandırma</text>
+          <text class="n-small" x="696" y="552">Çoklu Agent Kaydı · Bellek · Sıkıştırma</text>
+
+          <!-- 平台 -->
+          <rect class="box" x="40" y="420" width="280" height="150" rx="10"/>
+          <text class="n-title" x="56" y="444">Platform / Mühendislik</text>
+          <text class="n-sub" x="56" y="468">Çoklu Kiracı · Yetki · Sözlük</text>
+          <text class="n-sub" x="56" y="488">SnailJob · Zamanlama · İzleme</text>
+          <text class="n-sub" x="56" y="508">Docker Compose</text>
+          <text class="n-sub" x="56" y="528">Maven · npm</text>
+          <text class="n-small" x="56" y="552">Playwright · Mimari Kapıları</text>
+
+          <!-- 文档 -->
+          <rect class="box" x="20" y="230" width="240" height="140" rx="10"/>
+          <text class="n-title" x="36" y="254">Dokümantasyon</text>
+          <text class="n-sub" x="36" y="278">Detaylı Mimari (Markdown)</text>
+          <text class="n-sub" x="36" y="298">Arka Uç Kılavuzu: 12 Bölüm · 34 Şema</text>
+          <text class="n-sub" x="36" y="318">Ön Uç Kılavuzu: 13 Bölüm · 20 Şema</text>
+          <text class="n-small" x="36" y="342">Mermaid / drawio Vektör Şemaları</text>
+
+          <text class="n-small" x="500" y="596" text-anchor="middle">Merkezde proje yer alır; altı dal ise Ön Uç, Arka Uç, Veri, AI, Platform Mühendisliği ve Dokümantasyondur. Her dalda eksiksiz bir liste yerine yalnızca ana omurga gösterilir.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Okuma Sırası</p>
+        <ol>
+          <li>Merkezde proje bulunur; altı dal Ön Uç, Arka Uç, Veri, AI, Platform Mühendisliği ve Dokümantasyondur.</li>
+          <li>Arka uç ana omurgası Spring Boot + Java 21; AI ana omurgası AgentScope; veri ana omurgası ise PostgreSQL + Redis'tir.</li>
+          <li>Ön uç ana omurgası Vue 3 + TypeScript'tir; UI için Element Plus, durum yönetimi için Pinia kullanılır.</li>
+          <li>Temel platform RuoYi-Vue-Plus'tır: çoklu kiracı, yetkilendirme, sözlük, OSS, zamanlama ve izleme yeniden icat edilmez.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Çerçeve Görev Dağılımı Tablosu: Neden Kullanıyoruz</h3>
+  <p class="scroll-hint">Geniş tablo — görmek için yatay kaydırın →</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Katman</th><th>Çerçeve / Sürüm</th><th>Projedeki Görevi</th><th>Neden Seçildi</th></tr></thead>
+      <tbody>
+        <tr><td><b>Ön Uç Çerçevesi</b></td><td>Vue 3.5 + TypeScript</td><td>Sayfalar, bileşenler, reaktivite, sözleşme tipleri</td><td>Composition API, tip güvenliği, olgun ekosistem</td></tr>
+        <tr><td><b>Derleme Aracı</b></td><td>Vite</td><td>Geliştirme sunucusu, üretim derlemesi</td><td>Hızlı, sade yapılandırma, Vue ile aynı ekosistem</td></tr>
+        <tr><td><b>UI</b></td><td>Element Plus</td><td>Tablolar, formlar, açılır pencereler, çekmeceler</td><td>Kurumsal yönetim paneli bileşenleri eksiksiz, bilinen tuzakları iyi belgelenmiş</td></tr>
+        <tr><td><b>Durum Yönetimi</b></td><td>Pinia</td><td>Kullanıcı, sözlük ve oturum durumu</td><td>Resmî öneri, TS dostu</td></tr>
+        <tr><td><b>Arka Uç</b></td><td>Spring Boot 3.5.14 / Java 21</td><td>Web, yapılandırma, işlemler, zamanlama</td><td>Ana akım, kayıt sınıfları ve sanal iş parçacıkları kullanılabilir</td></tr>
+        <tr><td><b>ORM</b></td><td>MyBatis-Plus</td><td>CRUD, sayfalama, kiracı eklentisi</td><td>Güçlü ekosistem uyumu, daha az SQL yazımı, genişletilebilir eklentiler</td></tr>
+        <tr><td><b>Kimlik Doğrulama ve Yetki</b></td><td>Sa-Token</td><td>Giriş, yetki anotasyonları, oturum sonlandırma</td><td>Hafif, anotasyon tabanlı, RuoYi temeliyle uyumlu</td></tr>
+        <tr><td><b>Önbellek / Kilit</b></td><td>Redisson</td><td>Önbellekleme, dağıtık kilitler, oturumlar</td><td>Tam kapsamlı, kutudan çıktığı gibi kullanıma hazır</td></tr>
+        <tr><td><b>Veritabanı</b></td><td>PostgreSQL</td><td>İş tabloları, JSONB, agentscope schema</td><td>Kararlı; JSONB olaylar ve anlık görüntüler için ideal</td></tr>
+        <tr><td><b>Ajanlar</b></td><td>AgentScope 2.1.0-beta2 (resmî BOM)</td><td>ReAct, araçlar, bellek, HITL, durum depolama</td><td>Java yerel, genişletilebilir, Spring ile aynı süreçte çalışır</td></tr>
+        <tr><td><b>Arka Plan Görevleri</b></td><td>Spring AI</td><td>Arka plan görevleri (AgentScope ana zinciriyle kaynak yarışına girmez)</td><td>Spring ekosistemiyle uyumlu</td></tr>
+        <tr><td><b>Temel Platform</b></td><td>RuoYi-Vue-Plus 5.6.1</td><td>Çoklu kiracı, yetkilendirme, sözlük, OSS, zamanlama, izleme</td><td>Yönetim altyapısını yeniden icat etmeyi önler</td></tr>
+        <tr><td><b>Dağıtım</b></td><td>Docker Compose</td><td>Tek komutla PG / Redis / MinIO / arka uç / ön uç başlatma</td><td>Yerel ortam ile sunucu ortamı birebir tutarlı</td></tr>
+        <tr><td><b>Test</b></td><td>Vitest / JUnit 5</td><td>Ön uç ve arka uç birim testleri, sözleşme testleri</td><td>Ekosistem varsayılanı, hızlı çalışır</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Ölçek ve Kalite Metrikleri</h3>
+  <p class="scroll-hint">Geniş tablo — görmek için yatay kaydırın →</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Boyut</th><th>Sayı (mevcut çalışma alanına göre)</th><th>Açıklama</th></tr></thead>
+      <tbody>
+        <tr><td><b>Modüller</b></td><td>9</td><td>mission / profile-engine / assistant / assistant-spi / ai-billing / risk / file-security / system / job</td></tr>
+        <tr><td><b>Sayfalar</b></td><td>141</td><td><code>frontend/src/views</code> altındaki <code>.vue</code></td></tr>
+        <tr><td><b>Vue Bileşenleri</b></td><td>236</td><td>Tüm <code>.vue</code> dosyaları (bileşenler ve sayfalar dahil)</td></tr>
+        <tr><td><b>Arka Uç Java</b></td><td>2057</td><td>Testler dahil; target hariç</td></tr>
+        <tr><td><b>Arka Uç Test Sınıfları</b></td><td>532</td><td><code>*Test.java</code></td></tr>
+        <tr><td><b>Ön Uç TS</b></td><td>534</td><td>Hariç tutulan: <code>.d.ts</code></td></tr>
+        <tr><td><b>Ön Uç Test Dosyaları</b></td><td>244</td><td><code>*.test.ts</code></td></tr>
+        <tr><td><b>Geliştirici Kılavuzları</b></td><td>2 kılavuz / 13 + 14 bölüm</td><td>Arka uç ve ön uç için birer HTML kılavuz; ayrıca detaylı mimari belgesi ve mimari atlası</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint-note">2026-12-18 tarihinde, <code>master @ e3f0512c</code> temel çizgisine göre ölçülmüştür (özet sayfası 2026-12-19'da güncellendi); sayılar deponun o anki durumunu yansıtır ve yeni commit'lerle birlikte değişecektir.</p>
+
+  <h3>Mühendislik Kontrol Listesi</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>Derleme ve Dağıtım</h4>
+      <ul>
+        <li>Çok modüllü Maven; arka ucu paketlemeden önce çalışan süreci durdurun (aksi halde jar dosyası kilitlenir)</li>
+        <li>npm / Vite; ön uç sabit 5188 portu, arka uç sabit 8090 portu</li>
+        <li>Docker Compose：postgres / redis / minio / backend / converter / frontend</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Kalite ve Kabul</h4>
+      <ul>
+        <li>Mimari kapıları: paket hijyeni, katmanlama ve kırmızı çizgi kuralları</li>
+        <li>Kırmızı-yeşil döngüsü: düzeltme öncesi iki kez kırmızı → düzeltme sonrası yeşil → geri alınca tekrar kırmızı</li>
+        <li>Çift perspektifli canlı test: süper yönetici + standart kullanıcı; ilk soğuk başlatma dahil</li>
+        <li>Demo temel çizgisine geri yükleme: test verileri için bağımsız önek</li>
+      </ul>
+    </div>
+  </div>
+  <h3 id="figindex">Diyagram Dizini: 12 Diyagram, 10 Çizim Türü</h3>
+  <p>Okuma sırasına göre listelenmiştir; ilgili diyagrama doğrudan gitmek için tıklayın.</p>
+  <div class="fig-index" aria-label="Diyagram Dizini">
+    <a href="#f1"><b>01</b><span>Uçtan Uca İş Döngüsü</span><i>Kapalı Döngü Diyagramı</i></a>
+    <a href="#f2"><b>02</b><span>Görev ve Gönderim Durum Makinesi</span><i>Durum Makinesi</i></a>
+    <a href="#f3"><b>03</b><span>Sistem Mimarisi Katmanları</span><i>Çerçeve Diyagramı</i></a>
+    <a href="#f4"><b>04</b><span>Modül Bağımlılık Diyagramı</span><i>Bağımlılık Diyagramı</i></a>
+    <a href="#f5"><b>05</b><span>Dağıtım Topolojisi</span><i>Topoloji Diyagramı</i></a>
+    <a href="#f6"><b>06</b><span>Bir AI İsteği</span><i>Akış Diyagramı</i></a>
+    <a href="#f7"><b>07</b><span>Profil Motoru Hattı</span><i>İşlem Hattı Diyagramı</i></a>
+    <a href="#f8"><b>08</b><span>Yetki ve Güvenlik Zinciri</span><i>Zincir Diyagramı</i></a>
+    <a href="#f9"><b>09</b><span>Kalite Kapıları</span><i>Akış Diyagramı</i></a>
+    <a href="#f10"><b>10</b><span>Anlık Görüntü Zinciri</span><i>Zincir Diyagramı</i></a>
+    <a href="#f11"><b>11</b><span>Çoklu Örnekte Toplama Zamanlaması</span><i>Sıralama Diyagramı</i></a>
+    <a href="#f12"><b>12</b><span>Teknoloji Yığını Zihin Haritası</span><i>Zihin Haritası</i></a>
+    <p class="idx-note">10 çizim türü = 8 klasik diyagram türü (Kapalı Döngü Diyagramı · Durum Makinesi · Çerçeve Diyagramı · Bağımlılık Diyagramı · Topoloji Diyagramı · Akış Diyagramı · Sıralama Diyagramı · Zihin Haritası) + 2 doğrusal varyant (İşlem Hattı Diyagramı · Zincir Diyagramı). 06 ve 09 Akış Diyagramı, 08 ve 10 ise Zincir Diyagramıdır.</p>
+  </div>
+
+</section>
+
+<footer class="footer">
+  <p><b>SmartDock Mevcut Sürüm Tek Sayfa Özeti</b> · Temel Çizgi <code>master @ e3f0512c</code> · 2026-12-19</p>
+  <p>Kaynaklar: <a href="../README.tr.md">Proje README</a> · <a href="architecture.tr.md">Mimari Rehberi</a> · <a href="backend-dev-manual.tr.html">Arka Uç Geliştirici Kılavuzu</a> · <a href="frontend-dev-manual.tr.html">Ön Uç Geliştirici Kılavuzu</a> · <a href="diagrams.tr.html">Mimari Atlası</a></p>
+  <p>Açık Kaynak Depoları: <a href="https://gitee.com/rickie182/smart-dock">gitee.com/rickie182/smart-dock</a> · <a href="https://github.com/ck-ys/SmartDock">github.com/ck-ys/SmartDock</a></p>
+  <p>README ile aynı partide güncellenen bu sayfa yalnızca mevcut sürüme ait nesnel gerçekleri özetler; sayılar ve diyagramlar için mevcut depo esas alınmalıdır.</p>
+</footer>
+
+</main>
+
+<button class="to-top" type="button" data-to-top aria-label="Başa dön">↑</button>
+
+<script>
+(function(){
+  "use strict";
+  var progress=document.querySelector("[data-progress]");
+  var toTop=document.querySelector("[data-to-top]");
+  var navLinks=Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
+  var sections=navLinks.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    if(progress){progress.style.width=(max>0?Math.min(1,Math.max(0,window.scrollY/max))*100:0).toFixed(2)+"%";}
+    if(toTop){toTop.classList.toggle("show",window.scrollY>600);}
+    var y=window.scrollY+120;
+    var active=null;
+    sections.forEach(function(sec){if(sec&&sec.offsetTop<=y)active=sec;});
+    navLinks.forEach(function(a){
+      var sec=document.querySelector(a.getAttribute("href"));
+      a.classList.toggle("active",sec===active);
+    });
+  }
+  function onScroll(){if(!ticking){ticking=true;window.requestAnimationFrame(sync);}}
+  // 宽图 / 宽表提示：图框真的能横向滚动时才显示「左右滑动」，按实际可滚动性判断，不按屏幕宽度猜
+  function syncHints(){
+    document.querySelectorAll(".scroll-hint").forEach(function(hint){
+      var box=hint.nextElementSibling;
+      if(box&&(box.classList.contains("svgbox")||box.classList.contains("table-wrap"))){
+        hint.classList.toggle("show",box.scrollWidth>box.clientWidth+1);
+      }
+    });
+  }
+  window.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",onScroll);
+  window.addEventListener("resize",syncHints);
+  sync();
+  syncHints();
+  if(toTop){toTop.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});}
+  document.querySelectorAll("[data-print]").forEach(function(btn){btn.addEventListener("click",function(){window.print();});});
+})();
+</script>
+</body>
+</html>

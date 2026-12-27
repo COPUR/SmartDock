@@ -1,0 +1,6 @@
+%% Sandbox çalıştırma: varsayılan olarak kapalı; etkinleştirildiğinde betikler tek kullanımlık konteynerde çalıştırılır, tamamlandığında hemen imha edilir
+flowchart LR
+  E["Asistan betik çalıştırma isteği gönderir<br/>Kiracı anahtarı varsayılan olarak kapalı"] --> S["Tek kullanımlık konteyner<br/>Root dışı · Yalnızca mevcut oturum dosyaları bağlanır"]
+  S --> L["Çalıştırma kısıtlamaları<br/>Salt okunur kök · İzin listesi<br/>Süre sınırı · Bellek sınırı"]
+  L --> O["Sonuçların döndürülmesi<br/>stdout / stderr"]
+  O --> D["Konteyner imhası"]

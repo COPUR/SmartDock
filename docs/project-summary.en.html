@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDock Current Version at a Glance · Business / Technology / Frameworks</title>
+<meta name="description" content="SmartDock current version on one page: product positioning, live UI, closed-loop business workflow, system architecture, key technical highlights, framework responsibilities, and engineering checklist.">
+<style>
+:root{
+  --paper:#fbfbfa; --surface:#ffffff; --surface-2:#f5f7fa;
+  --ink:#1e2a38; --ink-2:#334155; --muted:#5c6c81; --faint:#94a3b8;
+  --line:#e3e7ee; --line-strong:#cfd8e3;
+  --accent:#2f6feb; --accent-ink:#1d4ed8; --accent-soft:#eef4ff;
+  --ok:#0f766e; --ok-soft:#ecfdf5;
+  --warn:#b45309; --warn-soft:#fff7ed;
+  --danger:#b91c1c; --danger-soft:#fef2f2;
+  --code-bg:#f6f8fb; --radius:8px; --top-h:56px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top-h) + 20px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.75 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+strong{color:var(--ink);font-weight:650}
+code,kbd,pre{font-family:var(--mono)}
+code{background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:.08em .35em;font-size:.88em;color:var(--ink-2);overflow-wrap:anywhere}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:6px;z-index:999}
+.skip:focus{left:12px;color:#fff}
+.grow{flex:1}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--top-h);display:flex;align-items:center;gap:16px;padding:0 20px;background:rgba(251,251,250,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-weight:700;letter-spacing:.01em}
+.brand:hover{text-decoration:none}
+.brand-mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--ink);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em}
+.brand-sub{color:var(--muted);font-weight:500;font-size:12.5px;border-left:1px solid var(--line-strong);padding-left:9px}
+.topnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.topnav a{color:var(--ink-2);font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid transparent}
+.topnav a:hover{background:var(--surface-2);text-decoration:none}
+.topnav a.active{background:var(--accent-soft);border-color:#d8e5ff;color:var(--accent-ink);font-weight:600}
+.top-btn{height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink-2);font:12.5px var(--font);cursor:pointer;white-space:nowrap}
+.top-btn:hover{color:var(--ink);border-color:var(--faint)}
+.top-btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{position:fixed;top:var(--top-h);left:0;height:2px;width:0;background:var(--accent);z-index:59;transition:width .1s linear}
+
+/* ---------- 布局 ---------- */
+.main{max-width:1180px;margin:0 auto;padding:calc(var(--top-h) + 48px) 32px 120px}
+.cover{padding:8px 0 8px;border-bottom:1px solid var(--line);margin-bottom:56px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);font-weight:650;margin-bottom:14px}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--accent)}
+.cover h1{font-size:40px;line-height:1.2;letter-spacing:-.01em;margin:0 0 14px}
+.hero-shot{margin:0 0 24px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.hero-shot img{display:block;width:100%;height:auto}
+.hero-shot figcaption{padding:9px 13px;border-top:1px solid var(--line);background:var(--paper);color:var(--muted);font-size:12.5px}
+.lede{font-size:17px;line-height:1.75;color:var(--ink-2);max-width:820px;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:5px 11px;font-size:12.5px;color:var(--ink-2)}
+.chip b{color:var(--muted);font-weight:600}
+.chip.accent{border-color:#d8e5ff;background:var(--accent-soft);color:var(--accent-ink)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mini{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:14px 15px}
+.mini h4{margin:0 0 5px;font-size:13px;color:var(--accent-ink);letter-spacing:.02em}
+.mini p{margin:0;color:var(--ink-2);font-size:13px;line-height:1.65}
+.mini.center{background:var(--accent-soft);border-color:#d8e5ff}
+.mini.center h4{color:var(--accent-ink)}
+
+/* ---------- 章 ---------- */
+.chapter{padding-top:8px;margin-top:56px}
+.chapter-head{margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.chapter-no{font-size:11.5px;letter-spacing:.14em;color:var(--muted);font-weight:650;margin-bottom:4px}
+.chapter h2{font-size:30px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
+.lead{color:var(--ink-2);font-size:15px;margin:0;max-width:900px}
+h3{font-size:20px;line-height:1.4;margin:34px 0 10px;letter-spacing:-.005em}
+h4{font-size:15px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:3px 0}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+
+/* ---------- 图卡 ---------- */
+.figure{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:18px 0 22px;overflow:hidden}
+.fig-head{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:16px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,var(--paper))}
+.fig-no{display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:var(--accent-soft);border:1px solid #d8e5ff;color:var(--accent-ink);font-weight:750;font-size:13px}
+.fig-head h3{margin:0 0 2px;font-size:17px}
+.fig-q{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}
+.fig-body{padding:16px 18px}
+.fig-body.flush{padding:0}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.svgbox svg{display:block;width:100%;height:auto;min-width:880px}
+.scroll-hint{display:none;margin:0 0 8px;font-size:11.5px;color:var(--muted);text-align:center}
+.scroll-hint.show{display:block}
+.mobile-toc{display:none}
+.read{margin-top:14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;padding:11px 14px}
+.read-title{font-size:12px;font-weight:700;color:var(--accent-ink);letter-spacing:.06em;margin:0 0 4px}
+.read ol{margin:0;padding-left:20px}
+.read li{font-size:12.8px;line-height:1.65;color:var(--ink-2);margin:2px 0}
+.fig-links{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--paper);font-size:12px;color:var(--muted)}
+.fig-links a{font-size:12px}
+.hint-note{color:var(--muted)}
+
+/* ---------- 分层横条 ---------- */
+.bands{display:flex;flex-direction:column;gap:0}
+.band{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:11px 13px}
+.band-k{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:7px}
+.band-k b{color:var(--ink-2);font-weight:650;letter-spacing:0;font-size:11.5px}
+.band-v{display:flex;flex-wrap:wrap;gap:7px}
+.chip-node{display:inline-flex;flex-direction:column;gap:1px;border:1px solid var(--line-strong);border-radius:6px;padding:6px 10px;background:var(--paper);font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+.chip-node small{color:var(--muted);font-size:11px}
+.chip-node.accent{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.chip-node.muted{border-style:dashed;color:var(--muted)}
+.band-arrow{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:11.5px;padding:2px 0}
+.band-arrow::before{content:"↓";color:var(--accent);font-weight:700;font-size:12px;line-height:1}
+
+/* ---------- 流程 ---------- */
+.flow{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;position:relative;padding:9px 0}
+.step .n{width:26px;height:26px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-strong);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--accent-ink);margin-top:2px}
+.step:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:36px;bottom:-6px;width:1px;background:var(--line)}
+.step .b b{display:block;font-size:14px;line-height:1.45}
+.step .b small{display:block;color:var(--muted);font-size:12.4px;line-height:1.6;margin-top:1px}
+.step .phase{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--accent-ink);background:var(--accent-soft);border:1px solid #d8e5ff;border-radius:999px;padding:0 7px;margin-bottom:2px}
+.step .bad{display:inline-block;font-size:10.5px;font-weight:600;color:var(--danger);background:var(--danger-soft);border:1px solid #fecaca;border-radius:999px;padding:0 7px;margin-left:6px}
+.flow-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:16px}
+.gates{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:13px 14px}
+.gates-title{font-size:12px;font-weight:700;color:var(--danger);letter-spacing:.05em;margin:0 0 8px}
+.gate{display:grid;grid-template-columns:22px 1fr;gap:7px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.gate:last-child{border-bottom:0}
+.gate .n{color:var(--danger);font-size:11.5px;font-weight:700}
+.gate b{font-size:12.4px;font-weight:600}
+.gate small{display:block;color:var(--muted);font-size:11.5px;line-height:1.5}
+
+/* ---------- 流水线（竖向轨道） ---------- */
+.pipe{position:relative;display:flex;flex-direction:column;margin-left:2px}
+.pipe::before{content:"";position:absolute;left:13px;top:18px;bottom:18px;width:1px;background:var(--line)}
+.stage{position:relative;display:grid;grid-template-columns:28px 1fr;gap:12px;padding:7px 0}
+.stage .k{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);border:1px solid #d8e5ff;color:var(--accent-ink);display:grid;place-items:center;font-size:11px;font-weight:700;z-index:1;margin-top:10px}
+.stage .sb{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface)}
+.stage .klabel{display:block;font-size:10.5px;color:var(--accent-ink);font-weight:700;letter-spacing:.04em;line-height:1.4}
+.stage .sb b{display:block;font-size:13.5px;line-height:1.4;margin:1px 0 2px}
+.stage .sb small{display:block;color:var(--muted);font-size:12px;line-height:1.6}
+
+/* ---------- 安全门 ---------- */
+.gategrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sgate{display:grid;grid-template-columns:28px 1fr;gap:9px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface)}
+.sgate .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:11px;font-weight:700}
+.sgate b{font-size:13px;display:block}
+.sgate small{display:block;color:var(--muted);font-size:11.6px;line-height:1.55}
+
+/* ---------- 表格 ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:12.8px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:var(--muted);font-weight:700;font-size:11.5px;letter-spacing:.03em;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td b{font-weight:650}
+
+/* ---------- 提示 / 卡片 ---------- */
+.callout{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--surface);padding:12px 15px;margin:14px 0 18px}
+.callout .t{display:block;font-size:12px;font-weight:700;color:var(--accent-ink);letter-spacing:.04em;margin-bottom:3px}
+.callout p{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.callout.warn .t{color:var(--warn)}
+.callout.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+.callout.danger .t{color:var(--danger)}
+.callout.ok{border-left-color:var(--ok);background:var(--ok-soft)}
+.callout.ok .t{color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px 15px}
+.card h4{margin:0 0 5px;font-size:14px}
+.card p{margin:0;font-size:12.8px;line-height:1.65;color:var(--ink-2)}
+.card ul{margin:6px 0 0;padding-left:18px}
+.card li{font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.card.accent{border-color:#d8e5ff;background:var(--accent-soft)}
+.card.accent h4{color:var(--accent-ink)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:1px 7px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);margin-right:4px}
+.tag.blue{background:var(--accent-soft);border-color:#d8e5ff;color:var(--accent-ink)}
+.tag.green{background:var(--ok-soft);border-color:#bbf7d0;color:var(--ok)}
+.tag.amber{background:var(--warn-soft);border-color:#fed7aa;color:var(--warn)}
+
+/* ---------- 问答 ---------- */
+details{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0;margin:8px 0;overflow:hidden}
+summary{cursor:pointer;padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--ink);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-block;width:18px;color:var(--accent-ink);font-weight:700}
+details[open] summary::before{content:"－"}
+details .ans{padding:0 14px 12px 32px;color:var(--ink-2);font-size:13px;line-height:1.7}
+details .ans p{margin:0 0 6px}
+
+/* ---------- 页脚 ---------- */
+.footer{margin-top:64px;padding:22px 0 0;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.8}
+.fig-index{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;margin:10px 0 0}
+.fig-index a{display:flex;align-items:baseline;gap:8px;font-size:12.8px;color:var(--ink-2);padding:5px 0;border-bottom:1px dashed var(--line)}
+.fig-index a:hover{color:var(--accent-ink);text-decoration:none}
+.fig-index b{color:var(--accent-ink);font-weight:700;min-width:22px}
+.fig-index i{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.fig-index .idx-note{grid-column:1 / -1;margin-top:10px;font-size:12.3px;color:var(--muted)}
+.footer p{margin:0 0 4px}
+.to-top{position:fixed;right:18px;bottom:18px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);font-size:16px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .16s;z-index:50}
+.to-top.show{opacity:1;pointer-events:auto}
+
+/* ---------- SVG ---------- */
+svg text{font-family:var(--font);fill:var(--ink)}
+.n-title{font-size:14px;font-weight:700}
+.n-sub{font-size:11.5px;fill:var(--muted)}
+.n-small{font-size:10.5px;fill:var(--muted)}
+.edge{stroke:var(--line-strong);stroke-width:1.4;fill:none;marker-end:url(#arw)}
+.edge-plain{stroke:var(--line-strong);stroke-width:1.3;fill:none}
+.edge-dash{stroke:var(--line-strong);stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#arw)}
+.box{fill:var(--surface);stroke:var(--line-strong);stroke-width:1}
+.box-accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+.box-soft{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
+.box-warn{fill:var(--warn-soft);stroke:#fed7aa;stroke-width:1}
+.lbl{font-size:11px;fill:var(--muted)}
+.lbl-ink{font-size:11.5px;fill:var(--ink-2);font-weight:600}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:1000px){
+  .grid4{grid-template-columns:1fr 1fr}
+  .flow-grid{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  .main{padding:calc(var(--top-h) + 30px) 18px 90px}
+  .cover h1{font-size:30px}
+  .lede{font-size:15.5px}
+  .topnav{display:none}
+  .grid4,.grid2,.grid3,.gategrid{grid-template-columns:1fr}
+  .fig-head{grid-template-columns:36px 1fr;padding:13px 14px 10px}
+  .fig-body{padding:12px 14px}
+  .chapter h2{font-size:25px}
+  h3{font-size:18px}
+  .fig-index{grid-template-columns:1fr}
+  .mobile-toc{display:flex;flex-wrap:wrap;gap:6px;margin:-34px 0 34px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+  .mobile-toc a{border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink-2);background:var(--surface)}
+}
+@media(max-width:420px){
+  .cover h1{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media print{
+  .topbar,.progress,.to-top,.topnav,.scroll-hint{display:none!important}
+  .main{max-width:none;padding:0}
+  body{background:#fff;font-size:10.5pt}
+  .figure,.callout,.table-wrap,.card,.mini{break-inside:avoid}
+  .chapter{break-before:auto}
+  a{color:inherit;text-decoration:none}
+  .fig-body{padding:10px 12px}
+  .svgbox{overflow:visible}
+  .svgbox svg{min-width:0}
+}
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="project-summary.html" style="color:inherit">中文</a> | <b>English</b> | <a href="project-summary.tr.html" style="color:inherit">Türkçe</a></nav>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">SD</span><span>SmartDock</span><span class="brand-sub">Current Version Overview</span></a>
+  <nav class="topnav" aria-label="Chapters">
+    <a href="#ch-1" data-nav>Business</a>
+    <a href="#ch-2" data-nav>Architecture</a>
+    <a href="#ch-3" data-nav>Technology</a>
+    <a href="#ch-4" data-nav>Frameworks</a>
+    <a href="../README.en.md">← README</a>
+  </nav>
+  <span class="grow"></span>
+  <button class="top-btn" type="button" data-print title="Print or save as PDF">Print / PDF</button>
+</header>
+<div class="progress" data-progress></div>
+
+<main class="main" id="main">
+
+<!-- ================= 封面 ================= -->
+<section class="cover" id="top">
+  <div class="eyebrow">Current Version · Project Overview · SmartDock</div>
+  <h1>Integrate an AI assistant directly into your business systems.</h1>
+  <p class="lede">SmartDock is an open-source AI agent workbench: query live data and execute real business workflows directly in chat; write skills in Markdown and launch them with a single click; and require confirmation before executing write operations by default. It also bundles an independently usable user profiling and behavioral analytics engine within the same process, while an optional sandbox lets the assistant run scripts in disposable containers that are torn down immediately upon completion (disabled by default).</p>
+  <div class="meta">
+    <span class="chip"><b>Positioning</b> Open-Source AI Agent Workbench</span>
+    <span class="chip"><b>Version</b> 2026-12-19 · master @ e3f0512c</span>
+    <span class="chip"><b>Tech Stack</b> Java 21 · Spring Boot 3.5 · Vue 3.5</span>
+    <span class="chip"><img src="images/opensandbox-logo.svg" width="14" height="14" alt="OpenSandbox logo"><b>Sandbox</b> OpenSandbox · Apache-2.0</span>
+    <span class="chip"><b>License</b> Apache-2.0</span>
+    <span class="chip accent">Scope: Objective facts and verifiable behaviors of the current version</span>
+  </div>
+
+  <figure class="hero-shot" id="hero-r7">
+    <a href="images/hero-r7.png" target="_blank" rel="noopener"><img src="images/hero-r7.png" alt="SmartDock current version hero screen: headline "Integrate an AI assistant directly into your business systems." on the left, live AI agent workbench interface on the right"></a>
+    <figcaption>Live UI of the current version (README hero screenshot, retaken on 2026-12-18) · Click image to view original · <a href="../README.en.md">Back to README</a></figcaption>
+  </figure>
+
+  <div class="grid4">
+    <div class="mini">
+      <h4>Business</h4>
+      <p>Turn enterprise SOPs into Markdown skills executed step by step by AI; HITL confirmation for write operations and read-only enforcement for automation; optional sandbox runs scripts in disposable containers (disabled by default).</p>
+    </div>
+    <div class="mini">
+      <h4>Technology</h4>
+      <p>Decoupled dual engines in a single process: the Agent connects to business systems via Tool SPI while Profiling ingests data via the event protocol; AGUI/SSE streams 28 event types.</p>
+    </div>
+    <div class="mini">
+      <h4>Data</h4>
+      <p>Event sourcing + idempotency + identity graph + sessionization + scoring snapshot chain, making user profiles replayable and reconcilable.</p>
+    </div>
+    <div class="mini">
+      <h4>Engineering</h4>
+      <p>Multi-tenancy / permissions / billing / file security / risk control foundation; architecture quality gates + red-green test loop + dual-perspective live acceptance verification.</p>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <span class="t">How to Use This Page</span>
+    <p>The four cards above provide a quick snapshot of the current version. Below, in sequence, are the closed-loop business workflow, system architecture, technical highlights, and framework responsibilities, featuring 12 architecture and flow diagrams in total; for additional zoomable specialized diagrams, see the <a href="diagrams.en.html">Architecture Atlas</a>. All content strictly reflects objective project facts and verifiable behaviors.</p>
+  </div>
+</section>
+
+<nav class="mobile-toc" aria-label="Chapter Navigation">
+  <a href="#ch-1">01 Business</a>
+  <a href="#ch-2">02 Architecture</a>
+  <a href="#ch-3">03 Technology</a>
+  <a href="#ch-4">04 Frameworks</a>
+</nav>
+
+<!-- ================= 01 业务 ================= -->
+<section class="chapter" id="ch-1">
+  <div class="chapter-head">
+    <div class="chapter-no">CHAPTER 01 · BUSINESS</div>
+    <h2>What Problem This Project Actually Solves</h2>
+    <p class="lead">Start with the closed-loop business workflow: employees perform actions in business systems, turning those actions into events; events feed profiling and analytics to generate insights; armed with those insights, the AI assistant queries data, invokes tools, and runs skills, delivering the results right back into business operations.</p>
+  </div>
+
+  <figure class="figure" id="f1">
+    <div class="fig-head">
+      <span class="fig-no">01</span>
+      <div>
+        <h3>End-to-End Business Loop: Action → Event → Insight → AI Assistant → Back to Business</h3>
+        <p class="fig-q">How do business actions turn into data, how does data become actionable insights for AI, and how does AI feed results back into business operations?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Swipe horizontally to view full diagram →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 960 540" role="img" aria-label="End-to-end business loop diagram: four stages—Business Actions, Event Ingestion, Insights, and AI Agent—connected in a continuous cycle">
+          <defs>
+            <marker id="arw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 顶部：业务动作 -->
+          <rect class="box-accent" x="320" y="24" width="320" height="76" rx="8"/>
+          <text class="n-title" x="480" y="54" text-anchor="middle">Business Actions</text>
+          <text class="n-sub" x="480" y="78" text-anchor="middle">Login · Publish · Submit · Review</text>
+
+          <!-- 右侧：事件接入 -->
+          <rect class="box" x="648" y="210" width="280" height="104" rx="8"/>
+          <text class="n-title" x="788" y="242" text-anchor="middle">Event Ingestion</text>
+          <text class="n-sub" x="788" y="266" text-anchor="middle">Idempotency · Schema · Event Ledger</text>
+          <text class="n-small" x="788" y="288" text-anchor="middle">Profiling Engine / Analytics Center</text>
+
+          <!-- 底部：洞察 -->
+          <rect class="box" x="320" y="430" width="320" height="76" rx="8"/>
+          <text class="n-title" x="480" y="460" text-anchor="middle">Insights</text>
+          <text class="n-sub" x="480" y="484" text-anchor="middle">Who is active · Where bottlenecks are · What to do next</text>
+
+          <!-- 左侧：AI 智能体 -->
+          <rect class="box" x="32" y="210" width="280" height="104" rx="8"/>
+          <text class="n-title" x="172" y="242" text-anchor="middle">AI Agent</text>
+          <text class="n-sub" x="172" y="266" text-anchor="middle">Query data · Call tools · Run skills · Automate</text>
+          <text class="n-small" x="172" y="288" text-anchor="middle">Confirm before write</text>
+
+          <!-- 中心：双引擎 -->
+          <rect class="box-accent" x="356" y="218" width="248" height="88" rx="10"/>
+          <text class="n-title" x="480" y="250" text-anchor="middle">Dual Engines, Single Process</text>
+          <text class="n-small" x="480" y="274" text-anchor="middle">Agent via Tool SPI</text>
+          <text class="n-small" x="480" y="290" text-anchor="middle">Profiling via Event Protocol</text>
+
+          <!-- 环形箭头 -->
+          <path class="edge" d="M 640 100 C 720 120, 760 150, 788 210"/>
+          <text class="lbl" x="736" y="140" text-anchor="middle">Events / Operations</text>
+          <path class="edge" d="M 788 314 C 790 380, 700 410, 640 446"/>
+          <text class="lbl" x="742" y="390" text-anchor="middle">Metrics / Snapshots</text>
+          <path class="edge" d="M 320 446 C 240 430, 200 380, 172 314"/>
+          <text class="lbl" x="236" y="390" text-anchor="middle">Insights / Recommendations</text>
+          <path class="edge" d="M 172 210 C 190 150, 240 110, 320 100"/>
+          <text class="lbl" x="236" y="140" text-anchor="middle">Actions / Notifications</text>
+
+          <text class="n-small" x="480" y="530" text-anchor="middle">Business Actions → Events → Profiling/Analytics → Insights → AI Assistant → Back to Business; both engines run in the same process with zero mutual dependency.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">How to Read This Diagram</p>
+        <ol>
+          <li>Start from "Business Actions" at the top and follow clockwise: Actions → Events → Insights → AI Assistant → Back to Business.</li>
+          <li>The right side is the data path: events undergo idempotency and schema validation before entering profiling and analytics—they are never fed directly into scoring.</li>
+          <li>The left side is the execution path: the AI assistant invokes business capabilities via the Tool SPI, displaying a confirmation card before any write operation while keeping automated tasks strictly read-only.</li>
+          <li>Both engines run in the same process without depending on each other: the Agent engine does not import Profiling, nor does Profiling import Agent—they interact solely across the event protocol and tool ports.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Three Core Business Pillars</h3>
+  <div class="grid3">
+    <div class="card accent">
+      <h4>AI Agent Workbench</h4>
+      <p>Enable AI to get real work done in the enterprise, not just chat.</p>
+      <ul>
+        <li>Multi-agent registration (<code>agentId</code>) and routing</li>
+        <li>ReAct tool loop with AGUI/SSE streaming output (28 event types)</li>
+        <li>Skills defined as Markdown files; edits in the admin console take effect on the very next turn</li>
+        <li>Three-tier tool architecture: 8 built-in platform tools + SPI business tools + MCP</li>
+        <li>HITL confirmation for write operations; read-only automation</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>User Profiling Engine</h4>
+      <p>Turn raw business actions into a clear picture of "how this user has been doing lately."</p>
+      <ul>
+        <li>Event ingestion: online via <code>ProfileEventPublisher</code> from business systems, offline via CSV</li>
+        <li>Identity graph: anonymous ID ↔ authenticated principal resolution</li>
+        <li>Scoring model: metrics → binning → weights → tier</li>
+        <li>Segmentation (rule-based / static lists) and low-score review</li>
+        <li>Snapshot chain: <code>prev_snapshot_id</code> links historical trends for full replayability</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Behavioral Analytics Center</h4>
+      <p>Zero extra tracking instrumentation—reuses the exact same event ledger.</p>
+      <ul>
+        <li>Session reconstruction: explicit sessionId or 30-minute inactivity split</li>
+        <li>Daily rollups → traffic / page / funnel / retention / custom analytics</li>
+        <li>CSV backfill: import offline data into the system</li>
+        <li>Event write → 2s debounce → session reconstruction → daily rollup</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="figure" id="f2">
+    <div class="fig-head">
+      <span class="fig-no">02</span>
+      <div>
+        <h3>Business State Machine: Tasks and Submissions (Built-in Demo)</h3>
+        <p class="fig-q">Multi-task collection now serves only as a built-in demo, preserving the minimal closed loop of "Task → Submission → Review → Audit Trail" to illustrate how business state machines are designed.</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Swipe horizontally to view full diagram →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 900 400" role="img" aria-label="Task and submission state machine: Task states DRAFT, COLLECTING, CLOSED; Submission states PENDING_AUDIT, APPROVED, REJECTED">
+          <defs>
+            <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 任务状态机 -->
+          <text class="lbl-ink" x="50" y="28">Task</text>
+          <rect class="box" x="50" y="40" width="170" height="56" rx="7"/>
+          <text class="n-title" x="135" y="66" text-anchor="middle">DRAFT</text>
+          <text class="n-small" x="135" y="84" text-anchor="middle">Draft</text>
+          <rect class="box-accent" x="330" y="40" width="200" height="56" rx="7"/>
+          <text class="n-title" x="430" y="66" text-anchor="middle">COLLECTING</text>
+          <text class="n-small" x="430" y="84" text-anchor="middle">Collecting · Open for member submissions</text>
+          <rect class="box" x="640" y="40" width="170" height="56" rx="7"/>
+          <text class="n-title" x="725" y="66" text-anchor="middle">CLOSED</text>
+          <text class="n-small" x="725" y="84" text-anchor="middle">Closed</text>
+          <path class="edge" d="M 220 68 L 330 68"/>
+          <text class="lbl" x="275" y="58" text-anchor="middle">publish</text>
+          <path class="edge" d="M 530 68 L 640 68"/>
+          <text class="lbl" x="585" y="58" text-anchor="middle">close · In-flight reviews completed</text>
+
+          <!-- 提交状态机 -->
+          <text class="lbl-ink" x="50" y="200">Submission</text>
+          <circle cx="62" cy="258" r="5" fill="#94a3b8"/>
+          <path class="edge-plain" d="M 67 258 L 110 258"/>
+          <rect class="box" x="110" y="230" width="210" height="56" rx="7"/>
+          <text class="n-title" x="215" y="256" text-anchor="middle">PENDING_AUDIT</text>
+          <text class="n-small" x="215" y="274" text-anchor="middle">Pending Review</text>
+          <rect class="box-accent" x="470" y="180" width="180" height="56" rx="7"/>
+          <text class="n-title" x="560" y="206" text-anchor="middle">APPROVED</text>
+          <text class="n-small" x="560" y="224" text-anchor="middle">Approved</text>
+          <rect class="box-warn" x="470" y="290" width="180" height="56" rx="7"/>
+          <text class="n-title" x="560" y="316" text-anchor="middle">REJECTED</text>
+          <text class="n-small" x="560" y="334" text-anchor="middle">Rejected</text>
+          <path class="edge" d="M 320 244 C 380 230, 420 215, 470 208"/>
+          <text class="lbl" x="390" y="212" text-anchor="middle">approve</text>
+          <path class="edge" d="M 320 272 C 380 285, 420 305, 470 318"/>
+          <text class="lbl" x="390" y="312" text-anchor="middle">reject</text>
+          <path class="edge-dash" d="M 470 318 C 420 360, 300 350, 215 286"/>
+          <text class="lbl" x="330" y="352" text-anchor="middle">Resubmit (new version)</text>
+
+          <text class="n-small" x="50" y="388">Members can submit only during the COLLECTING state; resubmitting after rejection creates a new version while preserving older versions as read-only; the audit table is strictly append-only.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">How to Read This Diagram</p>
+        <ol>
+          <li>Start with the upper track: a task has only three states—DRAFT → COLLECTING → CLOSED—and members can submit only after publish.</li>
+          <li>The lower track represents submissions: PENDING_AUDIT is the sole entry state, with approve and reject as the two exits; resubmitting after rejection creates a new version rather than mutating the existing row.</li>
+          <li>The dashed arrow shows "Resubmit": REJECTED transitions back to PENDING_AUDIT by creating a new version, keeping previous versions read-only so the audit trail remains fully replayable.</li>
+          <li>This diagram represents only the built-in demo; it illustrates the "state machine + audit trail" design pattern rather than SmartDock's primary business domain.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Business Value: Users, Pain Points, Solutions, and Verifiable Product Behaviors</h3>
+  <p class="scroll-hint">Wide table — swipe horizontally to view →</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Who</th><th>Pain Point</th><th>Solution Provided</th><th>Verifiable Product Behavior</th></tr></thead>
+      <tbody>
+        <tr><td><b>Business Users</b></td><td>SOPs sit in static docs; users have to hand-craft prompts every time they ask AI</td><td>One-click skill cards; skills are written in Markdown that clearly spell out "how to do it"</td><td>Skill updates take effect on the next conversation turn with no redeployment required</td></tr>
+        <tr><td><b>Operations</b></td><td>Data is scattered across tables, making it hard to see who is active or where users get stuck</td><td>Events → Profiling → Segmentation → Low-score review; Analytics Center covers sessions, funnels, and retention</td><td>Snapshots are replayable; segmentation rules can be previewed; low-score reviews suppress duplicate alerts</td></tr>
+        <tr><td><b>Administrators</b></td><td>Uncontrolled AI write operations; permissions and costs are difficult to govern</td><td>Three-segment permissions, tool toggle matrix, HITL confirmation, and dual-track wallet/credits billing</td><td>Write operations require prior confirmation; automation runs read-only; insufficient quota triggers human-readable prompts</td></tr>
+        <tr><td><b>Developers</b></td><td>Integrating a new business domain requires modifying core engine code</td><td>Tool SPI / Event Protocol / CSV Backfill</td><td>Onboard new business events without touching the engine; tool Providers work immediately upon registration</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn">
+    <span class="t">Note on Claims</span>
+    <p>This column lists verifiable product-side behaviors, not business ROI. When presenting externally, do not frame these as "improves conversion by X%"—without production telemetry to back that up, such claims mislead readers.</p>
+  </div>
+</section>
+
+<!-- ================= 02 架构 ================= -->
+<section class="chapter" id="ch-2">
+  <div class="chapter-head">
+    <div class="chapter-no">CHAPTER 02 · ARCHITECTURE</div>
+    <h2>How the System Is Built: One Monolith, Two Engines, Unidirectional Dependencies</h2>
+    <p class="lead">Architecture in one sentence: a single Spring Boot monolith wired by a composition root; two independent engines sharing one process; cross-module collaboration strictly through ports with no mutual imports.</p>
+  </div>
+
+  <figure class="figure" id="f3">
+    <div class="fig-head">
+      <span class="fig-no">03</span>
+      <div>
+        <h3>Layered System Architecture: From Browser to Data and External Services</h3>
+        <p class="fig-q">Where do the client, ingress, composition root, business engines, shared platform components, and data/external services sit, and which way do dependencies flow?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="bands">
+        <div class="band">
+          <div class="band-k"><span>Client</span></div>
+          <div class="band-v">
+            <span class="chip-node">Vue 3 Pages<small>views / components</small></span>
+            <span class="chip-node">AGUI Client<small>Chat stream · fetch + ReadableStream</small></span>
+            <span class="chip-node">Element Plus<small>Tables / Forms / Modals</small></span>
+          </div>
+        </div>
+        <div class="band-arrow">HTTP / SSE</div>
+        <div class="band">
+          <div class="band-k"><span>Ingress & Composition Root</span></div>
+          <div class="band-v">
+            <span class="chip-node">Vite Proxy / Nginx<small>Development / Production</small></span>
+            <span class="chip-node">Filter Chain<small>TraceId → XSS → Repeatable body</small></span>
+            <span class="chip-node accent">Sa-Token<small>Auth / Permissions / Tenancy</small></span>
+            <span class="chip-node">ruoyi-admin<small>Composition root · web/adapter port implementations</small></span>
+          </div>
+        </div>
+        <div class="band-arrow">Wiring / Invocation</div>
+        <div class="band">
+          <div class="band-k"><span>Business Engines & Modules</span></div>
+          <div class="band-v">
+            <span class="chip-node accent">ruoyi-assistant<small>AI Assistant · AgentScope</small></span>
+            <span class="chip-node accent">ruoyi-profile-engine<small>Profiling + Analytics</small></span>
+            <span class="chip-node">ruoyi-mission<small>Collection demo</small></span>
+            <span class="chip-node">ruoyi-ai-billing<small>Models & Billing</small></span>
+            <span class="chip-node">ruoyi-risk<small>Risk Control</small></span>
+            <span class="chip-node">ruoyi-file-security<small>File Security</small></span>
+            <span class="chip-node">ruoyi-system / job<small>Users / Roles / Menus / Scheduling</small></span>
+          </div>
+        </div>
+        <div class="band-arrow">Depends on shared components</div>
+        <div class="band">
+          <div class="band-k"><span>Shared Platform Components</span></div>
+          <div class="band-v">
+            <span class="chip-node muted">ruoyi-common/*<small>mybatis · satoken · redis · oss · excel · sse …</small></span>
+          </div>
+        </div>
+        <div class="band-arrow">SQL / Cache / Object / Model</div>
+        <div class="band">
+          <div class="band-k"><span>Data & External Services</span></div>
+          <div class="band-v">
+            <span class="chip-node">PostgreSQL<small>Business tables + agentscope schema</small></span>
+            <span class="chip-node">Redis / Redisson<small>Cache / Locks / Sessions</small></span>
+            <span class="chip-node">MinIO<small>Object storage</small></span>
+            <span class="chip-node">Model Providers / MCP<small>OpenAI-compatible / External tools</small></span>
+          </div>
+        </div>
+      </div>
+      <div class="read">
+        <p class="read-title">How to Read This Diagram</p>
+        <ol>
+          <li>Dependencies flow strictly top-down: Client → Ingress / Composition Root → Business Engines → Shared Components → Data & External Services.</li>
+          <li>ruoyi-admin is the sole entry point responsible for wiring all modules; cross-module port implementations reside in <code>web/adapter</code>.</li>
+          <li>Business modules never import one another: the microkernel has no dependencies on sibling modules, and file security depends only on system port interfaces and risk reporting.</li>
+          <li>All business data ultimately lands in PostgreSQL; Redis is used strictly for caching, locks, and sessions; models and MCP communicate over external HTTPS.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f4">
+    <div class="fig-head">
+      <span class="fig-no">04</span>
+      <div>
+        <h3>Module Dependency Graph: Who Can Call Whom</h3>
+        <p class="fig-q">Dependency direction across admin, business modules, SPI, and common; why doesn't the microkernel import sibling modules?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Swipe left or right to view the full diagram →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 520" role="img" aria-label="Module dependency graph: ruoyi-admin depends on business modules, business modules depend on common; assistant depends on assistant-spi; mission and profile-engine implement the SPI">
+          <defs>
+            <marker id="arw4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- admin -->
+          <rect class="box-accent" x="370" y="20" width="260" height="58" rx="8"/>
+          <text class="n-title" x="500" y="44" text-anchor="middle">ruoyi-admin</text>
+          <text class="n-small" x="500" y="64" text-anchor="middle">Composition Root · web/adapter port implementations</text>
+          <!-- 模块 -->
+          <g>
+            <rect class="box" x="42" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="94.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">mission</text><text class="n-small" x="94.5" y="211" text-anchor="middle">Collection demo</text>
+            <rect class="box" x="157" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="209.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">profile-engine</text><text class="n-small" x="209.5" y="211" text-anchor="middle">Profiling + Analytics</text>
+            <rect class="box-accent" x="272" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="324.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1d4ed8">assistant</text><text class="n-small" x="324.5" y="211" text-anchor="middle">AI Assistant</text>
+            <rect class="box" x="387" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="439.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">ai-billing</text><text class="n-small" x="439.5" y="211" text-anchor="middle">Models & Billing</text>
+            <rect class="box" x="502" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="554.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">risk</text><text class="n-small" x="554.5" y="211" text-anchor="middle">Risk Control</text>
+            <rect class="box" x="617" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="669.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">file-security</text><text class="n-small" x="669.5" y="211" text-anchor="middle">File Security</text>
+            <rect class="box" x="732" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="784.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">system</text><text class="n-small" x="784.5" y="211" text-anchor="middle">Users / Roles</text>
+            <rect class="box" x="847" y="170" width="105" height="54" rx="6"/><text class="n-sub" x="899.5" y="193" text-anchor="middle" style="font-weight:700;fill:#1e2a38">job</text><text class="n-small" x="899.5" y="211" text-anchor="middle">Scheduling</text>
+          </g>
+          <!-- admin -> modules 总线 -->
+          <path class="edge-plain" d="M 500 78 L 500 118"/>
+          <path class="edge-plain" d="M 94.5 118 L 899.5 118"/>
+          <g>
+            <path class="edge" d="M 94.5 118 L 94.5 170"/>
+            <path class="edge" d="M 209.5 118 L 209.5 170"/>
+            <path class="edge" d="M 324.5 118 L 324.5 170"/>
+            <path class="edge" d="M 439.5 118 L 439.5 170"/>
+            <path class="edge" d="M 554.5 118 L 554.5 170"/>
+            <path class="edge" d="M 669.5 118 L 669.5 170"/>
+            <path class="edge" d="M 784.5 118 L 784.5 170"/>
+            <path class="edge" d="M 899.5 118 L 899.5 170"/>
+          </g>
+          <text class="lbl" x="516" y="110">Assembles all modules</text>
+          <!-- modules -> common 总线 -->
+          <path class="edge-plain" d="M 94.5 224 L 94.5 252"/>
+          <path class="edge-plain" d="M 209.5 224 L 209.5 252"/>
+          <path class="edge-plain" d="M 324.5 224 L 324.5 252"/>
+          <path class="edge-plain" d="M 439.5 224 L 439.5 252"/>
+          <path class="edge-plain" d="M 554.5 224 L 554.5 252"/>
+          <path class="edge-plain" d="M 669.5 224 L 669.5 252"/>
+          <path class="edge-plain" d="M 784.5 224 L 784.5 252"/>
+          <path class="edge-plain" d="M 899.5 224 L 899.5 252"/>
+          <path class="edge-plain" d="M 94.5 252 L 899.5 252"/>
+          <path class="edge" d="M 500 252 L 500 410"/>
+          <text class="lbl" x="516" y="270">Depends on shared components</text>
+          <!-- SPI -->
+          <rect class="box-soft" x="370" y="300" width="260" height="52" rx="8"/>
+          <text class="n-sub" x="500" y="322" text-anchor="middle" style="font-weight:700;fill:#334155">ruoyi-assistant-spi</text>
+          <text class="n-small" x="500" y="340" text-anchor="middle">Tool Port · BizToolProvider</text>
+          <path class="edge" d="M 324.5 224 C 324.5 270, 400 285, 470 300"/>
+          <text class="lbl" x="382" y="276">Depends on port</text>
+          <path class="edge-dash" d="M 94.5 224 L 94.5 280 L 340 280 L 340 326 L 370 326"/>
+          <path class="edge-dash" d="M 209.5 224 L 209.5 280"/>
+          <text class="lbl" x="196" y="272">mission / profile implement SPI</text>
+          <!-- common -->
+          <rect class="box" x="250" y="410" width="500" height="56" rx="8"/>
+          <text class="n-title" x="500" y="434" text-anchor="middle">ruoyi-common/*</text>
+          <text class="n-small" x="500" y="454" text-anchor="middle">Shared components: mybatis · satoken · redis · oss · excel · sse …</text>
+          <text class="n-small" x="50" y="500">Dependencies always point downward; the microkernel never imports sibling modules; cross-module ports are defined by the consumer and implemented in the admin composition root.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">How to Read This Diagram</p>
+        <ol>
+          <li>admin sits at the top and depends downward on all business modules; those modules in turn depend downward on common.</li>
+          <li>assistant depends on assistant-spi (the tool port); business modules such as mission and profile implement the SPI without reverse dependencies on assistant.</li>
+          <li>The mission microkernel does not import any sibling modules; it depends only on common.</li>
+          <li>This diagram shows "who can call whom" boundaries, not deployment; see the next diagram for deployment.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f5">
+    <div class="fig-head">
+      <span class="fig-no">05</span>
+      <div>
+        <h3>Deployment Topology: Browser → Gateway → Backend → Data & External Services</h3>
+        <p class="fig-q">Within a Docker Compose environment, how do the frontend, backend, database, cache, object storage, models, and MCP connect?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Swipe left or right to view the full diagram →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 430" role="img" aria-label="Deployment topology: browser connects via Nginx to backend on 8090, which connects to PostgreSQL, Redis, MinIO, model providers, MCP, and converter">
+          <defs>
+            <marker id="arw5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <rect class="box" x="30" y="150" width="180" height="90" rx="8"/>
+          <text class="n-title" x="120" y="182" text-anchor="middle">Browser</text>
+          <text class="n-sub" x="120" y="204" text-anchor="middle">Vue 3 SPA</text>
+          <text class="n-small" x="120" y="222" text-anchor="middle">REST / SSE</text>
+
+          <rect class="box" x="270" y="150" width="180" height="90" rx="8"/>
+          <text class="n-title" x="360" y="182" text-anchor="middle">Nginx / Static</text>
+          <text class="n-sub" x="360" y="204" text-anchor="middle">Frontend dist + reverse proxy</text>
+          <text class="n-small" x="360" y="222" text-anchor="middle">Vite proxy in dev</text>
+
+          <rect class="box-accent" x="520" y="120" width="220" height="150" rx="8"/>
+          <text class="n-title" x="630" y="150" text-anchor="middle">ruoyi-admin :8090</text>
+          <text class="n-sub" x="630" y="174" text-anchor="middle">Spring Boot Monolith</text>
+          <text class="n-small" x="630" y="196" text-anchor="middle">Filter · Sa-Token</text>
+          <text class="n-small" x="630" y="214" text-anchor="middle">Agent · Profiling · Billing</text>
+          <text class="n-small" x="630" y="232" text-anchor="middle">HITL · Automation</text>
+
+          <rect class="box" x="790" y="30" width="180" height="56" rx="8"/>
+          <text class="n-sub" x="880" y="54" text-anchor="middle" style="font-weight:700;fill:#1e2a38">PostgreSQL</text>
+          <text class="n-small" x="880" y="72" text-anchor="middle">Business tables + agentscope</text>
+          <rect class="box" x="790" y="100" width="180" height="56" rx="8"/>
+          <text class="n-sub" x="880" y="124" text-anchor="middle" style="font-weight:700;fill:#1e2a38">Redis</text>
+          <text class="n-small" x="880" y="142" text-anchor="middle">Cache / Locks / Sessions</text>
+          <rect class="box" x="790" y="170" width="180" height="56" rx="8"/>
+          <text class="n-sub" x="880" y="194" text-anchor="middle" style="font-weight:700;fill:#1e2a38">MinIO</text>
+          <text class="n-small" x="880" y="212" text-anchor="middle">Object storage</text>
+          <rect class="box" x="790" y="240" width="180" height="56" rx="8"/>
+          <text class="n-sub" x="880" y="264" text-anchor="middle" style="font-weight:700;fill:#1e2a38">Model Providers / MCP</text>
+          <text class="n-small" x="880" y="282" text-anchor="middle">HTTPS</text>
+
+          <rect class="box-soft" x="520" y="320" width="220" height="50" rx="8"/>
+          <text class="n-sub" x="630" y="342" text-anchor="middle" style="font-weight:700;fill:#334155">converter</text>
+          <text class="n-small" x="630" y="358" text-anchor="middle">Doc conversion (optional)</text>
+
+          <path class="edge" d="M 210 195 L 270 195"/>
+          <text class="lbl" x="240" y="185" text-anchor="middle">HTTP</text>
+          <path class="edge" d="M 450 195 L 520 195"/>
+          <text class="lbl" x="485" y="185" text-anchor="middle">HTTP / SSE</text>
+          <path class="edge" d="M 740 150 L 790 80"/>
+          <text class="lbl" x="770" y="110" text-anchor="middle">SQL</text>
+          <path class="edge" d="M 740 180 L 790 130"/>
+          <text class="lbl" x="770" y="150" text-anchor="middle">Cache</text>
+          <path class="edge" d="M 740 210 L 790 198"/>
+          <text class="lbl" x="770" y="200" text-anchor="middle">Object</text>
+          <path class="edge" d="M 740 240 L 790 266"/>
+          <text class="lbl" x="770" y="250" text-anchor="middle">Model</text>
+          <path class="edge" d="M 630 270 L 630 320"/>
+          <text class="lbl" x="646" y="300">Convert</text>
+
+          <text class="n-small" x="30" y="405">Multi-instance: LB uses sticky routing by X-Thread-Id; SSE replay sink lives in process memory and is unreachable across instances; agentscope schema is stored in PG.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">How to Read This Diagram</p>
+        <ol>
+          <li>The browser calls only REST/SSE; Nginx serves frontend static assets and acts as a reverse proxy simultaneously, replaced by the Vite proxy during development.</li>
+          <li>The backend runs as a single process on port 8090, internally wiring Filter / Sa-Token / Agent / Profiling; the agentscope schema is persisted in PG.</li>
+          <li>PG stores business tables and runtime state; Redis handles caching, locks, and sessions; MinIO stores attachments; models and MCP run externally.</li>
+          <li>In multi-instance deployments, LB performs sticky routing on <code>X-Thread-Id</code>; the SSE replay sink lives in process memory and cannot be accessed across instances.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Key Trade-offs: Why It Is Built This Way</h3>
+  <p class="scroll-hint">Wide table — swipe left or right to view →</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Decision</th><th>Choice</th><th>What Was Traded Off</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><b>Engine Topology</b></td><td>Dual engines in a single process</td><td>Independent scaling and isolation of separate microservices</td><td>Pure embedded SDK with a short call path; decoupled via tool SPI and event protocols; multi-instance handled via sticky routing and stale run reaping</td></tr>
+        <tr><td><b>Cross-Module Collaboration</b></td><td>Ports defined in consumer, implemented in admin composition root</td><td>Direct inter-module calls</td><td>Keeps dependencies unidirectional and prevents circular dependencies</td></tr>
+        <tr><td><b>Legacy Code</b></td><td>Modify-only under the legacy root; no new files allowed</td><td>Big-bang refactoring</td><td>Reduces rename risk and enforces boundaries with CI gates</td></tr>
+        <tr><td><b>Data Isolation</b></td><td><code>tenant_id</code> row-level + field encryption</td><td>Database-per-tenant</td><td>Unified foundation with low migration cost; keys stored in environment variables or gitignored external YAML</td></tr>
+        <tr><td><b>Table Schema</b></td><td>Dual-write to baseline + migration</td><td>Writing a single copy</td><td>Both fresh installations and existing environments can be provisioned cleanly</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 03 技术 ================= -->
+<section class="chapter" id="ch-3">
+  <div class="chapter-head">
+    <div class="chapter-no">CHAPTER 03 · Technology</div>
+    <h2>Solving the Hard Parts: One Request, One Profile, One Permission Chain</h2>
+    <p class="lead">This section explains three hard problems: how an AI request flows, how a profile is computed from events to a score, and how permissions are chained and quality is gated.</p>
+  </div>
+
+  <figure class="figure" id="f6">
+    <div class="fig-head">
+      <span class="fig-no">06</span>
+      <div>
+        <h3>An AI Request: Five Stages + Ten Gates</h3>
+        <p class="fig-q">From browser initiation to streamed SSE frames, what stages does a request pass through? Which ten checks happen before the request ever reaches a model?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="flow-grid">
+        <div class="flow">
+          <div class="step">
+            <span class="n">1</span>
+            <div class="b"><span class="phase">Entry</span><b>Frontend aguiClient initiates request</b><small><code>POST /agui/run/{agentId}</code> with Authorization, clientid, and X-Thread-Id.</small></div>
+          </div>
+          <div class="step">
+            <span class="n">2</span>
+            <div class="b"><span class="phase">Auth / Context</span><b>Two Filters + Runtime Context</b><small>Unauthenticated requests immediately return a real HTTP 401; dangling confirmation cards automatically inject <code>resume=cancelled</code>; identity, permissions, quota, budget, and persistence policy are resolved in a single pass.</small><span class="bad">401 / 403</span></div>
+          </div>
+          <div class="step">
+            <span class="n">3</span>
+            <div class="b"><span class="phase">Agent Assembly</span><b>Resolve agentId → Reuse thread session → Build ReActAgent</b><small>Three chains are attached simultaneously: 6 model decorators (billing / PII / memory / date / skills / thinking), tools + permissions (8 platform + SPI + MCP), and 6 middlewares (PlanGate / SkillGate / SkillUsage / Heartbeat / Eviction / Compaction).</small></div>
+          </div>
+          <div class="step">
+            <span class="n">4</span>
+            <div class="b"><span class="phase">Execution</span><b>ReAct Tool Loop + HITL</b><small>Tools with <code>readOnly=false</code> pause before persistence to emit a confirmation card; while awaiting confirmation, input is paused and drafts are preserved; runtime state is persisted to JdbcAgentStateStore.</small><span class="bad">Reject / Abort</span></div>
+          </div>
+          <div class="step">
+            <span class="n">5</span>
+            <div class="b"><span class="phase">Output</span><b>EventEnricher → RunStreamHub → SSE</b><small>Standard events + CUSTOM frames + database persistence; the replay sink ensures reconnection after disconnects; billing settlement; conditional UPDATE for terminal run state.</small></div>
+          </div>
+        </div>
+        <aside class="gates">
+          <p class="gates-title">Ten Gates · Before Reaching the Model</p>
+          <div class="gate"><span class="n">1</span><div><b>Login & Tenant</b><small>401 / 403; frontend clears token and redirects to login</small></div></div>
+          <div class="gate"><span class="n">2</span><div><b>agentId Resolution</b><small>Agent not found → explicit error frame</small></div></div>
+          <div class="gate"><span class="n">3</span><div><b>Session Ownership</b><small>Not your thread → reject without leaking existence</small></div></div>
+          <div class="gate"><span class="n">4</span><div><b>Model Availability</b><small>Model / channel disabled → human-readable error, no retry</small></div></div>
+          <div class="gate"><span class="n">5</span><div><b>Quota & Balance</b><small>Insufficient balance → billing event + final-answer notice</small></div></div>
+          <div class="gate"><span class="n">6</span><div><b>Tool Permissions</b><small>Blocked by tenant / role gate → excluded from candidate list</small></div></div>
+          <div class="gate"><span class="n">7</span><div><b>Skill Gate</b><small>Plan / skill blocked by gate → not injected</small></div></div>
+          <div class="gate"><span class="n">8</span><div><b>PII & Masking</b><small>Sensitive pattern matched → replaced before sending to model</small></div></div>
+          <div class="gate"><span class="n">9</span><div><b>Concurrency Lock</b><small>Active run on same thread → 409 or queued</small></div></div>
+          <div class="gate"><span class="n">10</span><div><b>Billing Idempotency</b><small>Duplicate frame in same subscription → no duplicate deduction</small></div></div>
+        </aside>
+      </div>
+      <div class="read">
+        <p class="read-title">How to Read This Diagram</p>
+        <ol>
+          <li>Start with the five stages: Entry → Auth/Context → Agent Assembly → Execution → Output.</li>
+          <li>Two Filters run ahead of the framework: one enforces a real 401 for unauthenticated requests, and the other handles resume injection for dangling confirmation cards.</li>
+          <li>Agent assembly wires three parallel chains: 6 model decorators, tools + permissions (8 platform + SPI + MCP), and 6 middlewares.</li>
+          <li>All ten gates run before the request reaches the model: a rejection at any gate terminates cleanly with an event the frontend understands.</li>
+          <li>The output side includes a replay sink so disconnected clients can reconnect; terminal run state uses a conditional UPDATE, and late-arriving terminal updates are discarded.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f7">
+    <div class="fig-head">
+      <span class="fig-no">07</span>
+      <div>
+        <h3>Profile Engine Pipeline: Event → Identity → Session → Scoring → Snapshot</h3>
+        <p class="fig-q">How does a business event travel from ingestion to an actionable profile? Which steps are most prone to miscalculation?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="pipe">
+        <div class="stage"><span class="k">01</span><div class="sb"><span class="klabel">Ingestion</span><b>Business Events</b><small>Business systems publish via <code>ProfileEventPublisher</code>; offline data is backfilled via CSV.</small></div></div>
+        <div class="stage"><span class="k">02</span><div class="sb"><span class="klabel">Validation</span><b>Idempotency + Schema</b><small>Duplicate <code>(tenant, source, event_uid)</code> returns false; ledger is append-only.</small></div></div>
+        <div class="stage"><span class="k">03</span><div class="sb"><span class="klabel">Identity</span><b>Identity Graph</b><small>Anonymous ID ↔ authenticated principal via <code>resolveAndLink</code>; only re-attaches anonymous links.</small></div></div>
+        <div class="stage"><span class="k">04</span><div class="sb"><span class="klabel">Session</span><b>Sessionization</b><small>Explicit sessionId takes precedence; otherwise split after 30 minutes of inactivity.</small></div></div>
+        <div class="stage"><span class="k">05</span><div class="sb"><span class="klabel">Scoring</span><b>Scoring Model</b><small>Metrics → binning → weights → tier; configured as a single JSON document.</small></div></div>
+        <div class="stage"><span class="k">06</span><div class="sb"><span class="klabel">Snapshot</span><b>Snapshots & Operations</b><small><code>prev_snapshot_id</code> chains trends; segmentation / low-score review / analytics.</small></div></div>
+      </div>
+      <div class="read">
+        <p class="read-title">How to Read This Diagram</p>
+        <ol>
+          <li>Top to bottom: Business Events → Ingestion Validation → Identity Graph → Sessionization → Scoring Model → Snapshots & Operations.</li>
+          <li>The idempotency key is <code>(tenant, source, event_uid)</code>; duplicate deliveries return false without throwing an error; the ledger is append-only so replays can backfill gaps.</li>
+          <li>Identity merging only re-attaches anonymous links and never transfers another user's identity, keeping account switching on shared browsers safe.</li>
+          <li>Sessions prioritize an explicit sessionId and otherwise split after 30 minutes of inactivity; implicit session keys anchor to the first event.</li>
+          <li>Scoring uses a "metrics → binning → weights → tier" JSON configuration; each computation writes a snapshot, with <code>prev_snapshot_id</code> chaining trends.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f8">
+    <div class="fig-head">
+      <span class="fig-no">08</span>
+      <div>
+        <h3>Permission & Security Chain: Login → Menu → Endpoint → Button → Data → Field</h3>
+        <p class="fig-q">How many permission layers does a request traverse? Why does a two-segment permission string cause a 403 even for a super-admin?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="gategrid">
+        <div class="sgate"><span class="n">1</span><div><b>Login</b><small>Sa-Token; login ID is <code>userType:userId</code>; clientId consistency check.</small></div></div>
+        <div class="sgate"><span class="n">2</span><div><b>Token</b><small><code>Authorization: Bearer</code>; 401 when unauthenticated; clientid must match origin.</small></div></div>
+        <div class="sgate"><span class="n">3</span><div><b>Menu Permissions</b><small><code>sys_menu.perms</code> uses a three-segment format (e.g., <code>analytics:center:edit</code>); roles bind to menus.</small></div></div>
+        <div class="sgate"><span class="n">4</span><div><b>Endpoint Annotation</b><small><code>@SaCheckPermission</code>; two-segment strings fail to match the super-admin wildcard <code>*:*:*</code>.</small></div></div>
+        <div class="sgate"><span class="n">5</span><div><b>Frontend Buttons</b><small><code>v-hasPermi</code> uses the same string; buttons are not rendered without permission.</small></div></div>
+        <div class="sgate"><span class="n">6</span><div><b>Data Ownership</b><small><code>tenant_id</code> row-level isolation; ownership verified when fetching by id; <code>TenantHelper</code> saves context first and restores afterward.</small></div></div>
+        <div class="sgate"><span class="n">7</span><div><b>Field Encryption</b><small><code>@EncryptField</code> writes only placeholders; three encryption keys from environment variables (startup is refused if AI / MCP keys are unconfigured; for the third external knowledge-base key, startup is refused if missing while enabled connections exist, and may be omitted temporarily when no connections are enabled).</small></div></div>
+        <div class="sgate"><span class="n">8</span><div><b>Outbound Protection</b><small>PII masking, tool-result injection tagging, 16K input gate, and tool toggle matrix.</small></div></div>
+      </div>
+      <div class="read">
+        <p class="read-title">How to Read This Diagram</p>
+        <ol>
+          <li>Login state is managed by Sa-Token with login ID <code>userType:userId</code>; request headers carry Authorization and clientid.</li>
+          <li>Menu permission strings use a three-segment format (e.g., <code>analytics:center:edit</code>); backend annotations and frontend <code>v-hasPermi</code> share the exact same string.</li>
+          <li>Two-segment strings fail to match the super-admin wildcard <code>*:*:*</code>, which is the most common source of 403 errors.</li>
+          <li>Re-verify <code>tenant_id</code> and ownership at the data level; cross-tenant calls with <code>TenantHelper</code> must "save first, restore after".</li>
+          <li>Store field encryption keys in environment variables or a gitignored external YAML; if a key is unconfigured, has the wrong length, or is outdated, the service refuses to start.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f9">
+    <div class="fig-head">
+      <span class="fig-no">09</span>
+      <div>
+        <h3>Quality Gates: Compile → Unit Tests → Architecture → Live Test → Data → Closeout</h3>
+        <p class="fig-q">Which gates must a batch pass from code completion to closeout? Which step is most easily skipped?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <div class="flow">
+        <div class="step"><span class="n">1</span><div class="b"><b>Compile</b><small>Backend <code>mvn compile</code>; frontend <code>vite build</code>. If compilation fails, nothing else matters.</small></div></div>
+        <div class="step"><span class="n">2</span><div class="b"><b>Unit Tests + Red-Green Loop</b><small>New features require <code>@Tag("local")</code> pure-function unit tests; bug fixes must follow "fail twice before fix → pass after fix → fail again on revert".</small></div></div>
+        <div class="step"><span class="n">3</span><div class="b"><b>Architecture Gate</b><small><code>PackageHygieneTest</code> / <code>LayeringTest</code> / <code>CodeRedlineTest</code>; layering, naming, and code redlines must all pass in one go.</small></div></div>
+        <div class="step"><span class="n">4</span><div class="b"><b>Live Test + Dual Perspective</b><small>Start the services and test live; walk through flows as both super-admin and regular user, including first-time cold start; never assume "API works = UI works".</small></div></div>
+        <div class="step"><span class="n">5</span><div class="b"><b>Data Restoration</b><small>Use a dedicated eventUid prefix for test data; delete and rebuild after verification to restore metrics to the demo baseline.</small></div></div>
+        <div class="step"><span class="n">6</span><div class="b"><b>Closeout</b><small>Update documentation, changelog, before/after comparison pages, and clean up processes; missing even one item means closeout is incomplete.</small></div></div>
+      </div>
+      <div class="read">
+        <p class="read-title">Reading Order</p>
+        <ol>
+          <li>Compile → Unit Tests → Architecture Gate → Live Test → Data Restoration → Closeout: all six steps are mandatory.</li>
+          <li>Bug fixes require a red-green loop: consistently red before the fix (the same test fails twice in a row) → green after the fix → red again when reverted.</li>
+          <li>Live testing requires a dual perspective: super-admin + regular user; testing only super-admin tests only half the system, and first-time cold start must also be covered.</li>
+          <li>Use a dedicated eventUid prefix for test data, then delete and rebuild after verification to restore metrics to the demo baseline.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Two Supplementary Diagrams: How Data Leaves an Audit Trail & How Multi-Instance Runs Clean Up</h3>
+
+  <figure class="figure" id="f10">
+    <div class="fig-head">
+      <span class="fig-no">10</span>
+      <div>
+        <h3>Snapshot Chain: How Events Leave a Trail and Scores Are Replayed</h3>
+        <p class="fig-q">Once an event enters the ledger, how does it become a traceable score snapshot? Why chain trends with <code>prev_snapshot_id</code>?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Scroll horizontally to view full diagram →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 420" role="img" aria-label="Snapshot chain: the event ledger triggers recalculation batches that write score snapshots, linked into trends via prev_snapshot_id">
+          <defs>
+            <marker id="arw11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 事件账本 -->
+          <rect class="box" x="24" y="24" width="240" height="300" rx="10"/>
+          <text class="n-title" x="144" y="50" text-anchor="middle">Event Ledger</text>
+          <text class="n-small" x="144" y="70" text-anchor="middle">profile_event · append-only</text>
+          <rect class="box-soft" x="44" y="88" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="107" text-anchor="middle">e1 · Login</text>
+          <rect class="box-soft" x="44" y="128" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="147" text-anchor="middle">e2 · Publish</text>
+          <rect class="box-soft" x="44" y="168" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="187" text-anchor="middle">e3 · Submit</text>
+          <rect class="box-soft" x="44" y="208" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="227" text-anchor="middle">e4 · Review</text>
+          <rect class="box-soft" x="44" y="248" width="200" height="28" rx="5"/><text class="n-sub" x="144" y="267" text-anchor="middle">e5 · Close</text>
+
+          <!-- 重算批次 -->
+          <rect class="box" x="320" y="100" width="200" height="160" rx="10"/>
+          <text class="n-title" x="420" y="128" text-anchor="middle">Recalculation Batch</text>
+          <text class="n-small" x="420" y="148" text-anchor="middle">profile_recalc_batch</text>
+          <rect class="box-accent" x="346" y="174" width="60" height="28" rx="5"/><text class="n-sub" x="376" y="193" text-anchor="middle">b1</text>
+          <rect class="box-accent" x="434" y="174" width="60" height="28" rx="5"/><text class="n-sub" x="464" y="193" text-anchor="middle">b2</text>
+          <text class="n-small" x="420" y="232" text-anchor="middle">Triggered by rules / flags</text>
+
+          <!-- 快照链 -->
+          <rect class="box" x="580" y="24" width="396" height="320" rx="10"/>
+          <text class="n-title" x="778" y="50" text-anchor="middle">Score Snapshot Chain</text>
+          <text class="n-small" x="778" y="70" text-anchor="middle">profile_score_snapshot · Each calc writes a snapshot</text>
+          <rect class="box-accent" x="610" y="86" width="336" height="62" rx="7"/>
+          <text class="n-sub" x="778" y="110" text-anchor="middle" style="font-weight:700;fill:#1d4ed8">s3 · Latest</text>
+          <text class="n-small" x="778" y="130" text-anchor="middle">score / level / model_version</text>
+          <rect class="box-soft" x="610" y="178" width="336" height="62" rx="7"/>
+          <text class="n-sub" x="778" y="202" text-anchor="middle" style="font-weight:700;fill:#334155">s2</text>
+          <text class="n-small" x="778" y="222" text-anchor="middle">score / level / model_version</text>
+          <rect class="box-soft" x="610" y="270" width="336" height="62" rx="7"/>
+          <text class="n-sub" x="778" y="294" text-anchor="middle" style="font-weight:700;fill:#334155">s1 · Earliest</text>
+          <text class="n-small" x="778" y="314" text-anchor="middle">score / level / model_version</text>
+          <path class="edge" d="M 778 148 L 778 178"/>
+          <text class="lbl" x="800" y="166">prev_snapshot_id</text>
+          <path class="edge" d="M 778 240 L 778 270"/>
+          <text class="lbl" x="800" y="258">prev_snapshot_id</text>
+
+          <path class="edge" d="M 264 180 L 320 180"/>
+          <text class="lbl" x="292" y="170" text-anchor="middle">Triggers recalc</text>
+          <path class="edge" d="M 520 160 C 550 140, 570 120, 610 110"/>
+          <text class="lbl" x="560" y="138" text-anchor="middle">Writes</text>
+
+          <text class="n-small" x="24" y="372">Snapshots are referenced by segmentation, low-score review, and analytics; recalculation batches leave an audit trail; prev_snapshot_id links trends for replay and reconciliation.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Reading Order</p>
+        <ol>
+          <li>Left to right: Event Ledger → Recalculation Batch → Score Snapshot; events never mutate scores directly and must go through a recalculation.</li>
+          <li>Snapshots form a chain via <code>prev_snapshot_id</code>: the latest snapshot points to the previous one, making trends replayable.</li>
+          <li>Every snapshot records score / level / model_version, making it possible to reconcile which model version produced the score at that time.</li>
+          <li>Segmentation, low-score review, and analytics all query snapshots rather than raw events, ensuring consistent metrics.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="figure" id="f11">
+    <div class="fig-head">
+      <span class="fig-no">11</span>
+      <div>
+        <h3>Multi-Instance Reaping Sequence: Who Reaps Stuck Runs?</h3>
+        <p class="fig-q">How are instance crashes, client disconnects, and late terminal states each handled? Why avoid cross-instance premature reaping?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Scroll horizontally to view full diagram →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 540" role="img" aria-label="Multi-instance reaping sequence diagram: Instance A starts a run and renews its lease, transitioning to INTERRUPTED via conditional update after client disconnect; Instance B checks the lease and refrains from reaping; RetentionJob provides a 15-minute fallback">
+          <defs>
+            <marker id="arw12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 参与者 -->
+          <rect class="box-accent" x="30" y="20" width="150" height="46" rx="7"/><text class="n-sub" x="105" y="48" text-anchor="middle" style="font-weight:700;fill:#1d4ed8">Instance A</text>
+          <rect class="box" x="210" y="20" width="150" height="46" rx="7"/><text class="n-sub" x="285" y="48" text-anchor="middle" style="font-weight:700;fill:#1e2a38">Instance B</text>
+          <rect class="box" x="390" y="20" width="160" height="46" rx="7"/><text class="n-sub" x="470" y="48" text-anchor="middle" style="font-weight:700;fill:#1e2a38">Redis Lease</text>
+          <rect class="box" x="580" y="20" width="160" height="46" rx="7"/><text class="n-sub" x="660" y="48" text-anchor="middle" style="font-weight:700;fill:#1e2a38">assistant_run</text>
+          <rect class="box" x="770" y="20" width="160" height="46" rx="7"/><text class="n-sub" x="850" y="48" text-anchor="middle" style="font-weight:700;fill:#1e2a38">RetentionJob</text>
+          <!-- 生命线 -->
+          <path class="edge-dash" d="M 105 66 L 105 510" style="marker-end:none"/>
+          <path class="edge-dash" d="M 285 66 L 285 510" style="marker-end:none"/>
+          <path class="edge-dash" d="M 470 66 L 470 510" style="marker-end:none"/>
+          <path class="edge-dash" d="M 660 66 L 660 510" style="marker-end:none"/>
+          <path class="edge-dash" d="M 850 66 L 850 510" style="marker-end:none"/>
+          <!-- 消息 -->
+          <path class="edge" d="M 105 105 L 660 105"/>
+          <text class="lbl" x="380" y="96" text-anchor="middle">insertIgnoreRun → RUNNING；owner=A；lease 45s</text>
+          <path class="edge" d="M 105 145 L 470 145"/>
+          <text class="lbl" x="287" y="136" text-anchor="middle">Renew lease every 15s</text>
+          <path class="edge" d="M 105 185 L 660 185"/>
+          <text class="lbl" x="380" y="176" text-anchor="middle">Refresh last_event_at every 10s</text>
+          <rect class="box-warn" x="30" y="208" width="300" height="34" rx="6"/>
+          <text class="n-small" x="180" y="230" text-anchor="middle">Client disconnect / 60s idle</text>
+          <path class="edge" d="M 105 275 L 660 275"/>
+          <text class="lbl" x="380" y="266" text-anchor="middle">Conditional UPDATE → INTERRUPTED</text>
+          <path class="edge" d="M 285 315 L 470 315"/>
+          <text class="lbl" x="377" y="306" text-anchor="middle">Check lease</text>
+          <path class="edge-dash" d="M 470 345 L 285 345"/>
+          <text class="lbl" x="377" y="336" text-anchor="middle">Not expired → Do not reap</text>
+          <path class="edge" d="M 850 385 L 660 385"/>
+          <text class="lbl" x="755" y="376" text-anchor="middle">15min fallback</text>
+          <rect class="box-soft" x="580" y="408" width="350" height="34" rx="6"/>
+          <text class="n-small" x="755" y="430" text-anchor="middle">Late terminal state WHERE status='RUNNING' → 0 rows → Drop</text>
+          <text class="n-small" x="30" y="480">Runs awaiting confirmation stay RUNNING (exempt from reaping); cross-instance checks skip any run whose owner is another node with an unexpired lease.</text>
+          <text class="n-small" x="30" y="502">Three tiers: local 60s without events / heartbeat-only 10min / RetentionJob 15min.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Reading Order</p>
+        <ol>
+          <li>When Instance A starts a run, it writes RUNNING and binds owner=A with a 45s lease, then renews the lease every 15s and refreshes <code>last_event_at</code> every 10s.</li>
+          <li>On client disconnect or 60s without events: A uses a conditional UPDATE to transition the run to INTERRUPTED; transitions are only allowed out of RUNNING.</li>
+          <li>Before cleaning up, Instance B checks the lease first; if owner is another node and the lease has not expired, it does not reap the run.</li>
+          <li>If an instance actually crashes: RetentionJob runs every 15min as a fallback; any late-arriving second terminal state is dropped because the WHERE condition fails.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Six Technical Challenges: Key Design Trade-offs</h3>
+  <div class="grid3">
+    <div class="card">
+      <h4>1. Event Idempotency and Ledger</h4>
+      <p><code>(tenant, source, event_uid)</code> returns false on duplicate delivery; the ledger is append-only and can be backfilled via replay.</p>
+      <p><b>Key point:</b> Why not "check then insert"? It creates race conditions under concurrency; a unique index with conflict handling is more reliable.</p>
+    </div>
+    <div class="card">
+      <h4>2. Identity Merging</h4>
+      <p>Anonymous ID ↔ authenticated subject are merged via <code>resolveAndLink</code>; switching accounts on a shared browser only rebinds the anonymous link.</p>
+      <p><b>Key point:</b> An anonymous ID is shared while an authenticated subject is private; moving the wrong side leaks data across users, so another user's identity is never migrated.</p>
+    </div>
+    <div class="card">
+      <h4>3. Session Splitting</h4>
+      <p>An explicit sessionId takes precedence; otherwise sessions split after 30 minutes of inactivity, with the implicit session key anchored to the first event.</p>
+      <p><b>Key point:</b> Why anchor to the first event? To prevent session-key drift from splitting a single session apart.</p>
+    </div>
+    <div class="card">
+      <h4>4. HITL Write Operations</h4>
+      <p><code>readOnly=false</code> pauses execution to emit a confirmation card; while awaiting confirmation, input is suspended and drafts are preserved; resumption carries the full interrupt id set.</p>
+      <p><b>Key point:</b> Confirmation is not a modal popup—it is a resumable interrupt within the run.</p>
+    </div>
+    <div class="card">
+      <h4>5. Run State Machine and Multi-Instance</h4>
+      <p>Four states; conditional UPDATE for terminal states; 60s / 10min / 15min three-tier reaping; owner + Redis lease; LB stickiness.</p>
+      <p><b>Key point:</b> Why is there no WAITING state? Runs awaiting confirmation remain RUNNING and are simply exempted from reaping.</p>
+    </div>
+    <div class="card">
+      <h4>6. Context Compression</h4>
+      <p>Two-stage reduction: prune tool results first, then summarize; token budget is matched to the model context window.</p>
+      <p><b>Key point:</b> Compression is not truncation—it must preserve coherent context so the conversation can continue.</p>
+    </div>
+  </div>
+  <div class="callout note">
+    <span class="t">One Honest Boundary Worth Noting</span>
+    <p>Billing idempotency only covers duplicate frames within the same subscription; replays across subscriptions or after an agent rebuild may still double-bill—a boundary explicitly documented. Stating limitations honestly is far more credible than boasting "zero duplicates ever".</p>
+  </div>
+</section>
+
+<!-- ================= 04 框架 ================= -->
+<section class="chapter" id="ch-4">
+  <div class="chapter-head">
+    <div class="chapter-no">CHAPTER 04 · Frameworks</div>
+    <h2>What We Use: Tech Stack Mind Map and Role Breakdown</h2>
+    <p class="lead">A framework list is not an inventory—it is about why each piece is chosen. Start with the mind map, then check the role breakdown table.</p>
+  </div>
+
+  <figure class="figure" id="f12">
+    <div class="fig-head">
+      <span class="fig-no">12</span>
+      <div>
+        <h3>Tech Stack Mind Map: Six Branches</h3>
+        <p class="fig-q">What powers Frontend, Backend, Data, AI, Platform Engineering, and Documentation?</p>
+      </div>
+    </div>
+    <div class="fig-body">
+      <p class="scroll-hint">← Scroll horizontally to view full diagram →</p>
+      <div class="svgbox">
+        <svg viewBox="0 0 1000 620" role="img" aria-label="Tech stack mind map: SmartDock at the center, branching into Frontend, Backend, Data & Infrastructure, AI & Agents, Platform & Engineering, and Documentation">
+          <defs>
+            <marker id="arw10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+          </defs>
+          <!-- 中心 -->
+          <rect class="box-accent" x="390" y="278" width="220" height="64" rx="12"/>
+          <text class="n-title" x="500" y="304" text-anchor="middle">SmartDock</text>
+          <text class="n-small" x="500" y="324" text-anchor="middle">Tech Stack · Six Branches</text>
+
+          <!-- 连接线 -->
+          <path class="edge-plain" d="M 390 292 C 340 250, 300 210, 300 180"/>
+          <path class="edge-plain" d="M 610 292 C 660 250, 700 210, 700 180"/>
+          <path class="edge-plain" d="M 610 310 C 680 310, 720 305, 760 305"/>
+          <path class="edge-plain" d="M 610 342 C 660 380, 700 410, 700 430"/>
+          <path class="edge-plain" d="M 390 342 C 340 380, 300 410, 300 430"/>
+          <path class="edge-plain" d="M 390 310 C 340 310, 300 305, 260 305"/>
+
+          <!-- 前端 -->
+          <rect class="box" x="40" y="30" width="260" height="150" rx="10"/>
+          <text class="n-title" x="56" y="54">Frontend</text>
+          <text class="n-sub" x="56" y="78">Vue 3.5 · TypeScript</text>
+          <text class="n-sub" x="56" y="98">Vite · Element Plus</text>
+          <text class="n-sub" x="56" y="118">Pinia · Vue Router</text>
+          <text class="n-sub" x="56" y="138">Vitest · AGUI Client</text>
+          <text class="n-small" x="56" y="162">Composition API · Type Safety</text>
+
+          <!-- 后端 -->
+          <rect class="box" x="700" y="30" width="260" height="150" rx="10"/>
+          <text class="n-title" x="716" y="54">Backend</text>
+          <text class="n-sub" x="716" y="78">Spring Boot 3.5 · Java 21</text>
+          <text class="n-sub" x="716" y="98">MyBatis-Plus · Sa-Token</text>
+          <text class="n-sub" x="716" y="118">Redisson · Spring AI</text>
+          <text class="n-sub" x="716" y="138">AgentScope 2.1</text>
+          <text class="n-small" x="716" y="162">RuoYi-Vue-Plus 5.6.1 Foundation</text>
+
+          <!-- 数据 -->
+          <rect class="box" x="760" y="230" width="220" height="140" rx="10"/>
+          <text class="n-title" x="776" y="254">Data / Infrastructure</text>
+          <text class="n-sub" x="776" y="278">PostgreSQL</text>
+          <text class="n-sub" x="776" y="298">Redis · Redisson</text>
+          <text class="n-sub" x="776" y="318">MinIO</text>
+          <text class="n-small" x="776" y="342">agentscope schema</text>
+
+          <!-- AI -->
+          <rect class="box" x="680" y="420" width="280" height="150" rx="10"/>
+          <text class="n-title" x="696" y="444">AI / Agents</text>
+          <text class="n-sub" x="696" y="468">ReAct Tool Loop</text>
+          <text class="n-sub" x="696" y="488">AGUI / SSE · 28 Event Types</text>
+          <text class="n-sub" x="696" y="508">HITL · Tool SPI</text>
+          <text class="n-sub" x="696" y="528">Skills (Markdown) · Billing</text>
+          <text class="n-small" x="696" y="552">Multi-Agent Registry · Memory · Compression</text>
+
+          <!-- 平台 -->
+          <rect class="box" x="40" y="420" width="280" height="150" rx="10"/>
+          <text class="n-title" x="56" y="444">Platform / Engineering</text>
+          <text class="n-sub" x="56" y="468">Multi-Tenant · Permissions · Dict</text>
+          <text class="n-sub" x="56" y="488">SnailJob · Scheduling · Monitoring</text>
+          <text class="n-sub" x="56" y="508">Docker Compose</text>
+          <text class="n-sub" x="56" y="528">Maven · npm</text>
+          <text class="n-small" x="56" y="552">Playwright · Architecture Gates</text>
+
+          <!-- 文档 -->
+          <rect class="box" x="20" y="230" width="240" height="140" rx="10"/>
+          <text class="n-title" x="36" y="254">Documentation</text>
+          <text class="n-sub" x="36" y="278">Architecture Deep Dive (Markdown)</text>
+          <text class="n-sub" x="36" y="298">Backend Manual: 12 Chapters · 34 Diagrams</text>
+          <text class="n-sub" x="36" y="318">Frontend Manual: 13 Chapters · 20 Diagrams</text>
+          <text class="n-small" x="36" y="342">Mermaid / drawio Vector Diagrams</text>
+
+          <text class="n-small" x="500" y="596" text-anchor="middle">The project sits at the center with six branches: Frontend, Backend, Data, AI, Platform Engineering, and Documentation. Each branch highlights only the core backbone rather than an exhaustive list.</text>
+        </svg>
+      </div>
+      <div class="read">
+        <p class="read-title">Reading Order</p>
+        <ol>
+          <li>At the center is the project, surrounded by six branches: Frontend, Backend, Data, AI, Platform Engineering, and Documentation.</li>
+          <li>The backend backbone is Spring Boot + Java 21; the AI backbone is AgentScope; the data backbone is PostgreSQL + Redis.</li>
+          <li>The frontend backbone is Vue 3 + TypeScript, with Element Plus for UI and Pinia for state management.</li>
+          <li>The foundation is RuoYi-Vue-Plus: multi-tenancy, permissions, dictionaries, OSS, scheduling, and monitoring are reused rather than reinvented.</li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Framework Role Breakdown: Why We Use Each</h3>
+  <p class="scroll-hint">Wide table — scroll horizontally to view →</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Layer</th><th>Framework / Version</th><th>Role in the Project</th><th>Why We Chose It</th></tr></thead>
+      <tbody>
+        <tr><td><b>Frontend Framework</b></td><td>Vue 3.5 + TypeScript</td><td>Pages, components, reactivity, contract types</td><td>Composition API, type safety, mature ecosystem</td></tr>
+        <tr><td><b>Build Tool</b></td><td>Vite</td><td>Dev server, production bundling</td><td>Fast, minimal config, same ecosystem as Vue</td></tr>
+        <tr><td><b>UI</b></td><td>Element Plus</td><td>Tables, forms, modals, drawers</td><td>Complete enterprise admin components with well-documented edge cases</td></tr>
+        <tr><td><b>State Management</b></td><td>Pinia</td><td>User, dictionary, and session state</td><td>Officially recommended, TS-friendly</td></tr>
+        <tr><td><b>Backend</b></td><td>Spring Boot 3.5.14 / Java 21</td><td>Web, configuration, transactions, scheduling</td><td>Mainstream, supports records and virtual threads</td></tr>
+        <tr><td><b>ORM</b></td><td>MyBatis-Plus</td><td>CRUD, pagination, tenant plugin</td><td>Strong domestic ecosystem, less boilerplate SQL, extensible plugins</td></tr>
+        <tr><td><b>Auth</b></td><td>Sa-Token</td><td>Login, permission annotations, forced logout</td><td>Lightweight, annotation-driven, aligned with the RuoYi foundation</td></tr>
+        <tr><td><b>Cache / Locks</b></td><td>Redisson</td><td>Caching, distributed locks, sessions</td><td>Full-featured, works out of the box</td></tr>
+        <tr><td><b>Database</b></td><td>PostgreSQL</td><td>Business tables, JSONB, agentscope schema</td><td>Rock-solid stability; JSONB fits events and snapshots naturally</td></tr>
+        <tr><td><b>Agents</b></td><td>AgentScope 2.1.0-beta2 (official BOM)</td><td>ReAct, tools, memory, HITL, state storage</td><td>Java-native, extensible, runs in-process with Spring</td></tr>
+        <tr><td><b>Background Jobs</b></td><td>Spring AI</td><td>Background tasks (without contending with the main AgentScope pipeline)</td><td>Aligned with the Spring ecosystem</td></tr>
+        <tr><td><b>Foundation</b></td><td>RuoYi-Vue-Plus 5.6.1</td><td>Multi-tenancy, permissions, dictionaries, OSS, scheduling, monitoring</td><td>Avoids reinventing admin infrastructure</td></tr>
+        <tr><td><b>Deployment</b></td><td>Docker Compose</td><td>One-command startup for PG / Redis / MinIO / backend / frontend</td><td>Parity between local dev and server environments</td></tr>
+        <tr><td><b>Testing</b></td><td>Vitest / JUnit 5</td><td>Frontend & backend unit tests, contract tests</td><td>Ecosystem defaults, fast execution</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Scale and Quality Metrics</h3>
+  <p class="scroll-hint">Wide table — scroll horizontally to view →</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Dimension</th><th>Count (measured from current workspace)</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><b>Modules</b></td><td>9</td><td>mission / profile-engine / assistant / assistant-spi / ai-billing / risk / file-security / system / job</td></tr>
+        <tr><td><b>Pages</b></td><td>141</td><td><code>.vue</code> files under <code>frontend/src/views</code></td></tr>
+        <tr><td><b>Vue Components</b></td><td>236</td><td>All <code>.vue</code> files (including components and pages)</td></tr>
+        <tr><td><b>Backend Java</b></td><td>2057</td><td>Includes tests; excludes target</td></tr>
+        <tr><td><b>Backend Test Classes</b></td><td>532</td><td><code>*Test.java</code></td></tr>
+        <tr><td><b>Frontend TS</b></td><td>534</td><td>Excludes <code>.d.ts</code></td></tr>
+        <tr><td><b>Frontend Test Files</b></td><td>244</td><td><code>*.test.ts</code></td></tr>
+        <tr><td><b>Developer Manuals</b></td><td>2 manuals / 13 + 14 sections</td><td>One HTML manual each for backend and frontend; plus an architecture deep dive and architecture atlas</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint-note">Measured on 2026-12-18 against baseline <code>master @ e3f0512c</code> (overview page refreshed on 2026-12-19); figures reflect the repository snapshot at that time and will drift with subsequent commits.</p>
+
+  <h3>Engineering Checklist</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>Build & Deployment</h4>
+      <ul>
+        <li>Multi-module Maven; stop running backend processes before packaging (otherwise the jar file is locked)</li>
+        <li>npm / Vite; frontend fixed on port 5188, backend fixed on port 8090</li>
+        <li>Docker Compose：postgres / redis / minio / backend / converter / frontend</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Quality & Acceptance</h4>
+      <ul>
+        <li>Architecture gates: package hygiene, layering, and code redlines</li>
+        <li>Red-green loop: red twice before fix → green after fix → red again on revert</li>
+        <li>Dual-perspective live testing: super-admin + regular user; includes first-time cold start</li>
+        <li>Demo baseline restoration: dedicated prefix for test data</li>
+      </ul>
+    </div>
+  </div>
+  <h3 id="figindex">Diagram Index: 12 Diagrams, 10 Diagram Types</h3>
+  <p>Listed in reading order—click any entry to jump directly to the diagram.</p>
+  <div class="fig-index" aria-label="Diagram Index">
+    <a href="#f1"><b>01</b><span>End-to-End Business Loop</span><i>Closed-Loop Diagram</i></a>
+    <a href="#f2"><b>02</b><span>Task & Submission State Machine</span><i>State Machine</i></a>
+    <a href="#f3"><b>03</b><span>Layered System Architecture</span><i>Framework Diagram</i></a>
+    <a href="#f4"><b>04</b><span>Module Dependency Graph</span><i>Dependency Graph</i></a>
+    <a href="#f5"><b>05</b><span>Deployment Topology</span><i>Topology Diagram</i></a>
+    <a href="#f6"><b>06</b><span>An AI Request</span><i>Flowchart</i></a>
+    <a href="#f7"><b>07</b><span>Profile Engine Pipeline</span><i>Pipeline Diagram</i></a>
+    <a href="#f8"><b>08</b><span>Permission & Security Chain</span><i>Chain Diagram</i></a>
+    <a href="#f9"><b>09</b><span>Quality Gates</span><i>Flowchart</i></a>
+    <a href="#f10"><b>10</b><span>Snapshot Chain</span><i>Chain Diagram</i></a>
+    <a href="#f11"><b>11</b><span>Multi-Instance Reaping Sequence</span><i>Sequence Diagram</i></a>
+    <a href="#f12"><b>12</b><span>Tech Stack Mind Map</span><i>Mind Map</i></a>
+    <p class="idx-note">10 diagram types = 8 classic types (Closed-Loop Diagram · State Machine · Framework Diagram · Dependency Graph · Topology Diagram · Flowchart · Sequence Diagram · Mind Map) + 2 linear variants (Pipeline Diagram · Chain Diagram). Both 06 and 09 are Flowcharts; both 08 and 10 are Chain Diagrams.</p>
+  </div>
+
+</section>
+
+<footer class="footer">
+  <p><b>SmartDock Current Version at a Glance</b> · Baseline <code>master @ e3f0512c</code> · 2026-12-19</p>
+  <p>Sources: <a href="../README.en.md">Project README</a> · <a href="architecture.en.md">Architecture Guide</a> · <a href="backend-dev-manual.en.html">Backend Developer Manual</a> · <a href="frontend-dev-manual.en.html">Frontend Developer Manual</a> · <a href="diagrams.en.html">Architecture Atlas</a></p>
+  <p>Open-Source Repositories: <a href="https://gitee.com/rickie182/smart-dock">gitee.com/rickie182/smart-dock</a> · <a href="https://github.com/ck-ys/SmartDock">github.com/ck-ys/SmartDock</a></p>
+  <p>Refreshed alongside the README, this page distills only factual details of the current version; the current repository remains authoritative for all metrics and diagrams.</p>
+</footer>
+
+</main>
+
+<button class="to-top" type="button" data-to-top aria-label="Back to top">↑</button>
+
+<script>
+(function(){
+  "use strict";
+  var progress=document.querySelector("[data-progress]");
+  var toTop=document.querySelector("[data-to-top]");
+  var navLinks=Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
+  var sections=navLinks.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    if(progress){progress.style.width=(max>0?Math.min(1,Math.max(0,window.scrollY/max))*100:0).toFixed(2)+"%";}
+    if(toTop){toTop.classList.toggle("show",window.scrollY>600);}
+    var y=window.scrollY+120;
+    var active=null;
+    sections.forEach(function(sec){if(sec&&sec.offsetTop<=y)active=sec;});
+    navLinks.forEach(function(a){
+      var sec=document.querySelector(a.getAttribute("href"));
+      a.classList.toggle("active",sec===active);
+    });
+  }
+  function onScroll(){if(!ticking){ticking=true;window.requestAnimationFrame(sync);}}
+  // 宽图 / 宽表提示：图框真的能横向滚动时才显示「左右滑动」，按实际可滚动性判断，不按屏幕宽度猜
+  function syncHints(){
+    document.querySelectorAll(".scroll-hint").forEach(function(hint){
+      var box=hint.nextElementSibling;
+      if(box&&(box.classList.contains("svgbox")||box.classList.contains("table-wrap"))){
+        hint.classList.toggle("show",box.scrollWidth>box.clientWidth+1);
+      }
+    });
+  }
+  window.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",onScroll);
+  window.addEventListener("resize",syncHints);
+  sync();
+  syncHints();
+  if(toTop){toTop.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});}
+  document.querySelectorAll("[data-print]").forEach(function(btn){btn.addEventListener("click",function(){window.print();});});
+})();
+</script>
+</body>
+</html>

@@ -1,3 +1,5 @@
+<p align="right"><a href="README.md">中文</a> | <b>English</b> | <a href="README.tr.md">Türkçe</a></p>
+
 <h1 align="center">
   <img src="docs/images/hero-r7.png" alt="SmartDock: bring your AI assistant into the business systems you already run. Open-source agent workbench with real data queries, real workflows, and approval before writes" width="100%">
 </h1>

@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README.en.md">English</a> | <a href="README.tr.md">Türkçe</a></p>
+
 <h1 align="center">
   <img src="docs/images/hero-r7.png" alt="SmartDock：把 AI 助手，接进你的业务系统。开源智能体工作台，能查真实数据、能走真实流程；右侧是当前版本的真实工作台界面" width="100%">
 </h1>

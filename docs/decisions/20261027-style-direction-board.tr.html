@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartDock Arayüz Stili Kararları (Yönelim + 6 Detay Sorusu)</title>
+<style>
+  /* 版式取自 tasteskill 的 page 口径：靠留白与底色分区，不用细线；
+     一个字号族 4-9 级；颜色只给状态与数据，页面本身保持墨色。 */
+  :root {
+    --ink: #12171e;
+    --ink-2: #3c4653;
+    --muted: #5a6675;
+    --faint: #8b95a3;
+    --ground: #eff2f5;
+    --surface: #ffffff;
+    --tone: #f6f8fa;
+    --accent: #2f6feb;
+    --warn-bg: #fdf3e3;
+    --warn-ink: #7d5102;
+    --danger-bg: #fceceb;
+    --danger-ink: #9c272c;
+    --good-bg: #e9f5ee;
+    --good-ink: #1a6540;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.68;
+    letter-spacing: 0.01em;
+  }
+  img { display: block; max-width: 100%; height: auto; background: var(--tone); }
+  a { color: var(--accent); text-decoration: none; }
+
+  .shell { max-width: 1200px; margin: 0 auto; padding: 0 32px 96px; }
+
+  .head { padding: 72px 0 44px; }
+  .head h1 {
+    margin: 0 0 18px;
+    max-width: 15em;
+    font-size: clamp(30px, 4.2vw, 52px);
+    line-height: 1.14;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  .nb { white-space: nowrap; }
+  .head .lede { max-width: 780px; margin: 0; font-size: 19px; line-height: 1.66; color: var(--ink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .chip--hold { background: var(--warn-bg); color: var(--warn-ink); }
+  .chip--done { background: var(--good-bg); color: var(--good-ink); }
+
+  .layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 56px; align-items: start; }
+  .rail { position: sticky; top: 32px; }
+  .rail p { margin: 0 0 12px; font-size: 13px; color: var(--faint); }
+  .rail ol { margin: 0; padding: 0; list-style: none; counter-reset: q; }
+  .rail li { margin-bottom: 6px; counter-increment: q; }
+  .rail a {
+    display: block;
+    padding: 7px 10px 7px 34px;
+    position: relative;
+    border-radius: 9px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.4;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  .rail a::before {
+    position: absolute;
+    left: 10px;
+    color: var(--faint);
+    content: counter(q);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rail a:hover { background: var(--surface); color: var(--ink); }
+  .rail a.is-here { background: var(--accent); color: #fff; }
+  .rail a.is-here::before { color: rgba(255,255,255,.72); }
+
+  section { margin-bottom: 76px; scroll-margin-top: 24px; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    line-height: 1.26;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+  h3 { margin: 34px 0 10px; font-size: 19px; font-weight: 600; }
+  p { margin: 0 0 14px; }
+  .sub { color: var(--muted); font-size: 15px; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .fig { margin: 0; }
+  .fig img { border-radius: 10px; }
+  .fig figcaption { margin-top: 9px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .fig figcaption b { color: var(--ink-2); font-weight: 600; }
+  .wide { margin: 0; }
+  .wide figcaption { margin-top: 9px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .wide figcaption b { color: var(--ink-2); font-weight: 600; }
+  .duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 30px;
+    align-items: start;
+  }
+  .duo figcaption { font-size: 15px; color: var(--muted); }
+  .duo figcaption b { display: block; margin-bottom: 6px; color: var(--ink-2); font-weight: 600; }
+  .duo figcaption p { margin: 0 0 14px; }
+
+  .rates { margin: 0; padding: 0; list-style: none; }
+  .rates li {
+    display: grid;
+    grid-template-columns: 14px 80px minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    font-size: 14px;
+  }
+  .rates li + li { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+  .rate-swatch { width: 14px; height: 14px; border-radius: 4px; }
+  .rates b { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .rates .ok { color: var(--good-ink); }
+  .rates .bad { color: var(--danger-ink); }
+
+  /* 六题一览：真数据表（表格允许横线；其余装饰仍按白名单） */
+  .sum-wrap { margin: 20px 0 0; }
+  .sum { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .sum th {
+    padding: 0 16px 10px 0;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .sum td { padding: 14px 16px 14px 0; vertical-align: top; color: var(--muted); line-height: 1.55; }
+  .sum tr + tr td { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+  .sum td:first-child { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+  .sum .pick { display: block; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .sum .num { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .sum .ev { font-size: 13px; color: var(--faint); }
+  @media (max-width: 760px) {
+    .sum, .sum tbody, .sum tr, .sum td { display: block; width: 100%; }
+    .sum thead { display: none; }
+    .sum tr { padding: 16px 0; }
+    .sum tr + tr { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+    .sum td { padding: 0 0 7px; border: 0; }
+    .sum td::before { content: attr(data-th) '：'; margin-right: 8px; color: var(--faint); font-size: 12.5px; }
+    .sum td:first-child { font-size: 16px; margin-bottom: 8px; }
+    .sum td:first-child::before { content: none; }
+  }
+
+  .faults { margin: 0; padding: 0; list-style: none; }
+  .faults li { padding: 18px 0 18px 22px; position: relative; }
+  .faults li::before {
+    position: absolute; left: 0; top: 28px;
+    width: 8px; height: 8px; border-radius: 2px; background: var(--accent); content: '';
+  }
+  .faults li + li { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+  .faults b { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .faults span { color: var(--muted); font-size: 15px; }
+
+  .st {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    vertical-align: 2px;
+  }
+  .st--done { background: var(--good-bg); color: var(--good-ink); }
+  .st--open { background: var(--warn-bg); color: var(--warn-ink); }
+
+  .settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .settled li {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .settled .tag { color: var(--faint); font-size: 13px; padding-top: 2px; }
+  .settled b { font-weight: 620; }
+  .settled p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+  .revises { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .revises li { background: var(--surface); border-radius: 12px; padding: 20px 22px; }
+  .revises .was { color: var(--faint); font-size: 14px; }
+  .revises .now { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+  .revises .now b { font-weight: 620; }
+
+  .q { background: var(--surface); border-radius: var(--r); padding: 30px; margin-bottom: 26px; }
+  .q__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .q__no {
+    padding: 3px 10px; border-radius: 8px;
+    background: var(--tone); color: var(--muted);
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  .q h2 { font-size: 25px; margin: 0; }
+  .badge {
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  }
+  .badge--pick { background: var(--good-bg); color: var(--good-ink); }
+
+  .opts { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .opt { border-radius: 12px; padding: 18px 20px; background: var(--tone); }
+  .opt--pick { background: #eef3fe; }
+  .opt__top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .opt__name { font-size: 16px; font-weight: 620; }
+  .opt p { margin: 0; font-size: 15px; color: var(--ink-2); }
+  .opt p + p { margin-top: 7px; }
+  .opt .risk { color: var(--warn-ink); }
+  .opt .risk b, .opt .why b { font-weight: 600; }
+
+  .footnote { margin-top: 14px; padding: 14px 16px; border-radius: 10px; background: var(--tone); font-size: 14.5px; color: var(--ink-2); }
+  .footnote b { font-weight: 620; }
+
+  .steps { margin: 18px 0 0; padding: 0; list-style: none; }
+  .steps li { padding: 14px 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; }
+  .steps li + li { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+  .steps .when { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 3px; }
+  .steps .what b { display: block; font-weight: 600; }
+
+  footer { color: var(--faint); font-size: 13.5px; }
+  footer p { margin: 0 0 6px; }
+
+  @media (max-width: 900px) {
+    .shell { padding: 0 20px 72px; }
+    .head { padding: 40px 0 28px; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .rail { position: static; }
+    .rail ol { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .grid2 { grid-template-columns: minmax(0, 1fr); }
+    .duo { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .rates li { grid-template-columns: 14px 76px minmax(0, 1fr); }
+    .rates li > span:last-child { grid-column: 2 / -1; }
+    .settled li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .q { padding: 22px 18px; }
+    .steps li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    h2 { font-size: 24px; }
+    section { margin-bottom: 56px; }
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261027-style-direction-board.html" style="color:inherit">中文</a> | <a href="20261027-style-direction-board.en.html" style="color:inherit">English</a> | <b>Türkçe</b></nav>
+<div class="shell">
+
+  <header class="head">
+    <h1>Arayüz Stili<br />Yönelimden Detaylara, Tek Seferde Netleştirme</h1>
+    <p class="lede">"Önceki arayüzle karşılaştırıldığında bir şeyler uyumsuz geliyor ve gözü yoruyor" şeklinde geri bildirimde bulunmuştunuz. Genel yönelim belirlendi ve bir kısmı uygulandı; bu sayfa kalan görüş ayrılıklarını doğrudan koda dökülebilecek altı çoktan seçmeli soruya ayırıyor ve her birini canlı öncesi-sonrası karşılaştırmalarla sunuyor. Önce görsellere, sonra sorulara bakın.</p>
+    <p class="lede" style="margin-top:12px"><b>Durum:</b>Bu sayfadaki altı sorunun tamamı önerilen seçeneklere göre uygulandı (commit fcbb4e6 / changelog v3.30.0); uygulama sürecinde çoklu incelemeyle tespit edilen 8 sorun da giderildi. Madde madde öncesi-sonrası karşılaştırmalar için bkz. <b>20261027-style-landing-before-after.html</b>.</p>
+    <div class="chips">
+      <span class="chip chip--done">3 yönelim maddesi uygulandı</span>
+      <span class="chip chip--done">6 sorunun tamamı uygulandı</span>
+      <span class="chip chip--done">4 incelemecili denetim + 8 düzeltme</span>
+      <span class="chip chip--done">Öncesi/sonrası sayfası hazır</span>
+      <span class="chip chip--done">Canlı ekran görüntüleri</span>
+      <span class="chip">Önden 4 öz düzeltme</span>
+      <span class="chip chip--done">Değişiklik kapsamı tek tek doğrulandı</span>
+      <span class="chip">2026-10-27</span>
+    </div>
+    <p class="lede" style="margin-top:14px"><b>Bu sayfadaki görseller nasıl okunmalı:</b>Her karşılaştırma görseli yalnızca karar verilecek bir iki satırı gösterecek şekilde kırpıldı; <b style="color:#ce2046">kırmızı çerçeve</b> bu kapsamda değişecek alanı içine alıyor, sağdaki metne uzanan kırmızı çizgi ise ilgili açıklamayı gösteriyor. <b>"Mevcut"</b> depoda halihazırda çalışan sürümü, <b>"Önizleme"</b> ise birkaç stil satırını geçici olarak değiştirip aldığım ekran görüntüsünü ifade ediyor (kod geri alındı, yalnızca etkiyi görmek için kullanıldı).</p>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <p>Sayfa İçeriği (Tıklanabilir)</p>
+      <ol>
+        <li><a href="#summary">6 Soruya Genel Bakış (Önce Buna Bakın)</a></li>
+        <li><a href="#diag">Teşhis: 8 Fark</a></li>
+        <li><a href="#settled">Kesinleşen Kararlar</a></li>
+        <li><a href="#revise">Kendi Önerimi Değiştirdiğim 4 Nokta</a></li>
+        <li><a href="#now">Mevcut Temel Çizgi</a></li>
+        <li><a href="#q1">Açık Mod Seçili Durumu</a></li>
+        <li><a href="#q2">Koyu Mod Seçili Durumu</a></li>
+        <li><a href="#q3">Üst Grup Görünümü</a></li>
+        <li><a href="#q4">Kart Köşe Yuvarlaklığı</a></li>
+        <li><a href="#q5">Dış Karttaki Boşluk</a></li>
+        <li><a href="#q6">Kritik Sayıların Renklendirilmesi</a></li>
+        <li><a href="#plan">Uygulama Sırası ve Kabul</a></li>
+      </ol>
+    </aside>
+
+    <main>
+
+      <section id="summary">
+        <h2>6 Soruya Genel Bakış: Ne Seçilmeli, Ne Kadar Değişecek, Kanıtlar Ne Aşamada</h2>
+        <p class="sub">Altı sorunun tamamını tek ekranda görebilirsiniz. "Değişiklik Kapsamı" sütunundaki her maddeyi doğrudan koda dönerek tek tek doğruladım (önceki sürümde Soru 5'in kapsamı tahminiydi ve kontrol edince yanlış olduğu ortaya çıktı; bu yüzden bu kez hepsini yeniden doğruladım).</p>
+
+        <div class="sum-wrap">
+          <table class="sum">
+            <thead>
+              <tr><th>Soru</th><th>Öneri</th><th>Ne Değişecek (Sade Dille)</th><th>Değişiklik Kapsamı (Doğrulandı)</th><th>Kanıt</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-th="Soru">Soru 1</td>
+                <td data-th="Öneri"><span class="pick">Seçenek A · Dolgulu ana renk bloğu</span></td>
+                <td data-th="Ne Değişecek">Dört temanın her birine bir "seçili arka plan + beyaz metin" çifti tanımlamak, kenar çubuğundaki beş seçili durumun tamamını bu token çiftine bağlamak ve sol kenardaki 3px renk şeridini kaldırmak</td>
+                <td data-th="Değişiklik Kapsamı"><span class="num">theme-framed.scss + sidebar.scss, yaklaşık 15 satır</span></td>
+                <td data-th="Kanıt" class="ev">Canlı simülasyon + Canlı ekran görüntüsü</td>
+              </tr>
+              <tr>
+                <td data-th="Soru">Soru 2</td>
+                <td data-th="Öneri"><span class="pick">Seçenek A · Bir ton koyulaştırılmış dolgulu blok</span></td>
+                <td data-th="Ne Değişecek">İki koyu temanın her birine özel bir seçili blok rengi eklemek; açık modu değiştirmemek</td>
+                <td data-th="Değişiklik Kapsamı"><span class="num">theme-framed.scss, 2 token değeri</span></td>
+                <td data-th="Kanıt" class="ev">Canlı simülasyon; kontrast oranı 4.57 / 5.24 (hesaplanan değerler)</td>
+              </tr>
+              <tr>
+                <td data-th="Soru">Soru 3</td>
+                <td data-th="Öneri"><span class="pick">Seçenek A · Üst öğede yalnızca hafif arka plan</span></td>
+                <td data-th="Ne Değişecek">Üst grup satırının arka planını dolgulu bloktan üzerine gelme (hover) tonuna çekmek; dolgulu bloğu yalnızca yaprak öğelere ayırmak</td>
+                <td data-th="Değişiklik Kapsamı"><span class="num">theme-framed.scss, 1 kural</span></td>
+                <td data-th="Kanıt" class="ev">Canlı ekran görüntüleri (ilk sürüm vs. düzeltilmiş sürüm)</td>
+              </tr>
+              <tr>
+                <td data-th="Soru">Soru 4</td>
+                <td data-th="Öneri"><span class="pick">Seçenek A · 4 temada da 8px</span></td>
+                <td data-th="Ne Değişecek">Beyaz kenar çubuklu iki temada kart ve bileşen köşe yuvarlaklıklarını 4'ten 8'e çıkarmak (gezinme haplarının da birlikte güncellenmesi önerilir)</td>
+                <td data-th="Değişiklik Kapsamı"><span class="num">theme-framed.scss, 4 ila 6 token değeri</span></td>
+                <td data-th="Kanıt" class="ev">Canlı ekran görüntüleri (4 kat yakınlaştırma + 1:1)</td>
+              </tr>
+              <tr>
+                <td data-th="Soru">Soru 5</td>
+                <td data-th="Öneri"><span class="pick">Seçenek C · Tam alan gri tuval</span></td>
+                <td data-th="Ne Değişecek">Dış kart ve üst çubuk arka planlarını gri tuvale çevirmek; 8px boşluğu, 14px dış kart köşe yuvarlaklığını ve dış kart gölgesini sıfırlamak</td>
+                <td data-th="Değişiklik Kapsamı"><span class="num">2 dosya, 6 nokta</span></td>
+                <td data-th="Kanıt" class="ev">14 sayfa × 4 tema, 23 canlı ekran görüntüsü</td>
+              </tr>
+              <tr>
+                <td data-th="Soru">Soru 6</td>
+                <td data-th="Öneri"><span class="pick">Seçenek A · Yalnızca aksiyon gerektiren sayıları renklendirmek</span></td>
+                <td data-th="Ne Değişecek">İki metrik şeridine birer değiştirici (modifier) sınıf eklemek: ana sayfadaki "Düşük Puanlı Varlıklar" ve kullanıcı profili sayfasındaki "İzleme / Yüksek Risk"</td>
+                <td data-th="Değişiklik Kapsamı"><span class="num">views/index.vue + smartdock/profile/index.vue, yaklaşık 12 satır</span></td>
+                <td data-th="Kanıt" class="ev">Canlı simülasyon</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="sub" style="margin-top:18px">Altı sorunun tamamında önerilen seçenekler kabul edilirse: 5 dosyaya dokunulur, yeni sayfa eklenmez, arka uç (backend) değişmez ve AI Asistanı sohbet alanına dokunulmaz. Değişiklikler stil token'larında ve iki metrik şeridinde yoğunlaşır; sayfa yapısında ise yalnızca Soru 5'teki tuval katmanı değişir.</p>
+        <p class="sub" style="margin-top:10px"><b>Kanıtlar üç türdür, birbirine karıştırmayın:</b><b>Canlı ekran görüntüsü</b> = çalışan sistemden doğrudan alınan pikseller; <b>Canlı simülasyon</b> = birkaç stil satırını geçici olarak değiştirip alınan ekran görüntüsü (kod geri alındı, yalnızca etkiyi göstermek içindir); <b>Hesaplanan değer</b> = göz kararı değil, kontrast formülüyle hesaplanan sayısal değer.</p>
+      </section>
+
+      <section id="diag">
+        <h2>Teşhis: 8 Fark, 3'ü Şimdiden Giderildi</h2>
+        <p class="sub">Sayfamızı referans arayüz ile yan yana koyduğumuzda iskelet artık aynı (koyu kenar çubuğu, gri zemin, beyaz kartlar, tam yükseklikte alt kenara sıfır yapı). Aşağıdaki sekiz madde tüm farkları listeliyor; ilk üçü mevcut commit'lerle uygulandı, kalan beşi ise bu turda karara bağlanacak.</p>
+        <ul class="faults">
+          <li>
+            <b>Tüm sayfa havada duran bir kağıt gibiydi<span class="st st--done">Uygulandı</span></b>
+            <span>Dış kart eskiden 8px içeriden boşluklu, 14px geniş köşe yuvarlaklığına ve çift katmanlı gölgeye sahipti; 1920 genişlikte dört bir yanında boşluk kalıyor ve "düzgün yerleştirilmemiş bir kağıt" hissi veriyordu. Artık dış kart tam yükseklikte alt kenara sıfır oturuyor; üst çubuk ve sekmeler kartın içine alındı.</span>
+          </li>
+          <li>
+            <b>Altta boşta kalan şerit<span class="st st--done">Uygulandı</span></b>
+            <span>Bu gri şerit başlangıçta yüzen top için ayrılmış 80px'lik bir boşluktu; ancak yüzen top istenen her yere sürüklenebildiği için bu varsayım geçersizdi. Artık dış kart tam yükseklikte alt kenara oturuyor, top ise içeriğin üzerinde yüzüyor.</span>
+          </li>
+          <li>
+            <b>Bembeyaz yüzeylerin birbirine karışması<span class="st st--done">Uygulandı</span></b>
+            <span>Önceden "açık renk kenar çubuğu + tuval + kartlar" tamamen beyazdı ve bölgeleri yalnızca 1px ince çizgiler ayırıyordu. Şimdi kenar çubuğu koyulaştırıldı ve araya gri bir zemin katmanı eklendi; böylece kenar çubuğu ile içerik alanı açık-koyu kontrastıyla ayrıldı. Ancak içerik alanının kendisi hala tek parça beyaz bir kağıt gibi ve kartlar bu beyaz kağıdın içinde duruyor (Soru 5'in kaldıracağı katman tam olarak bu).</span>
+          </li>
+          <li>
+            <b>Gezinmede görsel dayanak noktası yok<span class="st st--open">Karar Bekliyor</span></b>
+            <span>Mevcut sayfa arka planı (#2a3a4c) ile üzerine gelme arka planı (#263545) arasında yalnızca %4 fark var; ilk bakışta hangi sayfada olduğunuzu bulamıyorsunuz. Bu madde Soru 1 ve 2'ye karşılık geliyor.</span>
+          </li>
+          <li>
+            <b>Aynı ekranda iki mavi blok<span class="st st--open">Karar Bekliyor</span></b>
+            <span>İkinci seviye menü açıldığında hem üst grup hem de alt öğe arka plan rengi alıyor; sanki aynı anda iki menü seçiliymiş gibi görünüyor. Bu madde Soru 3'e karşılık geliyor.</span>
+          </li>
+          <li>
+            <b>Kartlar fazla köşeli<span class="st st--open">Karar Bekliyor</span></b>
+            <span>Kart köşe yuvarlaklığı 8px, beyaz kenar çubuklu temada yalnızca 4px, dış çerçevede ise 14px; tek ekranda üç farklı "sertlik" derecesi oluşuyor. Bu madde Soru 4'e karşılık geliyor.</span>
+          </li>
+          <li>
+            <b>Önemli verilerde vurgu rengi yok<span class="st st--open">Karar Bekliyor</span></b>
+            <span>Ekrandaki tüm sayılar aynı koyu mürekkep renginde; "1 İnceleme Bekleyen" ile "3 Varlık" aynı önemdeymiş gibi görünüyor. Bu madde Soru 6'ya karşılık geliyor.</span>
+          </li>
+          <li>
+            <b>Referans arayüz ile arada tek bir yapısal fark kaldı: o boşluk<span class="st st--open">Karar Bekliyor</span></b>
+            <span>Kenar çubuğu ile içerik arasında hala 8px'lik gri bir boşluk duruyor ve içerik alanı gri zeminin üzerinde yüzen beyaz bir kağıt gibi görünüyor; referans arayüz ise tam hizalı ve bitişik. Önceki altı soruda bu atlanmıştı, bu turda Soru 5 olarak eklendi.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="settled">
+        <h2>Kesinleşen Kararlar</h2>
+        <p class="sub">Bu iki madde için yeniden karar almaya gerek yok; hem aşağıdaki altı sorunun ön kabulünü oluşturmak hem de bir sonraki sefer konuyu sıfırdan tartışmamak için buraya not edildi.</p>
+        <ul class="settled">
+          <li>
+            <span class="tag">Yönelim 1</span>
+            <div>
+              <b>Kabuk katmanını referans arayüz iskeletiyle hizalamak<span class="st st--done">Uygulandı</span></b>
+              <p>Koyu kenar çubuğu, açık gri tuval, beyaz kartlar, tam yükseklikte alt kenara sıfır dış kart ve kartın içine alınan üst çubuk ile sekmeler. O aşamada "yüzen kartı koruyup kontrastı güçlendirme" ve "minimum düzeltme" alternatifleriyle karşılaştırılmış, en kapsamlı ve referans arayüz ile en tutarlı olan bu sürüm seçilmişti.</p>
+            </div>
+          </li>
+          <li>
+            <span class="tag">Yönelim 2</span>
+            <div>
+              <b>Kritik sayılara anlamsal renk vermek<span class="st st--open">Daha ayrıntılı bir soruya dönüştürüldü</span></b>
+              <p>Renklendirme yapılacağı yönündeki karar net; ancak "renklendirelim mi?" sorusu fazla kaba kalıyor. Asıl ayrım "hangi sayıya renk verileceği ve tek ekranda kaç sayının renklendirileceği" noktasında. Bu turda Soru 6 bu daha hassas çerçeveyle yeniden soruluyor.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section id="revise">
+        <h2>Önden Kendi Önerimi Değiştirdiğim 4 Nokta</h2>
+        <p class="sub">Önceki sürümde altı soru için öneriler sunmuştum. Bu turda geriye dönüp kendi önerilerimi incelediğimde üçünün sağlam temele dayanmadığını görüp değiştirdim, bir soruyu doğrudan diğerinin içine dahil ettim; sonradan dördüncü bir hatayı da (Soru 5'teki gerekçenin tahmine dayandığını) fark edip hepsini buraya kaydettim.</p>
+        <ul class="revises">
+          <li>
+            <span class="was">Önceki öneri: Referans arayüz ile hizalamak için kart köşe yuvarlaklığını 4 temada da 12px olarak birleştirmek</span>
+            <div class="now">
+              <b>Yeni karar: 4 temada da 8px olarak birleştirmek.</b>
+              Canlı sistemde 8 ile 12 yan yana konduğunda 1440 genişlikte neredeyse hiçbir fark görünmüyor; bu 4px uğruna "bileşen köşe yuvarlaklığını kart köşe yuvarlaklığından ayırma" gibi yeni bir kural eklemeye değmez. Asıl çözülmesi gereken sorun yalnızca "beyaz kenar çubuklu temanın 4px olması ve diğerleriyle uyumsuz kalması"; 4'ü 8'e çıkarmak daha az değişiklikle tamamen aynı kazanımı (4 temada tutarlılık) sağlıyor ve fazladan bir kuralı önlüyor.
+            </div>
+          </li>
+          <li>
+            <span class="was">Önceden ayrı bir soru olarak listelenmişti: Köşe yuvarlaklığı büyütüldüğünde girdi alanları ve düğmeler de buna uyarak yuvarlaklaşmalı mı?</span>
+            <div class="now">
+              <b>Bu soru iptal edildi.</b>
+              Kart köşe yuvarlaklığı 8px'te kaldığına ve bileşen köşe yuvarlaklığı da zaten 8px olduğuna göre ikisi doğal olarak uyumlu; "birlikte yuvarlaklaşma" diye bir sorun kalmıyor. Önceki sürümde bunu bağımsız bir seçenek olarak sunmam neden-sonuç ilişkisini ters kurmamdan kaynaklanıyordu.
+            </div>
+          </li>
+          <li>
+            <span class="was">Önceden önermeyi planladığım: Koyu modda yüksek doygunluklu mavi blok kullanmayıp "kenar çubuğundan bir ton daha açık" koyu gri-maviye geçmek (koyu arayüzlerde yaygın uygulama budur)</span>
+            <div class="now">
+              <b>Canlı simülasyon sonrasında elendi.</b>
+              Bu yaklaşımla uygulandığında (Soru 2'nin solundaki görsel tam olarak budur), seçili öğe komşu seçili olmayan satırlardan neredeyse ayırt edilemez hale geldi ve "üç saniyede hangi sayfada olduğunu bulma" hedefi yine kaybedildi. Koyu modda dolgulu blok korunuyor; yalnızca beyaz metin kontrastını sağlamak için mavi bir ton koyulaştırılıyor. Bunu denedim, işe yaramadı; ileride tekrar tartışmamak için buraya not ediyorum.
+            </div>
+          </li>
+          <li>
+            <span class="was">Önceki öneri: Gri tuvale geçmenin "her sayfayı etkileyeceği ve tüm sitede regresyon testi gerektireceği" gerekçesiyle Soru 5'te "Seçenek A · Boşluk şimdilik kalsın" seçeneğini tercih etmek</span>
+            <div class="now">
+              <b>Bu gerekçe tahminiydi, gerçek testlerle çürütüldü.</b>
+              Seçenek C'yi canlı sistemde uygulayıp 14 sayfa ve dört temada (koyu mod, beyaz kenar çubuklu koyu mod ve mobil görünüm dahil) toplam 23 canlı ekran görüntüsü aldım; gerçekte yalnızca 6 noktayı değiştirmek yetiyor: dış kart ve üst çubuktaki iki arka plan rengi ile üç boyut token'ı. Sayfa kodlarında tek bir satıra bile dokunmak gerekmiyor çünkü tüm sayfaların içeriği zaten beyaz kartların içinde yer alıyor. Değişiklik kapsamı "Seçenek B"den bile daha küçük; üstelik boşluk, kağıt üstüne kağıt katmanı ve kartların zeminsiz kalması olmak üzere üç sorunu tek seferde çözüyor. Soru 5'in önerisi Seçenek C olarak güncellendi.
+            </div>
+          </li>
+        </ul>
+        <p class="sub" style="margin-top:20px">Ayrıca eksik kalan bir soru eklendi. Önceki altı sorunun tamamı "seçili durum nasıl çizilmeli, köşe yuvarlaklığı ne kadar olmalı" gibi detayları tartışırken daha yapısal bir sorunu atlamıştı: dış kartın dört bir yanındaki 8px'lik boşluk. Bizimle referans arayüz arasında kalan en büyük yapısal fark aslında bu; bkz. Soru 5.</p>
+      </section>
+
+      <section id="now">
+        <h2>Mevcut Temel Çizgi (Canlı Sistem, 4 Tema)</h2>
+        <p class="sub">Aşağıda depoda şu an çalışan ve altı sorunun tamamına temel oluşturan sürüm yer alıyor. İlerleyen bölümlerdeki "Önizleme" görselleri bu sürüm üzerinde geçici CSS değişiklikleri yapılarak alındı ve kodlar geri alındı.</p>
+        <figure class="wide">
+          <img src="./20261027-style-assets/full-t1-light.jpg" alt="Mevcut Sürüm Ana Sayfası (Varsayılan Tema)" />
+          <figcaption><b>Varsayılan Tema · Ana Sayfa</b>: Koyu kenar çubuğu yerinde, içerik alanı ise tek parça beyaz bir kağıt görünümünde; seçili öğe yanındakilerden yalnızca çok az daha koyu.</figcaption>
+        </figure>
+        <div class="grid2" style="margin-top:20px">
+          <figure class="fig">
+            <img src="./20261027-style-assets/full-t1-dark.jpg" alt="Mevcut Sürüm Koyu Mod Ana Sayfası" />
+            <figcaption><b>Koyu Mod</b>: Hem kenar çubuğu hem içerik yüzeyi koyu renkte; katman hiyerarşisi yalnızca 1px çizgilerle ayakta duruyor.</figcaption>
+          </figure>
+          <figure class="fig">
+            <img src="./20261027-style-assets/full-t7-light.jpg" alt="Mevcut Sürüm Beyaz Kenar Çubuklu Tema Ana Sayfası" />
+            <figcaption><b>Beyaz Kenar Çubuklu Tema</b>: Kart köşe yuvarlaklığı yalnızca 4px; varsayılan temadan bir kademe daha köşeli.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="q1">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">Soru 1</span>
+            <h2>Açık Modda "Mevcut Sayfa" Nasıl Vurgulanmalı</h2>
+            <span class="badge badge--pick">Öneri: Dolgulu Ana Renk Bloğu · Uygulandı</span>
+          </div>
+          <p class="sub">Tek bir değerlendirme ölçütü var: Sisteme ilk kez giren biri üç saniye içinde "şu an hangi sayfadayım" sorusuna yanıt verebiliyor mu? Koyu mod Soru 2'de ayrıca ele alınıyor; çünkü her iki modda aynı yöntemin uygulanıp uygulanmayacağı ayrı değerlendirilmeyi hak ediyor.</p>
+
+          <div class="grid2" style="margin-top:20px">
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-t1-before.jpg" alt="Mevcut Sürüm Kenar Çubuğu (Seçili Satır Kırmızı Çerçeveyle Gösterilmiştir)" />
+              <figcaption><b>Mevcut</b>: Kırmızı çerçevenin içindeki satır "mevcut sayfa" satırıdır; altındaki ve üstündeki komşu satırlardan yalnızca çok az daha koyudur ve seçili olduğu neredeyse hiç anlaşılmaz; sol kenardaki mavi çizgi tek ipucudur.</figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-t1-after.jpg" alt="Önizleme: Seçili Öğede Dolgulu Ana Renk Bloğu (Kırmızı Çerçeveyle Gösterilmiştir)" />
+              <figcaption><b>Önizleme</b>: Aynı satır tam genişlikte ana renkle dolduruldu, metin beyaza çevrildi ve sol kenardaki renk şeridi kaldırıldı. Kırmızı çerçeve tam olarak değişen alanı gösteriyor.</figcaption>
+            </figure>
+          </div>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Seçenek A · Tam Satır Dolgulu Ana Renk Bloğu + Beyaz Metin</span><span class="badge badge--pick">Önerilen · Uygulandı</span></div>
+              <p class="why"><b>Neden:</b>Referans arayüz ile tutarlı; renk bloğu tüm kenar çubuğundaki tek dolgulu yüzey olduğu için göz gezdirirken bakışı doğrudan kendine çekiyor ve konumu zahmetsizce bulduruyor. Sol kenardaki 3px renk şeridi de aynı anda kaldırılıyor: dolgulu yüzeyin kendisi zaten vurgu sağlıyor, üstüne bir şerit daha eklemek tekrara düşmek olur.</p>
+              <p class="risk"><b>Maliyet ve Riskler:</b>Her ekranda yüksek doygunluklu bir mavi blok yer alacağı için sayfanın başka bir yerinde aynı yoğunlukta renk bloğu kullanılmamalıdır (düğme ve grafik renkleri farklı ton kademelerine ayrılmalıdır).</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek B · Mevcut Koyu Hap Görünümü + Sol Kenar Renk Şeridini Korumak</span></div>
+              <p class="why"><b>Neden:</b>Görsel olarak en sakin seçenek; sayfaya ekstra ağırlık katmaz.</p>
+              <p class="risk"><b>Maliyet ve Riskler:</b>Kontrast farkı yalnızca %4 olduğundan hiç işaretlenmemiş gibidir; renk şeridi ise ikinci bir vurgu katmanı olarak gereksiz bir süslemedir. "Hangi sayfada olduğunu bulamama" sorununun doğrudan nedeni tam olarak budur.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek C · Arka Plan Eklemeden Yalnızca Metni Saf Beyaza Parlatmak</span></div>
+              <p class="why"><b>Neden:</b> Hiçbir renk bloğu eklenmediği için sayfa en hafif görünümde kalır.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Üzerine gelindiğinde metin zaten parlaklaştığı için iki durum birbirinden ayırt edilemez; menü uzadığında yalnızca metin farkıyla tarama yapmak renk bloğuna göre çok daha zordur.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="q2">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">2. Soru</span>
+            <h2>Koyu moddaki seçili durum, açık modla aynı yaklaşımı mı izlemeli?</h2>
+            <span class="badge badge--pick">Önerilen: Aynı şekilde dolgulu blok kullanmak, ancak maviyi bir kademe koyulaştırmak · Uygulandı</span>
+          </div>
+          <p class="sub">Koyu arayüzlerde geniş ve yüksek doygunluklu renk blokları kolayca göz alabilir; bu yüzden bu durumu ayrıca değerlendirdik. Dördüncü seçeneği "koyu arayüzlerde yaygın olan kademeli aydınlatma yaklaşımına" göre gerçekten uyguladım; sonuç fazla zayıf kaldığı yönünde, aşağıdaki karşılaştırmaya bakın.</p>
+
+          <div class="grid2" style="margin-top:20px">
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-dark-lifted.jpg" alt="Koyu mod kademeli aydınlatma simülasyonu (kırmızı kutu seçili satırı gösterir)" />
+              <figcaption><b>Seçenek D simülasyonu (bir kademe aydınlatma, mavi dolgu yok)</b>: Kırmızı kutulu satıra ayrıca mavi sol şerit ve mavi simge eklenmiş olmasına rağmen, komşu satırlarla karşılaştırıldığında fark neredeyse hiç seçilemiyor.</figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-dark-solid.jpg" alt="Koyu mod dolgulu ana renk bloğu (kırmızı kutu seçili satırı gösterir)" />
+              <figcaption><b>Seçenek A (dolgulu blok, bir kademe koyulaştırılmış mavi)</b>: Aynı kırmızı kutulu satırın tamamı koyu maviyle doldurulup metin beyaza çevrildiğinde ilk bakışta hemen fark ediliyor. Bedeli ise sayfada fazladan parlak bir yüzey oluşması.</figcaption>
+            </figure>
+          </div>
+
+          <figure class="duo" style="margin-top:24px">
+            <div>
+              <ul class="rates">
+                <li><span class="rate-swatch" style="background:#2f6feb"></span><b>#2f6feb</b><span>Varsayılan tema seçili bloğu</span><span class="ok">Beyaz metin 4.6:1 (karşılıyor)</span></li>
+                <li><span class="rate-swatch" style="background:#2b66d9"></span><b>#2b66d9</b><span>Beyaz kenar çubuklu tema seçili bloğu</span><span class="ok">Beyaz metin 5.2:1 (karşılıyor)</span></li>
+                <li><span class="rate-swatch" style="background:#4a8cf7"></span><b>#4a8cf7</b><span>Varsayılan tema ana rengi</span><span class="bad">Beyaz metin 3.3:1 (karşılamıyor)</span></li>
+                <li><span class="rate-swatch" style="background:#4583ff"></span><b>#4583ff</b><span>Beyaz kenar çubuklu tema ana rengi</span><span class="bad">Beyaz metin 3.5:1 (karşılamıyor)</span></li>
+              </ul>
+            </div>
+            <figcaption>
+              <b>Neden temanın kendi parlak mavisini doğrudan kullanamıyoruz</b>
+              <p>Koyu temaların ana rengi doğası gereği parlaktır; doğrudan arka plan dolgusu yapılıp üzerine beyaz metin yazıldığında her iki temada da 4.5 erişilebilirlik eşiğini geçemez. Bu nedenle seçili blok için bir kademe koyulaştırılmış ayrı bir mavi kullanılır; düğme ve bağlantılarda kullanılan parlak maviyle görev paylaşımı yapılır.</p>
+            </figcaption>
+          </figure>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Seçenek A · Dolgulu blok + bir kademe koyulaştırılmış mavi (#2f6feb / #2b66d9)</span><span class="badge badge--pick">Önerilen · Uygulandı</span></div>
+              <p class="why"><b>Neden:</b> Beyaz metinle 4.6:1 ve 5.2:1 kontrast oranlarının ikisi de eşiği geçer; açık modla aynı davranışı sergilediği için tema değiştirildiğinde yeniden alışmak gerekmez.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Koyu modda iki farklı mavi ortaya çıkar (seçili blokta daha koyu, düğme ve bağlantılarda daha parlak); bu görev ayrımı kabul edilmeli ve birbiriyle karıştırılmamalıdır.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek B · Doğrudan temanın parlak mavisi + beyaz metin</span></div>
+              <p class="why"><b>Neden:</b> En az renk değeri; iki ayrı set tutmaya gerek kalmaz.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> 3.3:1 ve 3.5:1 oranları eşiğin altında kalır; bu bir beğeni meselesi değil, zorunlu bir kriterin karşılanmamasıdır.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek C · Parlak mavi arka plan + koyu metin</span></div>
+              <p class="why"><b>Neden:</b> Kontrast hesabını geçmesi en kolay seçenektir.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Koyu kenar çubuğunun içinde aniden beliren "parlak zemin üzerine koyu metin" bloğu çevresindeki her şeyden daha parlak durur ve seçili öğeden çok bir uyarı şeridine benzer.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek D · Mavi dolgu yok; satırı yalnızca bir kademe aydınlat (koyu arayüzlerde yaygın uygulama)</span></div>
+              <p class="why"><b>Neden:</b> Gözü en az yoran seçenektir; teoride koyu temaların tam olarak böyle çalışması gerekir.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Canlı arayüzde uygulandığında (soldaki ilk görsel) seçili durum neredeyse hiç belli olmuyor; sol şerit ve renkli simge eklemek bile durumu kurtarmıyor. Bu seçeneği bizzat eledim.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="q3">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">3. Soru</span>
+            <h2>Üst grup (aktif sayfayı barındıran satır) nasıl çizilmeli</h2>
+            <span class="badge badge--pick">Önerilen: Yalnızca hafif arka plan tonu · Uygulandı</span>
+          </div>
+          <p class="sub">Bu sorun yalnızca deneme uygulaması sırasında canlı arayüzde ortaya çıktı: hem üst hem alt satıra arka plan rengi verildiğinde görsel olarak "aynı anda iki menü seçiliymiş" gibi algılanıyor.</p>
+
+          <div class="grid2" style="margin-top:20px">
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-parent-before.jpg" alt="Hem üst hem alt satırda dolgulu blok (kırmızı kutular sırasıyla üst ve alt öğeyi gösterir)" />
+              <figcaption><b>Deneme sürümü 1 (vazgeçildi)</b>: Üstteki kırmızı kutu üst grup olan "Profiller ve Analiz", alttaki kırmızı kutu ise aktif sayfa olan "Kullanıcı Profilleri"; alt alta binen iki mavi blok, aynı anda iki menü öğesi seçilmiş gibi görünüyor.</figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-parent-after.jpg" alt="Üst öğede hafif arka plan, alt öğede dolgulu blok (kırmızı kutularla ayrı ayrı gösterilmiştir)" />
+              <figcaption><b>Düzeltilmiş deneme sürümü</b>: Aynı iki satırda üst öğede yalnızca hafif bir arka plan katmanı (kutu içinde çevreyle neredeyse aynı tonda) bırakıldı; dolgulu blok yalnızca aktif sayfanın satırına ayrıldı.</figcaption>
+            </figure>
+          </div>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Seçenek A · Üst öğede hafif arka plan + kırık beyaz metin, dolgulu blok yalnızca yaprak öğede</span><span class="badge badge--pick">Önerilen · Uygulandı</span></div>
+              <p class="why"><b>Neden:</b> Üst satır "aktif sayfa benim" mesajını değil, yalnızca "bu grup açık ve aktif sayfa içeride" mesajını verir. Dolgulu blok tüm uygulamada tek bir yerde göründüğünde görsel odak noktası benzersiz kalır.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Üst ve alt satırların arka plan renkleri birbirinden çok farklı olmadığından, gruplama ilişkisi girinti ve açık olma durumundan okunur; girinti fark edilmeyecek kadar daralırsa biraz sol iç boşluk eklemek gerekir.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek B · Hem üst hem alt öğede dolgulu blok</span></div>
+              <p class="why"><b>Neden:</b> Zahmetsizdir; tek bir kural her yeri yönetir.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Soldaki görselde görülen durum oluşur: görsel olarak çift seçim algısı yaratır ve bu turdaki en göz tırmalayan kusur budur.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek C · Üst öğede arka plan rengi eklemeden yalnızca metni beyaz yap</span></div>
+              <p class="why"><b>Neden:</b> A seçeneğinden daha temizdir; hiç arka plan rengi eklenmez.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Beyaz kenar çubuklu temada beyaz metin görünmez hale gelir ve her tema için ayrı kural yazmak gerekir; üstelik "aktif sayfa bu grubun içinde mi" bilgisi büyük ölçüde kaybolur.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="q4">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">4. Soru</span>
+            <h2>Kart köşe yuvarlaklığı ne kadar olmalı</h2>
+            <span class="badge badge--pick">Önerilen: Dört temanın tamamında 8px olarak standartlaştırmak · Uygulandı</span>
+          </div>
+          <p class="sub">Bu sorudaki önerimi bir kez değiştirdim. Başlangıçta 12px olarak standartlaştırmayı (referans arayüzle uyumlu olacak şekilde) önermiştim; 8 ile 12'yi yan yana koyup inceledikten sonra tümünde 8px olarak güncelledim, gerekçesi aşağıda.</p>
+
+          <figure class="wide" style="margin-top:20px">
+            <img src="./20261027-style-assets/cmp-radius-pair.jpg" alt="Aynı iletişim kutusunda 8px ve 12px köşe yuvarlaklığının canlı karşılaştırması (üst sıra 4 kat büyütülmüş, alt sıra 1:1 gerçek boyut)" />
+            <figcaption><b>Bu, canlı arayüzden alınmış aynı "Kullanıcı Ekle" iletişim kutusudur</b>; tek fark köşe yuvarlaklığı değerinin solda 8px, sağda 12px olmasıdır. Üst sıra kavisi net görmek için 4 kat büyütülmüştür ve burada sağ tarafın biraz daha yuvarlak olduğu seçilebilir; alt sıra ise 1:1 gerçek boyuttur, yani ekranda gerçekten gördüğünüz ölçüdür ve iki küçük kutudaki kavisler neredeyse birbirinden ayırt edilemez. Toplam fark yalnızca 4 pikseldir.</figcaption>
+          </figure>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Seçenek A · Dört temada 8px standardı (beyaz kenar çubuklu temalarda kart ve kontrolleri 4'ten 8'e çıkarmak)</span><span class="badge badge--pick">Önerilen · Uygulandı</span></div>
+              <p class="why"><b>Neden:</b> Asıl sorun 8 değerinin küçük olması değil, dört tema arasındaki tutarsızlıktır. Beyaz kenar çubuklu iki temada şu an "kart 4 / kontrol 4 / gezinme hapı 4" kullanılırken, varsayılan temalarda "8 / 8 / 8" kullanılıyor; bu üç token değerini de 8'e çıkardığımızda dört tema tek bir standarda kavuşur. Değişiklik tamamen sayısaldır, kod yapısına hiç dokunulmaz.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Referans arayüzdeki 12 değeriyle birebir aynı değildir. Ancak referans arayüzdeki yüzeylerin ferah hissi bu 4px farktan değil, esas olarak daha geniş iç boşluk ve satır aralığından kaynaklanır.</p><p class="risk"><b>Önceki sürümde burada bir hata yapmıştım:</b> O zaman "yalnızca iki token değişecek, kontrol köşe yuvarlaklığı zaten 8" demiştim; koda dönüp doğruladığımda beyaz kenar çubuklu temalarda kontrol köşe yuvarlaklığının da 4px olduğunu gördüm. Dolayısıyla kontrollerin de kartlarla birlikte 8'e çıkarılması şart; aksi halde "kart 8, kontrol 4" şeklinde yeni bir tutarsızlık kalır.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek B · Dört temada 12px standardı (referans arayüzle uyumlu)</span></div>
+              <p class="why"><b>Neden:</b> Referans arayüzdeki kartlarla birebir örtüşür ve yüzeyler daha ferah durur.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Element Plus'ın varsayılan köşe yuvarlaklığı şu anda kart token'ına bağlıdır (stil dosyasındaki --el-border-radius-base satırı); bu yüzden kartı değiştirmek girdi alanlarını ve düğmeleri de 12px'e çeker. Bunları 8'de tutmak için o satırı kontrol token'ına bağlamak gerekir—tek satırlık bir iştir ama yeni bir kural tanımı getirir. Kazanım tarafında ise yukarıdaki 1:1 karşılaştırmanın gösterdiği gibi fark çıplak gözle neredeyse hiç seçilemiyor.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek C · Dış çerçeveyle birebir aynı olacak şekilde 14px standardı</span></div>
+              <p class="why"><b>Neden:</b> Baştan sona tek bir köşe yuvarlaklığı kullanılır; en zahmetsiz yaklaşımdır.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> 20px iç boşlukla birlikte 14px fazla yuvarlak durur ve kapsül hissine yaklaşır; kart içine tablo yerleştirildiğinde dört köşe tablo başlığı metnini keser.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek D · Hiç dokunmamak</span></div>
+              <p class="why"><b>Neden:</b> Sıfır risk.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Beyaz kenar çubuklu temalar 4px kalmaya devam eder; tema değiştirildiğinde yüzeylerin "sertlik" hissi de değişir ve bu tutarsızlık sürekli "bir terslik var" şeklinde algılanır.</p>
+            </li>
+          </ul>
+
+          <div class="footnote">
+            <b>Önceki sürümdeki 6. Soru (köşe yuvarlaklığı büyütüldüğünde girdi alanları ve düğmelerin de yuvarlaklaşıp yuvarlaklaşmayacağı) buraya dahil edildi.</b> A seçeneği tercih edilirse kartlar ve kontroller birlikte 8px'e çıkar, ikisi arasındaki uyum ek bir kurala gerek kalmadan korunur; yalnızca köşe yuvarlaklığı daha da büyütülürse (Seçenek B 12px, Seçenek C 14px) Element Plus'taki o eşleme satırına müdahale etmek gerekir.<br /><br /><b>Ayrıca önceki sürümde bu maddenin maliyetini yanlış yazmışım:</b> İlk ifadem "beyaz kenar çubuklu temalarda yalnızca iki token değişir, kontrol köşe yuvarlaklığı zaten 8" şeklindeydi. Kodu kontrol edince beyaz kenar çubuklu iki temada da kontrol ve gezinme hapı köşe yuvarlaklıklarının 4px olduğunu gördüm; dolayısıyla bu maddede kontrollerin de birlikte güncellenmesi gerekiyor. Değişiklik kapsamı sütunu doğrulanan sayıya göre güncellendi.</div>
+        </div>
+      </section>
+
+      <section id="q5">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">5. Soru</span>
+            <h2>Dış kartın dört bir yanındaki 8px boşluk korunsun mu?</h2>
+            <span class="badge badge--pick">Önerilen: Seçenek C · Tamamı gri tuval · Uygulandı</span>
+          </div>
+          <p class="sub">Bu, önceki sürümdeki altı soru arasında atlanan ve yapısal yönü en ağır basan maddeydi; üstelik önceki sürümdeki değerlendirmem yanlıştı. Başlangıçta "gri tuvale geçmek her sayfayı etkiler, tüm sitede regresyon testi gerekir" gerekçesiyle "şimdilik kalsın" önerisinde bulunmuştum. Bu kez üç yaklaşımı da canlı uygulamada hayata geçirince o gerekçenin doğrulanmamış bir tahminden ibaret olduğunu ve gerçek değişikliğin yalnızca 6 noktayla sınırlı kaldığını gördüm. Aşağıda aynı makine ve aynı görünüm alanında çekilmiş iki karşılaştırma grubu yer alıyor.</p>
+
+          <figure class="wide" style="margin-top:20px">
+            <img src="./20261027-style-assets/cmp-canvas-before-home.jpg" alt="Mevcut: İçerik alanı tek parça beyaz bir kağıt gibi, dört kenarında 8px gri kenarlık görünüyor" />
+            <figcaption><b>Mevcut (Ana Sayfa)</b>: İçerik alanının tek parça beyaz bir kağıt olduğuna ve yalnızca dört kenarında 8px'lik gri bir çerçeve bıraktığına dikkat edin. Kartlar bu beyaz kağıdın üzerine yerleştiği için yalnızca 1px ince çizgilerle ayrılabiliyor; "kağıt üstünde yüzen kart" hissinin kaynağı tam olarak budur.</figcaption>
+          </figure>
+          <figure class="wide" style="margin-top:16px">
+            <img src="./20261027-style-assets/cmp-canvas-after-home.jpg" alt="Seçenek C: Tam alanı kaplayan gri tuval ve üzerinde yüzen beyaz kartlar" />
+            <figcaption><b>Seçenek C (Ana Sayfa)</b>: Aynı sayfada beyaz kağıt katmanı kalktı; tüm alan açık gri bir tuval haline geldi ve beyaz kartlar doğrudan gri zemin üzerinde duruyor. Üst çubuk ve sekme şeridi de ayrı bir beyaz bant oluşturmak yerine gri zemine dahil edildi. Kartların belirgin bir zemini, sayfanın ise katmanlı bir derinliği var.</figcaption>
+          </figure>
+
+          <div class="grid2" style="margin-top:16px">
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-canvas-before-analytics.jpg" alt="Mevcut: Analiz sayfasında da kağıt üzerine kart yerleşimi var" />
+              <figcaption><b>Mevcut (Analiz Sayfası)</b>: Bu yalnızca ana sayfaya özgü bir durum değil; analiz sayfası da aynı şekilde "beyaz kağıt içinde kartlar" yapısında.</figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-canvas-after-analytics.jpg" alt="Seçenek C: Analiz sayfasında da gri tuval üzerinde beyaz kartlar" />
+              <figcaption><b>Seçenek C (Analiz Sayfası)</b>: Aynı değişiklik setiyle analiz sayfasındaki metrik şeridi ve grafik kartları da gri zemin üzerinde doğal biçimde öne çıkıyor.</figcaption>
+            </figure>
+          </div>
+
+          <ul class="opts">
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek A · Şimdilik koru (mevcut durum)</span></div>
+              <p class="why"><b>Neden:</b> Sıfır değişiklik, sıfır risk; bu paketteki diğer beş madde tek bir geliştirme turu için zaten yeterli.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> "Kağıt üstüne kağıt" yapısı korunur: içerik alanı beyaz bir kağıttır ve kartlar yine o beyaz kağıdın içindedir—tam olarak bahsettiğiniz "kağıt üstünde yüzen kart" hissi budur; referans arayüzün yapısıyla aradaki bu katman farkı kalıcı olur ve bir sonraki turda konuyu yeniden tartışmamız gerekir.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek B · Yalnızca boşluğu ve köşe yuvarlaklığını kaldır, içerik alanı beyaz kalsın</span></div>
+              <p class="why"><b>Neden:</b> Yapısal olarak referans arayüze bir adım yaklaşır ve C seçeneğinden bile daha az değişiklik gerektirir.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Önceki sürümde bu kombinasyonu simüle etmiştim ve sonuç geriye gidişti: beyaz kağıt kenarlara sıfırlandığında tüm ekran beyaza boğuluyor, kartlarla zemin aynı renkte kaldığı için aralarını yalnızca 1px çizgi ayırabiliyor ve mevcut durumdan bile daha düz görünüyor. Bu nedenle B seçeneği tek başına uygulanamaz; yapılacaksa tuvalle birlikte değiştirilmelidir (yani Seçenek C).</p>
+            </li>
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Seçenek C · Boşluk ve köşe yuvarlaklığını kaldır + içerik alanını tamamen gri tuvale çevir</span><span class="badge badge--pick">Önerilen · Uygulandı</span></div>
+              <p class="why"><b>Neden:</b> Tek adımda referans arayüzün yapısına ulaşılır: gri tuval üzerinde beyaz kartlar yükselir, kartların zemini belirginleşir, sayfa katman kazanır ve "tek bir kağıt" görünümünden çıkar. Üstelik gerçek denemede değişiklik kapsamı B seçeneğinden çok daha küçüktür: B seçeneğinde "beyaz kağıt kenara dayandığında kartların zeminsiz kalması" sorununu ayrıca çözmek gerekirken, C seçeneğinde gri zemin doğal olarak devreye girer ve sorun kendiliğinden ortadan kalkar.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> İki dosyada yaklaşık 6 değişiklik: dış kart ve üst çubuk için iki arka plan rengi ile üç boyut token'ı (8px boşluğun sıfırlanması, 14px dış kart köşe yuvarlaklığının sıfırlanması ve dış kart gölgesinin kaldırılması). Sayfa kodlarında tek bir satıra bile dokunmak gerekmez; çünkü her sayfanın içeriği halihazırda beyaz kartların içinde yer alıyor.<br /><b>Doğrulama kapsamı:</b> 51 menüden 14'ü örneklendi (ana sayfa, liste, form, grafik, oturum, günlük ve dosya yönetimi dahil sekiz kategorinin tamamı kapsandı); dört tema ve 390 mobil görünümle birlikte toplam 23 canlı ekran görüntüsü alındı ve hiçbirinde düzen bozulması görülmedi. <b>Henüz doğrulanmayanlar:</b> Kalan 37 menü tek tek gezilmedi (önbellek, zamanlanmış görevler ve menü yönetimi gibi düşük sıklıklı sayfalar); bu yüzden uygulama sonrasında menülerin baştan sona bir kez taranması gerekiyor ve bu adım uygulama planının dördüncü adımına eklendi.</p>
+            </li>
+          </ul>
+
+          <div class="footnote">
+            <b>Neden fikir değiştirdim:</b> Önceki sürümde temel dayanağım "değişikliğin ne kadar büyük olacağı" idi, ancak o rakam doğrulanmamış bir tahmindi. Canlıda çalıştırdıktan sonra tablo netleşti: C seçeneği aslında üç seçenek arasında en küçük değişiklik kapsamına sahip (normalde ayrıca çözülmesi gereken bir sorunu kendiliğinden ortadan kaldırıyor) ve aynı anda en çok sorunu çözen seçenek: aradaki o boşluk, kağıt üstüne kağıt katmanı ve kartların zeminsiz kalması tek seferde temizleniyor. Bu, bu turda kendi değerlendirmemi dördüncü kez geçersiz kılışım; yukarıdaki "Kendi Kararımı Dört Noktada Değiştirdim" bölümüne de kaydedildi.
+          </div>
+        </div>
+      </section>
+
+      <section id="q6">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">6. Soru</span>
+            <h2>Kritik sayılar renklendirilmeli mi?</h2>
+            <span class="badge badge--pick">Önerilen: Yalnızca müdahale gerektiren sayıları renklendirmek · Uygulandı</span>
+          </div>
+          <p class="sub">Kodda şu anda "KPI sayıları her zaman ana metin rengindedir; kırmızı, sarı ve yeşil yalnızca durum haplarına ayrılmıştır" kuralı yazılı. İlk turda "renk verilsin mi" diye sorulmuştu; bu turda ise "hangi sayıya ve ekran başına kaç tanesine renk verilsin" sorusu ele alınıyor.</p>
+
+          <figure class="wide" style="margin-top:20px">
+            <img src="./20261027-style-assets/cmp-kpi-before.jpg" alt="Mevcut Ana Sayfa metrik şeridi: tamamı mürekkep renginde (kırmızı kutu düşük puanlı varlıkları gösterir)" />
+            <figcaption><b>Mevcut</b>: Kırmızı kutu "Düşük Puanlı Varlık 1" değerini çerçeveliyor; yanındaki 3, 119 ve 65.6 ile tamamen aynı renkte ve aynı yazı boyutunda olduğundan, ilk bakışta "ilgilenilmesi gereken bir durum" olduğunu anlamak mümkün değil.</figcaption>
+          </figure>
+          <figure class="wide" style="margin-top:16px">
+            <img src="./20261027-style-assets/cmp-kpi-after.jpg" alt="Deneme sürümü: Düşük puanlı varlıklar kehribar renginde (kırmızı kutuyla gösterilmiştir)" />
+            <figcaption><b>Deneme sürümü (Ana Sayfa)</b>: Yine aynı kırmızı kutulu hücrede sayı artık kehribar renginde. Diğer üç sayı mürekkep renginde sabit kalıyor; bu ekranda müdahale gerektiren tek sayı bu.</figcaption>
+          </figure>
+          <figure class="wide" style="margin-top:16px">
+            <img src="./20261027-style-assets/cmp-kpi-risk.jpg" alt="Deneme sürümü: Dikkat sarı, Yüksek Risk kırmızı (kırmızı kutularla ayrı ayrı gösterilmiştir)" />
+            <figcaption><b>Deneme sürümü (Kullanıcı Profilleri Sayfası)</b>: İki kırmızı kutu sırasıyla "Dikkat" ve "Yüksek Risk" alanlarını gösteriyor: Dikkat için kehribar, Yüksek Risk için kırmızı kullanılarak bir önem derecesi basamağı oluşturuluyor; yanındaki varlık sayısı ve ortalama puan ise mürekkep renginde kalıyor.</figcaption>
+          </figure>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Seçenek A · Yalnızca müdahale gerektiren sayıları renklendir, ekran başına en fazla bir noktada</span><span class="badge badge--pick">Önerilen · Uygulandı</span></div>
+              <p class="why"><b>Neden:</b> Gözün odaklanacağı net bir nokta oluşur ve tek bakışta "yapılacak bir iş olup olmadığı" anlaşılır; renk, sayısal büyüklüğe göre otomatik boyanmak yerine "iyi/kötü" anlamsal değerini korur.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Hangi sayının gerçekten müdahale gerektirdiğine sayfa sayfa karar vermek gerekir, genel bir otomatik kural uygulanamaz; yanlış bir karar öncelikleri yanıltacağı için otomatik kural yerine açık bildirim olarak yazılmalıdır.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek B · Tümünü nötr tut (mevcut standardı koru)</span></div>
+              <p class="why"><b>Neden:</b> En ölçülü yaklaşımdır; bir yönetim panelinde olması gereken sakinliği korur.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> "1 Yüksek Risk" ile "3 Varlık" aynı görsel ağırlıkta görünür; kullanıcının hangisiyle ilgilenmesi gerektiğini anlamak için etiketleri tek tek okuması gerekir.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Seçenek C · Her metriğe ayrı bir renk ver</span></div>
+              <p class="why"><b>Neden:</b> Görsel olarak en hareketli seçenektir; ilk bakışta dört farklı sayı ayırt edilir.</p>
+              <p class="risk"><b>Maliyet ve riskler:</b> Tek satırda yan yana dizilen dört renkli değer gökkuşağına döner; renk "iyi/kötü" anlamını tamamen yitirir ve artık öncelik gösteremez.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="plan">
+        <h2>Tüm Öneriler Kabul Edilirse: Uygulama Sırası ve Kabul</h2>
+        <p class="sub">Altı sorunun tamamında önerilen seçenekler tercih edildiğinde değişiklikler dört temanın token'larında, beş menü durumunda ve tek bir tuval arka plan renginde yoğunlaşır; yeni sayfa eklenmez ve sayfa kodlama yapısı değiştirilmez. "Yapıya" dokunan tek madde 5. Soru'dur (dış kart boşluğunun kaldırılması + içerik alanının gri tuvale çevrilmesi); bu nedenle ayrı olarak dördüncü adıma yerleştirilmiştir ve tamamlandığında menülerin baştan sona taranması gerekir.</p>
+        <ol class="steps">
+          <li><span class="when">1. Adım</span><span class="what"><b>Dört temanın token'larını güncelle</b>Seçili blok renklerini (açık modda temanın ana rengi, koyu modda bir kademe koyulaştırılmış ton) ve beyaz kenar çubuklu temanın 4→8 kart köşe yuvarlaklığını tek seferde tamamla.</span></li>
+          <li><span class="when">2. Adım</span><span class="what"><b>Kenar çubuğundaki beş seçili durumu tek çatı altında topla</b>İkinci seviye menü alt öğeleri, daraltılmış durum ve mobil çekmecenin tamamını her biri için ayrı açık mavi arka plan yazmak yerine aynı token grubuna bağla; üst öğelere yalnızca hafif bir arka plan tonu ver.</span></li>
+          <li><span class="when">3. Adım</span><span class="what"><b>Kritik sayıları renklendir</b>Metrik bileşenine iki açık değiştirici (modifier) sınıf ekle; Ana Sayfa'da yalnızca "Düşük Puanlı Varlıklar"ı, Kullanıcı Profilleri sayfasında ise "Dikkat / Yüksek Risk" alanlarını işaretle, geri kalanlara dokunma.</span></li>
+          <li><span class="when">4. Adım</span><span class="what"><b>Gri tuvale geç (5. Soru, Seçenek C)</b>Dış kart ve üst çubuk arka plan renklerini gri tuvale yönlendir; 8px boşluk, 14px dış kart köşe yuvarlaklığı ve dış kart gölgesi olmak üzere üç token'ı sıfırla; üst çubuğun altındaki 1px çizgiyi koru. Tamamladıktan sonra menü üzerinden her sayfaya tek tek tıkla; özellikle henüz örneklenmemiş olan İzleme / Önbellek / Zamanlanmış Görevler / Dosya Yönetimi sayfalarını kontrol et.</span></li>
+          <li><span class="when">5. Adım</span><span class="what"><b>Canlı sistemde dört temayı tek tek doğrula</b>Varsayılan / Koyu / Beyaz Kenar Çubuklu / Beyaz Kenar Çubuklu Koyu temalarının her birinde "seçili, üzerine gelme ve üst öğe" olmak üzere üç durumu incele; ardından daraltılmış durumu ve mobil çekmeceyi açıp kontrol et.</span></li>
+          <li><span class="when">6. Adım</span><span class="what"><b>Öncesi-sonrası karşılaştırma sayfasını çıkar ve kayda geçir</b>Dört temada canlı karşılaştırmaları + hesaplanan değer doğrulamalarını hazırla ve değişiklik günlüğüne sade dille bir madde ekle.</span></li>
+        </ol>
+        <h3>Kabul İçin Zorunlu Kriterler</h3>
+        <p class="sub">Seçili öğe arka plan rengi temanın ana rengine eşittir (koyu temalarda bir kademe koyulaştırılmış ton kullanılır) ve beyaz metin kontrastı en az 4.5:1'dir; dört temanın tamamında kart köşe yuvarlaklığı 8px'tir ve kontrol köşe yuvarlaklığı 8px olarak kalır; tek bir ekranda yalnızca tek bir dolgulu ana renk bloğu bulunur; dış kart ve üst çubuk arka plan renklerinin ikisi de gri tuvale eşittir ve dört kenarda artık boşluk kalmaz; 390 genişliğindeki çekmece açıldığında yine "alt öğede dolgulu blok, üst öğede hafif arka plan" yapısı korunur; üretim derlemesi başarıyla geçer; hem süper yönetici hem de standart kullanıcı perspektifinden kontrol edilir.</p>
+      </section>
+
+      <footer>
+        <p>Durum: Altı soru için sohbette yanıtınız bekleniyor; "tümü önerildiği gibi" şeklinde yanıtlayabilir veya her soru için tek tek tercihinizi belirtebilirsiniz.</p>
+        <p>Bu turda kodda sıfır değişiklik yapıldı; deneme yamaları geçici dizinde ayrı olarak tutuluyor ve yanıtınızın ardından seçiminize göre yeniden uygulanacak.</p>
+        <p>Revizyon Kaydı · 2026-10-27: İlk sürümde yalnızca genel yönelim sorulmuştu; ikinci sürümde yönelim sonrasındaki detaylar altı soruya bölündü; bu sürümde her şey tek sayfada birleştirildi, öz incelemeyle üç öneri değiştirildi (köşe yuvarlaklığının 8 olarak standartlaştırılması, bağımsız sorunun iptal edilmesi ve koyu moddaki kademeli aydınlatma seçeneğinin canlı testle elenmesi) ve "dış karttaki boşluk" sorusu eklendi. 2026-10-27 Ek Notu: 5. Soru "Seçenek A · Şimdilik kalsın" yerine "Seçenek C · Tamamı gri tuval" olarak güncellendi. İlk değerlendirmedeki değişiklik kapsamı tahminiydi; canlı sistemde 14 sayfa ve dört temada toplam 23 canlı ekran görüntüsü alındıktan sonra bu tahmin çürütüldü—gerçek değişiklik yalnızca 6 noktayla sınırlı.</p>
+      </footer>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+    var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var i = targets.indexOf(e.target);
+        if (i < 0) return;
+        links.forEach(function (l) { l.classList.remove('is-here'); });
+        links[i].classList.add('is-here');
+      });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    targets.forEach(function (t) { if (t) io.observe(t); });
+  })();
+</script>
+</body>
+</html>

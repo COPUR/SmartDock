@@ -1,0 +1,10 @@
+%% Dağıtım topolojisi: tarayıcı yalnızca ön uca bağlanır; arka uç veri düzlemine ve model sağlayıcılarına bağlanır; sandbox bağımsız konteynerde çalışır, varsayılan olarak kapalıdır
+flowchart LR
+  B["Tarayıcı"] --> F["Ön Uç Vue 3.5 SPA<br/>Geliştirme 5188 · Konteyner 80"]
+  F -->|"REST / SSE"| S["Arka Uç 8090<br/>Spring Boot 3.5"]
+  S --> P[("PostgreSQL 17<br/>İş Verileri · Profiller · Faturalandırma")]
+  S --> R[("Redis 7<br/>Oturum · Önbellek · Kilit")]
+  S --> M[("MinIO / S3<br/>Ekler İçin Nesne Depolama")]
+  S -->|"PII maskeleme sonrası dış ağa çıkış"| L["Model Sağlayıcıları<br/>OpenAI Uyumlu"]
+  S -.->|"İsteğe bağlı · Varsayılan olarak kapalı"| X["Sandbox Konteyneri<br/>Tek kullanımlık · root olmayan"]:::dash
+  classDef dash fill:none,stroke:#6b7280,stroke-width:1.5px,stroke-dasharray:5 4;

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Fix the Capabilities Page · Recommendation & Before/After Comparison (v3)</title>
+<style>
+  :root{
+    --ink:#1f2d3d; --sub:#64748b; --faint:#94a3b8;
+    --rule:#e4e7ec; --rule2:#f1f5f9; --bg:#f8fafc; --card:#fff;
+    --brand:#409eff; --brand-ink:#337ecc;
+    --red:#f56c6c; --red-bg:#fef0f0; --red-line:#fde2e2;
+    --org:#e6a23c; --org-bg:#fdf6ec;
+    --ok:#67c23a; --ok-bg:#f0f9eb; --ok-line:#e1f3d8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.75 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);padding:28px 16px 80px}
+  .wrap{max-width:1180px;margin:0 auto}
+  .banner{background:linear-gradient(135deg,#1f2d3d,#33445c);color:#fff;border-radius:12px;padding:26px 28px;margin-bottom:22px;overflow:hidden;word-break:break-word}
+  .banner h1{font-size:24px;font-weight:700}
+  .banner p{margin-top:10px;color:#c8d3e2;font-size:14px}
+  .banner b{color:#fff}
+  .sec{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:26px 28px;margin-bottom:22px}
+  .sec>h2{font-size:20px;font-weight:700;margin-bottom:6px}
+  .sec>.lead{color:var(--sub);font-size:13.5px;margin-bottom:14px}
+  h3{font-size:16px;font-weight:700;margin:20px 0 8px}
+  .note{background:var(--rule2);border-left:3px solid var(--brand);border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px;color:var(--sub);margin:12px 0}
+  .note b{color:var(--ink)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;font-size:13px}
+  .flow .st{background:#f8fafc;border:1px solid var(--rule);border-radius:8px;padding:6px 12px}
+  .flow .st.hot{background:#ecf5ff;border-color:#b3d8ff;color:var(--brand-ink);font-weight:600}
+  .flow .ar{color:var(--faint);font-size:15px}
+  .pill{display:inline-block;border-radius:999px;padding:0 10px;font-size:12px;line-height:20px;white-space:nowrap;border:1px solid transparent}
+  .pill.b{background:#ecf5ff;color:var(--brand-ink);border-color:#d9ecff}
+  .pill.g{background:var(--ok-bg);color:#529b2e;border-color:var(--ok-line)}
+  .pill.gr{background:#f4f4f5;color:#909399;border-color:#e9e9eb}
+  .pill.r{background:var(--red-bg);color:#c45656;border-color:var(--red-line)}
+  /* 前后对比 */
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  figure.shot{margin:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff;position:relative}
+  figure.shot img{display:block;width:100%;height:auto}
+  figure.shot figcaption{padding:9px 12px 9px 96px;font-size:12.5px;color:var(--sub);border-top:1px solid var(--rule2);background:#fafbfc;line-height:1.65}
+  .stamp{position:absolute;top:10px;left:10px;z-index:2;font-size:13px;font-weight:700;border-radius:6px;padding:3px 10px;box-shadow:0 1px 6px rgba(15,23,42,.25)}
+  .stamp.before{background:#475569;color:#fff}
+  .stamp.after{background:var(--brand);color:#fff}
+  .stamp.alt{background:var(--org);color:#fff}
+  .vsline{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-size:12.5px;color:var(--faint)}
+  /* 选项 */
+  .opt{border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:10px 0;position:relative}
+  .opt .oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt .oh b{font-size:14.5px}
+  .opt .why{font-size:13px;color:var(--sub);margin-top:5px}
+  .opt .why b{color:var(--ink)}
+  .opt.rec{border-color:#b3d8ff;background:#fafcff}
+  .opt.rec::before{content:"★ 推荐";position:absolute;top:-11px;right:14px;background:var(--brand);color:#fff;font-size:12px;border-radius:999px;padding:1px 10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 4px}
+  th{background:#f8fafc;color:var(--sub);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);font-size:12px;white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--rule2);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  /* 附录折叠 */
+  details.app{border:1px solid var(--rule);border-radius:10px;margin:10px 0;background:#fff}
+  details.app summary{cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px}
+  details.app summary::before{content:"▸";color:var(--brand);font-size:13px;transition:transform .15s}
+  details.app[open] summary::before{transform:rotate(90deg)}
+  details.app .appbody{padding:2px 18px 16px;border-top:1px dashed var(--rule)}
+  .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+  .idea{border:1px solid var(--rule);border-radius:10px;padding:11px 13px;font-size:12.5px;background:#fff}
+  .idea .ih{display:flex;justify-content:space-between;gap:6px;margin-bottom:4px}
+  .idea p{color:var(--sub);line-height:1.6}
+  .idea.k{opacity:.8;background:#fbfbfc}
+  .idea.k .ih b{text-decoration:line-through;text-decoration-color:#f56c6c66}
+  /* 手绘示意（附录用，小图） */
+  .mini{border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin:10px 0;font-size:12.5px;color:var(--sub)}
+  .foot{color:var(--faint);font-size:12px;line-height:1.9}
+  code{background:var(--rule2);border-radius:4px;padding:0 5px;word-break:break-all}
+  .rev{border-top:1px dashed var(--rule);margin-top:18px;padding-top:12px;color:var(--faint);font-size:12px}
+  .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:6px}
+  .toc a{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);font-size:13.5px}
+  .toc a:hover{border-color:var(--brand)}
+  .toc .qno{flex:none;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .toc small{display:block;color:var(--faint);font-size:12px}
+  @media (max-width:760px){
+    body{padding:16px 10px 60px}
+    .sec{padding:18px 14px}
+    .pair{grid-template-columns:1fr}
+    figure.shot figcaption{padding-left:12px;padding-top:38px}
+    .wall{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261028-caps-best-design-board.html" style="color:inherit">中文</a> | <b>English</b> | <a href="20261028-caps-best-design-board.tr.html" style="color:inherit">Türkçe</a></nav>
+<div class="wrap">
+
+  <div class="banner">
+    <h1>How to Fix the Capabilities Page — One Recommended Plan, All Before/After Comparisons Below</h1>
+    <p><b>Recommended plan (in one sentence): </b>Rewrite the Capabilities page under seven rules into "<b>a one-line health-check summary at the top, a capability list in the middle, and a service list at the bottom</b>", plus two small toggles (a "By Role" view switch and keeping only the one-line health check above the fold). §1 shows the <b>Before → After live comparison</b> for this plan; §2 lists three optional tweaks (no answer = go with recommendations); the full process and rationale are folded into the appendix. Easiest reply: just say "<b>Approve all recommendations</b>" in chat.</p>
+  </div>
+
+  <div class="sec">
+    <h2>How to Use This Board</h2>
+    <div class="flow">
+      <span class="st hot">① Review §1 Before/After comparison (the recommended plan)</span><span class="ar">→</span>
+      <span class="st">② If you disagree on anything, check the matching question in §2</span><span class="ar">→</span>
+      <span class="st done" style="background:#f0f9eb;border-color:#c2e7b0;color:#529b2e">③ Reply "Approve all recommendations" or specify which question to change</span>
+    </div>
+    <div class="toc">
+      <a href="#q1"><span class="qno">1</span><span>Which route to take for this rewrite<small>★ B · Plan B (the approach in §1); A looks identical with a different fix method; C two-column is a different look</small></span></a>
+      <a href="#q2"><span class="qno">2</span><span>Include a "By Role" toggle?<small>★ Yes — answers "what can someone use?" in one click</small></span></a>
+      <a href="#q3"><span class="qno">3</span><span>What appears first at the top of the page<small>★ A · One-line health check; B · Pure list; C · Three-tier preset cards</small></span></a>
+    </div>
+  </div>
+
+  <!-- ═══════════ §1 前后对比 ═══════════ -->
+  <div class="sec" id="s1">
+    <h2>§1 Before → After (Recommended Plan · Live Screenshots)</h2>
+    <p class="lead">Left: <b>Before</b> = the current page; Right: <b>After</b> = how the live page looks with the recommended plan injected. Real frontend + real backend + real data (10 active capabilities, 1 disabled, and the health-check bar are all live API responses); refreshing resets the injected state, with zero lines of product code modified.</p>
+
+    <h3>① Capability List Section (The Core Section)</h3>
+    <div class="pair">
+      <figure class="shot"><span class="stamp before">Before</span><img src="20261028-bestdesign-assets/before-sec1.png" alt="Before: Capability List section"><figcaption>Four horizontal bands stacked in turn: section header → two-line description → yellow health-check bar → "Fine-tune per row / One-click preset" radio row; each group also repeats a legend line; no column headers. Total section height: <b>917px</b></figcaption></figure>
+      <figure class="shot"><span class="stamp after">After · Recommended</span><img src="20261028-bestdesign-assets/after-B-sec1.png" alt="After: Capability List section"><figcaption>Down to one band: section header (with "?" tooltip + "By Capability | By Role" + High-risk only merged into one row) → one-line health check + two actions → gray column headers (Capability / Risk / Tenant Override / Details) → 44px rows. Total section height: <b>778px</b></figcaption></figure>
+    </div>
+
+    <h3>② External Services Section (Three-Line Local Commands Inflating Row Height)</h3>
+    <div class="pair">
+      <figure class="shot"><span class="stamp before">Before</span><img src="20261028-bestdesign-assets/before-sec2.png" alt="Before: External Services section"><figcaption>Two verbose descriptions + the "Launch Mode" column dumping the entire local command string directly into the table</figcaption></figure>
+      <figure class="shot"><span class="stamp after">After · Recommended</span><img src="20261028-bestdesign-assets/after-B-sec2.png" alt="After: External Services section"><figcaption>Descriptions tucked into "?"; command column removed (the "Local Script" tag is already present, and the full command is viewable inside "Edit")</figcaption></figure>
+    </div>
+
+    <h3>③ Assistant Behavior Charter Section (Documentation Shouldn't Crowd the Capabilities Page)</h3>
+    <div class="pair">
+      <figure class="shot"><span class="stamp before">Before</span><img src="20261028-bestdesign-assets/before-sec4.png" alt="Before: Behavior Charter section"><figcaption>A 518px prompt document crammed at the very bottom of the Capabilities tab, mixed in with permission settings</figcaption></figure>
+      <figure class="shot"><span class="stamp after">After · Recommended</span><img src="20261028-bestdesign-assets/after-B-sec4.png" alt="After: Behavior Charter relocated"><figcaption>Relocated to the first section of the "Rules" page, leaving only a 92px relocation note; the Skill Library section in the middle remains untouched</figcaption></figure>
+    </div>
+    <div class="note"><b>Three sections combined: total Capabilities tab height drops from 2428px → 1863px (23% slimmer)</b>; four top horizontal bands become one; three layout styles unify into one.</div>
+
+    <h3>④ The Same Recommended Design Holds Up on Mobile and in Dark Mode</h3>
+    <div class="pair">
+      <figure class="shot"><span class="stamp after">Mobile 390 · Recommended</span><img src="20261028-bestdesign-assets/after-B-390-sec1.png" alt="After: Mobile viewport"><figcaption>Measured above the fold with <b>zero horizontal overflow</b>; the override column folds into Details per the rules, turning one row into two lines</figcaption></figure>
+      <figure class="shot"><span class="stamp after">Dark Mode · Recommended</span><img src="20261028-bestdesign-assets/after-B-dark-sec1.png" alt="After: Dark mode"><figcaption>Dark mode adapts automatically — all changes use the page's own color tokens, requiring no separate skinning work</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- ═══════════ §2 三个小选择 ═══════════ -->
+  <div class="sec" id="s2">
+    <h2>§2 Three Small Choices (Each Has a Recommendation; No Answer = Follow Recommendation)</h2>
+
+    <h3 id="q1">Q1 · Which Route Should We Take for This Rewrite?</h3>
+    <p class="lead">Options A and B <b>look identical once finished</b> (matching the right side of §1); the only difference is how we build it and whether it can get messy again later. Option C has a completely different look.</p>
+    <div class="opt"><div class="oh"><b>Option A · Plan A: List Refinement</b><span class="pill gr">≈10.5 hours</span></div><p class="why">Apply five in-place patches to the existing code (the exact five changes in §1). Incremental, pausable, lowest risk; <b>drawback</b>: the old structure remains, rules rely on manual discipline, and future feature additions may drift out of shape again.</p></div>
+    <div class="opt rec"><div class="oh"><b>Option B · Plan B: Full Section Rewrite Under Seven Rules</b><span class="pill b">≈11–12 hours</span></div><p class="why">First codify how a settings page should be structured into seven rules (Appendix C), then rewrite the Capabilities tab sections from scratch against those rules, <b>pairing every rule with an automated check</b> — if someone breaks a rule later, CI catches it. Costs ~1 hour more than Option A in exchange for staying clean permanently.</p></div>
+    <div class="opt"><div class="oh"><b>Option C · Plan C: Two-Column (Left List · Right Details)</b><span class="pill r">Not recommended for now</span></div><p class="why">Most comfortable for inspecting a single capability, but 11 items aren't enough to fill a two-column layout, mobile would require a separate layout, and full-page at-a-glance scanning is lost. Revisit once capabilities grow past 30. Here is how it looks:</p></div>
+    <figure class="shot"><span class="stamp alt">Option C · Alternative Look</span><img src="20261028-bestdesign-assets/after-C.png" alt="Plan C two-column live view"><figcaption>Plan C live view: all inline controls removed; pure list in the left column (first row highlighted in light blue), persistent details in the right column (subtitle / risk / three-tier buttons / description)</figcaption></figure>
+
+    <h3 id="q2">Q2 · Should We Include a "By Role" Toggle?</h3>
+    <p class="lead">Checking "what can someone use?" currently requires scrolling to the bottom of the page and expanding a collapsible group; with the toggle, one click answers it.</p>
+    <div class="opt rec"><div class="oh"><b>Option A · Yes</b><span class="pill b">+~1.5 hours</span></div><p class="why">Add "By Capability | By Role" to the section header; clicking it shows the live view below — tier groupings are computed dynamically from the rows, and the old collapsible group is deleted. One entry point answers both questions (who can use this capability / what can this person use).</p></div>
+    <div class="opt"><div class="oh"><b>Option B · No, keep the collapsible group</b></div><p class="why">Saves 1.5 hours and one control; the trade-off is that answering "what can someone use?" will always require scrolling to the bottom and expanding the group.</p></div>
+    <figure class="shot"><span class="stamp after">Option A · By Role View</span><img src="20261028-bestdesign-assets/after-B-role.png" alt="By Role view live screenshot"><figcaption>Live view after clicking "By Role": three groups of name chips — "Available to all members / Added for task publishers / Admins only" (with red dots for high risk and orange dots for medium risk after each name)</figcaption></figure>
+
+    <h3 id="q3">Q3 · What Should Appear First at the Top of the Page?</h3>
+    <p class="lead">Keep only a single bar at the top (recommended Option A is already shown in §1); live views of Options B and C are shown below.</p>
+    <div class="opt rec"><div class="oh"><b>Option A · One-line health check + two actions</b></div><p class="why">A settings page should immediately answer "is there anything I need to act on?" — when action is needed, buttons appear; when everything is fine, it recedes into a quiet line of green text. That's the top-right screenshot in §1.</p></div>
+    <div class="opt"><div class="oh"><b>Option B · Pure list, health check tucked into a top-right button</b></div><p class="why">The quietest option; however, high-risk warnings rely on users actively clicking the button, so tightening permissions may be missed.</p></div>
+    <div class="opt"><div class="oh"><b>Option C · Pin three-tier preset cards to the top</b></div><p class="why">Most convenient on a first visit; however, presets are rarely used a second time, and three large buttons permanently shouting for attention clash with keeping a settings page calm.</p></div>
+    <div class="pair">
+      <figure class="shot"><span class="stamp alt">Option B · Pure List</span><img src="20261028-bestdesign-assets/top-Yi.png" alt="Q3 Option B live view"><figcaption>Health-check bar removed, leaving a single "Health Check" button in the top-right corner</figcaption></figure>
+      <figure class="shot"><span class="stamp alt">Option C · Three-Tier Preset Cards</span><img src="20261028-bestdesign-assets/top-Bing.png" alt="Q3 Option C live view"><figcaption><b>This screenshot shows real functionality with a real click</b> (captured by switching to the page's existing "One-click preset", not injected): the Conservative / Standard (Recommended) / Permissive preset cards + the "2 rows will change" preview are all live</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- ═══════════ §3 怎么回 ═══════════ -->
+  <div class="sec" id="s3">
+    <h2>§3 How to Reply (Reply in Chat; Clicks on This Board Aren't Recorded)</h2>
+    <table>
+      <tr><th>If You Want</th><th>Reply With</th><th>What I Will Do</th></tr>
+      <tr><td>Easiest path</td><td><b>"Approve all recommendations"</b></td><td>Plan B rewrite + "By Role" toggle + one-line health check at top, completed across four batches in ~11–12 hours (Appendix D), with live before/after comparisons shown after each batch</td></tr>
+      <tr><td>Change route only</td><td>"Q1: Option A (or C), rest as recommended"</td><td>A = five in-place patches; C = two-column layout (timeline estimated separately starting at ~14 hours)</td></tr>
+      <tr><td>Minor tweak</td><td>"No on Q2", "Q3: Option C", etc.</td><td>Modify only that specific item and follow recommendations for the rest</td></tr>
+    </table>
+    <div class="note">Relationship to the previous five-question board: choosing <b>Option B</b> executes Q1 (moving the Behavior Charter) from the previous board as planned and absorbs Q2–Q5 into this rewrite; choosing <b>Option A</b> executes all five questions from the previous board per their ★ recommendations. The two boards do not conflict.</div>
+  </div>
+
+  <!-- ═══════════ 附录 ═══════════ -->
+  <div class="sec" id="apps">
+    <h2>Appendices (Click to Expand: Why, How We Arrived Here, and Implementation Plan)</h2>
+
+    <details class="app"><summary>Appendix A · Why We Recommend This: This Page Is Actually a "Low-Frequency Settings Page"</summary><div class="appbody">
+      <table>
+        <tr><th>Why You Visit This Page</th><th>How Often</th><th>Current Experience</th></tr>
+        <tr><td>Set reasonable permission tiers initially</td><td>Once during onboarding</td><td>Fair — editable, but unclear where to start</td></tr>
+        <tr><td>Tighten high-risk items when health check flags them</td><td>Occasionally</td><td>Good — one-click tighten is right on the health-check bar</td></tr>
+        <tr><td>Check "who can use this capability?"</td><td>When someone asks</td><td>Good — stated directly in the row</td></tr>
+        <tr><td>Check "what can this person use?"</td><td>When someone asks</td><td>Fair — hidden in a collapsible group at the bottom</td></tr>
+        <tr><td>Register external services</td><td>Rarely</td><td>Good — except commands stretch rows to 80px</td></tr>
+        <tr><td>Edit Behavior Charter</td><td>Rarely</td><td>Poor — documentation is crammed at the bottom of the Capabilities page</td></tr>
+      </table>
+      <div class="note"><b>None of these six tasks happen daily → this is a low-frequency "settings page."</b> The primary virtue of a settings page is calm, consistent rules (so you don't have to relearn the layout on every visit), not information density. The root cause of the current clutter is laying it out like a busy browsing page.</div>
+    </div></details>
+
+    <details class="app"><summary>Appendix B · Full Brainstorming Process: 12 Ideas, 6 Dropped</summary><div class="appbody">
+      <div class="wall">
+        <div class="idea"><div class="ih"><b>① List + Column Headers</b><span class="pill g">Kept</span></div><p>Keep one capability per row, add 12px gray column headers so the 800px gap has clear meaning.</p></div>
+        <div class="idea"><div class="ih"><b>② Pin One-Line Health Check</b><span class="pill g">Kept</span></div><p>The only place requiring a human decision — rightfully seen at first glance.</p></div>
+        <div class="idea"><div class="ih"><b>③ "By Role" Toggle</b><span class="pill g">Kept</span></div><p>Checking "what can someone use?" turns from digging into a collapsible group into a single click.</p></div>
+        <div class="idea"><div class="ih"><b>④ Summarize Commands</b><span class="pill g">Kept</span></div><p>Show only "Local Script" in the list; move the full command into Edit.</p></div>
+        <div class="idea"><div class="ih"><b>⑤ Three-Tier Presets</b><span class="pill b">Merged</span></div><p>Not pinned separately at the top; folded into the health-check bar actions.</p></div>
+        <div class="idea"><div class="ih"><b>⑥ Reverse-Lookup Dropdown</b><span class="pill b">Merged</span></div><p>Removed; superseded by the "By Role" toggle.</p></div>
+        <div class="idea k"><div class="ih"><b>⑦ Toggle Board</b><span class="pill r">Dropped</span></div><p>Permission tiers are 1-of-4 choices, not binary toggles — switches would misrepresent the control.</p></div>
+        <div class="idea k"><div class="ih"><b>⑧ Scenario Bundles</b><span class="pill r">Dropped</span></div><p>11 items aren't enough to justify bundling; revisit past 30 items.</p></div>
+        <div class="idea k"><div class="ih"><b>⑨ Search Box</b><span class="pill r">Dropped</span></div><p>11 rows can be scanned at a glance — complete overkill.</p></div>
+        <div class="idea k"><div class="ih"><b>⑩ Full-Page Wizard</b><span class="pill r">Dropped</span></div><p>Wizards hide the steady state; a low-frequency page should show the full picture at a glance every visit.</p></div>
+        <div class="idea k"><div class="ih"><b>⑪ Merge into Rules Page</b><span class="pill r">Dropped</span></div><p>The Rules page is already 1978px; cramming in another 917px makes it worse (only the 518px Behavior Charter moves there).</p></div>
+        <div class="idea k"><div class="ih"><b>⑫ Switch to Full Data Table</b><span class="pill r">Dropped</span></div><p>Heavy table borders and runaway row heights — something we just cleaned up in recent rounds.</p></div>
+      </div>
+    </div></details>
+
+    <details class="app"><summary>Appendix C · Seven Rules of Plan B (Each Paired with an Automated Check)</summary><div class="appbody">
+      <table>
+        <tr><th>#</th><th>Rule</th><th>How It's Verified (Automated Assertion)</th></tr>
+        <tr><td><b>1</b></td><td>Section = one card: card title + count + "?" + content; use only dividers inside a card, no nested inner boxes</td><td>Nested border depth inside all three section cards ≤1</td></tr>
+        <tr><td><b>2</b></td><td>One row = 44px: name + at most one risk badge + one tier control + Details</td><td>Row height 44±2px; badges per row ≤1</td></tr>
+        <tr><td><b>3</b></td><td>Descriptions take zero layout space: move all explanations into "?"</td><td>Persistent explanatory text blocks ≤2</td></tr>
+        <tr><td><b>4</b></td><td>Color reserved for risks and primary buttons: red for high risk, orange for medium risk, gray/neutral ink for everything else</td><td>Non-gray accent colors in rows = badge count + primary button count</td></tr>
+        <tr><td><b>5</b></td><td>Tabular numerals, 12px gray column headers</td><td>Column header font size ≤12px; numbers use tabular-nums</td></tr>
+        <tr><td><b>6</b></td><td>Only one bar at the top: one-line health check + two actions</td><td>Horizontal bands before the list card =1</td></tr>
+        <tr><td><b>7</b></td><td>Disabled items don't mix in: unenabled items go into a collapsible group</td><td>Main list row count = active count (currently 10)</td></tr>
+      </table>
+      <div class="note">All seven rules sum up to one sentence: <b>"A one-line health-check summary at the top, a capability list in the middle, and a service list at the bottom."</b> If you can't describe it in one breath, it has drifted out of shape again.</div>
+    </div></details>
+
+    <details class="app"><summary>Appendix D · Implementation Path & Effort (Executed Upon Sign-Off)</summary><div class="appbody">
+      <div class="flow">
+        <span class="st">Batch 0: Capture pre-change baseline</span><span class="ar">→</span>
+        <span class="st hot">Batch 1: Move Behavior Charter to Rules page</span><span class="ar">→</span>
+        <span class="st hot">Batch 2: Rewrite Capability & Service sections under seven rules</span><span class="ar">→</span>
+        <span class="st hot">Batch 3: "By Role" toggle + slimmed health-check bar</span><span class="ar">→</span>
+        <span class="st" style="background:#f0f9eb;border-color:#c2e7b0;color:#529b2e">Wrap-up: Expand 51 assertions to ~70 + before/after page + changelog</span>
+      </div>
+      <table>
+        <tr><th>Batch</th><th>Acceptance Criteria</th><th>Maps to Previous Board</th></tr>
+        <tr><td>Batch 1: Relocate Behavior Charter</td><td>Capabilities tab height 2428 → ~2000px; Rules page nav adds "Behavior Charter"</td><td>= Q1</td></tr>
+        <tr><td>Batch 2: Two-Section Rewrite</td><td>All seven assertions pass green; zero overflow at 390</td><td>Absorbs Q2–Q5</td></tr>
+        <tr><td>Batch 3: Toggle + Top Fold</td><td>Switching to "By Role" answers "what can someone use?"; horizontal band count = 1</td><td>Implements Q2 / Q3</td></tr>
+      </table>
+      <p class="foot">If Option A is selected for Question 1: Batch 2 is replaced with five in-place patches, while the rest remains unchanged; if Option C is selected: the execution path is reordered, with the estimated duration starting at approximately 14 hours.</p>
+    </div></details>
+
+    <details class="app"><summary>Appendix E · Screenshot Methodology & Artifact Locations</summary><div class="appbody">
+      <p class="foot">Captured at two resolutions (1440×900 and 390×844) using a real administrator login (frontend 5188 / backend 8090); "After Fix" is simulated via live-page injection (structure and styles injected into the live page) and reverts upon refresh; Question 3, Option C uses real functionality with actual clicks. The injection script is at <code>.workshop/tmp/20261027-admin/sim-bestdesign.mjs</code>, the 15 original images are in <code>20261028-bestdesign-assets/</code> (in the same directory as this board), and the board snapshot has been committed to the repository under <code>docs/decisions/</code>. <b>Zero product code changes were made for this board</b>.</p>
+    </div></details>
+
+    <div class="rev">Revision History: v1 (2026-10-28): Brainstorming board. v2 (same day): Added 12 real-device comparison screenshots. v3 (same day): Reorganized the entire layout based on user feedback—"Can't tell which ones are recommended or which sets are before-and-after comparisons": consolidated recommendations into a single opening sentence, moved the three before-and-after comparison sets up to §1 with larger labels, and collapsed all process content (ideation wall / rules / execution path / effort hours) into the appendices.</div>
+  </div>
+
+</div>
+</body>
+</html>

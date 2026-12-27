@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Capabilities Page "Still a Bit Cluttered" · 5 Decisions · 2026-10-28</title>
+<style>
+  :root{
+    --ink:#14202d; --ink2:#3c4a5a; --muted:#64748b; --faint:#9aa6b4;
+    --rule:#e5e7eb; --rule2:#eef0f3; --surface:#fff; --ground:#f6f7f9;
+    --brand:#2f6feb; --brand-bg:#eef4fe;
+    --warn-ink:#92400e; --warn-bg:#fdf6ec; --warn-border:#fae8d8;
+    --hold:#831c1e; --hold-bg:#ffedea; --hold-border:#f7cdc9;
+    --ok:#1e7b4f; --ok-bg:#f2faf5; --ok-border:#bfe6d2;
+    --card-r:8px; --ctl-r:6px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);
+    font:14px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:36px 22px 90px}
+  h1{font-size:26px;line-height:1.35;margin:0 0 8px;letter-spacing:-.2px}
+  h2{font-size:19px;line-height:1.4;margin:0 0 10px;letter-spacing:-.1px}
+  h3{font-size:15px;margin:0 0 6px}
+  h4{font-size:14px;margin:16px 0 6px}
+  p{margin:0 0 10px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:#eef1f5;border-radius:4px;padding:1px 5px;word-break:break-all}
+  .sub{color:var(--muted);font-size:13px}
+  .lede{font-size:15.5px;line-height:1.8;color:var(--ink2);margin:12px 0 0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;
+    border:1px solid var(--rule);background:#fff;font-size:12px;color:var(--ink2);white-space:nowrap}
+  .chip.hold{border-color:var(--hold-border);background:var(--hold-bg);color:var(--hold)}
+  .chip.ok{border-color:var(--ok-border);background:var(--ok-bg);color:var(--ok)}
+  .chip.warn{border-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-ink)}
+  .card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--card-r);padding:16px 18px}
+  section{margin-top:30px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .sec-head .n{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule2);vertical-align:top}
+  th{font-size:12px;font-weight:600;color:var(--muted);background:#fafbfc;border-bottom:1px solid var(--rule)}
+  tr:last-child td{border-bottom:none}
+  .toc{display:flex;flex-direction:column;gap:2px;padding:6px}
+  .toc a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;
+    padding:8px 10px;border-radius:var(--ctl-r);text-decoration:none;color:var(--ink);font-size:13px;border:1px solid transparent}
+  .toc a:hover{background:#f6f8fb;border-color:var(--rule2)}
+  .toc .no{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .toc .why{font-size:12px;color:var(--muted)}
+  .verdict{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+  .verdict.hold{background:var(--hold-bg);color:var(--hold);border:1px solid var(--hold-border)}
+  .verdict.warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-border)}
+  .verdict.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-border)}
+  .verdict.rec{background:var(--brand-bg);color:#1d4ed8;border:1px solid #c7d9fb}
+  .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 12px}
+  .opt{border:1px solid var(--rule);border-radius:var(--card-r);padding:12px 14px;background:#fff}
+  .opt.rec{border-color:#9cc3f7;background:#f7faff}
+  .opt .tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:6px}
+  .opt b{font-size:14px}
+  .opt p{font-size:12.5px;line-height:1.72;color:var(--ink2);margin:4px 0 0}
+  .opt .why{font-size:12px;color:var(--muted);margin-top:8px}
+  .opt .risk{font-size:12px;color:var(--hold);margin-top:4px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mock{border:1px solid var(--rule);border-radius:var(--card-r);overflow:hidden;background:#fff}
+  .mock-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule2);font-size:12px;color:var(--muted)}
+  .mock-b{padding:12px;background:#fbfcfd}
+  .note{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:var(--card-r);padding:12px 14px;color:var(--warn-ink);font-size:13px}
+  .note b{color:var(--warn-ink)}
+  .okbox{background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:var(--card-r);padding:12px 14px;color:var(--ok);font-size:13px}
+  ol,ul{margin:6px 0 10px;padding-left:20px}
+  li{margin:4px 0}
+  footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font-size:12px;color:var(--faint)}
+
+  /* ---------- 模拟 UI 共用（真令牌，非示意色） ---------- */
+  .m-tabs{display:flex;gap:16px;font-size:13px;color:var(--muted);padding:0 0 8px;border-bottom:1px solid var(--rule)}
+  .m-tabs b{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brand)}
+  .m-sec{border:1px solid var(--rule);border-radius:8px;background:#fff;margin-bottom:10px}
+  .m-sec.flat{border:none;background:transparent}
+  .m-sec-h{display:flex;align-items:baseline;gap:8px;padding:10px 14px 8px;border-bottom:1px solid var(--rule2);font-size:13px}
+  .m-sec-h b{font-size:15px}
+  .m-cnt{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:#f1f4f8;font-size:12px;color:var(--muted)}
+  .m-body{padding:12px 14px}
+  .m-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 132px 36px;gap:8px;align-items:center;
+    min-height:44px;border-bottom:1px solid var(--rule2);font-size:13px}
+  .m-row:last-child{border-bottom:none}
+  .m-name b{font-size:14px;font-weight:600;display:block;line-height:1.4}
+  .m-name span{font-size:12px;color:var(--muted)}
+  .m-badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:9px;font-size:11.5px}
+  .m-badge.high{background:var(--hold-bg);color:var(--hold)}
+  .m-badge.mid{background:var(--warn-bg);color:var(--warn-ink)}
+  .m-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;height:26px;padding:0 8px;
+    border:1px solid #d5dbe3;border-radius:6px;background:#fff;font-size:12px;color:var(--ink);white-space:nowrap}
+  .m-sel i{font-style:normal;color:var(--faint);font-size:10px}
+  .m-link{font-size:12px;color:var(--muted);text-align:right}
+  .m-colhead{display:grid;grid-template-columns:minmax(0,1fr) 44px 132px 36px;gap:8px;align-items:center;
+    padding:6px 2px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--faint)}
+  .m-note{font-size:12px;color:var(--muted);line-height:1.7}
+  .m-warnband{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 11px;border:1px solid var(--warn-border);
+    border-radius:6px;background:var(--warn-bg);color:var(--warn-ink);font-size:12.5px}
+  .m-warnband .m-btn{white-space:nowrap}
+  .m-warnband .txt{min-width:0}
+  .m-warnband .dot{width:6px;height:6px;border-radius:50%;background:#b88030;flex:none}
+  .m-warnband .act{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .m-btn{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:6px;
+    border:1px solid #d5dbe3;background:#fff;font-size:12px;color:var(--ink2)}
+  .m-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .m-faint{color:var(--faint)}
+  .m-stack{display:flex;flex-direction:column;gap:6px}
+  .m-block{border:1px solid var(--rule);border-radius:6px;padding:8px 10px;background:#fff;font-size:12.5px}
+  .m-block.plain{border:none;border-bottom:1px solid var(--rule2);border-radius:0;background:transparent;padding:8px 2px}
+  .m-block .h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .m-block .tag2{font-size:11.5px;color:var(--faint)}
+  .m-inner{border:1px solid var(--rule);border-radius:6px;padding:6px;margin-top:6px;font-size:12px;color:var(--muted)}
+  .m-grey{background:#f1f4f8;border-radius:4px;padding:6px 8px;margin-top:6px;font-size:12px;color:var(--muted)}
+  .m-code{background:#f1f4f8;border-radius:4px;padding:8px;margin-top:6px;font-size:11.5px;color:var(--ink2);
+    font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+  .m-toc{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  .m-toc .on{color:var(--brand);background:var(--brand-bg);border-radius:4px;padding:3px 6px}
+  .tall-917{min-height:118px} .tall-518{min-height:76px} .tall-266{min-height:48px}
+  .tall-609{min-height:84px} .tall-813{min-height:110px} .tall-512{min-height:70px}
+  /* Q3 的 800px 空档必须在整幅宽度里才看得见，故该题模拟改为上下通栏 */
+  .pair.stack{grid-template-columns:1fr}
+  .m-gap{display:flex;align-items:center;gap:8px;margin:2px 0 2px;color:var(--faint);font-size:11.5px}
+  .m-gap .ln{flex:1;border-top:1px dashed #d5dbe3}
+  .label{font-size:11.5px;color:var(--faint);margin-top:6px}
+  @media(max-width:900px){
+    .wrap{padding:22px 14px 60px}
+    h1{font-size:21px}
+    .opts,.pair{grid-template-columns:1fr}
+    .m-row,.m-colhead{grid-template-columns:minmax(0,1fr) 40px 112px 30px;gap:6px}
+    table{font-size:12px}
+    th,td{padding:6px 7px}
+    .toc a{grid-template-columns:28px minmax(0,1fr);}
+    .toc .why{display:none}
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261028-caps-mess-board.html" style="color:inherit">中文</a> | <b>English</b> | <a href="20261028-caps-mess-board.tr.html" style="color:inherit">Türkçe</a></nav>
+<div class="wrap">
+
+  <h1>Capabilities Page "Still a Bit Cluttered": 4 Root Causes + 5 Multiple-Choice Decisions</h1>
+  <div class="sub">AI Assistant Management → Capabilities · 2026-10-28 · Proposals only in this round — <b>no code changes without sign-off</b></div>
+  <p class="lede">
+    The previous batch streamlined the Capability List itself (one action per row, duplicate states removed), yet the page as a whole still looks cluttered—the clutter isn't inside that list, but <b>around it</b>: three fundamentally different things are crammed into a single tab, each section uses its own layout language, and the horizontal relationship across each row isn't clear. Below, we first present measured evidence, followed by five questions—each with 2-3 options, a ★ recommendation, and before-and-after mockups wherever applicable.
+  </p>
+  <div class="chips">
+    <span class="chip hold">Measured: Capabilities page is 1745px tall with 3 sections</span>
+    <span class="chip hold">8 font sizes / 10 border radii / 124 dividers</span>
+    <span class="chip hold">800px mid-row gap</span>
+    <span class="chip ok">All 51 assertions from last batch still green</span>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>Four Root Causes (All Quantified, Not Subjective)</h2></div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:26px">#</th><th style="width:170px">Root Cause</th><th>Measured Evidence</th><th style="width:210px">Why It Looks Cluttered</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><b>Three different concerns in one tab</b></td>
+            <td>Capabilities page = Capability List 917px + External Services 266px + Assistant Behavior Guidelines 518px, totaling <b>1745px</b>. These three represent "permission configuration / service registration / prompt documentation."</td>
+            <td>Because the three sections serve different workflows, users are forced to switch between three mental models within a single tab.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><b>Each section uses a different container style</b></td>
+            <td>Capability List: <b>cardless flat layout</b> with dividers only; External Services: <b>a table with headers nested inside a card</b>; Behavior Guidelines: <b>a gray description bar + gray code blocks nested inside a card</b> (three layers).</td>
+            <td>With three visual "depths" placed side by side, the eye cannot find a consistent boundary rule.</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><b>Left and right halves of each row feel disconnected</b></td>
+            <td>Measured row grid is <code>806px 56px 212px 44px</code>: the name column consumes 806px, leaving roughly 800px of empty space between the name and the badge; "Currently Effective → Tenant Override" is repeated <b>3 times</b> (once per group), yet there is no column header connecting the two halves.</td>
+            <td>The empty gap carries no meaning, leaving readers unsure how to scan across the row.</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><b>Four horizontal bands stacked at the top</b></td>
+            <td>Title row (including "High Risk Only") → two-line description → 42px yellow banner → segmented control row: it takes <b>four bands</b> before reaching the first row of content; across the page there are 8 font sizes (10/11/11.5/12/12.5/13/14/15), 10 border radii, 9 text colors, and 124 dividers.</td>
+            <td>Passing through four bands of varying heights right at the top breaks the visual rhythm.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="m-note" style="margin-top:10px">
+        A piece of corroborating evidence found along the way: in the three "What This Page Manages" blurbs on the Overview page, <b>Capabilities</b> says "what the assistant can do, who can use it, and which items are risky," while <b>Rules</b> says "tenant switches, models & costs, and quotas"—<b>none of them mention "Behavior Guidelines"</b>. It currently hangs off the Capabilities page, yet even the product's own navigation guide gives it no home.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>How We Will Tackle This Batch</h2><span class="n">Lock architecture first → Unify containers → Fix rows & top bands → Minor polish last</span></div>
+    <div class="card">
+      <ol>
+        <li><b>Step 1: Answer Q1 (Architecture) first.</b> It determines which files and sections the subsequent steps will touch; once answered, we relocate the section without changing styles, then take a "structure screenshot" to verify all three sections are in the right place.</li>
+        <li><b>Step 2: Answer Q2 (Containers) + Q4 (Top Bands).</b> Both live in the styling layer of the same page and can go through regression together: 1440 / 390 viewports, light and dark themes, and zero horizontal overflow.</li>
+        <li><b>Step 3: Answer Q3 (Horizontal Row Layout).</b> This modifies the row grid and column headers, so we must measure column widths row by row and re-verify against the existing "zero text truncation across all ten dropdowns" assertion (past pitfall: still 2px short even after widening).</li>
+        <li><b>Step 4: Answer Q5 (External Services Cell Tweak) + Consolidate Font Sizes & Border Radii.</b> Subtraction only at this layer—no new interactions.</li>
+        <li><b>Step 5: Wrap up.</b> Live browser assertions (reusing <code>probe-prime-live.mjs</code>, adding three new checks for column headers / containers / top bands) → before-and-after comparison page (dual-write) → one changelog entry → plain-language log → commit.</li>
+      </ol>
+      <p class="m-note">Fixed acceptance criteria at every step: <b>measured DOM metrics (no guessing from screenshots) + visual screenshot inspection + zero overflow at 390 + zero dropdown truncation + dark mode</b>. If any step fails, we stop right there instead of stacking further changes.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Question List</h2><span class="n">Click a question to jump directly; return here afterward to check status badges</span></div>
+    <div class="card toc">
+      <a href="#q1"><span class="no">Q1</span><span>Which tab should hold Behavior Guidelines (the 518px prompt document)?</span><span class="verdict warn">Pending</span></a>
+      <a href="#q2"><span class="no">Q2</span><span>What container style for the three sections: cards / flat / mixed?</span><span class="verdict warn">Pending</span></a>
+      <a href="#q3"><span class="no">Q3</span><span>How to close the 800px mid-row gap in the Capability List?</span><span class="verdict warn">Pending</span></a>
+      <a href="#q4"><span class="no">Q4</span><span>How to slim down the four horizontal bands at the top?</span><span class="verdict warn">Pending</span></a>
+      <a href="#q5"><span class="no">Q5</span><span>How to handle the three-line local command cell in External Services?</span><span class="verdict warn">Pending</span></a>
+    </div>
+  </section>
+
+  <!-- ==================== Q1 ==================== -->
+  <section id="q1">
+    <div class="sec-head"><h2>Q1 · Where Should Behavior Guidelines Live?</h2><span class="n">This question sets the architecture; all subsequent steps follow from it</span></div>
+    <p class="m-note">
+      Current state: the Capabilities page holds "Capability List / External Services / Assistant Behavior Guidelines"; the Rules page holds "Tenant Settings / Models & Costs / Daily Per-User Quota." Behavior Guidelines is <b>the "job description" document the assistant reads before every reply</b> (7 sections, editable section by section)—essentially "how it is expected to work."
+    </p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Recommended</span></span>
+        <b>Option A · Move to the "Rules" page as its first section</b>
+        <p>The Capabilities page keeps only two sections: "Capability List + External Services." The Rules page becomes "Behavior Guidelines → Tenant Settings → Models & Costs → Quotas," reading cleanly along a single thread: "how it is expected to act → how it is billed → how much can be used."</p>
+        <div class="why">Pros: Establishes a clear information hierarchy and trims the Capabilities page from 1745px down to ~1200px; adding one phrase to the Overview navigation blurb makes everything self-consistent.</div>
+        <div class="risk">Trade-off: The Rules page grows longer (1978 → ~2500px), requiring a compact "Jump to section" anchor bar at the top.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option B</span></span>
+        <b>Option B · Split out into a 5th tab, "Prompts"</b>
+        <p>Top navigation becomes "Overview / Capabilities / Rules / Operations / Prompts," giving the document a full dedicated page.</p>
+        <div class="why">Pros: Best editing experience, uncrowded by other sections.</div>
+        <div class="risk">Trade-off: The previous batch just consolidated 8 tabs down to 4, and this expands them back to 5; mobile tabs already require horizontal scrolling and would get even tighter.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option C</span></span>
+        <b>Option C · Keep on the Capabilities page inside a collapsible group</b>
+        <p>The Capabilities page becomes "Capability List + External Services + a collapsed-by-default 'Assistant Behavior Guidelines (7 sections)'."</p>
+        <div class="why">Pros: Zero relocation, routes and bookmarks stay unchanged, minimal code diff.</div>
+        <div class="risk">Trade-off: Does not fix the root cause—a 518px editor remains hidden inside "Capabilities," and once expanded, three different layout languages still sit side by side.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Option</th><th>First Visit</th><th>Daily Use</th><th>Error-Proofing</th><th>Best For</th><th style="width:150px">Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td><b>Option A ★</b></td><td>Only two sections on Capabilities; scannable at a glance</td><td>Edit prompts in the first section of Rules, check quotas right alongside</td><td>Section jump bar at the top of Rules prevents getting lost</td><td>Teams that want each page's purpose clear at a glance</td><td>Relocation + adding a compact jump bar to Rules</td></tr>
+        <tr><td>Option B</td><td>One extra tab to click through and learn</td><td>Prompts get a dedicated screen; most comfortable to edit</td><td>Self-explanatory tab name</td><td>Power users who tweak prompts daily</td><td>Tabs go 4 → 5, reversing last batch's consolidation</td></tr>
+        <tr><td>Option C</td><td>Still exposes three different layout styles</td><td>Requires an extra click to expand</td><td>Collapsible header shows section count so it isn't missed</td><td>Teams wanting the fastest wrap-up without structural changes</td><td>Leaves the root clutter intact; likely to be raised again later</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Before & After Mockup (Left = Current, Right = Option A)</h4>
+    <div class="pair">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Current</span>Capabilities Page = 3 Sections</div>
+        <div class="mock-b">
+          <div class="m-tabs"><b>Overview</b><span style="color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)">Capabilities</span><span>Rules</span><span>Operations</span></div>
+          <div class="m-stack" style="margin-top:10px">
+            <div class="m-block tall-917"><div class="h"><b>Capability List</b><span class="tag2">917px</span></div><div class="label">Flat · Dividers · No Card</div></div>
+            <div class="m-block tall-266"><div class="h"><b>External Services</b><span class="tag2">266px</span></div><div class="m-inner">Table nested inside a card</div></div>
+            <div class="m-block tall-518"><div class="h"><b>Assistant Behavior Guidelines</b><span class="tag2">518px</span></div><div class="m-grey">Gray description bar</div><div class="m-code">Gray code block</div></div>
+          </div>
+          <div class="label">Three sections in three layout languages, 1745px total</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Option A</span>Capabilities Page = 2 Sections · Folded into Rules</div>
+        <div class="mock-b">
+          <div class="m-tabs"><b>Overview</b><span style="color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)">Capabilities</span><span>Rules</span><span>Operations</span></div>
+          <div class="m-stack" style="margin-top:10px">
+            <div class="m-block tall-917"><div class="h"><b>Capability List</b><span class="tag2">917px</span></div></div>
+            <div class="m-block tall-266"><div class="h"><b>External Services</b><span class="tag2">266px</span></div></div>
+          </div>
+          <div class="label">Capabilities page ~1200px, focused solely on "what it can do / what is connected"</div>
+          <div class="m-tabs" style="margin-top:12px"><span>Overview</span><span style="color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)">Rules</span><span>Operations</span></div>
+          <div class="m-stack" style="margin-top:8px">
+            <div class="m-block tall-518"><div class="h"><b>Assistant Behavior Guidelines</b><span class="tag2">518px · Section 1</span></div><div class="label">How it is expected to work</div></div>
+            <div class="m-block tall-609"><div class="h"><b>Tenant Settings</b><span class="tag2">609px</span></div></div>
+            <div class="m-block tall-813"><div class="h"><b>Models & Costs</b><span class="tag2">813px</span></div></div>
+            <div class="m-block tall-512"><div class="h"><b>Daily Per-User Quota</b><span class="tag2">512px</span></div></div>
+          </div>
+          <div class="label">Rules page ~2500px, with a compact "Jump to section" bar at the top</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Q2 ==================== -->
+  <section id="q2">
+    <div class="sec-head"><h2>Q2 · Use One Consistent Container Style Across All Sections</h2><span class="n">Currently three sections at three different "depths"</span></div>
+    <p class="m-note">Doctor's instinct: a single page should have only one boundary rule. Either put every section in a card or none of them; mix the two and the eye keeps asking, "Why does this section have a border while that one doesn't?"</p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Recommended</span></span>
+        <b>Option A · One card per section, dividers only inside</b>
+        <p>All three sections use "uniform white cards (same padding, same 8px border-radius, same 20px gap between sections)"; tables and lists inside each card <b>use dividers only, with no second nested border</b>.</p>
+        <div class="why">Pros: Matches the product's baseline card language (consistent across the app shell and System Administration), flattening "three depths" into "one depth" so the three sections read cleanly at a glance.</div>
+        <div class="risk">Trade-off: The Capability List shifts from a "full-width flat list" to an "in-card list," giving up 14-16px on both left and right for slightly narrower rows (dropdowns are unaffected).</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option B</span></span>
+        <b>Option B · Remove all cards, keep only dividers and section headings</b>
+        <p>All three sections adopt the current Capability List style: cardless, full-width, structured purely by dividers and section headings.</p>
+        <div class="why">Pros: Quietest visually and most pixel-efficient—naturally suited for long lists.</div>
+        <div class="risk">Trade-off: The Behavior Guidelines document editor feels "unanchored"—without an outer frame, the gray description bar and code blocks lose their boundary, making it easy to misclick when editing prompts.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option C</span></span>
+        <b>Option C · Keep current containers, align only padding and table headers</b>
+        <p>Keep the list flat and the remaining two sections in cards, standardizing only padding, header font sizes, and section spacing.</p>
+        <div class="why">Pros: Smallest change, lowest risk.</div>
+        <div class="risk">Trade-off: "Card vs. no card" still signals sectioning, leaving two competing visual languages at first glance—and likely still feeling cluttered.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Option</th><th>First Visit</th><th>Daily Use</th><th>Error-Proofing</th><th>Best For</th><th style="width:150px">Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td><b>Option A ★</b></td><td>One card per section; unified boundary rules</td><td>Slightly narrower rows; control positions unchanged</td><td>No nested borders inside cards; one less layer of visual noise</td><td>Teams wanting consistency with an enterprise admin console</td><td>List gives up 14-16px on left and right</td></tr>
+        <tr><td>Option B</td><td>Cleanest look, highest pixel utilization</td><td>Unframed document area makes long text easy to lose track of</td><td>Code block boundaries disappear</td><td>Users who only browse lists and don't edit prompts</td><td>Degraded document editor experience</td></tr>
+        <tr><td>Option C</td><td>Still mixes two sectioning languages</td><td>Unchanged</td><td>Unchanged</td><td>Teams not planning further changes</td><td>This same feedback will likely surface again</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Before & After Mockup</h4>
+    <div class="pair">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Current</span>Three Different Depths</div>
+        <div class="mock-b">
+          <div class="m-block plain"><div class="h"><b>Capability List</b><span class="tag2">Flat · Sits directly on the page</span></div><div class="label">No card, row dividers only</div></div>
+          <div class="m-block" style="margin-top:8px"><div class="h"><b>External Services</b><span class="tag2">Card</span></div><div class="m-inner">Table with headers nested inside</div></div>
+          <div class="m-block" style="margin-top:8px"><div class="h"><b>Assistant Behavior Guidelines</b><span class="tag2">Card</span></div><div class="m-grey">Gray description bar</div><div class="m-code">Gray code block</div><div class="label">Card → gray bar → gray block (three layers)</div></div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Option A</span>One Card per Section, Dividers Only Inside</div>
+        <div class="mock-b">
+          <div class="m-sec"><div class="m-sec-h"><b>Capability List</b><span class="m-cnt">10 items</span></div><div class="m-body" style="padding:6px 14px">
+            <div class="m-row" style="grid-template-columns:minmax(0,1fr) 44px 132px 36px"><div class="m-name"><b>Web Search</b><span>Appears when web access is enabled in a session</span></div><span class="m-badge high">High Risk</span><span class="m-sel">Follow Platform · Member & Above <i>▾</i></span><span class="m-link">Details</span></div>
+            <div class="m-row" style="grid-template-columns:minmax(0,1fr) 44px 132px 36px"><div class="m-name"><b>Read Session Attachments</b><span>Auto-execute · Low Risk (Read-only)</span></div><span></span><span class="m-sel">Follow Platform · Member & Above <i>▾</i></span><span class="m-link">Details</span></div>
+          </div></div>
+          <div class="m-sec"><div class="m-sec-h"><b>External Services</b><span class="m-cnt">1 service</span></div><div class="m-body" style="padding:6px 14px">
+            <div class="m-row" style="grid-template-columns:140px minmax(0,1fr) 80px 60px"><div class="m-name"><b>weather_demo</b></div><div><span class="m-name"><span>Weather Lookup (Pilot)</span></span></div><span class="m-badge mid">Local Script</span><span class="m-link">Edit</span></div>
+          </div></div>
+          <div class="m-sec"><div class="m-sec-h"><b>Assistant Behavior Guidelines</b><span class="m-cnt">7 sections</span></div><div class="m-body"><div class="m-toc"><span class="on">1 Role Definition</span><span>2 Business Discipline</span><span>3 Follow-up Discipline</span></div></div></div>
+          <div class="label">Three cards of uniform spec; tables inside cards no longer have nested borders</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Q3 ==================== -->
+  <section id="q3">
+    <div class="sec-head"><h2>Q3 · The 800px Mid-Row Gap</h2><span class="n">The goal isn't to fill it up, but to make clear what it represents</span></div>
+    <p class="m-note">
+      Current state: the name sits on the far left and controls on the far right, with roughly 800px of nothing in between; on top of each group, the legend "Currently Effective → Tenant Override" is repeated 3 times.
+      Readers must jump 800px horizontally just to connect "Web Search" with its "High Risk" badge.
+    </p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Recommended</span></span>
+        <b>Option A · Add a column header row and remove the 3 duplicate legends</b>
+        <p>Place a 12px gray column header row above the group headers: <b>Capability / Risk / Tenant Override /</b> (leaving the last cell for "Details"). The empty gap shifts from "unsure what aligns with what" to clean column spacing; the three "Currently Effective → Tenant Override" labels are removed so the legend appears only once.</p>
+        <div class="why">Pros: Zero new interactions, row height stays unchanged, and the column header can simply be hidden on mobile—while cleaning up duplicate copy along the way.</div>
+        <div class="risk">Trade-off: Adds one 28px row; column header labels must stay short to avoid line-wrapping issues at mobile breakpoints.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option B</span></span>
+        <b>Option B · Place the risk badge right next to the name</b>
+        <p>Move the badge from the right side to sit right after the name (grouping Name + Badge together), leaving only "Dropdown + Details" on the right.</p>
+        <div class="why">Pros: Keeps the grid column count untouched; only the template element order changes.</div>
+        <div class="risk">Trade-off: Varying badge lengths (High Risk / Medium Risk) right after the name leave ragged starting points across rows; the empty gap remains—it just shifts position.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option C</span></span>
+        <b>Option C · Promote conditions to a dedicated column as a true table</b>
+        <p>Promote the small subtitle beneath the name (trigger condition) into its own column: Capability | Trigger Condition | Risk | Tenant Override | Details. The empty gap is filled with real content.</p>
+        <div class="why">Pros: Looks most like a proper table, neatest alignment, and highest horizontal information density.</div>
+        <div class="risk">Trade-off: Wraps onto a third line on mobile; wide variation in condition text length makes column widths awkward to size; largest implementation change.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Option</th><th>First Visit</th><th>Daily Use</th><th>Error-Proofing</th><th>Best For</th><th style="width:150px">Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td><b>Option A ★</b></td><td>Column headers clarify what each column means at a glance</td><td>Familiar even without reading headers; zero workflow change</td><td>Legend appears only once without repetitive clutter</td><td>Everyone</td><td>Adds 28px in height</td></tr>
+        <tr><td>Option B</td><td>Name and badge sit together for faster reading</td><td>Zero workflow change</td><td>Varying badge widths create ragged alignment</td><td>Users who only scan for high-risk items</td><td>Uneven visual alignment</td></tr>
+        <tr><td>Option C</td><td>Highest information density</td><td>Compare trigger conditions with a single horizontal scan</td><td>Three lines per item on mobile; easy to misread across rows</td><td>Users who frequently compare conditions in bulk</td><td>Largest change, most cramped on mobile</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Before & After Mockup</h4>
+    <div class="pair stack">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Current</span>No Column Headers + Legend Repeated 3 Times</div>
+        <div class="mock-b">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--rule2);font-size:12px;color:var(--muted)"><b style="font-size:13px">Platform Tools (5)</b><span style="color:var(--faint);font-size:11.5px">Currently Effective → Tenant Override</span></div>
+          <div class="m-row"><div class="m-name"><b>Web Search</b><span>Appears when web access is enabled in a session</span></div><span class="m-badge high">High Risk</span><span class="m-sel">Follow Platform · Member & Above <i>▾</i></span><span class="m-link">Details</span></div>
+          <div class="m-row"><div class="m-name"><b>Read Session Attachments</b><span>Auto-execute · Low Risk (Read-only)</span></div><span></span><span class="m-sel">Follow Platform · Member & Above <i>▾</i></span><span class="m-link">Details</span></div>
+          <div class="m-gap"><span class="ln"></span><span>← After the name ends here, roughly 800px of empty space in between →</span><span class="ln"></span></div>
+          <div class="label">Legend sits on the right of the group header, still ~700px away from the dropdowns it actually describes</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Option A</span>Single Column Header Row + Legend Shown Once</div>
+        <div class="mock-b">
+          <div style="padding:4px 2px 6px;font-size:12px;color:var(--muted)"><b style="font-size:13px">Platform Tools (5)</b></div>
+          <div class="m-colhead"><span>Capability</span><span style="text-align:left">Risk</span><span>Tenant Override</span><span></span></div>
+          <div class="m-row"><div class="m-name"><b>Web Search</b><span>Appears when web access is enabled in a session</span></div><span class="m-badge high">High Risk</span><span class="m-sel">Follow Platform · Member & Above <i>▾</i></span><span class="m-link">Details</span></div>
+          <div class="m-row"><div class="m-name"><b>Read Session Attachments</b><span>Auto-execute · Low Risk (Read-only)</span></div><span></span><span class="m-sel">Follow Platform · Member & Above <i>▾</i></span><span class="m-link">Details</span></div>
+          <div class="label">Column headers tie the left labels and right controls into a single table; the gap becomes intentional column spacing</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Q4 ==================== -->
+  <section id="q4">
+    <div class="sec-head"><h2>Q4 · Four Horizontal Bands at the Top</h2><span class="n">Passing through four bands of different heights right at the entrance</span></div>
+    <p class="m-note">Currently from top to bottom: ① Title row (with "High Risk Only" on the right) ② Two-line description ③ 42px amber health-check bar ④ Segmented control + a one-line hint. Only after all four bands does the first capability row appear.</p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Recommended</span></span>
+        <b>Option A · Tuck the description into a "?" tooltip and merge view controls into one row</b>
+        <p>Fold the two-line description into a "?" tooltip next to the title (one click away for first-time visitors); move "High Risk Only" down from the title row onto the same toolbar row as "Fine-tune by Row / One-Click Recommended"; place the health-check bar right below the title.</p>
+        <div class="why">Pros: Removes two horizontal bands above the fold (~60px saved), and puts both "what to view & how to view it" controls on the same semantically unified row.</div>
+        <div class="risk">Trade-off: The description requires a click to read, so the "?" icon must be prominent enough; returning users might momentarily wonder where that text went.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option B</span></span>
+        <b>Option B · Compress only, without relocating anything</b>
+        <p>Trim the description to a single line, make the health-check bar more compact, and drop the inline hint next to the segmented control. All four bands remain in place—each is just shorter.</p>
+        <div class="why">Pros: Zero learning curve, minimal code change.</div>
+        <div class="risk">Trade-off: Four bands are still four bands, so the visual rhythm stays fragmented—saving only ~30px.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option C</span></span>
+        <b>Option C · Delete the description block altogether</b>
+        <p>Delete the two-line description outright and leave everything else untouched. Saves 44px—the fastest fix.</p>
+        <div class="why">Pros: Takes one second to implement.</div>
+        <div class="risk">Trade-off: First-time visitors won't know that the dropdown modifies "Tenant Override" or that changes "take effect on the next new session after saving"—both critical guardrails against misconfiguration.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Option</th><th>First Visit</th><th>Daily Use</th><th>Error-Proofing</th><th>Best For</th><th style="width:150px">Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td><b>Option A ★</b></td><td>Requires clicking "?" to see the two key hints</td><td>List starts higher above the fold; 60px less scrolling</td><td>"?" must be prominent enough, otherwise the hints are effectively lost</td><td>Teams where most users already know this page</td><td>Hints are tucked one click away</td></tr>
+        <tr><td>Option B</td><td>Hints remain visible, but visual rhythm stays fragmented</td><td>Slightly more compact</td><td>Unchanged</td><td>Teams preferring a conservative wrap-up</td><td>Minimal space saved</td></tr>
+        <tr><td>Option C</td><td>Missing critical hints</td><td>Fastest</td><td>Prone to misconfiguration (unclear that dropdown edits tenant override)</td><td>Not recommended</td><td>Weaker error-proofing</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Before & After Mockup</h4>
+    <div class="pair">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Current</span>Four Horizontal Bands</div>
+        <div class="mock-b">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;padding-bottom:6px"><span><b style="font-size:15px">Capability List</b> <span class="m-cnt">10 items</span> <span class="m-note">1 more item hidden due to disabled config (see bottom)</span></span><span class="m-note">☐ High Risk Only</span></div>
+          <div class="m-note" style="padding:2px 0 8px">Each row is one capability: below its name is when it appears, and colored badges flag items worth extra scrutiny (Medium / High Risk). The dropdown changes <b>this tenant's override tier</b>, taking effect on the next new session after saving…</div>
+          <div class="m-warnband" style="margin-bottom:8px"><span class="dot"></span><span class="txt">2 items need attention: Web Search, Weather Lookup</span><span class="act"><span class="m-btn primary">Tighten All</span><span class="m-note">Preview affected rows</span></span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="m-btn primary">Fine-tune by Row</span><span class="m-btn">One-Click Recommended</span><span class="m-note">Click Save when done; an unsaved-changes bar appears at the bottom</span></div>
+          <div class="label">Four horizontal bands, each with a different height and left alignment</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Option A</span>Two Bands (Health Check + Toolbar)</div>
+        <div class="mock-b">
+          <div style="display:flex;align-items:baseline;gap:8px;padding-bottom:8px"><b style="font-size:15px">Capability List</b><span class="m-cnt">10 items</span><span class="m-note">1 more item hidden due to disabled config</span><span style="margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--rule);border-radius:50%;font-size:11px;color:var(--muted)">?</span></div>
+          <div class="m-warnband" style="margin-bottom:8px"><span class="dot"></span><span>2 items need attention: Web Search, Weather Lookup (Pilot)</span><span class="act"><span class="m-btn primary">Tighten All</span><span class="m-note">Preview affected rows</span></span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span class="m-btn primary">Fine-tune by Row</span><span class="m-btn">One-Click Recommended</span><span class="m-note" style="margin-left:auto">☐ High Risk Only</span></div>
+          <div class="label">Saves ~60px above the fold; both view controls sit side by side while "?" holds the former two-line description</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Q5 ==================== -->
+  <section id="q5">
+    <div class="sec-head"><h2>Q5 · The Three-Line Command Cell in External Services</h2><span class="n">A minor tweak, yet right now it warps the whole table</span></div>
+    <p class="m-note">
+      The "Launch Method" cell currently prints the full command raw: <code>node "D:/…/backend/mcp-demo/weather-server.mjs"</code>, wrapping across three lines, stretching the entire row to 80px tall, and exposing a local machine absolute path.
+    </p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Recommended</span></span>
+        <b>Option A · Show a short label in the table, move the full command into "Edit"</b>
+        <p>Replace the cell content with the short label "Local Script" (matching the semantics of the existing "Method" column), and keep the full command inside the "Edit" drawer.</p>
+        <div class="why">Pros: Row height drops back to 44px; local machine paths no longer appear in the list; anyone inspecting details would click "Edit" anyway.</div>
+        <div class="risk">Trade-off: Viewing the command takes one extra click (though this column isn't something checked daily).</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option B</span></span>
+        <b>Option B · Single-line truncation + hover tooltip for full command</b>
+        <p>Keep the raw command in the cell truncated to a single line with an ellipsis, showing the full command in a tooltip on hover.</p>
+        <div class="why">Pros: Zero clicks, solved with a single line of CSS.</div>
+        <div class="risk">Trade-off: Still exposes a truncated machine path in the table, and mobile devices lack hover—making the full command inaccessible there.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Option C</span></span>
+        <b>Option C · Leave as is</b>
+        <p>Keep the current state and log it as a known issue.</p>
+        <div class="why">Pros: Zero changes.</div>
+        <div class="risk">Trade-off: This cell continues to warp the table indefinitely and remains the most immediately noticeable eyesore.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Option</th><th>First Visit</th><th>Daily Use</th><th>Error-Proofing</th><th>Best For</th><th style="width:150px">Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td><b>Option A ★</b></td><td>Shows "Local Script" at a glance—readable even for non-technical users</td><td>Open Edit to inspect the command in a predictable spot</td><td>Local paths aren't exposed in the list</td><td>All organizations (including non-technical admins)</td><td>One extra click to view the command</td></tr>
+        <tr><td>Option B</td><td>Shows a half-truncated machine path</td><td>Viewable on desktop via hover</td><td>Full command unreachable on mobile</td><td>Desktop-only users</td><td>Broken on mobile</td></tr>
+        <tr><td>Option C</td><td>Three-line command warps the table</td><td>Unchanged</td><td>Unchanged</td><td>—</td><td>Visual clutter source remains</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Before & After Mockup</h4>
+    <div class="pair">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Current</span>80px Row Height</div>
+        <div class="mock-b">
+          <div class="m-colhead" style="grid-template-columns:120px minmax(0,1fr) 76px"><span>Service Name</span><span>Description</span><span>Launch Method</span></div>
+          <div class="m-row" style="grid-template-columns:120px minmax(0,1fr) 76px;align-items:start;padding:8px 0">
+            <div class="m-name"><b>weather_demo</b></div>
+            <div class="m-name"><span>Weather Lookup (Pilot)</span></div>
+            <div class="m-code" style="margin:0;font-size:11px">node "D:/…/backend/mcp-demo/weather-server.mjs"</div>
+          </div>
+          <div class="label">Cell wraps onto three lines, stretching the entire row</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Option A</span>44px Row Height</div>
+        <div class="mock-b">
+          <div class="m-colhead" style="grid-template-columns:120px minmax(0,1fr) 76px 40px"><span>Service Name</span><span>Description</span><span>Launch Method</span><span></span></div>
+          <div class="m-row" style="grid-template-columns:120px minmax(0,1fr) 76px 40px"><div class="m-name"><b>weather_demo</b></div><div class="m-name"><span>Weather Lookup (Pilot)</span></div><span class="m-badge mid">Local Script</span><span class="m-link">Edit</span></div>
+          <div class="label">Concise summary label; full command lives inside "Edit"</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Effort Estimate & Phasing</h2><span class="n">Estimated assuming all ★ recommended options are selected</span></div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:110px">Batch</th><th>Scope</th><th style="width:90px">Estimate</th><th style="width:190px">Acceptance Criteria</th></tr></thead>
+        <tbody>
+          <tr><td><b>Batch 1 · Architecture</b></td><td>Q1 Option A: Move Behavior Guidelines to Section 1 of Rules + add section jump bar on Rules + update Overview navigation blurb</td><td>2.5 hours</td><td>Section-order assertions on both pages + working anchor jumps + zero overflow at 390</td></tr>
+          <tr><td><b>Batch 2 · Containers</b></td><td>Q2 Option A: Unify cards across sections + remove nested inner borders + standardize section gap / padding / border-radius; consolidate font sizes down to 4 tiers</td><td>3 hours</td><td>Measured padding/radius/gap identical across sections + light & dark themes</td></tr>
+          <tr><td><b>Batch 3 · Rows & Top Bands</b></td><td>Q3 Option A: Single column header row + remove 3 duplicate legends; Q4 Option A: Tuck description into "?" + merge view controls into one row</td><td>2.5 hours</td><td>Measured column header alignment + zero truncation across all 10 dropdowns + above-the-fold height comparison</td></tr>
+          <tr><td><b>Batch 4 · Minor Polish</b></td><td>Q5 Option A: Summarize External Services launch cell + move full command into Edit drawer</td><td>1 hour</td><td>Row height restored to 44px + full command visible inside Edit drawer</td></tr>
+          <tr><td><b>Wrap-up</b></td><td>Before-and-after comparison page (dual-write) + changelog + plain-language log + commit</td><td>1.5 hours</td><td>Comparison page 0 overflow / all images loaded; top badge in changelog</td></tr>
+        </tbody>
+      </table>
+      <p class="m-note" style="margin-top:8px">Total: roughly <b>10.5 hours</b> (selecting all ★ recommendations). Tackling only Q3+Q4+Q5 (without relocating architecture or unifying containers) takes ~4 hours—it improves things, but won't cure the deeper "three competing layout languages" issue.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Three Things Intentionally Left Off This Board</h2></div>
+    <div class="note">
+      <b>1. Site-wide consolidation of font sizes and border radii.</b> This page still has 8 font sizes and 10 border radii, but most of them come from site-wide shared components (buttons, input fields, tags). Forcing changes on a single page would decouple it from other pages; this should be handled in a site-wide design-token batch rather than squeezed into this batch.<br />
+      <b>2. The 27 green checkmarks in the role overview matrix.</b> That is the data itself (who can use what), not decoration; preserving the checkmark semantics was already confirmed in the previous batch.<br />
+      <b>3. No "Tenant Administrator" account in the demo database.</b> A known gap logged in the previous batch, unrelated to this board, and still on record.
+    </div>
+  </section>
+
+  <footer>
+    This is a decision page: <b>give your answers in the conversation only</b>; this board does not modify any code. Once selections are made, the conclusions will be written back to this page and the implementation log.<br />
+    Measured data sources: <code>.workshop/tmp/20261027-admin/diag-mess.mjs</code> (block structure / font sizes / border radii / dividers) and <code>diag-tabs.mjs</code> (heights of the four tabs).<br />
+    Mockup UI note: Uses actual product design tokens throughout (#2f6feb / #14202d / #64748b / #e5e7eb / 8px border radius); dimensions are scaled proportionally to the actual device and are not final screenshots.<br />
+    Revision history: 2026-10-28 initial version (four root causes + five questions + work hours).
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+%% Technical Architecture (Code View): Module layering and dependency direction; cross-module collaboration converges at the admin composition root
+flowchart TB
+  subgraph FE["Frontend · Vue 3.5 + Element Plus"]
+    direction LR
+    F1["views/smartdock/*<br/>mission · todo · audit · notice · dashboard · profile"]
+    F2["api/smartdock/core/*<br/>Contract layer · 1:1 mapping with backend endpoints"]
+  end
+  subgraph ADMIN["ruoyi-admin · Composition Root"]
+    direction LR
+    AD1["web/adapter/*<br/>Cross-module port adaptation<br/>Notification bridge · Audit probe"]
+  end
+  subgraph MOD["ruoyi-modules"]
+    direction LR
+    M1["ruoyi-mission<br/>Microkernel · No sibling module dependencies<br/>Mission / Submission / Audit / Notification"]
+    M2["ruoyi-profile-engine<br/>Events · Dimensions · Snapshots"]
+    M3["ruoyi-file-security<br/>Port dependency on system + risk"]
+    M4["ruoyi-assistant<br/>ReActAgent · Tools · AGUI"]
+    M5["ruoyi-risk · ai-billing · job<br/>Risk Control · Billing · Scheduling"]
+  end
+  subgraph COMMON["ruoyi-common/*"]
+    direction LR
+    CM1["mybatis · satoken · redis · oss<br/>excel · log · web · core"]
+  end
+  subgraph DATA["Data and External Services"]
+    direction LR
+    D1[("PostgreSQL 17")]
+    D2[("Redis 7")]
+    D3[("MinIO / S3")]
+    D4["Model Provider<br/>OpenAI-Compatible"]
+  end
+  FE -->|"REST / SSE"| ADMIN
+  ADMIN --> M1
+  ADMIN --> M2
+  ADMIN --> M4
+  MOD --> COMMON
+  COMMON --> DATA
+  R["Iron Rule of Dependencies<br/>Microkernel does not import any sibling module<br/>Cross-module = port interface in consumer<br/>Implementation resides in admin composition root"]:::rule
+  COMMON -.-> R
+  classDef rule fill:none,stroke:#e5533d,stroke-width:1.6px,color:#b45309;

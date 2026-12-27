@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Wrap-Up Decision Board · 8 Items · v2 Live-Capture Edition</title>
+<style>
+  :root{
+    --ground:#f7f8fa; --card:#ffffff; --ink:#1c2126; --sub:#5b6470; --faint:#8b949e;
+    --line:#e6eaee; --rowline:#eef1f4; --band:#f3f5f7; --edge:#d9dfe5;
+    --accent:#1d55c8; --accent-soft:#e9f0fc; --accent-line:#ccdcf5;
+    --bad-bg:#fdecec; --bad-ink:#a1332b; --bad-line:#f3c9c5; --bad:#d92d20;
+    --warn-bg:#fff6e2; --warn-ink:#8a5800; --warn-line:#efd8a8;
+    --ok-bg:#e7f4ec; --ok-ink:#1d6b44; --ok-line:#c6e3d1;
+    --primary:#24292f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--ground); color:var(--ink);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:14px; line-height:1.6;
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:1140px; margin:0 auto; padding:28px 20px 60px}
+
+  header.top{padding:6px 0 4px}
+  header.top .meta{font-size:12px; color:var(--sub)}
+  h1{font-size:24px; font-weight:600; line-height:1.35; margin:6px 0 4px}
+  header.top .finding{font-size:15px; color:var(--sub); margin:2px 0 10px; max-width:62em}
+  .howto{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:13px; color:var(--sub); margin:14px 0 0}
+  .howto b{color:var(--ink); font-weight:600}
+
+  .pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; line-height:1.5; white-space:nowrap; vertical-align:1px}
+  .p-warn{background:var(--warn-bg); color:var(--warn-ink); border:1px solid var(--warn-line)}
+  .p-low{background:var(--band); color:var(--sub); border:1px solid var(--line)}
+  .p-ok{background:var(--ok-bg); color:var(--ok-ink); border:1px solid var(--ok-line)}
+  .p-bad{background:var(--bad-bg); color:var(--bad-ink); border:1px solid var(--bad-line)}
+  .p-acc{background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent-line); font-weight:500}
+
+  .kpi{display:grid; grid-template-columns:repeat(6,1fr); background:var(--card); border:1px solid var(--line); border-radius:10px; margin:18px 0 0; overflow:hidden}
+  .kpi>div{padding:12px 14px 10px; border-left:1px solid var(--rowline)}
+  .kpi>div:nth-child(6n+1){border-left:none}
+  .kpi .k{font-size:12px; color:var(--sub)}
+  .kpi .v{font-size:24px; font-weight:600; margin-top:2px}
+  .kpi .s{font-size:11.5px; color:var(--faint); line-height:1.45; margin-top:1px}
+
+  section{margin-top:34px}
+  h2{font-size:18px; font-weight:600; margin:0 0 4px}
+  .lede{font-size:13px; color:var(--sub); margin:0 0 12px; max-width:64em}
+
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; table-layout:fixed}
+  .tscroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  th{font-size:12px; font-weight:400; color:var(--sub); text-align:left; padding:9px 12px; border-bottom:1px solid var(--line)}
+  td{font-size:13px; padding:9px 12px; border-bottom:1px solid var(--rowline); vertical-align:top; overflow-wrap:anywhere}
+  tr:last-child td{border-bottom:none}
+  td .path, .path{font-size:12px; color:var(--sub)}
+  .tnote{font-size:12px; color:var(--faint); margin:6px 2px 0}
+
+  .q{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 18px 16px; margin-top:16px}
+  .q h3{font-size:16px; font-weight:600; margin:0 0 6px; line-height:1.45}
+  .q .bg{font-size:13.5px; color:var(--ink); margin:0 0 12px}
+  .q .bg .path{display:block; margin-top:4px}
+  .pick{background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:10px; padding:10px 14px; margin:12px 0 0; font-size:13.5px}
+  .pick .t{font-weight:600; color:var(--accent)}
+  .pick .why{margin:4px 0 0}
+  .pick .risk{color:var(--sub); margin:2px 0 0}
+
+  /* ---------- 真机截图流程 ---------- */
+  .flow{border:1px solid var(--line); border-radius:10px; background:#fbfcfd; padding:12px 12px 10px; margin-top:14px}
+  .flow input{position:absolute; opacity:0; pointer-events:none}
+  .labrow{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
+  .chip{display:inline-block; padding:4px 12px; border-radius:999px; border:1px solid var(--edge); background:#fff; color:var(--sub); font-size:12.5px; cursor:pointer}
+  .steps{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 10px}
+  .sc{display:none}
+  .stage .win{display:none}
+  .where{font-size:12.5px; color:var(--sub); background:var(--band); border:1px solid var(--line); border-radius:8px; padding:6px 12px; margin:0 0 10px}
+  .where b{color:var(--ink); font-weight:600}
+  .win{position:relative; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff}
+  .win img{width:100%; display:block}
+  .say{font-size:12.5px; color:var(--sub); margin-top:10px}
+  .say b{color:var(--ink); font-weight:600}
+  .cap{font-size:12px; color:var(--faint); margin:8px 2px 0}
+
+  /* 叠加标注 */
+  .mk{position:absolute; border:2px solid var(--bad); border-radius:6px; pointer-events:none}
+  .mkg{position:absolute; border:2px solid var(--ok-ink); border-radius:6px; pointer-events:none}
+  .mk i,.mkg i{position:absolute; top:-24px; left:-2px; font-style:normal; font-size:11.5px; padding:2px 8px; border-radius:4px; color:#fff; white-space:nowrap}
+  .mk i{background:var(--bad)}
+  .mkg i{background:var(--ok-ink)}
+  .pt{position:absolute; background:#fff; border:1.5px dashed #98a1aa; border-radius:6px; color:#8b949e; font-size:11px; display:flex; align-items:center; justify-content:center; text-align:center; pointer-events:none}
+  .tag{position:absolute; background:rgba(28,33,38,.92); color:#fff; font-size:11.5px; line-height:1.5; padding:4px 10px; border-radius:6px; max-width:260px; pointer-events:none}
+  .tag.g{background:rgba(29,107,68,.95)}
+  .evd{border:1px solid var(--line); border-left:3px solid var(--bad); background:#fff; border-radius:8px; padding:9px 12px; font-size:12.5px; color:var(--sub); margin-top:10px}
+  .evd b{color:var(--ink)}
+  .evd code{font-family:Consolas,"Courier New",monospace; font-size:11.5px; background:#f1f3f5; padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+  .simrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; padding:10px; border:1px dashed var(--edge); border-radius:8px; background:#fff}
+  .simrow .lab{font-size:11.5px; color:var(--faint); margin-right:2px}
+  .btn{display:inline-block; font-size:13px; padding:5px 13px; border-radius:6px; border:1px solid #cfd6dd; background:#fff; color:#333a42}
+  .btn-pri{background:var(--primary); border-color:var(--primary); color:#fff}
+  .btn-off{background:#f3f5f7; border-color:#e2e7ec; color:#9aa2ab}
+
+  /* 场景与步骤选中态 */
+  #q1a:checked ~ .labrow label[for="q1a"], #q1b:checked ~ .labrow label[for="q1b"], #q1c:checked ~ .labrow label[for="q1c"],
+  #q2a:checked ~ .labrow label[for="q2a"], #q2b:checked ~ .labrow label[for="q2b"],
+  #q3a:checked ~ .labrow label[for="q3a"], #q3b:checked ~ .labrow label[for="q3b"],
+  #q7a:checked ~ .labrow label[for="q7a"], #q7b:checked ~ .labrow label[for="q7b"],
+  .sc input:checked ~ .steps label{background:var(--primary); border-color:var(--primary); color:#fff}
+  #q1a:checked ~ .sc[data-sc="q1a"], #q1b:checked ~ .sc[data-sc="q1b"], #q1c:checked ~ .sc[data-sc="q1c"],
+  #q2a:checked ~ .sc[data-sc="q2a"], #q2b:checked ~ .sc[data-sc="q2b"],
+  #q3a:checked ~ .sc[data-sc="q3a"], #q3b:checked ~ .sc[data-sc="q3b"],
+  #q7a:checked ~ .sc[data-sc="q7a"], #q7b:checked ~ .sc[data-sc="q7b"]{display:block}
+  #q1a1:checked ~ .stage .win:nth-of-type(1), #q1a2:checked ~ .stage .win:nth-of-type(2), #q1a3:checked ~ .stage .win:nth-of-type(3),
+  #q1b1:checked ~ .stage .win:nth-of-type(1), #q1b2:checked ~ .stage .win:nth-of-type(2),
+  #q1c1:checked ~ .stage .win:nth-of-type(1),
+  #q2a1:checked ~ .stage .win:nth-of-type(1), #q2a2:checked ~ .stage .win:nth-of-type(2),
+  #q2b1:checked ~ .stage .win:nth-of-type(1),
+  #q3a1:checked ~ .stage .win:nth-of-type(1), #q3a2:checked ~ .stage .win:nth-of-type(2), #q3a3:checked ~ .stage .win:nth-of-type(3),
+  #q3b1:checked ~ .stage .win:nth-of-type(1),
+  #q7a1:checked ~ .stage .win:nth-of-type(1), #q7a2:checked ~ .stage .win:nth-of-type(2), #q7a3:checked ~ .stage .win:nth-of-type(3),
+  #q7b1:checked ~ .stage .win:nth-of-type(1){display:block}
+
+  .files{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:12px}
+  .files h4{font-size:13.5px; font-weight:600; margin:0 0 6px}
+  .files ul{margin:0; padding-left:18px}
+  .files li{font-size:12.5px; color:var(--sub); overflow-wrap:anywhere; line-height:1.7}
+
+  .combo{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:12px; font-size:13.5px}
+  .rev{font-size:12.5px; color:var(--sub); margin-top:26px; border-top:1px solid var(--line); padding-top:12px}
+  footer{font-size:12px; color:var(--faint); margin-top:14px}
+
+  @media (max-width:760px){
+    .wrap{padding:20px 14px 48px}
+    .kpi{grid-template-columns:repeat(2,1fr)}
+    .kpi>div{border-left:none; border-top:1px solid var(--rowline)}
+    .kpi>div:nth-child(-n+2){border-top:none}
+    .kpi>div:nth-child(2n){border-left:1px solid var(--rowline)}
+    th,td{padding:8px 9px; font-size:12.5px}
+    th{font-size:11.5px}
+    .tscroll table{min-width:620px}
+    .q{padding:14px 13px}
+    .tag{max-width:200px; font-size:11px}
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261026-audit-closeout-board.html" style="color:inherit">中文</a> | <b>English</b> | <a href="20261026-audit-closeout-board.tr.html" style="color:inherit">Türkçe</a></nav>
+<div class="wrap">
+
+<header class="top">
+  <div class="meta">Decision Board v2 · 2026-10-27 · Source: Full-Repository Deep Audit Report (82 findings, all independently cross-checked by a second reviewer)</div>
+  <h1>Audit Wrap-Up: Omitted Business Logic and Missing Menus — How to Fix Next</h1>
+  <p class="finding">Bottom line: There are no "forgotten, unbuilt major features"; what needs attention are <b>4 entry points that break on click</b> and <b>15 cases of stale tracking docs where commitments do not match reality</b>. This board puts the 8 items requiring your decision on the table; items with finalized fixes awaiting implementation do not take up decision slots and are listed in Section 3.</p>
+  <div class="howto"><b>How to reply:</b> Simply reply directly in the chat — for example, "Follow all recommendations," or specify item by item such as "Item 1 Option B, rest as recommended." <b>UI authenticity:</b> All "Before Fix" views are <b>live screenshots</b> (captured on 2026-10-27 from the local port 5188 demo environment across both admin and user001 perspectives, 12 screenshots total); "After Fix" views are <b>simulated overlays</b> on top of live base screenshots, labeled "Simulated," to be replaced with fresh live captures once implemented.</div>
+</header>
+
+<section id="s0">
+  <h2>At a Glance: Summary by the Numbers</h2>
+  <div class="kpi">
+    <div><div class="k">Audit Findings</div><div class="v">82</div><div class="s">items, all independently peer-reviewed</div></div>
+    <div><div class="k">Confirmed</div><div class="v">77</div><div class="s">= 19 Medium + 58 Low</div></div>
+    <div><div class="k">Disproved & Closed</div><div class="v">5</div><div class="s">Legacy items already completed</div></div>
+    <div><div class="k">Medium Severity</div><div class="v">19</div><div class="s">4 broken entry points + 15 doc-reality mismatches</div></div>
+    <div><div class="k">Low Severity</div><div class="v">58</div><div class="s">33 business logic + 25 menu/permissions</div></div>
+    <div><div class="k">Decision Docs Inventory</div><div class="v">107</div><div class="s">91 closed / 14 pending build / 2 pending decision</div></div>
+  </div>
+  <p class="tnote">Reconciliation check: 82 = 48 business logic + 29 menu/permissions + 5 disproved; 77 = 19 + 58; 107 = 91 + 14 + 2. See Sections 2 and 3 of the report for the full tables.</p>
+</section>
+
+<section id="s1">
+  <h2>Four "Break-on-Click" Entry Points (Medium Severity, All Confirmed)</h2>
+  <p class="lede">These four spots are visible in the UI yet unusable or unreachable when clicked — the most critical takeaways of this audit. Item-by-item evidence is in Section 2 of the report, and Section 3 of this board includes live screenshot walkthroughs.</p>
+  <div class="tscroll"><table>
+    <colgroup><col style="width:34%"><col style="width:44%"><col style="width:12%"><col style="width:10%"></colgroup>
+    <tr><th>Issue</th><th>Evidence Anchor</th><th>Severity</th><th>Decision Item</th></tr>
+    <tr><td>The entire "Invite Registration" feature is dead: none of the four backend endpoints (generate / list / revoke / roles) exist; the role dropdown is permanently empty, the list always shows "None," and link generation is permanently blocked</td><td><span class="path">system/user/index.vue:100; api/system/inviteLink/index.ts:27-42; live test of GET /inviteLink/list and /roles both return code:404 "Request URL does not exist"</span></td><td><span class="pill p-bad">Dead-End on Click</span></td><td>Item 1</td></tr>
+    <tr><td>No role in the entire system holds the permission string bound to the File Management "Preview Toggle" button: non-Super Admins never see it, while the endpoint the button actually calls checks a different permission string</td><td><span class="path">system/oss/index.vue:55 ↔ SysConfigController.java:110</span></td><td><span class="pill p-warn">Medium</span></td><td>Item 2</td></tr>
+    <tr><td>The AI Assistant Management page is not bound to any standard role: Tenant Admins cannot access it</td><td><span class="path">Zero matches for 11925/11927 in baseline/04_role_menu.sql; held by only a single ad-hoc Snowflake-ID role in the live DB</span></td><td><span class="pill p-warn">Medium</span></td><td>Item 3</td></tr>
+    <tr><td>Demo DB menus lag behind the authoritative SQL baseline: DB is missing 11972, and 11971 still carries an outdated name and permission string</td><td><span class="path">Live query on smartdock_shots: 11972 missing; updated SQL state is in 02_reference.sql:581/582</span></td><td><span class="pill p-warn">Medium</span></td><td>Item 3</td></tr>
+  </table></div>
+</section>
+
+<section id="s2">
+  <h2>No Decision Needed: Approved Execution Backlog</h2>
+  <p class="lede">These items already had assigned owners and agreed fixes prior to the audit; the audit merely re-confirmed that they are still pending. Listed for reference only and excluded from the decision items.</p>
+  <div class="tscroll"><table>
+    <colgroup><col style="width:44%"><col style="width:34%"><col style="width:22%"></colgroup>
+    <tr><th>Item</th><th>Evidence Anchor</th><th>Assignment</th></tr>
+    <tr><td>401 page genuine overflow at 375px viewport (313px illustration breaks the two-column layout)</td><td><span class="path">401.vue:16 still set to 313, unchanged</span></td><td>Batch 4 (fix finalized)</td></tr>
+    <tr><td>19 pending fixes from Assistant Batch 2 + Batch 3 (search empty-state copy, badge border-radius tokens, error cards, etc.)</td><td><span class="path">Baseline commit 6913e76</span></td><td>Awaiting implementation; decisions locked</td></tr>
+    <tr><td>Deep rename of dcs (78 tables + 69 permission strings + modules/packages/directories)</td><td><span class="path">Requires coordinating with the Assistant window</span></td><td>Batch 11B</td></tr>
+    <tr><td>11 four-segment permission strings (6 risk control + 4 assistant + menu 11900)</td><td><span class="path">Naturally covered when permission strings are normalized wholesale during the deep rename</span></td><td>Bundled with Batch 11B</td></tr>
+    <tr><td>9 no-op buttons and 2 orphan views (dead pages ai-doc-domain and tenant-wallet)</td><td><span class="path">Deletion is a functional change; cleaning these up right before the deep rename avoids touching a batch of files twice</span></td><td>Recommended with Batch 11B</td></tr>
+    <tr><td>33 low-severity business items (deferred backlog across batches: 4 PII items, 7 Batch 10 items, backfill downtime gap, etc.)</td><td><span class="path">Deferred backlog pool in Section 2 of the report</span></td><td>Await trigger as originally logged</td></tr>
+    <tr><td>5 items disproved on review (22 items awaiting reply, Batch 9 reconciliation, clear-sentinel, CHAT gate, Login Page V5)</td><td><span class="path">Commit anchors documented at the end of Section 2 of the report</span></td><td>Closed directly</td></tr>
+  </table></div>
+
+  <div class="files">
+    <h4>Decision / Plan Document Inventory (107 files): <span class="pill p-ok">91 Completed</span> <span class="pill p-warn">14 Approved, Pending Implementation</span> <span class="pill p-bad">2 Pending Decision</span></h4>
+    <ul>
+      <li><b>2 Pending Decision (awaiting your reply): </b>20261026-readme-deepopt-board.html (8 items awaiting reply) | 20261027-presentation-r2-board.html (Presentation Layer Round 2, awaiting reply)</li>
+      <li><b>14 Approved, Pending Implementation: </b>20261021-ability2-master-plan.md, 20261023-assistant-ui-decision-board.html, 20261023-batch-newreq-plan.md, 20261023-phase2-final-dev-plan.md, 20261026-ability2-skill-b-plan.md, 20261026-assistant-pages-plan.md, 20261026-batch11b-12-plan.md, 20261026-execution-master-plan.md, 20261026-shell-wave1-plan.md, 20261026-window-consolidated-board.html, batch11b-12-decision-board.html, phase2-development-plan.html, phase2-execution-prompt.md, phase2-master-plan.md</li>
+      <li>By type: Decision HTML 34 · Plan MD 23 · Before/After Comparisons 22 · Acceptance Prompts 8 · Audit Reports 5 · Prototypes 5 · Research 4 · Other 6 (total 107). Among the 91 completed files, 16 still carry open notes; see Section 3 of the report for the full file-by-file table.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="s3">
+  <h2>The 8 Decision Items</h2>
+  <p class="lede">Each item presents 2-3 options compared across five dimensions: "First-Impression Change / Day-to-Day Use / Error-Proofing / Best For / Cost." Frontend-related items include before-and-after walkthroughs: Before Fix = live screenshot; After Fix = simulated overlay on the live base screenshot (red boxes, white patches, and black labels are board annotations, not native page elements).</p>
+
+  <!-- ============ 题1 ============ -->
+  <div class="q">
+    <h3>Item 1 · How to Handle the Dead "Invite Registration" Feature <span class="pill p-bad">Dead-End on Click</span> <span class="pill p-low">Frontend</span></h3>
+    <p class="bg">Both the button and modal are intact, but none of the four backend endpoints (generate / list / revoke / roles) exist. <b>Dead-end path verified on the live instance on 2026-10-27:</b> Inside the modal, the "Post-Registration Role" dropdown is permanently empty (the roles endpoint returns 404) → the form cannot be completed → clicking "Generate Invite Link" is permanently blocked by "Please select a post-registration role"; meanwhile, the existing links list permanently shows "No invite links yet" (the list endpoint's 404 is silently swallowed, leaving users thinking there is simply no data).
+      <span class="path">user/index.vue:100; api/system/inviteLink/index.ts:27-42; across the entire backend, only a comment at SysTenantLoginChecker.java:12 mentions this class name</span></p>
+
+    <div class="flow" data-ui>
+      <input type="radio" id="q1a" name="q1sc" checked><input type="radio" id="q1b" name="q1sc"><input type="radio" id="q1c" name="q1sc">
+      <div class="labrow"><label class="chip" for="q1a">Before Fix (Live Capture)</label><label class="chip" for="q1b">After Fix · Option A Remove (Simulated)</label><label class="chip" for="q1c">After Fix · Option B Implement Backend (Illustrative)</label></div>
+
+      <div class="sc" data-sc="q1a">
+        <input type="radio" id="q1a1" name="q1at" checked><input type="radio" id="q1a2" name="q1at"><input type="radio" id="q1a3" name="q1at">
+        <div class="steps"><label class="chip" for="q1a1">1 Locate the Page</label><label class="chip" for="q1a2">2 Open the Modal</label><label class="chip" for="q1a3">3 Verify the Dead-End</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-user-page.png" alt="Live screenshot of the User Management page with a red box highlighting the Invite Registration button in the toolbar">
+            <span class="mk" style="left:45.9%;top:30.4%;width:8.6%;height:5.4%"><i>This exact button</i></span>
+          </div>
+          <p class="say">Live screenshot (logged in as Super Admin). <b>Where to find it:</b> Top menu "System Management → User Management," then "Invite Registration" in the toolbar <b>to the right of "More"</b>. Visually, it looks just as normal as every other button.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-invite-dialog.png" alt="Live screenshot of the Invite Registration modal">
+            <span class="tag" style="left:50%;top:12%;transform:translateX(-50%)">The modal opens with a complete form — everything looks normal at first glance</span>
+          </div>
+          <p class="say">Live screenshot: Target Organization / Post-Registration Role / Validity Period (7 Days · 30 Days · Permanent) / Generate Invite Link, plus an "Existing Links" list below. Up to this point, nobody can tell anything is broken.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-invite-error.png" alt="Invite Registration modal showing an empty role dropdown and an empty links list">
+            <span class="tag" style="left:50%;top:10%;transform:translateX(-50%)">The role dropdown is empty; the list permanently shows "No invite links yet"</span>
+          </div>
+          <div class="evd"><b>Live API test (2026-10-27, triggered immediately upon opening the modal):</b><br>
+            GET <code>/inviteLink/roles</code> → <code>{"code":404,"msg":"Request URL does not exist"}</code><br>
+            GET <code>/inviteLink/list?pageNum=1&amp;pageSize=10</code> → <code>{"code":404,"msg":"Request URL does not exist"}</code><br>
+            Click "Generate Invite Link" → frontend prompts <b>"Please select a post-registration role"</b> (cannot select one because the roles endpoint is dead, making it impossible to proceed).</div>
+          <p class="say"><b>Dead-end loop:</b> Roles cannot be fetched → form cannot be completed → generation is permanently blocked; errors are swallowed, so users merely assume "there are no invite records yet." The feature effectively does not exist, yet remains exposed in the UI.</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q1b">
+        <input type="radio" id="q1b1" name="q1bt" checked><input type="radio" id="q1b2" name="q1bt">
+        <div class="steps"><label class="chip" for="q1b1">1 Same-Page Comparison (Button Removed)</label><label class="chip" for="q1b2">2 Toolbar Close-Up</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-user-page.png" alt="Live screenshot of the User Management page with a simulated removal overlay over the original button position">
+            <span class="pt" style="left:45.9%;top:30.4%;width:8.6%;height:5.4%">Invite Registration<br> (Removed · Simulated)</span>
+          </div>
+          <p class="say">The same live screenshot with a <b>simulated removal</b> overlaid on the button's original position (the white patch is a board annotation): only genuinely working features remain in the toolbar, with zero changes to click paths for Add / Edit / Delete.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-toolbar-closeup.png" alt="Close-up live screenshot of the User Management toolbar"></div>
+          <div class="simrow"><span class="lab">After removal (simulated): </span><span class="btn btn-pri">Add</span><span class="btn">Edit</span><span class="btn">Delete</span><span class="btn">More</span><span class="lab"> — "Invite Registration" is removed completely along with its modal, API client file, menu 9181, and role bindings</span></div>
+          <p class="say">Add a changelog entry: "Fix · Remove non-functional Invite Registration entry point," clearing the phantom feature from the books.</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q1c">
+        <input type="radio" id="q1c1" name="q1ct" checked>
+        <div class="steps"><label class="chip" for="q1c1">1 How It Looks Once Implemented (Illustrative)</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-invite-dialog.png" alt="Live screenshot of the Invite Registration modal overlaid with a simulated successful completion state">
+            <span class="tag g" style="left:50%;top:9%;transform:translateX(-50%)">Link generated: https://…/register?invite=8f3k2 (illustrative)</span>
+            <span class="tag g" style="left:50%;top:62%;transform:translateX(-50%)">First record appears in the list with Copy / Revoke actions (illustrative)</span>
+          </div>
+          <p class="say">Illustrative overlay on live base screenshot (unscheduled): this modal only becomes genuinely usable once the backend implements the four generate / list / revoke / roles endpoints and creates a new invite records table.</p>
+        </div>
+      </div>
+      <p class="cap">Before Fix = live screenshot (2026-10-27 · port 5188 demo environment); After Fix = simulated overlay on live base screenshot, to be replaced with fresh live captures once implemented.</p>
+    </div>
+
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Dimension</th><th>Option A: Full-Chain Removal</th><th>Option B: Implement Backend</th><th>Option C: Hide Without Deleting</th></tr>
+      <tr><td>First-Impression Change</td><td>One fewer button on the User Management page; zero changes elsewhere</td><td>Button becomes genuinely functional and can issue invite links</td><td>Button disappears; dead code remains</td></tr>
+      <tr><td>Day-to-Day Use</td><td>No more exposed yet unusable phantom feature</td><td>Admins gain an invite-based onboarding channel</td><td>Same as Option A</td></tr>
+      <tr><td>Error-Proofing (Is the trap still there?)</td><td>Trap is completely eliminated; docs and reality match</td><td>Feature works end-to-end</td><td>Trap is merely hidden, not gone; the next audit will flag it again</td></tr>
+      <tr><td>Best For</td><td>General-purpose open-source edition (currently no invite-onboarding requirement)</td><td>Deployments with a genuine multi-tenant invitation use case</td><td>Interim stopgap when unsure whether to keep it</td></tr>
+      <tr><td>Cost</td><td>~0.5 days (frontend + SQL + changelog)</td><td>~2-3 days + security review (link abuse prevention)</td><td>~0.1 days</td></tr>
+      <tr><td>Risk</td><td>Must be rebuilt if invite onboarding is needed later (recoverable from git)</td><td>Paying upfront security costs for a feature with no users</td><td>Dead code lingers indefinitely</td></tr>
+    </table>
+    <div class="pick"><span class="t">Recommended · Option A: Full-Chain Removal</span>
+      <p class="why">The project is positioned as a general-purpose open-source platform, and Invite Registration is a leftover from an internal system; leaving a permanently broken feature in the UI erodes trust more than anything else, making full removal the smallest honest change.</p>
+      <p class="risk">Risk & mitigation: If a future customer explicitly requests invite-based onboarding, rebuild it following Option B using the old implementation in git history as a reference.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题2 ============ -->
+  <div class="q">
+    <h3>Item 2 · Permission Mismatch on the File Management "Preview Toggle" Button <span class="pill p-warn">Medium Severity</span> <span class="pill p-low">Frontend</span></h3>
+    <p class="bg">Button visibility is gated on the permission string system:oss:edit—which does not exist anywhere in the frontend or backend across the entire system, meaning only the super admin (via wildcard permissions) can see it. Meanwhile, the save endpoint the button actually calls checks system:config:edit. Result: admins who hold the actual permission cannot see the toggle, creating a mismatch in the UI between "who can see it" and "who can use it."
+      <span class="path">oss/index.vue:55 → api/system/config/index.ts:51 → SysConfigController.java:110</span></p>
+
+    <div class="flow" data-ui>
+      <input type="radio" id="q2a" name="q2sc" checked><input type="radio" id="q2b" name="q2sc">
+      <div class="labrow"><label class="chip" for="q2a">Before Fix (Live Capture)</label><label class="chip" for="q2b">After Fix · Option A One-Line Alignment (Simulated)</label></div>
+
+      <div class="sc" data-sc="q2a">
+        <input type="radio" id="q2a1" name="q2at" checked><input type="radio" id="q2a2" name="q2at">
+        <div class="steps"><label class="chip" for="q2a1">1 Super Admin View (Button Is Here)</label><label class="chip" for="q2a2">2 Where the Mismatch Is</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q2-oss-page.png" alt="Live screenshot of the File Management page, with the preview toggle button highlighted in red">
+            <span class="mk" style="left:27.5%;top:30.4%;width:9.9%;height:5.4%"><i>Preview Toggle : Disabled</i></span>
+          </div>
+          <p class="say">Live screenshot (logged in as super admin). <b>Where to find it:</b> Top menu "System Management → File Management", on the toolbar <b>between "Delete" and "Configuration Management"</b>. Because the super admin sees it via wildcard permissions, nobody noticed anything unusual in day-to-day use.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q2-toolbar-closeup.png" alt="Close-up live screenshot of the File Management toolbar">
+            <span class="tag" style="left:50%;top:8%;transform:translateX(-50%)">Regular admin: the button does not appear in this spot at all</span>
+          </div>
+          <div class="evd"><b>Mismatch evidence (repo-wide three-way reconciliation):</b><br>
+            Button visibility is bound to <code>system:oss:edit</code> → frontend v-hasPermi / backend annotations / menu SQL: <b>0 matches across all three</b> (no role can obtain it);<br>
+            The button actually calls <code>POST /system/config/updateByKey</code> → guarded by <code>system:config:edit</code> (SysConfigController.java:110).</div>
+          <p class="say"><b>Impact:</b> Even if an admin actually holds config:edit (and could successfully call the endpoint), they will never see this toggle—the people who can see it and the people authorized to use it are not the same group.</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q2b">
+        <input type="radio" id="q2b1" name="q2bt" checked>
+        <div class="steps"><label class="chip" for="q2b1">1 After Alignment (Simulated Annotation)</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q2-toolbar-closeup.png" alt="Close-up live screenshot of the File Management toolbar with simulated post-alignment annotations overlaid">
+            <span class="mkg" style="left:30%;top:6%;width:38%;height:88%"><i>Rebound to system:config:edit (Simulated)</i></span>
+          </div>
+          <p class="say">Simulated overlay on live base screenshot: a one-line frontend change updates the button's permission check to <b>system:config:edit</b> (the guard on the endpoint it actually calls), making it both visible and usable for admins with that permission—visible = usable.</p>
+        </div>
+      </div>
+      <p class="cap">Before fix = live screenshot (2026-10-27 · 5188 demo environment); after fix = simulated overlay on live base screenshot, to be replaced with a fresh live capture once deployed.</p>
+    </div>
+
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Dimension</th><th>Option A: One-Line Frontend Alignment</th><th>Option B: Dedicated Backend Permission</th><th>Option C: Keep As-Is (Log Only)</th></tr>
+      <tr><td>First visible change</td><td>Admins with config:edit see the toggle for the first time</td><td>Same as Option A</td><td>No change</td></tr>
+      <tr><td>Day-to-day use</td><td>If you can see it, you can use it</td><td>Same as Option A</td><td>Non-super-admins can never use it</td></tr>
+      <tr><td>Mistake-proofing</td><td>Button visibility matches actual permissions</td><td>Same as Option A, with finer permission granularity</td><td>An "orphaned permission string" remains on the books indefinitely</td></tr>
+      <tr><td>Best for</td><td>Quick, minimal fix</td><td>Multi-role tenants requiring strict separation between "editing system configs" and "toggling file preview"</td><td>Teams unconcerned with this audit finding</td></tr>
+      <tr><td>Cost</td><td>~10 minutes + dual-role regression check</td><td>~1 day (backend endpoint + dual-write menu SQL)</td><td>0</td></tr>
+      <tr><td>Risk</td><td>Roles with config:edit see one extra button (which they are already authorized to call)</td><td>Introduces a new permission string for a single button, widening the configuration surface</td><td>Flagged again in the next audit round</td></tr>
+    </table>
+    <div class="pick"><span class="t">Recommended · Option A: One-Line Frontend Alignment</span>
+      <p class="why">Who gets to see the button should match the permission of the endpoint it actually calls; a single-line change eliminates the mismatch where "the UI says no, while the API says yes."</p>
+      <p class="risk">Risks & mitigations: If finer-grained permissions are needed later, we can upgrade to Option B then without conflict.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题3 ============ -->
+  <div class="q">
+    <h3>Item 3 · Three Menu-Ledger Fixes: Fix Now or Wait for Scheduled Batch? <span class="pill p-warn">Medium Severity</span> <span class="pill p-low">Menus & Frontend</span></h3>
+    <p class="bg">Three issues: (1) The AI Assistant Management page (menus 11925/11927) is not bound to any standard role in the default seed SQL, locking tenant admins out (Batch 4 already decided the fix = grant the missing role bindings); (2) Menus 11971/11972 in the demo database lag behind the updated SQL definitions; (3) A comment in the frontend router file references a nonexistent SQL file, misleading future maintainers.
+      <span class="path">Zero matches for 11925/11927 in 04_role_menu.sql; live check shows smartdock_shots is missing 11972; router/index.ts:178-179</span></p>
+
+    <div class="flow" data-ui>
+      <input type="radio" id="q3a" name="q3sc" checked><input type="radio" id="q3b" name="q3sc">
+      <div class="labrow"><label class="chip" for="q3a">Before Fix (Live Capture · Dual View)</label><label class="chip" for="q3b">After Fix · Option A Immediate Triage (Simulated)</label></div>
+
+      <div class="sc" data-sc="q3a">
+        <input type="radio" id="q3a1" name="q3at" checked><input type="radio" id="q3a2" name="q3at"><input type="radio" id="q3a3" name="q3at">
+        <div class="steps"><label class="chip" for="q3a1">1 Regular Member Looks for Entry</label><label class="chip" for="q3a2">2 Direct URL Navigation</label><label class="chip" for="q3a3">3 Comparison: Super Admin Only</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q3-member-view.png" alt="Live screenshot after logging in as regular member user001">
+            <span class="tag" style="left:50%;top:6%;transform:translateX(-50%)">Regular member (user001, live): Under the top "AI Assistant" group, only Sessions/Memory appear—no "AI Assistant Management"</span>
+          </div>
+          <p class="say">Live screenshot (logged in as user001). <b>Where the entry is:</b> Top menu "AI Assistant" group—super admins see an extra "AI Assistant Management" item here, whereas regular members do not.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q3-member-403.png" alt="Live screenshot of the 403 page when a regular member navigates directly to the management URL">
+            <span class="tag" style="left:50%;top:8%;transform:translateX(-50%)">Manually entering /ai/assistant-admin → 403 Page Unavailable (live)</span>
+          </div>
+          <p class="say">Live screenshot: Even if a member knows the URL and navigates directly, they hit "Page Unavailable"—the permission was genuinely never granted, making it a dead end.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q3-admin-view.png" alt="Live screenshot of the AI Assistant Management page logged in as super admin">
+            <span class="mkg" style="left:34%;top:2.5%;width:31%;height:5.5%"><i>AI Assistant → AI Assistant Management (visible to super admin)</i></span>
+          </div>
+          <p class="say">Live screenshot (super admin): Same entry point, same page, and the feature works fine—the only issue is that <b>default roles are missing bindings for 11925/11927</b> (zero matches in baseline/04_role_menu.sql; in the live DB, only a single snowflake role holds them).</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q3b">
+        <input type="radio" id="q3b1" name="q3bt" checked>
+        <div class="steps"><label class="chip" for="q3b1">1 After Granting Role Bindings (Simulated Annotation)</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q3-admin-view.png" alt="Live screenshot of the super admin's AI Assistant Management page with simulated post-grant annotations overlaid">
+            <span class="tag g" style="left:50%;top:8%;transform:translateX(-50%)">After granting 11925/11927, authorized roles get the exact same entry point and page (simulated · base image from super admin live view)</span>
+          </div>
+          <p class="say">After dual-writing the permission grants in both baseline and migration SQL, tenant admins see "AI Assistant Management" in the top menu and can access this page. Bundled in the same small batch: align menus 11971/11972 in the demo DB with the updated SQL definitions + remove the stale comment at router:178.</p>
+        </div>
+      </div>
+      <p class="cap">Before fix = live screenshots (2026-10-27 · 5188 demo environment · dual views of user001 and admin); after fix = simulated overlay on live base screenshot, to be replaced with a fresh live capture once deployed.</p>
+    </div>
+
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Dimension</th><th>Option A: Small Immediate-Triage Batch</th><th>Option B: Fold into Batch 4</th><th>Option C: Defer to Batch 11B</th></tr>
+      <tr><td>First visible change</td><td>Tenant admins can immediately access the management page</td><td>Accessible only after Batch 4 kicks off</td><td>Latest (waits for the deep-rename batch)</td></tr>
+      <tr><td>Day-to-day use</td><td>Menus and DB records align; clears two medium-severity audit findings early</td><td>Same as Option A, just a few days later</td><td>Same as Option A, much later</td></tr>
+      <tr><td>Mistake-proofing</td><td>Erroneous comment removed so future maintainers are no longer misled</td><td>Same as Option A</td><td>Stale comment lingers a while longer</td></tr>
+      <tr><td>Best for</td><td>Current idle window before batch kickoff; low-risk SQL/comment-level changes</td><td>Avoiding schedule disruption</td><td>Touching permission strings only once in a single pass</td></tr>
+      <tr><td>Cost</td><td>~Half a day + dual-role live acceptance check</td><td>0 extra (already in original plan)</td><td>0 extra</td></tr>
+      <tr><td>Risk</td><td>Minor overlap with Batch 4 checklist; requires updating the Batch 4 plan</td><td>Broken entry point remains live for several more weeks</td><td>Slowest triage; audit findings stay open the longest</td></tr>
+    </table>
+    <div class="pick"><span class="t">Recommended · Option A: Small Immediate-Triage Batch</span>
+      <p class="why">All three are low-risk SQL and comment-level changes—it isn't worth leaving tenant admins at a dead end while waiting on the schedule. Since the Batch 4 fix is already decided, doing it now simply delivers it ahead of schedule.</p>
+      <p class="risk">Risks & mitigations: Cross off "P1-1 Grant Missing Permissions" in the Batch 4 plan at the same time to prevent duplicate work.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题4 ============ -->
+  <div class="q">
+    <h3>Item 4 · Four Stale Ledgers and One False Premise <span class="pill p-warn">Medium Severity</span> <span class="pill p-low">Docs Only</span></h3>
+    <p class="bg">Four ledgers are out of date: the Batch 12 row in the phase2 master ledger still says "Pending Decision" (actually already decided and built); §0.3 of the UI master ledger is frozen at 10-24; two items in the gap baseline ledger are still marked pending decision (all 22 items were locked on 10-26); and the "Next Batch" row in the Capability 2 master ledger is outdated. There is also one dangerous false premise: the Batch 11B implementation plan states "Protocol/Schema UI page was never built"—the exact opposite of the codebase, and following it to edit the AGENTS.md mapping table would delete the wrong rows.
+      <span class="path">phase2-master-plan.md:18/:52; batch11b-12-plan.md:36; admin.vue:52-126 (UI already built in 025ea12)</span></p>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Dimension</th><th>Option A: Dedicated Single-Pass Doc Refresh</th><th>Option B: Fix Only the Most Dangerous Line</th><th>Option C: Log Only, Leave Untouched</th></tr>
+      <tr><td>First visible change</td><td>All eight ledger entries immediately reflect current reality</td><td>Only the "UI page was never built" line is corrected</td><td>None</td></tr>
+      <tr><td>Day-to-day use</td><td>Future sessions no longer misjudge based on stale ledgers</td><td>Eliminates the risk of deleting the wrong rows</td><td>Risk of misjudgment remains</td></tr>
+      <tr><td>Mistake-proofing</td><td>All false premises removed</td><td>Partial</td><td>None</td></tr>
+      <tr><td>Best for</td><td>Multi-window parallel workflow discipline</td><td>Tight schedules</td><td>Teams unconcerned with ledger-to-code accuracy</td></tr>
+      <tr><td>Cost</td><td>~1-2 hours (files inside .workshop, not tracked in git)</td><td>~10 minutes</td><td>0</td></tr>
+      <tr><td>Risk</td><td>Zero code risk</td><td>Remaining stale ledgers continue misleading other windows</td><td>Ledger-to-reality drift keeps accumulating</td></tr>
+    </table>
+    <div class="pick"><span class="t">Recommended · Option A: Dedicated Single-Pass Doc Refresh</span>
+      <p class="why">Inexpensive, zero code risk, and "building from a wrong ledger" has already happened once in practice (a false premise can lead someone to delete mapping-table rows that shouldn't be deleted).</p>
+      <p class="risk">Risks & mitigations: None; also backfill the actual commit hashes on the Batch 9 / Batch 10 closeout rows while at it.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题5 ============ -->
+  <div class="q">
+    <h3>Item 5 · How to Resolve the Walked-Back "Export Approval Workflow" Commitment <span class="pill p-warn">Medium Severity</span> <span class="pill p-low">Docs Only or Major Build</span></h3>
+    <p class="bg">Two places in the Phase 2 master ledger promised "CSV export integrated with approval workflow," yet the Batch 11 closeout row was quietly rewritten to claim only "export audit"; there is indeed no approval workflow implementation anywhere in the codebase. This is a case of "promised, unbuilt, and quietly rewritten in the ledger."
+      <span class="path">phase2-master-plan.md:89/:107 vs. :17; backend-wide grep for "approval" hits only two comments</span></p>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Dimension</th><th>Option A: Align Ledger with Reality</th><th>Option B: Implement It Now</th><th>Option C: Leave Ambiguous As-Is</th></tr>
+      <tr><td>First visible change</td><td>Master ledger candidly states "Approval workflow not implemented; export audit delivered"</td><td>Exports require an extra approval step beforehand</td><td>None</td></tr>
+      <tr><td>Day-to-day use</td><td>Readers of the ledger are no longer misled</td><td>Exports follow Request → Approval → Release</td><td>Same as current state</td></tr>
+      <tr><td>Mistake-proofing</td><td>Commitments realigned with reality</td><td>Feature gap closed</td><td>Ledger-to-reality discrepancy remains on the books</td></tr>
+      <tr><td>Best for</td><td>No current requirement for an approval workflow</td><td>Customer deployments with strict compliance requirements</td><td>——</td></tr>
+      <tr><td>Cost</td><td>~20 minutes + log into the backlog</td><td>~3-5 days (new tables + state machine + UI pages)</td><td>0</td></tr>
+      <tr><td>Risk</td><td>Acknowledges the gap (which wasn't built anyway)</td><td>An unused workflow becomes a maintenance burden</td><td>Flagged again in the next audit round</td></tr>
+    </table>
+    <div class="pick"><span class="t">Recommended · Option A: Align Ledger with Reality</span>
+      <p class="why">Not building a feature isn't shameful—quietly rewriting the ledger is. Make the ledger honest first, and charter Option B later if a real approval requirement emerges.</p>
+      <p class="risk">Risks & mitigations: If you actually want the approval workflow, pick Option B directly and specify its priority.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题6 ============ -->
+  <div class="q">
+    <h3>Item 6 · Three Repo Hygiene Tasks: Push, Branches, History Reset <span class="pill p-warn">Medium Severity</span> <span class="pill p-low">git Operations</span></h3>
+    <p class="bg">(1) 36 unpushed local commits (spanning work from multiple windows; origin is still at 10-25); (2) Dangling branches: docs/readme-slim (106 commits behind; its streamlining approach has already been superseded by two rounds of deep README optimization on master) plus local pr-1/pr-1-merge; (3) An early plan to "delete .git and reset into a single commit" was never executed nor formally revoked, contradicting the current open-source status.
+      <span class="path">git log origin/master..master; merge-base confirms readme-slim is unmerged; batch-7.md:25</span></p>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Dimension</th><th>Option A: Clean Up + Formally Revoke</th><th>Option B: Keep readme-slim for Review</th><th>Option C: Execute History Reset</th></tr>
+      <tr><td>First visible change</td><td>Clean branch list; all 36 commits pushed to remote</td><td>Push + delete pr-1 series, keep readme-slim</td><td>Entire repo squashed into a single commit</td></tr>
+      <tr><td>Day-to-day use</td><td>No more accumulating push debt across windows</td><td>Same as Option A, plus one extra to-do item</td><td>History becomes untraceable</td></tr>
+      <tr><td>Error prevention</td><td>Conflicting plan formally closed out</td><td>Conflict partially closed out</td><td>Conflicts with full remote history</td></tr>
+      <tr><td>Best for</td><td>Current state of the open-source mainline</td><td>Keeping the option of a slim README open</td><td>——</td></tr>
+      <tr><td>Cost</td><td>Push handled by you or coordinated across windows; branch deletion ~5 min</td><td>Same as left + follow-up rebase evaluation</td><td>Force-push overwriting the open-source repo</td></tr>
+      <tr><td>Risk</td><td>Any content unique to readme-slim would be lost (verified by audit: already superseded)</td><td>Two competing README versions coexist</td><td>Inadvisable: full history already exists on remote</td></tr>
+    </table>
+    <div class="pick"><span class="t">Recommended · Option A Clean Up + Formally Void</span>
+      <p class="why">"History reset" conflicts with the reality of the already-pushed open-source repo and should be formally voided; readme-slim's purpose has already been fulfilled by deep optimizations on the mainline, and keeping it will only create two competing versions.</p>
+      <p class="risk">Risk & mitigation: spot-check content unique to readme-slim via git show before deletion (the audit already ran one pass; everything has been superseded).</p>
+    </div>
+  </div>
+
+  <!-- ============ 题7 ============ -->
+  <div class="q">
+    <h3>Item 7 · Make the Schema "Validate" Button Tell the Truth <span class="pill p-warn">Medium Severity</span> <span class="pill p-low">Frontend & Backend</span></h3>
+    <p class="bg"><b>2026-10-27 live test findings (more precise than the original audit text):</b> If left empty or given invalid JSON, the frontend blocks it (prompting "Invalid Schema JSON" or "Please enter an event name first"); however, as long as it is valid JSON—even gibberish like <code style="font-family:Consolas,monospace;font-size:12px">{"foo":"bar"}</code>—the backend always returns valid:true, and the page lights up with a green "Validation Passed". The schema definition itself never enters validation: the backend only accepts the three fields props/context/traits.
+      <span class="path">admin.vue:117 (frontend sends schema); ProfileSchemaController.java:53-56 (backend does not read it)</span></p>
+
+    <div class="flow" data-ui>
+      <input type="radio" id="q7a" name="q7sc" checked><input type="radio" id="q7b" name="q7sc">
+      <div class="labrow"><label class="chip" for="q7a">Before Fix (Live Capture · Including False Green Light Test)</label><label class="chip" for="q7b">After Fix · Option A Validate Actual Schema (Simulated)</label></div>
+
+      <div class="sc" data-sc="q7a">
+        <input type="radio" id="q7a1" name="q7at" checked><input type="radio" id="q7a2" name="q7at"><input type="radio" id="q7a3" name="q7at">
+        <div class="steps"><label class="chip" for="q7a1">1 Locate the Page</label><label class="chip" for="q7a2">2 Registration Section Close-Up</label><label class="chip" for="q7a3">3 False Green Light Live Test</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q7-schema-page.png" alt="Live screenshot of the Protocol & Schema tab on the Engine Management page"></div>
+          <p class="say">Live screenshot (logged in as super admin). <b>Where to find it:</b> Top menu "Profiling & Analytics → Engine Management" → "<b>Protocol & Schema</b>" tab. The upper section covers the ingestion protocol (including "Validate Current Protocol", which genuinely validates the protocol).</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q7-validate-closeup.png" alt="Live close-up screenshot of the Register / Update Schema section"></div>
+          <p class="say">Live close-up: the "Register / Update Schema" section in the lower part of the page—event name, version, "Validate" and "Save" buttons, and the large Schema JSON input box. <b>The "Validate" button in this section is the one with the issue.</b></p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q7-false-green.png" alt="Live screenshot of gibberish Schema JSON passing validation with a green Validation Passed message">
+            <span class="mk" style="left:12%;top:52%;width:76%;height:12%"><i>Gibberish entered, yet "Validation Passed" lights up</i></span>
+          </div>
+          <div class="evd"><b>Live test (2026-10-27, live operation):</b><br>
+            Enter <code>{"foo":"bar","this is gibberish":true}</code> in the Schema box → click "Validate"<br>
+            POST <code>/profile/schema/validate</code> returns <code>{"valid":true,"errors":[]}</code><br>
+            The page lights up with a green <b>"Validation Passed"</b> next to the button—not a single character of the schema definition itself was validated.</div>
+          <p class="say">This is not a "missing sample data" issue (the frontend already guards against empty JSON); rather, <b>validation never treats the schema itself as the target to validate</b>: any valid JSON gets a green light.</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q7b">
+        <input type="radio" id="q7b1" name="q7bt" checked>
+        <div class="steps"><label class="chip" for="q7b1">1 After Triage Fix (Simulated Overlay)</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q7-false-green.png" alt="The same live test screenshot overlaid with simulated post-triage annotations">
+            <span class="tag g" style="left:50%;top:14%;transform:translateX(-50%)">After triage fix: the same gibberish input will be blocked and honestly reported as "Invalid Schema: missing required structures such as type/properties" (simulated)</span>
+          </div>
+          <p class="say">Simulated overlay on live screenshot: triage fix = make validation <b>actually validate the schema definition itself</b> (via frontend local validation or by including the schema field on the backend, ~0.5 day), eliminating the false green light the same day; the full sample-input redesign remains scheduled for Batch 11B as documented.</p>
+        </div>
+      </div>
+      <p class="cap">Before fix = live screenshots and live operations (2026-10-27 · port 5188 demo environment; the false green light is an actual capture, not simulated); After fix = simulated overlay on live screenshot base, to be replaced with a fresh live capture after implementation.</p>
+    </div>
+
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Dimension</th><th>Option A Validate the Schema Definition Itself</th><th>Option B Full Sample-Input Redesign</th><th>Option C Copy Change Only</th></tr>
+      <tr><td>First visible change</td><td>Gibberish blocked with actual error reason reported</td><td>New sample-data input UI added</td><td>Button label changes</td></tr>
+      <tr><td>Day-to-day use</td><td>Green light becomes trustworthy again</td><td>Genuinely validates schema + sample data</td><td>Green light can still lie</td></tr>
+      <tr><td>Error prevention</td><td>False green light disappears immediately</td><td>End-to-end functional closure</td><td>Pitfall remains</td></tr>
+      <tr><td>Best for</td><td>Interim bridge while waiting for Batch 11B</td><td>Scenarios urgently needing full schema validation</td><td>——</td></tr>
+      <tr><td>Cost</td><td>~0.5 day (frontend local validation or backend inclusion of schema field)</td><td>~2-3 days (frontend input + backend validation)</td><td>~5 minutes</td></tr>
+      <tr><td>Risk</td><td>Full version still pending (logged under Batch 11B)</td><td>Collides with the Batch 11B deep-renaming window</td><td>A lying button keeps lying under different wording</td></tr>
+    </table>
+    <div class="pick"><span class="t">Recommended · Option A Validate the Schema Definition Itself</span>
+      <p class="why">Currently the button only checks "is it valid JSON"; the triage fix makes it check "is it a valid Schema", restoring real value to the green "Validation Passed" badge at a half-day cost.</p>
+      <p class="risk">Risk & mitigation: explicitly state in the changelog for the triage fix that "full sample validation is still on the way" so it is not mistaken for the final complete fix.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题8 ============ -->
+  <div class="q">
+    <h3>Item 8 · Master Execution Order: Whether to Insert a "Triage Batch" <span class="pill p-warn">Scheduling</span></h3>
+    <p class="bg">Among the 19 medium-severity audit findings, the entry-point items (Items 1/2/3/7) can all be fixed immediately; most of the rest already have assigned homes (Batch 4, Batch 11B, Doc Batch). The established master sequence is: Shell Wave 1 → Assistant Batch 2/Batch 3 → Batch B → Batch 4 → Batch 11B → Batch 12.
+      <span class="path">20261026-execution-master-plan.md execution sequence</span></p>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Dimension</th><th>Option A Triage Batch → Resume Original Schedule</th><th>Option B Fold Everything into Batch 4</th><th>Option C Dedicated Audit Batch Clearing All 19 Findings</th></tr>
+      <tr><td>First visible change</td><td>All four entry points working or removed within 1-2 days</td><td>Broken entry points linger for weeks</td><td>All medium-severity items cleared in one go</td></tr>
+      <tr><td>Day-to-day use</td><td>Zero disruption to other work</td><td>Schedule stays most stable</td><td>Major schedule overhaul</td></tr>
+      <tr><td>Error prevention</td><td>Doc-reality mismatches fixed in sync (Items 4/5 handled alongside in Doc Batch)</td><td>Docs remain outdated</td><td>Everything fixed, though deep-renaming items belong in Batch 11B anyway</td></tr>
+      <tr><td>Best for</td><td>"Triage first, then proceed as planned" cadence</td><td>Strictly avoiding any extra batch</td><td>Clean-slate sweep clearing every item at once</td></tr>
+      <tr><td>Cost</td><td>~1-2 days for the Triage Batch</td><td>0 extra cost</td><td>~1 week, disrupts established sequence</td></tr>
+      <tr><td>Risk</td><td>One item must be crossed off the Batch 4 checklist (Item 3 completed early)</td><td>Users keep hitting pitfalls</td><td>Larger coordination surface with assistant windows</td></tr>
+    </table>
+    <div class="pick"><span class="t">Recommended · Option A Triage Batch → Resume Original Schedule</span>
+      <p class="why">Triage Batch = Item 1A + Item 2A + Item 3A + Item 7A + Item 4/Item 5 documentation refresh, wrapped up as a standalone commit in 1-2 days; then resume the established master sequence without mutual interference.</p>
+      <p class="risk">Risk & mitigation: when closing out the Triage Batch, update the Batch 4 plan and changelog to cross off items completed early.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <h2>Recommended Combination at a Glance</h2>
+  <div class="combo">
+    <table style="border:none; table-layout:fixed">
+      <colgroup><col style="width:14%"><col style="width:16%"><col style="width:70%"></colgroup>
+      <tr><th>Item</th><th>Recommendation</th><th>One-Line Summary</th></tr>
+      <tr><td>Item 1 Invite Registration</td><td><span class="pill p-acc">Option A Remove</span></td><td>Delete the entire permanently deadlocked mock feature chain and log a fix in the changelog</td></tr>
+      <tr><td>Item 2 Preview Toggle</td><td><span class="pill p-acc">Option A One-Line Alignment</span></td><td>Align button visibility with the permission required by the API it actually calls</td></tr>
+      <tr><td>Item 3 Menu Records</td><td><span class="pill p-acc">Option A Early Triage Fix</span></td><td>Grant missing 11925/11927 permissions + align demo DB + remove stale comments</td></tr>
+      <tr><td>Item 4 Stale Ledger</td><td><span class="pill p-acc">Option A Single-Pass Refresh</span></td><td>Bring all eight documentation records into alignment and remove the false premise</td></tr>
+      <tr><td>Item 5 Approval Workflow</td><td><span class="pill p-acc">Option A Align Docs with Reality</span></td><td>Honestly mark as unimplemented and log in the backlog</td></tr>
+      <tr><td>Item 6 Repo Hygiene</td><td><span class="pill p-acc">Option A Clean Up + Void</span></td><td>Coordinate pushing 36 commits, delete dangling branches, and void history reset</td></tr>
+      <tr><td>Item 7 Validate Button</td><td><span class="pill p-acc">Option A Validate Actual Schema</span></td><td>Make validation check the schema definition itself so the false green light disappears</td></tr>
+      <tr><td>Item 8 Sequence</td><td><span class="pill p-acc">Option A Triage Batch</span></td><td>Wrap up the Triage Batch in 1-2 days, then return to the established master sequence</td></tr>
+    </table>
+    <p class="tnote">Note: The recommendations across all eight items are each the most economical honest fix. They are mutually independent and can be mixed and matched (e.g., choosing Option B for Item 1 to implement the backend while following the recommendations for the rest); simply state any custom mix directly in chat. The Triage Batch (Item 8A) naturally bundles Items 1A/2A/3A/7A along with the Items 4/5 doc updates.</p>
+  </div>
+</section>
+
+<div class="rev"><b>Revision History</b>:<br>
+  v2.1 (2026-10-27) — Mobile 390px viewport re-check caught the last column of the two wide tables at the top getting clipped (nowrap badges overflowed fixed column widths and were clipped by table-level overflow:hidden): wrapped both tables in horizontal scroll containers with a 620px minimum width on narrow screens so they scroll horizontally without clipping; retained the large white dashed patch in Item 3, which represents "removal indicator" semantics (covering an element to indicate disappearance).<br>
+  v2 (2026-10-27) — Complete overhaul per user feedback ("simulated UI is too perfunctory; can't tell where the feature lives"): switched the flows for the four frontend-related items to <b>live screenshot bases + annotation overlays</b> (12 captures taken live from the local port 5188 demo environment, dual perspectives of admin and user001), adding a "Where to find it" navigation path line to each item; corrected the root-cause descriptions for Item 1 and Item 7 after live re-testing—Item 1 true culprit = swallowed 404 on the role-list endpoint deadlocks the form (the Generate button is permanently blocked by "Please select post-registration role"); Item 7 = empty JSON already has a frontend guardrail, and the actual lie is that any valid JSON returns valid:true (raw API response attached), changing Option A from "Disable button" to "Validate the Schema definition itself".<br>
+  v1 (2026-10-26) — Created 8 decision items based on the In-Depth Audit Report on Omitted Business Logic and Missing Menus (82 findings: 77 confirmed / 5 refuted), each comparing 3 options across five factors.</div>
+<footer>Before fix = live screenshots (captured 2026-10-27) | After fix = live screenshot base with simulated overlay, to be replaced with a fresh live capture after implementation | Decision board archive: .workshop/plans/20261026-audit-closeout-board.html | Single channel for decisions: state directly in chat</footer>
+
+</div>
+</body>
+</html>

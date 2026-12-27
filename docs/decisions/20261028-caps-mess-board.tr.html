@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yetenekler Sayfası "Hâlâ Biraz Dağınık" · 5 Karar Sorusu · 2026-10-28</title>
+<style>
+  :root{
+    --ink:#14202d; --ink2:#3c4a5a; --muted:#64748b; --faint:#9aa6b4;
+    --rule:#e5e7eb; --rule2:#eef0f3; --surface:#fff; --ground:#f6f7f9;
+    --brand:#2f6feb; --brand-bg:#eef4fe;
+    --warn-ink:#92400e; --warn-bg:#fdf6ec; --warn-border:#fae8d8;
+    --hold:#831c1e; --hold-bg:#ffedea; --hold-border:#f7cdc9;
+    --ok:#1e7b4f; --ok-bg:#f2faf5; --ok-border:#bfe6d2;
+    --card-r:8px; --ctl-r:6px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);
+    font:14px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:36px 22px 90px}
+  h1{font-size:26px;line-height:1.35;margin:0 0 8px;letter-spacing:-.2px}
+  h2{font-size:19px;line-height:1.4;margin:0 0 10px;letter-spacing:-.1px}
+  h3{font-size:15px;margin:0 0 6px}
+  h4{font-size:14px;margin:16px 0 6px}
+  p{margin:0 0 10px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:#eef1f5;border-radius:4px;padding:1px 5px;word-break:break-all}
+  .sub{color:var(--muted);font-size:13px}
+  .lede{font-size:15.5px;line-height:1.8;color:var(--ink2);margin:12px 0 0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;
+    border:1px solid var(--rule);background:#fff;font-size:12px;color:var(--ink2);white-space:nowrap}
+  .chip.hold{border-color:var(--hold-border);background:var(--hold-bg);color:var(--hold)}
+  .chip.ok{border-color:var(--ok-border);background:var(--ok-bg);color:var(--ok)}
+  .chip.warn{border-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-ink)}
+  .card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--card-r);padding:16px 18px}
+  section{margin-top:30px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .sec-head .n{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule2);vertical-align:top}
+  th{font-size:12px;font-weight:600;color:var(--muted);background:#fafbfc;border-bottom:1px solid var(--rule)}
+  tr:last-child td{border-bottom:none}
+  .toc{display:flex;flex-direction:column;gap:2px;padding:6px}
+  .toc a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;
+    padding:8px 10px;border-radius:var(--ctl-r);text-decoration:none;color:var(--ink);font-size:13px;border:1px solid transparent}
+  .toc a:hover{background:#f6f8fb;border-color:var(--rule2)}
+  .toc .no{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .toc .why{font-size:12px;color:var(--muted)}
+  .verdict{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+  .verdict.hold{background:var(--hold-bg);color:var(--hold);border:1px solid var(--hold-border)}
+  .verdict.warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-border)}
+  .verdict.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-border)}
+  .verdict.rec{background:var(--brand-bg);color:#1d4ed8;border:1px solid #c7d9fb}
+  .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 12px}
+  .opt{border:1px solid var(--rule);border-radius:var(--card-r);padding:12px 14px;background:#fff}
+  .opt.rec{border-color:#9cc3f7;background:#f7faff}
+  .opt .tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:6px}
+  .opt b{font-size:14px}
+  .opt p{font-size:12.5px;line-height:1.72;color:var(--ink2);margin:4px 0 0}
+  .opt .why{font-size:12px;color:var(--muted);margin-top:8px}
+  .opt .risk{font-size:12px;color:var(--hold);margin-top:4px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mock{border:1px solid var(--rule);border-radius:var(--card-r);overflow:hidden;background:#fff}
+  .mock-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule2);font-size:12px;color:var(--muted)}
+  .mock-b{padding:12px;background:#fbfcfd}
+  .note{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:var(--card-r);padding:12px 14px;color:var(--warn-ink);font-size:13px}
+  .note b{color:var(--warn-ink)}
+  .okbox{background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:var(--card-r);padding:12px 14px;color:var(--ok);font-size:13px}
+  ol,ul{margin:6px 0 10px;padding-left:20px}
+  li{margin:4px 0}
+  footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);font-size:12px;color:var(--faint)}
+
+  /* ---------- 模拟 UI 共用（真令牌，非示意色） ---------- */
+  .m-tabs{display:flex;gap:16px;font-size:13px;color:var(--muted);padding:0 0 8px;border-bottom:1px solid var(--rule)}
+  .m-tabs b{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brand)}
+  .m-sec{border:1px solid var(--rule);border-radius:8px;background:#fff;margin-bottom:10px}
+  .m-sec.flat{border:none;background:transparent}
+  .m-sec-h{display:flex;align-items:baseline;gap:8px;padding:10px 14px 8px;border-bottom:1px solid var(--rule2);font-size:13px}
+  .m-sec-h b{font-size:15px}
+  .m-cnt{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:#f1f4f8;font-size:12px;color:var(--muted)}
+  .m-body{padding:12px 14px}
+  .m-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 132px 36px;gap:8px;align-items:center;
+    min-height:44px;border-bottom:1px solid var(--rule2);font-size:13px}
+  .m-row:last-child{border-bottom:none}
+  .m-name b{font-size:14px;font-weight:600;display:block;line-height:1.4}
+  .m-name span{font-size:12px;color:var(--muted)}
+  .m-badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:9px;font-size:11.5px}
+  .m-badge.high{background:var(--hold-bg);color:var(--hold)}
+  .m-badge.mid{background:var(--warn-bg);color:var(--warn-ink)}
+  .m-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;height:26px;padding:0 8px;
+    border:1px solid #d5dbe3;border-radius:6px;background:#fff;font-size:12px;color:var(--ink);white-space:nowrap}
+  .m-sel i{font-style:normal;color:var(--faint);font-size:10px}
+  .m-link{font-size:12px;color:var(--muted);text-align:right}
+  .m-colhead{display:grid;grid-template-columns:minmax(0,1fr) 44px 132px 36px;gap:8px;align-items:center;
+    padding:6px 2px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--faint)}
+  .m-note{font-size:12px;color:var(--muted);line-height:1.7}
+  .m-warnband{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 11px;border:1px solid var(--warn-border);
+    border-radius:6px;background:var(--warn-bg);color:var(--warn-ink);font-size:12.5px}
+  .m-warnband .m-btn{white-space:nowrap}
+  .m-warnband .txt{min-width:0}
+  .m-warnband .dot{width:6px;height:6px;border-radius:50%;background:#b88030;flex:none}
+  .m-warnband .act{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .m-btn{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:6px;
+    border:1px solid #d5dbe3;background:#fff;font-size:12px;color:var(--ink2)}
+  .m-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .m-faint{color:var(--faint)}
+  .m-stack{display:flex;flex-direction:column;gap:6px}
+  .m-block{border:1px solid var(--rule);border-radius:6px;padding:8px 10px;background:#fff;font-size:12.5px}
+  .m-block.plain{border:none;border-bottom:1px solid var(--rule2);border-radius:0;background:transparent;padding:8px 2px}
+  .m-block .h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .m-block .tag2{font-size:11.5px;color:var(--faint)}
+  .m-inner{border:1px solid var(--rule);border-radius:6px;padding:6px;margin-top:6px;font-size:12px;color:var(--muted)}
+  .m-grey{background:#f1f4f8;border-radius:4px;padding:6px 8px;margin-top:6px;font-size:12px;color:var(--muted)}
+  .m-code{background:#f1f4f8;border-radius:4px;padding:8px;margin-top:6px;font-size:11.5px;color:var(--ink2);
+    font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+  .m-toc{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  .m-toc .on{color:var(--brand);background:var(--brand-bg);border-radius:4px;padding:3px 6px}
+  .tall-917{min-height:118px} .tall-518{min-height:76px} .tall-266{min-height:48px}
+  .tall-609{min-height:84px} .tall-813{min-height:110px} .tall-512{min-height:70px}
+  /* Q3 的 800px 空档必须在整幅宽度里才看得见，故该题模拟改为上下通栏 */
+  .pair.stack{grid-template-columns:1fr}
+  .m-gap{display:flex;align-items:center;gap:8px;margin:2px 0 2px;color:var(--faint);font-size:11.5px}
+  .m-gap .ln{flex:1;border-top:1px dashed #d5dbe3}
+  .label{font-size:11.5px;color:var(--faint);margin-top:6px}
+  @media(max-width:900px){
+    .wrap{padding:22px 14px 60px}
+    h1{font-size:21px}
+    .opts,.pair{grid-template-columns:1fr}
+    .m-row,.m-colhead{grid-template-columns:minmax(0,1fr) 40px 112px 30px;gap:6px}
+    table{font-size:12px}
+    th,td{padding:6px 7px}
+    .toc a{grid-template-columns:28px minmax(0,1fr);}
+    .toc .why{display:none}
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261028-caps-mess-board.html" style="color:inherit">中文</a> | <a href="20261028-caps-mess-board.en.html" style="color:inherit">English</a> | <b>Türkçe</b></nav>
+<div class="wrap">
+
+  <h1>Yetenekler Sayfası "Hâlâ Biraz Dağınık": 4 Kök Neden + 5 Çoktan Seçmeli Soru</h1>
+  <div class="sub">AI Asistan Yönetimi → Yetenekler · 2026-10-28 · Bu turda yalnızca çözüm önerileri sunulmaktadır, <b>onay gelmeden koda dokunulmayacak</b></div>
+  <p class="lede">
+    Önceki turda Yetenek Listesi'nin kendisi düzene sokuldu (satır başına tek iş, yinelenen durumların kaldırılması), ancak sayfanın tamamı hâlâ dağınık görünüyor—dağınıklık o listenin içinde değil, <b>çevresinde</b>: tek bir sekmeye farklı nitelikte üç iş sıkıştırılmış, üç bölümün her biri ayrı bir yerleşim dili kullanıyor ve satırların kendi içindeki yatay ilişkisi de netleştirilmemiş. Aşağıda önce ölçüm kanıtlarını ortaya koyuyor, ardından her biri 2-3 seçenekli, ★ ile işaretlenmiş önerili ve uygulanabilir olanlarda öncesi-sonrası simülasyonlu beş soru sunuyoruz.
+  </p>
+  <div class="chips">
+    <span class="chip hold">Ölçüm: Yetenekler sayfası 1745px, 3 bölüm barındırıyor</span>
+    <span class="chip hold">8 yazı boyutu / 10 köşe yuvarlatma / 124 ayırıcı çizgi</span>
+    <span class="chip hold">Satır içinde 800px boşluk</span>
+    <span class="chip ok">Önceki turun 51 doğrulaması hâlâ tamamen yeşil</span>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>Dört Kök Neden (Tamamı Ölçüme Dayalı, Öznel His Değil)</h2></div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:26px">#</th><th style="width:170px">Kök Neden</th><th>Ölçüm Kanıtı</th><th style="width:210px">Neden Dağınık Görünüyor</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><b>Tek sekmede üç farklı iş</b></td>
+            <td>Yetenekler sayfası = Yetenek Listesi 917px + Harici Hizmetler 266px + Asistan Davranış Yönergesi 518px, toplam <b>1745px</b>. Bu üç iş sırasıyla "yetki yapılandırması / hizmet kaydı / istem dokümanı" niteliğindedir.</td>
+            <td>Üç bölümün iş niteliği birbirinden farklı olduğundan, kullanıcı aynı sekme içinde üç ayrı zihinsel model arasında geçiş yapmak zorunda kalıyor.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><b>Üç bölümün her biri farklı bir kapsayıcı kullanıyor</b></td>
+            <td>Yetenek Listesi: <b>kartsız düz yerleşim</b>, yalnızca ayırıcı çizgiler var; Harici Hizmetler: <b>kart içinde başlıklı bir tablo daha</b>; Davranış Yönergesi: <b>kart içinde gri açıklama şeridi + gri kod bloğu</b> (üç katman).</td>
+            <td>Üç farklı "derinlik" alt alta geldiğinde göz, tutarlı bir sınır kuralı bulamıyor.</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><b>Satırların sol ve sağ yarıları kopuk</b></td>
+            <td>Satır ızgarası ölçümü <code>806px 56px 212px 44px</code>: ad sütunu 806px kaplıyor ve adın bitiminden rozete kadar yaklaşık 800px boşluk kalıyor; her gruptaki "Şu An Geçerli → Kiracı Geçersiz Kılması" ifadesi <b>3 kez</b> tekrarlanıyor ancak iki yarıyı birbirine bağlayan bir sütun başlığı yok.</td>
+            <td>Boşluğun anlamsal bir karşılığı yok; okuyucu yatayda neyi hizalayarak takip edeceğini bilemiyor.</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><b>Üst kısımda üst üste binmiş dört yatay şerit</b></td>
+            <td>Başlık satırı ("Yalnızca Yüksek Riskliler" dahil) → iki satırlık açıklama → 42px sarı şerit → segmentli kontrol satırı; ilk içerik satırına ulaşmadan önce <b>dört şerit</b> geçiliyor. Sayfa genelinde 8 yazı boyutu (10/11/11.5/12/12.5/13/14/15), 10 köşe yuvarlatma, 9 metin rengi ve 124 ayırıcı çizgi bulunuyor.</td>
+            <td>Sayfaya girer girmez farklı yüksekliklerde dört yatay şeritten geçmek görsel ritmi bozuyor.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="m-note" style="margin-top:10px">
+        Bu arada destekleyici bir kanıt daha bulundu: Genel Bakış sayfasındaki "Bu sayfa neyi yönetir?" başlıklı üç kısa tanıtımda, <b>Yetenekler</b> için "asistanın neler yapabildiği, kimlerin kullanabileceği, hangilerinin riskli olduğu", <b>Kurallar</b> için ise "kiracı anahtarları, modeller ve maliyetler, kotalar" yazıyor—<b>hiçbiri "Davranış Yönergesi"nden bahsetmiyor</b>. Şu an Yetenekler sayfasına eklenmiş durumda ama sayfanın kendi yönlendirme rehberinde bile kendisine yer verilmemiş.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Bu Turda Nasıl İlerleyeceğiz</h2><span class="n">Önce mimariyi netleştir → Kapsayıcıları birleştir → Satırları ve üst kısmı düzelt → Son olarak küçük rötuşlar</span></div>
+    <div class="card">
+      <ol>
+        <li><b>Adım 1: Önce Q1'i (Mimari) yanıtlayın.</b> Çünkü sonraki adımlarda hangi dosyanın ve hangi bölümün değişeceğini bu karar belirler; yanıtlandıktan sonra stile dokunmadan yalnızca taşıma yapılır ve üç bölümün doğru yerde olduğunu doğrulamak için bir "yapı ekran görüntüsü" alınır.</li>
+        <li><b>Adım 2: Q2 (Kapsayıcılar) + Q4'ü (Üst Şeritler) yanıtlayın.</b> Her ikisi de aynı sayfanın stil katmanındadır ve tek seferde regresyon testinden geçirilir: 1440 / 390 görünüm boyutları, açık ve koyu temalar, sıfır yatay taşma.</li>
+        <li><b>Adım 3: Q3'ü (Satırların Yatay İlişkisi) yanıtlayın.</b> Satır ızgarası ve sütun başlıkları değişeceği için sütun genişlikleri satır satır ölçülmeli ve mevcut "on açılır menüde sıfır metin kesilmesi" doğrulamasıyla yeniden test edilmelidir (geçmişteki tuzak: genişletildikten sonra bile 2px eksik kalmıştı).</li>
+        <li><b>Adım 4: Q5'i (Harici Hizmetler Hücre Rötuşu) yanıtlayın + Yazı Boyutlarını ve Köşe Yuvarlatmalarını Sadeleştirin.</b> Bu katmanda yalnızca sadeleştirme yapılır, yeni etkileşim eklenmez.</li>
+        <li><b>Adım 5: Kapanış.</b> Canlı ortam doğrulamaları (<code>probe-prime-live.mjs</code> korunarak sütun başlığı / kapsayıcı / yatay şerit için üç yeni kontrol eklenir) → öncesi-sonrası karşılaştırma sayfası (çift yazım) → bir değişiklik günlüğü kaydı → sade dilde günlük → commit.</li>
+      </ol>
+      <p class="m-note">Her adımın kabul kriteri sabittir: <b>DOM üzerinden gerçek ölçüm (ekran görüntüsüne bakıp tahmin yürütmek yok) + ekran görüntüsüyle gözle kontrol + 390 genişlikte sıfır taşma + açılır menülerde sıfır metin kesilmesi + koyu tema</b>. Herhangi bir adım geçmezse orada durulur, üstüne yeni değişiklik eklenmez.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Soru Listesi</h2><span class="n">Doğrudan gitmek için soru numarasına tıklayın; yanıtladıktan sonra rozetleri görmek için buraya dönebilirsiniz</span></div>
+    <div class="card toc">
+      <a href="#q1"><span class="no">Q1</span><span>Davranış Yönergesi (518px'lik istem dokümanı) hangi sekmede yer almalı?</span><span class="verdict warn">Beklemede</span></a>
+      <a href="#q2"><span class="no">Q2</span><span>Üç bölüm için hangi kapsayıcı kullanılmalı: kart / düz / karma?</span><span class="verdict warn">Beklemede</span></a>
+      <a href="#q3"><span class="no">Q3</span><span>Liste satırlarının ortasındaki 800px boşluk nasıl kapatılmalı?</span><span class="verdict warn">Beklemede</span></a>
+      <a href="#q4"><span class="no">Q4</span><span>Üstteki dört yatay şerit nasıl azaltılmalı?</span><span class="verdict warn">Beklemede</span></a>
+      <a href="#q5"><span class="no">Q5</span><span>Harici Hizmetler tablosundaki üç satırlık yerel komut hücresi nasıl düzenlenmeli?</span><span class="verdict warn">Beklemede</span></a>
+    </div>
+  </section>
+
+  <!-- ==================== Q1 ==================== -->
+  <section id="q1">
+    <div class="sec-head"><h2>Q1 · Davranış Yönergesi Nereye Konmalı?</h2><span class="n">Bu soru mimariyi belirler; sonraki adımların tamamı buna göre şekillenir</span></div>
+    <p class="m-note">
+      Mevcut durum: Yetenekler sayfasında "Yetenek Listesi / Harici Hizmetler / Asistan Davranış Yönergesi"; Kurallar sayfasında ise "Kiracı Ayarları / Modeller ve Maliyetler / Kişi Başı Günlük Kota" bulunuyor. Davranış Yönergesi, <b>asistanın her yanıttan önce okuduğu "görev tanımı" dokümanıdır</b> (7 bölümlü, bölüm bölüm düzenlenebilir); özünde "işini nasıl yapmasının istendiğini" tanımlar.
+    </p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Önerilen</span></span>
+        <b>Seçenek A · "Kurallar" sayfasına, ilk bölüm olarak taşı</b>
+        <p>Yetenekler sayfasında yalnızca "Yetenek Listesi + Harici Hizmetler" olmak üzere iki bölüm kalır. Kurallar sayfası ise "Davranış Yönergesi → Kiracı Ayarları → Modeller ve Maliyetler → Kota" şeklinde sıralanır ve tek bir mantık çizgisinde okunur: "ondan ne yapması isteniyor → nasıl ücretlendiriliyor → ne kadar kullanılabilir".</p>
+        <div class="why">Artısı: Hiyerarşi netleşir, Yetenekler sayfası 1745px'ten yaklaşık 1200px'e düşer; Genel Bakış yönlendirme metnine tek bir ifade eklemek tutarlılığı sağlar.</div>
+        <div class="risk">Bedeli: Kurallar sayfası uzar (1978 → yaklaşık 2500px); sayfanın üst kısmına "Bölüme atla" şeklinde küçük bir içindekiler çubuğu eklenmesi gerekir.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek B</span></span>
+        <b>Seçenek B · "İstemler" adıyla bağımsız 5. sekme yap</b>
+        <p>Üst gezinti çubuğu "Genel Bakış / Yetenekler / Kurallar / Operasyonlar / İstemler" olur ve doküman tam ekran alan kazanır.</p>
+        <div class="why">Artısı: Diğer bölümler tarafından sıkıştırılmadığı için en iyi düzenleme deneyimini sunar.</div>
+        <div class="risk">Bedeli: Önceki turda sekme sayısı yeni 8'den 4'e indirilmişti, şimdi tekrar 5'e çıkar; mobil görünümde zaten yatay kaydırılan sekmeler biraz daha sıkışır.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek C</span></span>
+        <b>Seçenek C · Yetenekler sayfasında tut, daraltılabilir gruba al</b>
+        <p>Yetenekler sayfası "Yetenek Listesi + Harici Hizmetler + varsayılan olarak kapalı bir 'Asistan Davranış Yönergesi (7 bölüm)'" haline gelir.</p>
+        <div class="why">Artısı: Taşıma gerekmez, rotalar ve yer imleri değişmez, en az değişiklikle çözülür.</div>
+        <div class="risk">Bedeli: Kök neden ortadan kalkmaz—518px'lik bir düzenleyici "Yetenekler" içine gizlenmiş olur ve açıldığında yine üç farklı yerleşim dili alt alta görünür.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Seçenek</th><th>İlk Ziyaret</th><th>Günlük Kullanım</th><th>Hata Önleme</th><th>Kimin İçin Uygun</th><th style="width:150px">Bedeli</th></tr></thead>
+      <tbody>
+        <tr><td><b>Seçenek A ★</b></td><td>Yetenekler sayfasında yalnızca iki bölüm var, bir bakışta sonuna kadar görülür</td><td>İstem düzenlemek için Kurallar sayfasının ilk bölümüne gidilir, aynı yerde kotalara da bakılır</td><td>Kurallar sayfasının üstünde bölüm dizini bulunur, aranan kolayca bulunur</td><td>"Bu sayfanın neyi yönettiği ilk bakışta anlaşılsın" diyen ekipler</td><td>Taşıma + Kurallar sayfasına küçük içindekiler çubuğu ekleme</td></tr>
+        <tr><td>Seçenek B</td><td>Fazladan bir sekme gelir, tanımak için tek tek tıklamak gerekir</td><td>İstemler ekranı tek başına kullanır, düzenlemesi en rahat seçenektir</td><td>Sekme adı doğrudan ve nettir</td><td>Her gün istem düzenleyen ileri düzey kullanıcılar</td><td>Sekme sayısı 4 → 5 olur; önceki turun sadeleştirme yönünün tersine gider</td></tr>
+        <tr><td>Seçenek C</td><td>Yine üç farklı yerleşim dili görülür</td><td>Açmak için fazladan bir tıklama gerekir</td><td>Daraltılabilir grup başlığında bölüm sayısı açıkça yazar, gözden kaçmaz</td><td>Yapıyı değiştirmeden en hızlı şekilde işi kapatmak isteyenler</td><td>Dağınıklık kökünde kalır, ileride büyük olasılıkla tekrar gündeme gelir</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Öncesi ve Sonrası Simülasyonu (Sol = Mevcut, Sağ = Seçenek A Sonrası)</h4>
+    <div class="pair">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Mevcut</span>Yetenekler Sayfası = 3 Bölüm</div>
+        <div class="mock-b">
+          <div class="m-tabs"><b>Genel Bakış</b><span style="color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)">Yetenekler</span><span>Kurallar</span><span>Operasyonlar</span></div>
+          <div class="m-stack" style="margin-top:10px">
+            <div class="m-block tall-917"><div class="h"><b>Yetenek Listesi</b><span class="tag2">917px</span></div><div class="label">Düz · Ayırıcı Çizgiler · Kartsız</div></div>
+            <div class="m-block tall-266"><div class="h"><b>Harici Hizmetler</b><span class="tag2">266px</span></div><div class="m-inner">Kart içinde tablo</div></div>
+            <div class="m-block tall-518"><div class="h"><b>Asistan Davranış Yönergesi</b><span class="tag2">518px</span></div><div class="m-grey">Gri açıklama şeridi</div><div class="m-code">Gri kod bloğu</div></div>
+          </div>
+          <div class="label">Üç bölümde üç farklı yerleşim dili, toplam 1745px</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Seçenek A</span>Yetenekler Sayfası = 2 Bölüm · Kurallar Sayfasına Dahil Edildi</div>
+        <div class="mock-b">
+          <div class="m-tabs"><b>Genel Bakış</b><span style="color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)">Yetenekler</span><span>Kurallar</span><span>Operasyonlar</span></div>
+          <div class="m-stack" style="margin-top:10px">
+            <div class="m-block tall-917"><div class="h"><b>Yetenek Listesi</b><span class="tag2">917px</span></div></div>
+            <div class="m-block tall-266"><div class="h"><b>Harici Hizmetler</b><span class="tag2">266px</span></div></div>
+          </div>
+          <div class="label">Yetenekler sayfası yaklaşık 1200px; yalnızca "ne yapabilir / neye bağlı" kalır</div>
+          <div class="m-tabs" style="margin-top:12px"><span>Genel Bakış</span><span style="color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)">Kurallar</span><span>Operasyonlar</span></div>
+          <div class="m-stack" style="margin-top:8px">
+            <div class="m-block tall-518"><div class="h"><b>Asistan Davranış Yönergesi</b><span class="tag2">518px · 1. Bölüm</span></div><div class="label">İşini nasıl yapmasının istendiği</div></div>
+            <div class="m-block tall-609"><div class="h"><b>Kiracı Ayarları</b><span class="tag2">609px</span></div></div>
+            <div class="m-block tall-813"><div class="h"><b>Modeller ve Maliyetler</b><span class="tag2">813px</span></div></div>
+            <div class="m-block tall-512"><div class="h"><b>Kişi Başı Günlük Kota</b><span class="tag2">512px</span></div></div>
+          </div>
+          <div class="label">Kurallar sayfası yaklaşık 2500px, üstte "Bölüme atla" küçük dizin çubuğuyla</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Q2 ==================== -->
+  <section id="q2">
+    <div class="sec-head"><h2>Q2 · Üç Bölüm İçin Aynı Kapsayıcı Düzeni</h2><span class="n">Şu an üç bölümde üç farklı "derinlik" var</span></div>
+    <p class="m-note">Doktor sezgisi: Aynı sayfa içinde tek bir sınır kuralı olmalıdır. Ya tüm bölümlerde kart kullanılır ya da hiçbirinde; karıştırıldığında göz sürekli "Neden bu bölümün çerçevesi var da diğerinin yok?" sorusuna takılır.</p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Önerilen</span></span>
+        <b>Seçenek A · Her bölüme bir kart, kart içinde yalnızca ayırıcı çizgiler</b>
+        <p>Üç bölümün tamamı "aynı standartta beyaz kart (aynı iç boşluk, aynı 8px köşe yuvarlatma, bölümler arası aynı 20px boşluk)" kullanır; kart içindeki tablo ve listelerde <b>yalnızca ayırıcı çizgiler bırakılır, ikinci bir iç çerçeve kullanılmaz</b>.</p>
+        <div class="why">Artısı: Ürünün temel tasarım dili zaten kart yapısına dayanıyor (kabuk katmanı ve Sistem Yönetimi ile aynı); "üç farklı derinliği" "tek derinliğe" indirerek ilk bakışta üç net bölüm algısı oluşturur.</div>
+        <div class="risk">Bedeli: Yetenek Listesi "tam genişlikte düz yerleşim"den "kart içi liste"ye dönüşür; sağdan ve soldan 14-16px daralarak satır genişliği çok az kısalır (açılır menüler etkilenmez).</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek B</span></span>
+        <b>Seçenek B · Tüm kartları kaldır, yalnızca ayırıcı çizgileri ve bölüm başlıklarını bırak</b>
+        <p>Üç bölümün tamamı mevcut Yetenek Listesi gibi olur: kartsız, tam genişlikte, yalnızca ayırıcı çizgiler ve bölüm başlıklarıyla katmanlandırılmış.</p>
+        <div class="why">Artısı: Görsel olarak en sakin ve piksel açısından en tasarruflu seçenektir; uzun listeler için doğal olarak uygundur.</div>
+        <div class="risk">Bedeli: Davranış Yönergesi'ndeki doküman düzenleyici "havada asılı" kalır—gri açıklama şeridi ve kod blokları dış çerçevesini kaybedince sınırları belirsizleşir, istem düzenlerken yanlış alana tıklamak kolaylaşır.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek C</span></span>
+        <b>Seçenek C · Mevcut durumu koru, yalnızca iç boşlukları ve tablo başlıklarını hizala</b>
+        <p>Liste düz yerleşimde, sonraki iki bölüm ise kart yapısında kalmaya devam eder; yalnızca iç boşluklar, başlık yazı boyutları ve bölümler arası mesafeler eşitlenir.</p>
+        <div class="why">Artısı: En az değişiklik, en düşük risk.</div>
+        <div class="risk">Bedeli: "Kart var mı yok mu" ayrımı bölümlendirmeyi belirlemeye devam eder; ilk bakışta yine iki farklı tasarım dili görülür ve büyük olasılıkla yine dağınık bulunur.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Seçenek</th><th>İlk Ziyaret</th><th>Günlük Kullanım</th><th>Hata Önleme</th><th>Kimin İçin Uygun</th><th style="width:150px">Bedeli</th></tr></thead>
+      <tbody>
+        <tr><td><b>Seçenek A ★</b></td><td>Üç bölüme üç kart; sınır kuralları birleşir</td><td>Satır genişliği biraz daralır, işlem konumları değişmez</td><td>Kart içinde ikinci çerçeve olmaz, görsel gürültü bir katman azalır</td><td>"Kurumsal yönetim paneliyle tutarlı olsun" diyen ekipler</td><td>Liste sağdan ve soldan 14-16px daralır</td></tr>
+        <tr><td>Seçenek B</td><td>En sade görünüm, en yüksek piksel verimliliği</td><td>Doküman alanında çerçeve olmadığı için uzun metinlerde satır takibi zorlaşır</td><td>Kod bloğu sınırları kaybolur</td><td>Yalnızca listeye bakan, istem düzenlemeyen kullanıcılar</td><td>Doküman düzenleyici deneyimi düşer</td></tr>
+        <tr><td>Seçenek C</td><td>Hâlâ iki farklı bölümlendirme dili bir arada kalır</td><td>Değişmez</td><td>Değişmez</td><td>Başka değişiklik yapmayı düşünmeyenler</td><td>Bu geri bildirim büyük olasılıkla tekrar gündeme gelir</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Öncesi ve Sonrası Simülasyonu</h4>
+    <div class="pair">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Mevcut</span>Üç Farklı Derinlik</div>
+        <div class="mock-b">
+          <div class="m-block plain"><div class="h"><b>Yetenek Listesi</b><span class="tag2">Düz · Doğrudan sayfa zemini üzerinde</span></div><div class="label">Kart yok, yalnızca satır ayırıcı çizgiler var</div></div>
+          <div class="m-block" style="margin-top:8px"><div class="h"><b>Harici Hizmetler</b><span class="tag2">Kart</span></div><div class="m-inner">İçinde başlıklı bir tablo daha yer alıyor</div></div>
+          <div class="m-block" style="margin-top:8px"><div class="h"><b>Asistan Davranış Yönergesi</b><span class="tag2">Kart</span></div><div class="m-grey">Gri açıklama şeridi</div><div class="m-code">Gri kod bloğu</div><div class="label">Kart → gri şerit → gri blok, üç katman</div></div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Seçenek A</span>Bölüm Başına Tek Kart, Kart İçinde Yalnızca Ayırıcı Çizgiler</div>
+        <div class="mock-b">
+          <div class="m-sec"><div class="m-sec-h"><b>Yetenek Listesi</b><span class="m-cnt">10 öğe</span></div><div class="m-body" style="padding:6px 14px">
+            <div class="m-row" style="grid-template-columns:minmax(0,1fr) 44px 132px 36px"><div class="m-name"><b>Web Araması</b><span>Oturumda internet erişimi açıldığında görünür</span></div><span class="m-badge high">Yüksek Risk</span><span class="m-sel">Platformu İzle · Üye ve Üzeri <i>▾</i></span><span class="m-link">Ayrıntılar</span></div>
+            <div class="m-row" style="grid-template-columns:minmax(0,1fr) 44px 132px 36px"><div class="m-name"><b>Oturum Eklerini Oku</b><span>Otomatik Çalıştır · Düşük Risk (Salt Okunur)</span></div><span></span><span class="m-sel">Platformu İzle · Üye ve Üzeri <i>▾</i></span><span class="m-link">Ayrıntılar</span></div>
+          </div></div>
+          <div class="m-sec"><div class="m-sec-h"><b>Harici Hizmetler</b><span class="m-cnt">1 hizmet</span></div><div class="m-body" style="padding:6px 14px">
+            <div class="m-row" style="grid-template-columns:140px minmax(0,1fr) 80px 60px"><div class="m-name"><b>weather_demo</b></div><div><span class="m-name"><span>Hava Durumu Sorgulama (Pilot)</span></span></div><span class="m-badge mid">Yerel Betik</span><span class="m-link">Düzenle</span></div>
+          </div></div>
+          <div class="m-sec"><div class="m-sec-h"><b>Asistan Davranış Yönergesi</b><span class="m-cnt">7 bölüm</span></div><div class="m-body"><div class="m-toc"><span class="on">1 Rol Tanımı</span><span>2 İş Disiplini</span><span>3 Hatırlatma Disiplini</span></div></div></div>
+          <div class="label">Üç kart da aynı standartta; kart içindeki tablolarda artık ikinci bir çerçeve yok</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Q3 ==================== -->
+  <section id="q3">
+    <div class="sec-head"><h2>Q3 · Satır Ortasındaki 800px Boşluk</h2><span class="n">Amaç onu doldurmak değil, ne anlama geldiğini netleştirmek</span></div>
+    <p class="m-note">
+      Mevcut durum: ad en solda, kontroller en sağda yer alıyor ve aradaki yaklaşık 800px'lik alanda hiçbir şey yok; üstelik her grubun başında "Şu An Geçerli → Kiracı Geçersiz Kılması" ifadesi 3 kez tekrarlanıyor.
+      Okuyucunun "Web Araması" ile onun "Yüksek Risk" etiketini ilişkilendirebilmesi için yatayda 800px atlaması gerekiyor.
+    </p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Önerilen</span></span>
+        <b>Seçenek A · Bir sütun başlığı satırı ekle, 3 kez tekrarlanan açıklamayı kaldır</b>
+        <p>Grup başlıklarının üstüne 12px gri bir sütun başlığı satırı eklenir: <b>Yetenek / Risk / Kiracı Geçersiz Kılması /</b> (son hücre "Ayrıntılar" için ayrılır). Boşluk, "neyin neyle hizalandığı belirsiz bir alan" olmaktan çıkıp "sütunlar arası mesafe" haline gelir; üç yerdeki "Şu An Geçerli → Kiracı Geçersiz Kılması" kaldırılarak başlık açıklaması yalnızca bir kez gösterilir.</p>
+        <div class="why">Artısı: Sıfır yeni etkileşim, satır yüksekliği değişmez, mobilde sütun başlığını gizlemek yeterlidir; bu sırada yinelenen metinler de temizlenmiş olur.</div>
+        <div class="risk">Bedeli: Fazladan 28px'lik bir satır eklenir; sütun başlığı metinleri kısa tutulmalıdır, aksi halde mobil görünümde satır kaymasıyla uğraşmak gerekir.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek B</span></span>
+        <b>Seçenek B · Risk rozetini hemen adın yanına al</b>
+        <p>Rozet sağ taraftan adın hemen sağına taşınır (Ad + Rozet bir grup oluşturur), sağda yalnızca "Açılır Menü + Ayrıntılar" kalır.</p>
+        <div class="why">Artısı: Izgara sütun sayısına dokunulmaz; değişiklik yalnızca şablon sıralamasındadır.</div>
+        <div class="risk">Bedeli: Rozet uzunlukları farklı olduğundan (Yüksek Risk / Orta Risk), adın hemen peşine gelmesi satırlarda hizayı girintili çıkıntılı hale getirir; boşluk kaybolmaz, yalnızca yer değiştirir.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek C</span></span>
+        <b>Seçenek C · Koşulları bağımsız sütuna çıkararak gerçek bir tablo yap</b>
+        <p>Adın altındaki küçük açıklama satırını (görünme koşulu) ayrı bir sütuna çıkarır: Yetenek | Görünme Koşulu | Risk | Kiracı Geçersiz Kılması | Ayrıntılar. Boşluk gerçek içerikle doldurulur.</p>
+        <div class="why">Artısı: Gerçek tabloya en çok benzeyen, en düzenli ve yatay bilgi yoğunluğu en yüksek seçenektir.</div>
+        <div class="risk">Bedeli: Mobil görünümde bir kez daha katlanır (üç satır olur); koşul metinlerinin uzunlukları çok farklı olduğundan sütun genişliğini belirlemek zordur; en kapsamlı değişikliktir.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Seçenek</th><th>İlk Ziyaret</th><th>Günlük Kullanım</th><th>Hata Önleme</th><th>Kimin İçin Uygun</th><th style="width:150px">Bedeli</th></tr></thead>
+      <tbody>
+        <tr><td><b>Seçenek A ★</b></td><td>Sütun başlıkları her sütunun ne olduğunu tek bakışta açıklar</td><td>Başlıklara bakmadan da alışılır, kullanım akışında sıfır değişiklik</td><td>Başlık açıklaması yalnızca bir kez görünür, tekrar ederek dikkat dağıtmaz</td><td>Herkes</td><td>28px ek yükseklik</td></tr>
+        <tr><td>Seçenek B</td><td>Ad ve rozet yan yana olduğu için hızlı okunur</td><td>Kullanım akışında sıfır değişiklik</td><td>Rozet genişliği farkları hizanın girintili çıkıntılı olmasına yol açar</td><td>Yalnızca yüksek risklilere bakanlar</td><td>Görsel hizasızlık</td></tr>
+        <tr><td>Seçenek C</td><td>En yüksek bilgi yoğunluğu</td><td>Yatayda tek bakışla koşullar karşılaştırılabilir</td><td>Mobilde üç satıra yayılır, satırları birbirine karıştırmak kolaylaşır</td><td>Koşulları sık sık topluca karşılaştıranlar</td><td>En büyük değişiklik, mobilde en sıkışık görünüm</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Öncesi ve Sonrası Simülasyonu</h4>
+    <div class="pair stack">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Mevcut</span>Sütun Başlığı Yok + Açıklama 3 Kez Tekrarlanıyor</div>
+        <div class="mock-b">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--rule2);font-size:12px;color:var(--muted)"><b style="font-size:13px">Platform Araçları (5)</b><span style="color:var(--faint);font-size:11.5px">Şu An Geçerli → Kiracı Geçersiz Kılması</span></div>
+          <div class="m-row"><div class="m-name"><b>Web Araması</b><span>Oturumda internet erişimi açıldığında görünür</span></div><span class="m-badge high">Yüksek Risk</span><span class="m-sel">Platformu İzle · Üye ve Üzeri <i>▾</i></span><span class="m-link">Ayrıntılar</span></div>
+          <div class="m-row"><div class="m-name"><b>Oturum Eklerini Oku</b><span>Otomatik Çalıştır · Düşük Risk (Salt Okunur)</span></div><span></span><span class="m-sel">Platformu İzle · Üye ve Üzeri <i>▾</i></span><span class="m-link">Ayrıntılar</span></div>
+          <div class="m-gap"><span class="ln"></span><span>← Ad burada bittikten sonra arada yaklaşık 800px boyunca hiçbir şey yok →</span><span class="ln"></span></div>
+          <div class="label">Açıklama grup başlığının sağında yazıyor ama asıl hizalanması gereken açılır menülerden yaklaşık 700px uzakta</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Seçenek A</span>Tek Satır Sütun Başlığı + Açıklama Yalnızca Bir Kez</div>
+        <div class="mock-b">
+          <div style="padding:4px 2px 6px;font-size:12px;color:var(--muted)"><b style="font-size:13px">Platform Araçları (5)</b></div>
+          <div class="m-colhead"><span>Yetenek</span><span style="text-align:left">Risk</span><span>Kiracı Geçersiz Kılması</span><span></span></div>
+          <div class="m-row"><div class="m-name"><b>Web Araması</b><span>Oturumda internet erişimi açıldığında görünür</span></div><span class="m-badge high">Yüksek Risk</span><span class="m-sel">Platformu İzle · Üye ve Üzeri <i>▾</i></span><span class="m-link">Ayrıntılar</span></div>
+          <div class="m-row"><div class="m-name"><b>Oturum Eklerini Oku</b><span>Otomatik Çalıştır · Düşük Risk (Salt Okunur)</span></div><span></span><span class="m-sel">Platformu İzle · Üye ve Üzeri <i>▾</i></span><span class="m-link">Ayrıntılar</span></div>
+          <div class="label">Sütun başlıkları soldaki metinlerle sağdaki kontrolleri tek bir tabloda birleştirir; boşluk "sütun aralığı" haline gelir</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Q4 ==================== -->
+  <section id="q4">
+    <div class="sec-head"><h2>Q4 · Üstteki Dört Yatay Şerit</h2><span class="n">Sayfaya girer girmez farklı yüksekliklerde dört yatay şeritten geçiliyor</span></div>
+    <p class="m-note">Şu an yukarıdan aşağıya sıralama şöyle: ① Başlık satırı (sağdaki "Yalnızca Yüksek Riskliler" dahil) ② İki satırlık açıklama ③ 42px kehribar rengi durum kontrol şeridi ④ Segmentli kontrol + tek cümlelik ipucu. İlk yetenek satırına ancak bu dört şeritten sonra ulaşılıyor.</p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Önerilen</span></span>
+        <b>Seçenek A · Açıklamayı "?" içine al, görünüm kontrollerini tek satırda birleştir</b>
+        <p>İki satırlık açıklama, başlığın yanındaki "?" ipucu balonuna alınır (ilk kez gelenler tıklayıp hemen görebilir); "Yalnızca Yüksek Riskliler" başlık satırından aşağı indirilerek "Satır Bazında İnce Ayar / Tek Tıkla Önerilen" ile aynı araç çubuğu satırında birleştirilir; durum kontrol şeridi ise hemen başlığın altına gelir.</p>
+        <div class="why">Artısı: İlk ekranda iki yatay şerit eksilir (yaklaşık 60px kazanılır) ve aynı satırdaki iki kontrol de "neyi, nasıl görüntüleyeceğini" yönettiği için anlamsal bütünlük sağlanır.</div>
+        <div class="risk">Bedeli: Açıklama "tıklayınca görünür" hale gelir, bu yüzden "?" simgesinin yeterince belirgin olması şarttır; mevcut kullanıcılar o metni ilk anda bulamayabilir.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek B</span></span>
+        <b>Seçenek B · Yer değiştirmeden yalnızca sıkıştır</b>
+        <p>Açıklama tek satıra indirilir, durum kontrol şeridi daha kompakt hale getirilir ve segmentli kontrol satırındaki ipucu kaldırılır. Dört şeritli yapı korunur, yalnızca her biri daha alçak olur.</p>
+        <div class="why">Artısı: Sıfır öğrenme maliyeti, en küçük değişiklik.</div>
+        <div class="risk">Bedeli: Dört şerit yine dört şerit olarak kalır, parçalı ritim düzelmez; kazanılan alan yalnızca yaklaşık 30px olur.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek C</span></span>
+        <b>Seçenek C · Açıklama bölümünü tamamen kaldır</b>
+        <p>İki satırlık açıklamayı doğrudan siler, geri kalan hiçbir şeye dokunmaz. 44px kazandırır, en hızlı yöntemdir.</p>
+        <div class="why">Artısı: Bir saniyede tamamlanır.</div>
+        <div class="risk">Bedeli: İlk kez gelenler açılır menünün "Kiracı Geçersiz Kılması"nı değiştirdiğini ve "kaydettikten sonra bir sonraki yeni oturumda geçerli olacağını" bilemez—bu iki cümle hatalı işlemi önlemenin anahtarıdır.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Seçenek</th><th>İlk Ziyaret</th><th>Günlük Kullanım</th><th>Hata Önleme</th><th>Kimin İçin Uygun</th><th style="width:150px">Bedeli</th></tr></thead>
+      <tbody>
+        <tr><td><b>Seçenek A ★</b></td><td>İki kritik ipucunu görmek için "?" simgesine tıklamak gerekir</td><td>İlk ekranda doğrudan liste görünür, 60px daha az kaydırılır</td><td>"?" yeterince belirgin olmalıdır, aksi halde ipuçları kaybolmuş sayılır</td><td>Çoğunluğun sayfaya zaten aşina olduğu ekipler</td><td>İpuçları biraz gizlenmiş olur</td></tr>
+        <tr><td>Seçenek B</td><td>İpuçları görünür kalır ama görsel ritim hâlâ parçalıdır</td><td>Biraz daha sıkı</td><td>Değişmez</td><td>Temkinli bir kapanış isteyenler</td><td>Az alan kazandırır</td></tr>
+        <tr><td>Seçenek C</td><td>Kritik ipuçları eksilir</td><td>En hızlı</td><td>Hatalı işleme açık (geçersiz kılma kademesinin değiştiği anlaşılmaz)</td><td>Önerilmez</td><td>Hata önleme gücü düşer</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Öncesi ve Sonrası Simülasyonu</h4>
+    <div class="pair">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Mevcut</span>Dört Yatay Şerit</div>
+        <div class="mock-b">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;padding-bottom:6px"><span><b style="font-size:15px">Yetenek Listesi</b> <span class="m-cnt">10 öğe</span> <span class="m-note">1 öğe yapılandırma kapalı olduğu için şimdilik görünmüyor (bkz. alt kısım)</span></span><span class="m-note">☐ Yalnızca Yüksek Riskliler</span></div>
+          <div class="m-note" style="padding:2px 0 8px">Her satır bir yetenektir: adın altında ne zaman göründüğü yazar, renkli rozetler ise ayrıca dikkat edilmesi gerekenleri belirtir (Orta / Yüksek Risk). Açılır menü <b>bu kiracının geçersiz kılma kademesini</b> değiştirir ve kaydettikten sonra bir sonraki yeni oturumda geçerli olur…</div>
+          <div class="m-warnband" style="margin-bottom:8px"><span class="dot"></span><span class="txt">İlgilenilmesi gereken 2 konu: Web Araması, Hava Durumu Sorgulama</span><span class="act"><span class="m-btn primary">Tek Tıkla Sıkılaştır</span><span class="m-note">Hangi satırların değişeceğini gör</span></span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="m-btn primary">Satır Bazında İnce Ayar</span><span class="m-btn">Tek Tıkla Önerilen</span><span class="m-note">Değişiklikten sonra Kaydet'e tıklayın; kaydedilmemiş değişiklik olduğunda altta kaydetme çubuğu belirir</span></div>
+          <div class="label">Yükseklikleri ve sola hizalanma biçimleri birbirinden farklı dört yatay şerit</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Seçenek A</span>İki Şerit (Durum Kontrolü + Araç Çubuğu)</div>
+        <div class="mock-b">
+          <div style="display:flex;align-items:baseline;gap:8px;padding-bottom:8px"><b style="font-size:15px">Yetenek Listesi</b><span class="m-cnt">10 öğe</span><span class="m-note">1 öğe yapılandırma kapalı olduğu için şimdilik görünmüyor</span><span style="margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--rule);border-radius:50%;font-size:11px;color:var(--muted)">?</span></div>
+          <div class="m-warnband" style="margin-bottom:8px"><span class="dot"></span><span>İlgilenilmesi gereken 2 konu: Web Araması, Hava Durumu Sorgulama (Pilot)</span><span class="act"><span class="m-btn primary">Tek Tıkla Sıkılaştır</span><span class="m-note">Hangi satırların değişeceğini gör</span></span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span class="m-btn primary">Satır Bazında İnce Ayar</span><span class="m-btn">Tek Tıkla Önerilen</span><span class="m-note" style="margin-left:auto">☐ Yalnızca Yüksek Riskliler</span></div>
+          <div class="label">İlk ekranda yaklaşık 60px tasarruf; iki görünüm kontrolü yan yana gelir, eski iki satırlık açıklamayı ise "?" taşır</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Q5 ==================== -->
+  <section id="q5">
+    <div class="sec-head"><h2>Q5 · Harici Hizmetler Tablosundaki Üç Satırlık Komut Hücresi</h2><span class="n">Küçük bir düzeltme ama mevcut haliyle tabloyu yamultuyor</span></div>
+    <p class="m-note">
+      "Başlatma Yöntemi" hücresi şu anda komutun tamamını doğrudan yazdırıyor: <code>node "D:/…/backend/mcp-demo/weather-server.mjs"</code>; metin üç satıra bölünerek tüm satırı 80px yüksekliğe şişiriyor ve yerel makineye ait mutlak dosya yolunu açıkta bırakıyor.
+    </p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag"><span class="verdict rec">★ Önerilen</span></span>
+        <b>Seçenek A · Listede yalnızca özet etiketi göster, tam komutu "Düzenle" içine al</b>
+        <p>Hücre içeriği "Yerel Betik" kısa etiketiyle değiştirilir (mevcut "Yöntem" sütununun anlamıyla uyumlu olur), tam komut ise "Düzenle" çekmecesine konur.</p>
+        <div class="why">Artısı: Satır yüksekliği 44px'e döner; listede artık yerel makine yolu görünmez; ayrıntılara bakmak isteyen kişi zaten "Düzenle"ye tıklayacaktır.</div>
+        <div class="risk">Bedeli: Komutu görmek için fazladan bir tıklama gerekir (ancak bu sütun günlük olarak bakılan bir bilgi değildir).</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek B</span></span>
+        <b>Seçenek B · Tek satırda kısaltma + üzerine gelince tam metni gösterme</b>
+        <p>Hücre olduğu gibi korunur ancak üç noktayla tek satırda kısaltılır; fareyle üzerine gelindiğinde açılan balonda komutun tamamı gösterilir.</p>
+        <div class="why">Artısı: Sıfır tıklama, tek satır CSS değişikliği yeterlidir.</div>
+        <div class="risk">Bedeli: Listede hâlâ yarım bir dosya yolu görünür; mobil cihazlarda "üzerine gelme" olmadığı için tam komut hiç görülemez.</div>
+      </div>
+      <div class="opt">
+        <span class="tag"><span class="verdict hold">Seçenek C</span></span>
+        <b>Seçenek C · Dokunma</b>
+        <p>Mevcut durumu koru ve bilinen durum olarak kaydet.</p>
+        <div class="why">Artısı: Sıfır değişiklik.</div>
+        <div class="risk">Bedeli: Bu hücre tabloyu her zaman yamultmaya devam eder ve ilk göze çarpan "dağınıklık" olarak kalır.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:76px">Seçenek</th><th>İlk Ziyaret</th><th>Günlük Kullanım</th><th>Hata Önleme</th><th>Kimin İçin Uygun</th><th style="width:150px">Bedeli</th></tr></thead>
+      <tbody>
+        <tr><td><b>Seçenek A ★</b></td><td>İlk bakışta "Yerel Betik" ifadesi görülür, teknik bilgisi olmayanlar bile anlayabilir</td><td>Komutu görmek için sabit konumdaki Düzenle çekmecesine gidilir</td><td>Dosya yolu dışarıda açıkta kalmaz</td><td>Tüm kurumlar (teknik olmayan yöneticiler dahil)</td><td>Komutu görmek için fazladan bir tıklama</td></tr>
+        <tr><td>Seçenek B</td><td>Yarım kalmış bir makine yolu görünür</td><td>Masaüstünde fareyle üzerine gelerek okunabilir</td><td>Mobilde tam metin görülemez</td><td>Yalnızca masaüstünde kullananlar</td><td>Mobil görünüm eksik kalır</td></tr>
+        <tr><td>Seçenek C</td><td>Üç satırlık komut tabloyu yamultur</td><td>Değişmez</td><td>Değişmez</td><td>—</td><td>Dağınıklık kaynağı olduğu gibi kalır</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Öncesi ve Sonrası Simülasyonu</h4>
+    <div class="pair">
+      <div class="mock">
+        <div class="mock-h"><span class="verdict hold">Mevcut</span>80px Satır Yüksekliği</div>
+        <div class="mock-b">
+          <div class="m-colhead" style="grid-template-columns:120px minmax(0,1fr) 76px"><span>Hizmet Adı</span><span>Açıklama</span><span>Başlatma Yöntemi</span></div>
+          <div class="m-row" style="grid-template-columns:120px minmax(0,1fr) 76px;align-items:start;padding:8px 0">
+            <div class="m-name"><b>weather_demo</b></div>
+            <div class="m-name"><span>Hava Durumu Sorgulama (Pilot)</span></div>
+            <div class="m-code" style="margin:0;font-size:11px">node "D:/…/backend/mcp-demo/weather-server.mjs"</div>
+          </div>
+          <div class="label">Hücre üç satıra bölünür, tüm satır yükselir</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h"><span class="verdict ok">Seçenek A</span>44px Satır Yüksekliği</div>
+        <div class="mock-b">
+          <div class="m-colhead" style="grid-template-columns:120px minmax(0,1fr) 76px 40px"><span>Hizmet Adı</span><span>Açıklama</span><span>Başlatma Yöntemi</span><span></span></div>
+          <div class="m-row" style="grid-template-columns:120px minmax(0,1fr) 76px 40px"><div class="m-name"><b>weather_demo</b></div><div class="m-name"><span>Hava Durumu Sorgulama (Pilot)</span></div><span class="m-badge mid">Yerel Betik</span><span class="m-link">Düzenle</span></div>
+          <div class="label">Kısa özet etiket; komutun tamamı "Düzenle" içinde yer alır</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>İş Gücü Tahmini ve Fazlandırma</h2><span class="n">Tüm ★ önerilen seçeneklerin seçildiği varsayılarak hesaplanmıştır</span></div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:110px">Faz</th><th>Kapsam</th><th style="width:90px">Tahmini Süre</th><th style="width:190px">Kabul Kriteri</th></tr></thead>
+        <tbody>
+          <tr><td><b>Faz 1 · Mimari</b></td><td>Q1 Seçenek A: Davranış Yönergesi'ni Kurallar sayfasının ilk bölümüne taşı + Kurallar sayfasına bölüm dizini ekle + Genel Bakış yönlendirme metnine bir ifade ekle</td><td>2.5 saat</td><td>İki sayfada bölüm sırası doğrulaması + çalışan bölüm geçişleri + 390 genişlikte sıfır taşma</td></tr>
+          <tr><td><b>Faz 2 · Kapsayıcılar</b></td><td>Q2 Seçenek A: Üç bölümde tek tip kart + kart içi ikinci çerçevelerin kaldırılması + bölüm aralığı / iç boşluk / köşe yuvarlatma standardizasyonu; yazı boyutlarının 4 kademeye indirilmesi</td><td>3 saat</td><td>Üç bölümde gerçek padding/radius/gap ölçüm uyumu + açık ve koyu tema kontrolü</td></tr>
+          <tr><td><b>Faz 3 · Satırlar ve Üst Şeritler</b></td><td>Q3 Seçenek A: Tek satır sütun başlığı + 3 yinelenen açıklamanın kaldırılması; Q4 Seçenek A: Açıklamanın "?" içine alınması + görünüm kontrollerinin tek satırda birleştirilmesi</td><td>2.5 saat</td><td>Sütun başlığı hizalama ölçümü + 10 açılır menüde sıfır metin kesilmesi + ilk ekran yükseklik karşılaştırması</td></tr>
+          <tr><td><b>Faz 4 · Küçük Rötuşlar</b></td><td>Q5 Seçenek A: Harici Hizmetler hücresinin özet etikete dönüştürülmesi + komutun Düzenle çekmecesine alınması</td><td>1 saat</td><td>Satır yüksekliğinin 44px'e dönmesi + tam komutun Düzenle çekmecesinde görülmesi</td></tr>
+          <tr><td><b>Kapanış</b></td><td>Öncesi-sonrası karşılaştırma sayfası (çift yazım) + değişiklik günlüğü + sade dilde günlük + commit</td><td>1.5 saat</td><td>Karşılaştırma sayfasında 0 taşma / tüm görsellerin yüklenmesi; günlükte ilk sıra rozeti</td></tr>
+        </tbody>
+      </table>
+      <p class="m-note" style="margin-top:8px">Toplam yaklaşık <b>10.5 saat</b> (tüm ★ öneriler seçildiğinde). Yalnızca Q3+Q4+Q5'i yapmak (mimariyi taşımadan ve kapsayıcıları birleştirmeden) yaklaşık 4 saat sürer; görünümü iyileştirir ancak "üç farklı yerleşim dili" katmanındaki temel sorunu çözemez.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Bu Karar Panosunda Bilinçli Olarak Yer Verilmeyen Üç Konu</h2></div>
+    <div class="note">
+      <b>1. Yazı tipi boyutları ve köşe yuvarlaklıklarının site genelinde standartlaştırılması.</b> Bu sayfada hâlâ 8 farklı yazı tipi boyutu ve 10 farklı köşe yuvarlaklığı bulunuyor; ancak bunların çoğu site genelinde ortak kullanılan bileşenlerden (düğmeler, giriş alanları, etiketler) geliyor. Tek bir sayfada zorlama değişiklik yapmak bu sayfayı diğer sayfalardan koparır; bu iş bu pakete sıkıştırılmamalı, site geneli tasarım belirteci paketi kapsamında ele alınmalıdır.<br />
+      <b>2. Rol bazlı genel bakış matrisindeki 27 yeşil onay işareti.</b> Bunlar süsleme değil, verinin kendisidir (kimin neyi kullanabildiği); onay işareti anlamının korunacağı önceki pakette teyit edilmişti.<br />
+      <b>3. Demo veritabanında "Kiracı Yöneticisi" hesabının bulunmaması.</b> Önceki pakette kayda geçirilen bilinen bir eksikliktir; bu panoyla ilgisi yoktur ve hâlâ kayıtlardadır.
+    </div>
+  </section>
+
+  <footer>
+    Bu bir karar sayfasıdır: <b>yanıtları yalnızca sohbette verin</b>; bu pano herhangi bir kodu değiştirmez. Seçimler tamamlandıktan sonra sonuçlar bu sayfaya ve geliştirme günlüğüne geri yazılacaktır.<br />
+    Ölçüm verisi kaynakları: <code>.workshop/tmp/20261027-admin/diag-mess.mjs</code> (blok yapısı / yazı tipi boyutları / köşe yuvarlaklıkları / ayırıcılar) ve <code>diag-tabs.mjs</code> (dört sekmenin yüksekliği).<br />
+    Maket UI notu: Tamamında ürünün gerçek tasarım belirteçleri (#2f6feb / #14202d / #64748b / #e5e7eb / 8px köşe yuvarlaklığı) kullanılmıştır; boyutlar gerçek cihaz oranına göre ölçeklendirilmiştir ve nihai ekran görüntüsü değildir.<br />
+    Revizyon geçmişi: 2026-10-28 ilk sürüm (dört kök neden + beş soru + iş saati).
+  </footer>
+
+</div>
+</body>
+</html>
