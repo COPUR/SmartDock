@@ -4,6 +4,7 @@ import { createI18n } from 'vue-i18n';
 import { LanguageEnum } from '@/enums/LanguageEnum';
 import zh_CN from '@/lang/zh_CN';
 import en_US from '@/lang/en_US';
+import tr_TR from '@/lang/tr_TR';
 
 /**
  * 获取当前语言
@@ -24,7 +25,8 @@ const i18n = createI18n({
   locale: getLanguage(),
   messages: {
     zh_CN: zh_CN,
-    en_US: en_US
+    en_US: en_US,
+    tr_TR: tr_TR
   }
 });
 
