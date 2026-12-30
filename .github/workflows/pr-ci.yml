@@ -49,7 +49,7 @@ jobs:
       - name: Install pinned CI Python dependencies
         run: |
           python3 -m pip install --quiet --upgrade pip
-          python3 -m pip install --quiet pytest==9.2.0 pytest-cov==7.1.0 PyYAML==6.0.4
+          python3 -m pip install --quiet pytest==9.2.0 pytest-cov==7.1.0 PyYAML==6.0.4 requests==2.34.2
 
       - name: Setup JDK 21 (when backend changed)
         if: steps.changes.outputs.backend == 'true'
