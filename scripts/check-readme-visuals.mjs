@@ -28,6 +28,7 @@ function slugify(text) {
     .replace(/<[^>]*>/g, "")
     .replace(/`/g, "")
     .toLowerCase()
+    .replace(/\u0307/g, "")
     .replace(/[^\p{L}\p{N}\p{M}_\- ]/gu, "")
     .trim()
     .replace(/\s+/g, "-");
@@ -189,7 +190,14 @@ function checkFile(file) {
   }
 }
 
-const files = ["README.md", "README.en.md", "docs/diagrams.html"];
+const files = [
+  "README.md",
+  "README.en.md",
+  "README.tr.md",
+  "docs/diagrams.html",
+  "docs/diagrams.en.html",
+  "docs/diagrams.tr.html",
+];
 for (const file of files) {
   try {
     checkFile(file);
