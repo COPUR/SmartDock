@@ -472,3 +472,43 @@ def test_python_scripts_coverage_stage_and_git_helpers(tmp_path: pathlib.Path) -
         assert ci_gate.run_verify_stage(tmp_path, changed_files=["frontend/a.ts"]).passed is False
         assert ci_gate.run_verify_stage(tmp_path, changed_files=["README.md"]).passed is False
 
+
+def test_verify_stage_skips_builds_for_markdown_only_docs_and_runs_i18n_gate(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Markdown-only docs under backend/ and frontend/ skip Maven/Vitest while running docs i18n link check."""
+    ci_gate = _import_ci_gate()
+    (tmp_path / "backend").mkdir()
+    (tmp_path / "frontend").mkdir()
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "check_docs_i18n_links.py").write_text("print('PASS')\n", encoding="utf-8")
+
+    calls: list[list[str]] = []
+
+    def fake_ok(cmd, **kwargs):
+        calls.append(list(cmd))
+        return subprocess.CompletedProcess(cmd, 0, stdout="PASS\n", stderr="")
+
+    with mock.patch.object(ci_gate, "_run_cmd", side_effect=fake_ok):
+        res = ci_gate.run_verify_stage(
+            tmp_path,
+            changed_files=["backend/AGENTS.en.md", "frontend/README.tr.md", "README.en.md"],
+            full=False,
+        )
+    assert res.passed is True
+    assert "docs-i18n" in res.detail
+    flat = [" ".join(c) for c in calls]
+    assert not any("mvn" in c for c in flat)
+    assert not any("vitest" in c for c in flat)
+    assert any("check_docs_i18n_links.py" in c for c in flat)
+
+    fail_proc = subprocess.CompletedProcess(["python3"], 1, stdout="", stderr="broken link")
+    with mock.patch.object(ci_gate, "_run_cmd", return_value=fail_proc):
+        fail_res = ci_gate.run_verify_stage(
+            tmp_path,
+            changed_files=["backend/README.en.md"],
+            full=False,
+        )
+    assert fail_res.passed is False
+    assert "docs i18n link check failed" in fail_res.detail
+

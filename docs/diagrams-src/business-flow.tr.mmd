@@ -1,0 +1,24 @@
+%% Yerleşik demo: Görev ve gönderim durum makinesi (hem profil için olay hem de asistan için araç sağlar)
+flowchart TB
+  subgraph T["Görev Yaşam Döngüsü (Yayınlayan)"]
+    direction LR
+    T1["DRAFT<br/>Taslak · Dinamik alanlar"] -->|"Yayınla"| T2["COLLECTING<br/>Toplanıyor · Gönderimleri kabul eder"]
+    T2 -->|"Kapat<br/>Bekleyen inceleme olmadığını doğrula"| T3["CLOSED<br/>Salt okunur · Geçmiş korunur"]
+    T1 -.->|"Doğrudan kapatılabilir"| T3
+  end
+  subgraph S["Gönderim Yaşam Döngüsü (Üye)"]
+    direction LR
+    S0["Gönderilmedi<br/>Alan tanımlarına göre form oluşturulur"] -->|"v1 Gönder"| S1["PENDING_AUDIT<br/>İnceleme bekliyor"]
+    S1 -->|"İnceleme onaylandı"| S2["APPROVED<br/>Arşivlenir · Tamamlanma oranına dahil edilir"]
+    S1 -->|"İade et · Gerekçe zorunlu"| S3["REJECTED<br/>İade görüşü korunur"]
+    S3 -->|"Düzenle ve yeniden gönder<br/>version + 1"| S1
+  end
+  subgraph X["Her Geçişin Yan Etkileri"]
+    direction TB
+    X1["Uygulama içi bildirim<br/>dedup_key ile idempotent"]
+    X2["Profil olayları<br/>task.published / task.closed<br/>data.submitted / data.audit_passed / data.audit_rejected"]
+    X3["Asistan araçlarıyla sorgulanabilir<br/>Tam işlem denetim izi"]
+    X4["Tam sürüm geçmişi korunur<br/>Yeniden gönderim yeni sürüm oluşturur, eski kayıtların üzerine yazmaz"]
+  end
+  T2 -.-> X
+  S1 -.-> X

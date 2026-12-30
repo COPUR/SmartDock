@@ -1,0 +1,14 @@
+%% User Profile: Event → Metric → Snapshot (business actions only emit events)
+flowchart LR
+  A["Business Actions<br/>task.published, etc."] --> P["ProfileEventPublisher<br/>Unified Event Facade"]
+  P --> E[("profile_event<br/>Append-only write · JSONB<br/>eventUid idempotency")]
+  E --> R["Dimension Extraction + Scoring<br/>By subject · window · operator"]
+  R --> S[("profile_score_snapshot<br/>Write snapshot · Read by profile page and assistant data card")]:::accent
+  subgraph RULE["Rule Model (calc_config)"]
+    direction TB
+    R1["6 Operators<br/>COUNT · DISTINCT<br/>SUM · AVG · RATE"]
+    R2["Window · Scoring · Missing<br/>all / rolling-Nd<br/>linear / bucket"]
+    R1 --> R2
+  end
+  RULE -.-> R
+  classDef accent fill:#e5533d,stroke:#e5533d,color:#ffffff;

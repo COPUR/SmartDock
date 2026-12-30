@@ -1,3 +1,5 @@
+<p align="right"><a href="README.md">中文</a> | <b>English</b> | <a href="README.tr.md">Türkçe</a></p>
+
 <h1 align="center">
   <img src="docs/images/hero-r7.png" alt="SmartDock: bring your AI assistant into the business systems you already run. Open-source agent workbench with real data queries, real workflows, and approval before writes" width="100%">
 </h1>
@@ -5,8 +7,8 @@
 <p align="center">
   <b><a href="#quick-start">Three-step quick start →</a></b> ｜
   <a href="#script-sandbox-off-by-default">Script sandbox (off by default)</a> ｜
-  <a href="docs/project-summary.html">Current version overview</a> ｜
-  <a href="README.md">中文（权威完整版）</a>
+  <a href="docs/project-summary.en.html">Current version overview</a> ｜
+  <a href="README.md">Chinese (authoritative)</a>
 </p>
 
 **SmartDock is an open-source agent workbench** for real data and real workflows: Markdown skills launch with one click, tool calls stay visible, and write operations wait for confirmation before execution. A reusable user-profile and behavior-analytics engine ships in the same process. Apache-2.0.
@@ -23,13 +25,13 @@
 
 | Capability | What you get | Docs |
 |---|---|---|
-| File handling | Pick a project folder, ask the assistant to summarise, edit or generate results, and the outputs come back to the session folder for preview or download | [usage.md](docs/usage.md) |
-| Agent chat | ReAct tool loop, AGUI/SSE streaming, visible tool steps and token/credit usage. Requires the Mission module for the todo example | [agent-engine.md](docs/agent-engine.md) |
-| One-click skills | `SKILL.md` skills with progressive disclosure; clicking a card fills the prompt without sending | [agent-engine.md](docs/agent-engine.md) |
-| Approval before writes | Default “Ask” mode stops writes at an approval card; cancel leaves no change, confirm executes with audit | [agent-engine.md](docs/agent-engine.md) |
-| Automation | One sentence + one schedule; read-only run on time, results in notifications and the session | [usage.md](docs/usage.md) |
-| Script sandbox (off by default) | Confirm the script first, then it runs in a one-off container; new files come back to the session folder and uploaded originals are left untouched | [sandbox.md](docs/sandbox.md) |
-| Analytics & profiles | Session reconstruction, funnels, retention, segments, scoring snapshots and review. Requires the Profile module | [profile-engine.md](docs/profile-engine.md) |
+| File handling | Pick a project folder, ask the assistant to summarise, edit or generate results, and the outputs come back to the session folder for preview or download | [usage.en.md](docs/usage.en.md) |
+| Agent chat | ReAct tool loop, AGUI/SSE streaming, visible tool steps and token/credit usage. Requires the Mission module for the todo example | [agent-engine.en.md](docs/agent-engine.en.md) |
+| One-click skills | `SKILL.md` skills with progressive disclosure; clicking a card fills the prompt without sending | [agent-engine.en.md](docs/agent-engine.en.md) |
+| Approval before writes | Default “Ask” mode stops writes at an approval card; cancel leaves no change, confirm executes with audit | [agent-engine.en.md](docs/agent-engine.en.md) |
+| Automation | One sentence + one schedule; read-only run on time, results in notifications and the session | [usage.en.md](docs/usage.en.md) |
+| Script sandbox (off by default) | Confirm the script first, then it runs in a one-off container; new files come back to the session folder and uploaded originals are left untouched | [sandbox.en.md](docs/sandbox.en.md) |
+| Analytics & profiles | Session reconstruction, funnels, retention, segments, scoring snapshots and review. Requires the Profile module | [profile-engine.en.md](docs/profile-engine.en.md) |
 
 <p align="center">
   <img src="docs/images/screenshots/01-workspace-files.gif" width="760" alt="Real workbench file handling: pick a local project folder and upload copies to create a project, ask the assistant to work on the files, and the results come back to the session folder for preview or download in the right panel">
@@ -57,7 +59,7 @@ The two routes have different isolation:
   <sub>The OpenSandbox service route uses the open-source <a href="https://github.com/opensandbox-group/OpenSandbox">OpenSandbox</a> project (Apache-2.0).</sub>
 </p>
 
-> Off by default; only a super administrator can turn it on after a three-step check passes (see [sandbox.md](docs/sandbox.md)). Neither route is a strong isolation boundary for fully untrusted code — review high-risk scripts manually.
+> Off by default; only a super administrator can turn it on after a three-step check passes (see [sandbox.en.md](docs/sandbox.en.md)). Neither route is a strong isolation boundary for fully untrusted code — review high-risk scripts manually.
 
 ## Quick start
 
@@ -76,7 +78,7 @@ What differs between the two options:
 
 - Both support: chat, experts, skills, write-action confirmation, automations, MCP, session folder, document toolbox, user profile & analytics, enterprise admin.
 - The five business modules, script sandbox and document conversion (PPT-to-PDF etc.) are off by default and can be enabled in Platform Settings; right-panel previews for PDF / Word / Excel work directly.
-- The Docker option includes a MinIO container (attachments / avatars need first-run configuration per the [deploy guide](docs/deploy.md)). The native option has no sandbox or document conversion by default; install Docker separately and configure it if needed (Windows native backend + Docker Desktop is supported — see [sandbox.md](docs/sandbox.md)). Object storage is optional — core features work without it.
+- The Docker option includes a MinIO container (attachments / avatars need first-run configuration per the [deploy guide](docs/deploy.en.md)). The native option has no sandbox or document conversion by default; install Docker separately and configure it if needed (Windows native backend + Docker Desktop is supported — see [sandbox.en.md](docs/sandbox.en.md)). Object storage is optional — core features work without it.
 
 > Model provider keys are not stored in the repo: after startup and login, enter them at Enterprise Admin → Platform Operations → Platform Settings → AI Models & Keys.
 
@@ -128,13 +130,13 @@ When `docker compose ps` shows postgres / redis / minio / backend / frontend as 
 docker compose logs backend | grep "Started DromaraApplication"
 ```
 
-On first start PostgreSQL runs the initialization SQL automatically (`deploy/sql/initdb/`, skipping the 05 demo data by default) — no manual table creation. If initialization fails, check `docker compose logs postgres` and the [initdb notes](deploy/sql/initdb/README.md).
+On first start PostgreSQL runs the initialization SQL automatically (`deploy/sql/initdb/`, skipping the 05 demo data by default) — no manual table creation. If initialization fails, check `docker compose logs postgres` and the [initdb notes](deploy/sql/initdb/README.en.md).
 
 **Step 3 — open the page**: visit `http://localhost` (use your `HTTP_PORT` if you changed it).
 
 - A fresh database goes to `/bootstrap`: enter `SMARTDOCK_BOOTSTRAP_TOKEN` to create the first owner and change the password. Existing databases log in directly.
-- The MinIO console is on local `127.0.0.1:9001` (API 9000); for attachments / avatars, configure `sys_oss_config` and the bucket policy after first start per the [deploy guide](docs/deploy.md).
-- Full environment variables, data directories, upgrades and backups: [deploy guide](docs/deploy.md).
+- The MinIO console is on local `127.0.0.1:9001` (API 9000); for attachments / avatars, configure `sys_oss_config` and the bucket policy after first start per the [deploy guide](docs/deploy.en.md).
+- Full environment variables, data directories, upgrades and backups: [deploy guide](docs/deploy.en.md).
 
 ### Option 2: native install (no Docker)
 
@@ -199,7 +201,7 @@ psql -U postgres -d smartdock -f deploy/sql/verify-schema.sql
 Notes:
 
 - If `psql` prompts for a password, type it at the prompt or set the `PGPASSWORD` environment variable in the current terminal (PowerShell / bash both work); never commit passwords.
-- Do not re-create an existing database; for migrations on an existing database see the [database baseline notes](backend/script/sql/baseline/README.md).
+- Do not re-create an existing database; for migrations on an existing database see the [database baseline notes](backend/script/sql/baseline/README.en.md).
 - Run `05_demo_data.optional.sql` under `deploy/sql/initdb/` only if you want demo data: 4 demo accounts (`admin` / `user001`~`user003`, password `admin123`) plus one demo task; fresh installs skip it and use the first-boot token to create the first owner.
 
 **Step 2 — generate backend config** (enter the `backend` directory):
@@ -289,7 +291,7 @@ Open `http://localhost:5188`: a fresh database goes to `/bootstrap`, where the t
 
 1. **Enable the business modules you need**: the five business modules (profile / billing / risk / mission / file security) are off by default; enable them at Enterprise Admin → Platform Operations → Platform Settings → Business Modules. The todo example needs **Mission**; analytics needs **Profile**.
 2. **Add a model key**: Enterprise Admin → Platform Operations → Platform Settings → AI Models & Keys; then return to the Agent Workspace.
-3. **Configure MinIO if needed** (Docker option): for attachments / avatars, update `sys_oss_config` and the bucket policy per the “one-time post-install configuration” section in the [deploy guide](docs/deploy.md).
+3. **Configure MinIO if needed** (Docker option): for attachments / avatars, update `sys_oss_config` and the bucket policy per the “one-time post-install configuration” section in the [deploy guide](docs/deploy.en.md).
 4. **Optional demo data**: if you ran `05_demo_data.optional.sql` during database setup, log in as `admin` / `user001`~`user003` (password `admin123`) to see the demo task; otherwise create your own owner via `/bootstrap`.
 
 ### Required settings
@@ -297,11 +299,11 @@ Open `http://localhost:5188`: a fresh database goes to `/bootstrap`, where the t
 - `smartdock.encrypt.ai-config-key` / `SMARTDOCK_AI_CONFIG_KEY` and `smartdock.encrypt.mcp-headers-key` / `SMARTDOCK_MCP_HEADERS_KEY`: two encryption keys (16/24/32 visible ASCII characters each, no spaces/Chinese/full-width characters, must differ) used to encrypt model provider API keys and MCP request-header tokens stored in the database. Option 1 sets them manually in `deploy/.env`; Option 2 generates them with `init-backend-config`. `smartdock.encrypt.kb-credential-key` / `SMARTDOCK_KB_CREDENTIAL_KEY` is the third key for external knowledge-base API keys (must differ from the other two): a missing key refuses startup when an enabled knowledge-base connection exists, and otherwise allows startup but rejects saving a knowledge-base connection.
 - `smartdock.bootstrap.token` / `SMARTDOCK_BOOTSTRAP_TOKEN`: first-boot token (≥16 characters) for `/bootstrap` on a fresh database; not needed for an existing database.
 - In Option 1, `SMARTDOCK_CONVERTER_TOKEN` is the internal token between the document-conversion worker and the backend; set it even if conversion is off, or Compose fails to parse the file.
-- Real secrets stay only in gitignored local / trusted-server `.env` or `backend/config/smartdock.yml` — never commit them or paste them into chat or public docs. Existing databases must keep their original encryption keys; do not regenerate them (rotation: see [deploy guide](docs/deploy.md)).
+- Real secrets stay only in gitignored local / trusted-server `.env` or `backend/config/smartdock.yml` — never commit them or paste them into chat or public docs. Existing databases must keep their original encryption keys; do not regenerate them (rotation: see [deploy guide](docs/deploy.en.md)).
 
 ## Architecture
 
-This section shows four overview diagrams (system architecture, capability map, request flow, repository map; click for full size). The zoomable [diagram gallery](docs/diagrams.html) has more specialized diagrams.
+This section shows four overview diagrams (system architecture, capability map, request flow, repository map; click for full size). The zoomable [diagram gallery](docs/diagrams.en.html) has more specialized diagrams.
 
 <p align="center">
   <a href="docs/images/architecture-system.png"><img src="docs/images/architecture-system.png" width="100%" alt="SmartDock system architecture: browsers reach the ruoyi-admin composition root through the web frontend node; the AI assistant engine, profile engine, built-in demo and platform baseline run in one process; data and external services include PostgreSQL, Redis, MinIO, model providers, third-party MCP and optional Docker components; bottom panels list ports, link types and components"></a>
@@ -312,7 +314,7 @@ Two independent engines run in one process: business systems feed events to the 
 
 - **One request**: ingress → model decorator chain → ReAct tool loop → tool execution / confirmation card → AGUI/SSE stream; decorators and permission gates apply to the same request.
 - **Writes**: read-only tools run directly; in default “Ask” mode write tools stop at a confirmation card; cancelling keeps the draft and every step is audited.
-- **Sandbox (off by default)**: scripts run in one-off containers; only a super administrator can enable it after a three-step check. The local Docker route has no network, read-only root, non-root, dropped capabilities and no privilege escalation; the OpenSandbox service route is non-root with capabilities reset and resource limits but has no network isolation or read-only root — see [sandbox.md](docs/sandbox.md).
+- **Sandbox (off by default)**: scripts run in one-off containers; only a super administrator can enable it after a three-step check. The local Docker route has no network, read-only root, non-root, dropped capabilities and no privilege escalation; the OpenSandbox service route is non-root with capabilities reset and resource limits but has no network isolation or read-only root — see [sandbox.en.md](docs/sandbox.en.md).
 - **Stack**: Spring Boot 3.5 / Java 21 / PostgreSQL 17 / Redis 7; Vue 3.5 / Vite / Element Plus / TypeScript; AgentScope 2.1.0-beta2 and Spring AI 1.1.5.
 
 <p align="center">
@@ -330,7 +332,7 @@ Two independent engines run in one process: business systems feed events to the 
   <br><sub>Repository map (click for full size): backend Maven multi-module layout, frontend Vue 3 SPA, deployment and docs; module dependencies are one-way and cross-module collaboration goes through port interfaces at the admin composition root.</sub>
 </p>
 
-See [architecture.md](docs/architecture.md), [diagrams.html](docs/diagrams.html), and [project-summary.html](docs/project-summary.html) (all in Chinese).
+See [architecture.en.md](docs/architecture.en.md), [diagrams.en.html](docs/diagrams.en.html), and [project-summary.en.html](docs/project-summary.en.html).
 
 ## Integrating your own business
 
@@ -353,7 +355,7 @@ Core modules: `ruoyi-admin` (composition root), `ruoyi-assistant` (agent runtime
 ## Boundaries and honest notes
 
 - This is a runnable open-source reference implementation, not a turnkey SaaS product. Bring your own model keys, replace default passwords, and complete your organization’s security review; the repository does not constitute any compliance certification or legal advice.
-- **Sandbox is off by default.** Only a super administrator can enable it after a three-step check passes. The local Docker route has no network, read-only root, non-root, dropped capabilities and no privilege escalation; the OpenSandbox service route is non-root with capabilities reset and 1 CPU / 512 MiB / 4096 processes but has no network isolation or read-only root. Neither is a strong isolation boundary. See [sandbox.md](docs/sandbox.md).
+- **Sandbox is off by default.** Only a super administrator can enable it after a three-step check passes. The local Docker route has no network, read-only root, non-root, dropped capabilities and no privilege escalation; the OpenSandbox service route is non-root with capabilities reset and 1 CPU / 512 MiB / 4096 processes but has no network isolation or read-only root. Neither is a strong isolation boundary. See [sandbox.en.md](docs/sandbox.en.md).
 - **No accounts are preloaded by the production baseline.** Demo accounts exist only after manually loading `05_demo_data.optional.sql`; demo data is synthetic, not business results.
 - Writes are guarded by HITL confirmation in the default mode; other run modes relax it by design. Model output is not guaranteed correct — keep evidence and audit trails for important decisions.
 - Keep real encryption keys out of git: use environment variables or a gitignored external YAML such as `backend/config/smartdock.yml`; rotate them in the provider console as well after changing them.
@@ -361,7 +363,7 @@ Core modules: `ruoyi-admin` (composition root), `ruoyi-assistant` (agent runtime
 
 ## Documentation & license
 
-- Chinese [README.md](README.md) (source of truth) ｜ [Current version overview](docs/project-summary.html)
-- [Architecture](docs/architecture.md) ｜ [Agent engine](docs/agent-engine.md) ｜ [Profile engine](docs/profile-engine.md) ｜ [Deployment](docs/deploy.md) ｜ [Sandbox](docs/sandbox.md) ｜ [Design decisions](docs/design-decisions.md) ｜ [Roadmap](docs/roadmap.md)
+- Chinese [README.md](README.md) (source of truth) ｜ [Current version overview](docs/project-summary.en.html)
+- [Architecture](docs/architecture.en.md) ｜ [Agent engine](docs/agent-engine.en.md) ｜ [Profile engine](docs/profile-engine.en.md) ｜ [Deployment](docs/deploy.en.md) ｜ [Sandbox](docs/sandbox.en.md) ｜ [Design decisions](docs/design-decisions.en.md) ｜ [Roadmap](docs/roadmap.en.md)
 
 Apache License 2.0 — see [LICENSE](LICENSE). Built on RuoYi-Vue-Plus 5.6.1 (MIT), AgentScope (Java) 2.1.0-beta2 (official BOM), and Spring AI 1.1.5.

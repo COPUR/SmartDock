@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDock Sunum Katmanı Optimizasyonu · 2. Tur Karar Panosu</title>
+<style>
+  :root{
+    --ink:#1f2933; --ink-2:#3f4b56; --muted:#6b7783; --line:#e2e8ec; --line-2:#eef2f4;
+    --bg:#f5f7f8; --card:#ffffff; --accent:#0f766e; --accent-soft:#eef7f5;
+    --warn:#a16207; --warn-soft:#fdf6e7; --danger:#b42318; --danger-soft:#fdf0ee;
+    --mono:ui-monospace,SFMono-Regular,"Cascadia Mono","Consolas",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 22px 90px}
+  header.head{margin-bottom:34px}
+  .kicker{font-size:12.5px;letter-spacing:.08em;color:var(--accent);font-weight:600;text-transform:uppercase}
+  h1{font-size:30px;line-height:1.3;margin:10px 0 12px;letter-spacing:-.01em}
+  .lede{font-size:15.5px;color:var(--ink-2);max-width:820px;margin:0 0 18px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+  .b-todo{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+  .b-ok{background:var(--accent-soft);color:var(--accent);border-color:#cde8e3}
+  .b-warn{background:var(--warn-soft);color:var(--warn);border-color:#f2e2bd}
+  .b-mute{background:#f2f5f7;color:var(--muted);border-color:var(--line)}
+  .b-star{background:var(--accent);color:#fff}
+  .b-danger{background:var(--danger-soft);color:var(--danger);border-color:#f5d2cd}
+  section{margin:0 0 40px}
+  h2{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
+  h2 .num{color:var(--muted);font-weight:500;margin-right:8px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 22px 18px}
+  .card + .card{margin-top:14px}
+  .note{background:var(--accent-soft);border:1px solid #d6e9e5;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#155e57}
+  .note.warn{background:var(--warn-soft);border-color:#f0e0bb;color:#7c5306}
+  .note.danger{background:var(--danger-soft);border-color:#f2d4cf;color:#8f2c22}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px}
+  .stat b{display:block;font-size:24px;line-height:1.2;letter-spacing:-.02em}
+  .stat span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  th{background:#f3f6f7;font-weight:600;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td code,li code,p code,.mono{font-family:var(--mono);font-size:12px;background:#f4f6f7;padding:1px 5px;border-radius:4px;color:#33414d;word-break:break-all}
+  .q-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:4px}
+  .q-no{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:700;padding-top:3px}
+  .q-title{font-size:18px;line-height:1.45;margin:0;flex:1 1 420px}
+  .q-context{color:var(--ink-2);font-size:14px;margin:12px 0 16px}
+  .q-context .src{color:var(--muted);font-size:12.5px}
+  .opts{display:grid;gap:10px}
+  .opt{border:1px solid var(--line);border-radius:10px;padding:14px 15px;background:#fcfdfd}
+  .opt.rec{border-color:#a9d3cc;background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+  .opt-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .opt-name{font-weight:700;font-size:14.5px}
+  .opt dl{margin:0;display:grid;gap:5px}
+  .opt dl div{display:flex;gap:8px;align-items:flex-start}
+  .opt dt{flex:0 0 42px;font-size:12px;color:var(--muted);padding-top:2px;white-space:nowrap}
+  .opt dd{margin:0;font-size:13.5px;color:var(--ink-2);flex:1}
+  .verdict{margin-top:14px;padding:11px 13px;border-top:1px dashed #cfe0dd;font-size:13.5px;color:#155e57}
+  .verdict b{color:var(--accent)}
+  .mock-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 2px}
+  .mock{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+  .mock-h{font-size:12px;font-weight:700;color:var(--muted);background:#f3f6f7;padding:7px 11px;border-bottom:1px solid var(--line)}
+  .mock-b{padding:12px 13px;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
+  .mock-b .h{font-weight:700;color:var(--ink);margin:6px 0 3px}
+  .mock-b ul{margin:2px 0 6px;padding-left:16px}
+  .mock-b li{margin:1px 0}
+  .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);margin-left:4px;white-space:nowrap}
+  .tag.st{color:#155e57;border-color:#bcdcd6;background:#f0f8f6}
+  .tag.ev{color:#7c5306;border-color:#efdcb3;background:#fdf7e9}
+  .tag.dm{color:#8f2c22;border-color:#f0d0cb;background:#fdf1ef}
+  .wire{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px}
+  .wire-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .wire-box{border:1px dashed #cfd8dd;border-radius:6px;background:#f8fafb;height:64px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+  .wire-gif{display:grid;grid-template-columns:128px 1fr;gap:12px;margin-top:10px;border:1px solid #d9e6e4;border-radius:8px;background:var(--accent-soft);padding:10px}
+  .wire-gif .ph{border:1px dashed #a9cfc9;border-radius:4px;height:140px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#155e57;text-align:center;padding:6px;background:#fff}
+  .wire-gif ul{margin:0;padding-left:16px;font-size:12px;color:var(--ink-2)}
+  .wire-gif li{margin:3px 0}
+  .cap{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0;font-size:12.5px;color:var(--ink-2)}
+  .cap.new{border-left-color:var(--accent)}
+  .cap .lbl{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
+  .bench{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 14px;margin-bottom:9px}
+  .bench .bh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .bench .bn{font-weight:700;font-size:13.5px}
+  .bench .bp{font-size:13.5px;color:var(--ink-2)}
+  .bench .ba{font-size:12.5px;color:var(--muted);margin-top:3px}
+  ol.plan{margin:8px 0 0;padding-left:22px}
+  ol.plan li{margin:7px 0;font-size:14px}
+  .foot{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;font-size:12.5px;color:var(--muted)}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+  .toc a{font-size:12.5px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px}
+  .toc a:hover{border-color:#bcd3cf;color:var(--accent)}
+  @media (max-width:860px){
+    h1{font-size:24px}
+    .grid-4{grid-template-columns:1fr 1fr}
+    .mock-grid{grid-template-columns:1fr}
+    .wrap{padding:26px 14px 70px}
+  }
+  @media (max-width:520px){
+    .grid-4{grid-template-columns:1fr}
+    .wire-row{grid-template-columns:1fr}
+    .wire-gif{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261027-presentation-r2-board.html" style="color:inherit">中文</a> | <a href="20261027-presentation-r2-board.en.html" style="color:inherit">English</a> | <b>Türkçe</b></nav>
+<div class="wrap">
+
+<header class="head">
+  <div class="kicker">SmartDock · Sunum Katmanı Optimizasyonu · 2. Tur</div>
+  <h1>"Yayındaki Yetenekleri" Okuyucuların Görebileceği Şekilde Anlatmak</h1>
+  <p class="lede">
+    Bu turda hiçbir kod veya dokümanda değişiklik yapılmadı. İş akışı kapsamında son dönemde yayına alınan <b>26 yetenek</b> ile 4 katmandaki <b>29 açık kaynak uygulaması</b> tek tek karşılaştırıldı; <b>9 eksiklik</b> tespit edildi, <b>6 soru</b> hazırlandı ve önerilen seçeneklere göre <b>6 taslak</b> kaleme alındı. Taslakların son incelemesinde düzeltilmeyi bekleyen (kullanım kılavuzu taslağında yoğunlaşan) <b>18 noktada</b> bilgi hatası bulundu ve tamamı tek tek listelendi—bu nedenle her soru şimdilik "öneri" aşamasında bırakıldı; uygulamaya geçmeden önce taslakları doğrulama kontrol listesine göre düzelteceğim.
+  </p>
+  <div class="meta">
+    <span class="badge b-todo">Karar Bekliyor</span> <span>2026-10-27</span> <span>·</span> <span>Tek cümlelik bir yanıt yeterli: <b>"Tüm önerileri onayla"</b> veya "Q2 için C" şeklinde soru bazında seçim</span>
+  </div>
+  <nav class="toc">
+    <a href="#gaps">Tespit Edilen Eksiklikler</a> <a href="#q1">Q1 Yetenek Listesi</a> <a href="#q2">Q2 Demo Verisi Temizliği</a> <a href="#q3">Q3 GIF Konumu</a> <a href="#q4">Q4 Yönetim İçeriği</a> <a href="#q5">Q5 Test Sayıları</a> <a href="#q6">Q6 Sürüm Numarası</a> <a href="#bench">Açık Kaynak Kıyaslaması</a> <a href="#drafts">Taslak Durumu</a> <a href="#plan">"Tüm Önerileri Onayla" Ne Anlama Geliyor</a>
+  </nav>
+</header>
+
+<section id="overview">
+  <div class="grid-4">
+    <div class="stat"><b>26</b><span>Yeni eklenen yetenek (kod kanıtlı)</span></div>
+    <div class="stat"><b>29</b><span>Açık kaynak uygulaması (kaynak bağlantılı)</span></div>
+    <div class="stat"><b>9</b><span>Tespit edilen eksiklik (4'ü bağımsız olarak doğrulandı)</span></div>
+    <div class="stat"><b>18</b><span>Düzeltilecek taslak hatası (tek bir belgede yoğunlaşmış)</span></div>
+  </div>
+  <div class="note" style="margin-top:16px">
+    <b>Öncelikle bu turun sınırlarını netleştirelim:</b> Yalnızca "sunum ve dokümantasyon" ele alınıyor—yayındaki yeteneklerin README ve dokümanlara eklenmesi, hatalı ifadelerin düzeltilmesi ve eksik kanıt varlıklarının tamamlanması hedefleniyor. "Yeni özellik geliştirme" sorusu çıkarılmadı ve hiçbir arayüze dokunulmuyor. Depodaki dosyalarda hiçbir değişiklik yapılmadı (README şu anda başka bir pencerede düzenleniyor).
+  </div>
+</section>
+
+<section id="gaps">
+  <h2><span class="num">1</span>Tespit Edilen Dokuz Eksiklik</h2>
+  <p class="sub">Her bir madde depodaki somut konumlara işaret etmektedir. "Doğrulandı" etiketliler, bağımsız bir alt ajan tarafından depoda tek tek teyit edilmiştir; "Doğrulama Bekliyor" olanları ise ikinci kez teyit edemedim, ipucu niteliğinde değerlendirilmelidir.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th style="width:26%">Eksiklik</th><th style="width:11%">Tür</th><th style="width:7%">Öncelik</th><th style="width:10%">Doğrulama</th><th>Kanıt (Seçmeler)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Hızlı Başlangıç'ta doğrulanabilir hazırlık ölçütü yok</b></td><td>Dokümantasyon Eksikliği</td><td>Yüksek</td>
+          <td><span class="badge b-ok">Doğrulandı</span></td>
+          <td>README:36 "10 dakika", :91 ise "yaklaşık 3 dakika" diyor; :157-160 veri üretildikten sonra kullanıcının manuel olarak "Özeti Yeniden Oluştur"a tıklamasını gerektiriyor; günler arası temizlik için komut vermeden yalnızca "önce demo- önekli verileri temizleyin" diyor; <code>seed-analytics-demo.js</code> içinde reset/rebuild parametresi yok</td>
+        </tr>
+        <tr>
+          <td><b>README Temel Yetenekler bölümü Analiz Merkezi'ni tamamen atlıyor</b></td><td>Yetenek Tanımı</td><td>Yüksek</td>
+          <td><span class="badge b-ok">Doğrulandı</span></td>
+          <td>README:79-83 Profil Motoru altında yalnızca 3 madde sayıyor; :222 modül sorumluluklarında yalnızca "olay kaynağı, boyut hesaplama, anlık görüntü sürümleme" yazıyor; "Davranış Analizi Merkezi"nin tamamı Temel Yetenekler'de 0 kez geçiyor</td>
+        </tr>
+        <tr>
+          <td><b>Analiz Merkezi dokümantasyonu güncel değil: 10 yetenek eksik</b></td><td>Dokümantasyon Eksikliği</td><td>Yüksek</td>
+          <td><span class="badge b-ok">Doğrulandı</span></td>
+          <td>usage.md:76-80 elde tutma (retention) için yalnızca günlük kırılımı yazıyor, hunide (funnel) kırılımdan bahsetmiyor, kayıtlı görünüm/dışa aktarma/paylaşım özelliklerine değinmiyor; :80 "15 dakika" diyor ancak kodda 5 dakika (<code>AnalyticsService.java:1344</code>, bizzat okudum)</td>
+        </tr>
+        <tr>
+          <td><b>Profil ve Analiz'deki 10 sayfanın yalnızca 5'i dokümante edilmiş</b></td><td>Dokümantasyon Eksikliği</td><td>Yüksek</td>
+          <td><span class="badge b-ok">Doğrulandı</span></td>
+          <td>usage.md:53-60 kendisini "dört çalışma yüzeyi" olarak tanımlıyor; Veri Operasyonları 12001 / Motor Sağlığı 12002 / Motor Yönetimi 11989 / Uyumluluk Merkezi 12010 aramaları README+docs genelinde 0 sonuç veriyor</td>
+        </tr>
+        <tr>
+          <td><b>Test sayılarının hesaplama ölçütü belirsiz ve CI yok</b></td><td>Kanıt Varlığı</td><td>Yüksek</td>
+          <td><span class="badge b-warn">Doğrulama Bekliyor</span></td>
+          <td>README:339 "Arka uç 447 + Ön uç 200" yazıyor; yaptığım statik sayımda arka uçta 169 dosyaya dağılmış 890 adet <code>@Test</code> bulundu; etiket grupları local/dev/p0probe; depoda .github yok</td>
+        </tr>
+        <tr>
+          <td><b>Koruma sınırları ve geçmişe dönük veri tamamlama (backfill) dokümante edilmemiş; yöneticiler duvara toslayabilir</b></td><td>Dokümantasyon Eksikliği</td><td>Orta</td>
+          <td><span class="badge b-warn">Doğrulama Bekliyor</span></td>
+          <td>Yeniden oluşturma penceresi su çizgisinden (watermark) daha eski olduğunda doğrudan hata veriyor (<code>AnalyticsService.java:1405-1429</code>); üç eşik değeri <code>ProfileScaleGuard</code> içinde tanımlı; veri tamamlama için API var ama ön uçta 0 adet backfill düğmesi bulunuyor</td>
+        </tr>
+        <tr>
+          <td><b>Yükseltme dokümanında migration çalıştırma adımları yazmıyor</b></td><td>Dokümantasyon Eksikliği</td><td>Orta</td>
+          <td><span class="badge b-warn">Doğrulama Bekliyor</span></td>
+          <td>deploy.md:74 artımlı betiklerin "NNN_*.sql" biçiminde olduğunu söylüyor, gerçekte ise toplam 30 adet <code>migration/2026-10-2x_*.sql</code> dosyası var; compose içindeki initdb yalnızca boş veri biriminde (volume) çalışıyor</td>
+        </tr>
+        <tr>
+          <td><b>MCP hem README'de hem de motor dokümanında yer almıyor</b></td><td>Yetenek Tanımı</td><td>Orta</td>
+          <td><span class="badge b-warn">Doğrulama Bekliyor</span></td>
+          <td>Bizzat test ettim: README ve docs/agent-engine.md içinde "MCP" eşleşmesi <b>0</b>; yalnızca docs/usage.md:96-135 içinde tam bir bölüm ayrılmış</td>
+        </tr>
+        <tr>
+          <td><b>v3.28.1 için doğrulanabilir bir tag, Release veya demo yok</b></td><td>Kanıt Varlığı</td><td>Düşük</td>
+          <td><span class="badge b-warn">Doğrulama Bekliyor</span></td>
+          <td><code>git tag</code> çıktısı boş (0 sonuç); README:42 üzerinde v3.28.1 yazıyor; depoda bu sürüm numarasına karşılık gelen hiçbir somut kayıt bulunamıyor</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="questions">
+  <h2><span class="num">2</span>Kararınızı Bekleyen Altı Soru</h2>
+  <p class="sub">Her soruda 2–3 seçenek yer alıyor; ★ önerilen seçeneği gösteriyor. Her sorunun altında "neden şimdi karar verilmeli" açıklaması ve her seçeneğin bedeli yazıldı—bedeli belirtilmeyen seçenek, seçenek sunulmamış demektir.</p>
+
+  <!-- Q1 -->
+  <article class="card" id="q1">
+    <div class="q-head">
+      <div class="q-no">Q1</div>
+      <h3 class="q-title">Depo ana sayfasındaki yetenek listesinde her maddeye "ne kadar kararlı, temel olarak kullanılabilir mi" etiketi ekleyelim mi, yoksa yalnızca derin bağlantıları (deep link) mı tamamlayalım?</h3>
+    </div>
+    <div class="q-context">
+      Şu anda "Temel Yetenekler" (README:69-87), 8 madde ve bir platform temel çizgisi paragrafından oluşuyor; maddelerin hiçbirinde doküman bağlantısı yok. Davranış Analizi Merkezi bu listede hiç yer almıyor; harici araç MCP (asistanın dış araçları çağırmasını sağlayan genel bağlantı arayüzü) README'de 0 kez, Ajan Motoru dokümanında 0 kez geçiyor. Bağlantıları eklemek için önce her maddenin hangi bölüme işaret edeceğine karar vermek gerekiyor ve bu turda zaten bu liste yeniden yazılacak.
+      <div class="src">Dört yönetim menüsü (Veri Operasyonları / Motor Sağlığı / Motor Yönetimi / Uyumluluk Merkezi) bu sorunun kapsamında değil, Q4 altında ele alınıyor.</div>
+    </div>
+    <div class="mock-grid">
+      <div class="mock">
+        <div class="mock-h">Şimdi: 8 yetenek, derin bağlantı yok, Analiz Merkezi yok</div>
+        <div class="mock-b">
+          <div class="h">📊 Kullanıcı Profili Motoru</div>
+          <ul><li>Olay kaynaklı puanlama: …yeniden oynatılabilir, mutabakat yapılabilir</li><li>Yapılandırılabilir boyutlar: altı operatör…</li><li>Genel entegrasyon: herhangi bir iş kaynağı…</li></ul>
+          <div class="h">🧩 Ajan Motoru (Öne Çıkan)</div>
+          <ul><li>Çoklu ajan kaydı / ReAct araç döngüsü / Araç SPI / Güvenlik korumaları / Faturalandırma</li></ul>
+          <div style="color:#8f2c22;font-size:11.5px">↑ Huni, elde tutma, yol analizi ve dışa aktarma katmanının tamamı görünmüyor</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h">Değişiklik Sonrası: Yetenek + Olgunluk + Derin Bağlantı</div>
+        <div class="mock-b">
+          <div class="h">📊 Kullanıcı Profili Motoru</div>
+          <ul>
+            <li>Olay kaynaklı puanlama <span class="tag st">Kararlı</span> →</li>
+            <li>Yapılandırılabilir boyutlar <span class="tag st">Kararlı</span> →</li>
+            <li>Davranış Analizi Merkezi <span class="tag ev">Gelişim Aşamasında</span> →</li>
+          </ul>
+          <div class="h" style="font-size:12px">· Oturum yeniden oluşturma ve günlük özet / Huni · Elde Tutma · Yol / Özel analiz + CSV dışa aktarma</div>
+          <div class="h">🧩 Ajan Motoru</div>
+          <ul><li>Harici araçlar (MCP) <span class="tag ev">Gelişim Aşamasında</span> →</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="opts" style="margin-top:14px">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Olgunluk etiketi ve derin bağlantı ekle</span><span class="badge b-star">★ Önerilen</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Her maddeyi üç bölümden oluştur: tek cümlelik yetenek + olgunluk etiketi + doküman derin bağlantısı; olgunluk için yalnızca üç seviye kullan ve ölçütlerini açıkça belirt—<b>Kararlı, temel alınabilir</b> (birim testi kapsamı var, arayüzlerde artık büyük değişiklik beklenmiyor) / <b>Gelişim aşamasında</b> (kullanılabilir ancak hesaplama mantığı veya arayüz değişebilir) / <b>Yalnızca demo</b> (sadece uçtan uca akışı çalıştırmak için). Aynı zamanda Analiz Merkezi'nin üç maddesini ve MCP'yi listeye ekle.</dd></div>
+          <div><dt>Neden</dt><dd>Bir referans uygulamayı inceleyenlerin en büyük korkusu özellik sayısının az olması değil, uyarlamaya giriştiğinde zeminin boş çıkmasıdır. "Hangi kısmın üzerine bina çıkılabileceğini" haritada şimdiden işaretlemek, ekibin beklentileri baştan dürüstçe ortaya koyması demektir.</dd></div>
+          <div><dt>Bedeli</dt><dd>Olgunluk seviyesi ekibin kendi değerlendirmesidir; yanlış etiketleme yanıltıcı olur ve her geliştirmede geri dönüp güncellemek gerekir. Ayrıca ana sayfaya "Yalnızca demo" yazmak, sadece hazır ürün arayan bir kısım okuyucuyu caydırabilir.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Yalnızca derin bağlantı ekle</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Yine Analiz Merkezi'nin üç maddesini ve MCP'yi ekle, her maddenin sonuna bir doküman bağlantısı koy ancak olgunluk etiketi yazma.</dd></div>
+          <div><dt>Neden</dt><dd>"Yeteneği görüp ayrıntısına tıklayamama" sorununu on-on beş satırlık bir değişiklikle çözer; uzun vadede bakım gerektirecek öznel değerlendirmeler getirmez.</dd></div>
+          <div><dt>Bedeli</dt><dd>Okuyucu hangi kısmın temel olarak alınabileceğini, hangisinin değişebileceğini yine bilemez; oysa projeyi alıp üzerine geliştirme yapacakların ilk sorduğu bilgi tam olarak budur.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Öneri — A:</b> Bu projenin en güçlü yanı "iç işleyişi ve gerçek durumu açıkça göstermeye cesaret etmesi"; olgunluk etiketi ile derin bağlantı aynı madalyonun iki yüzüdür—hangi parçayı alabileceğinizi ve neye dayanarak alabileceğinizi gösterir.</div>
+  </article>
+
+  <!-- Q2 -->
+  <article class="card" id="q2">
+    <div class="q-head">
+      <div class="q-no">Q2</div>
+      <h3 class="q-title">Demo verilerini farklı bir günde yeniden üretirken temizlik adımı okuyucunun veritabanında manuel komut çalıştırmasına mı bırakılmalı, veri üretme betiğine otomatik mi yaptırılmalı, yoksa tüm demo veritabanı baştan mı oluşturulmalı?</h3>
+    </div>
+    <div class="q-context">
+      Veri üretme betiğinin olay kimlikleri <code>demo-</code> öneki taşır; aynı gün içinde tekrar çalıştırıldığında eşgüçlüdür (idempotent), ancak farklı günlerde çalıştırıldığında üst üste biner. Hem README:160 hem de profile-engine.md:179 komut vermeden yalnızca "lütfen önce eski demo- önekli verileri temizleyin" diyor. Betik yalnızca HTTP üzerinden (giriş + içe aktarma uç noktaları) çalışıyor ve parametreleri yalnızca base/username/password/days/visitors. Yeniden oluşturma uç noktası senkron olduğundan "sildikten hemen sonra yeniden oluşturma" teknik olarak mümkün.
+      <div class="src">Temizlik tek bir tabloyu silmekten ibaret değil: olay defteri, özne kaydı, kimlik bağlantıları ve ziyaretçi ilk görülme kayıtlarının tamamı veritabanında tutuluyor; oturumlar ile günlük özetlerin ise yeniden oluşturma ile tekrar hesaplanması gerekiyor.</div>
+    </div>
+    <div class="opts">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Komutları dokümanda ver</span><span class="badge b-star">★ Önerilen</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>README'ye "önce sorgula, sonra sil" mantığında bir psql bloğu ekle: <code>demo-</code> öneki + kiracı (tenant) koşuluna göre olay defteri, özne kaydı, kimlik bağlantıları ve ziyaretçi ilk görülme kayıtlarını sil; ardından mevcut akıştaki gibi bir kez "Özeti Yeniden Oluştur"a tıklat ve yeniden oluşturmanın varsayılan olarak yalnızca son 30 günü kapsadığını belirt.</dd></div>
+          <div><dt>Neden</dt><dd>Sıfır yeni kod; okuyucunun kopyalayıp yapıştırması yeterli. Önek ve kiracı koşulu yanlışlıkla silme riskini dar bir alanla sınırlar, önce sorgulayıp sonra silmek de vazgeçme imkânı tanır.</dd></div>
+          <div><dt>Bedeli</dt><dd>Okuyucunun parola ile veritabanına bağlanmasını gerektirir; SQL dört tabloyu da kapsamalıdır, biri unutulursa kirli veri kalır ve doküman uzar; ayrıca yeniden oluşturma adımı yine manuel tıklama gerektirir.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Betik ile tek komutla sıfırlama</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Veri üretme betiğine <code>--reset</code> ekle: veritabanına doğrudan bağlanıp demo- verilerini silsin ve hemen ardından yeniden oluşturma çağrısını kendisi yapsın.</dd></div>
+          <div><dt>Neden</dt><dd>Okuyucu yalnızca tek bir komutu aklında tutar, SQL'e dokunmaz ve tablo atlama riski kalmaz.</dd></div>
+          <div><dt>Bedeli</dt><dd>Betik "yalnızca HTTP kullanan" bir araç olmaktan çıkıp veritabanı adresi ve parolası da istemeye başlar; hata olasılıkları artar ve tablo şeması her değiştiğinde silme koşullarının da güncellenmesi gerekir.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Veritabanını baştan oluştur</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Dokümanda açıkça "Demo verileri kalıcı bir varlık değildir; farklı bir günde lütfen boş bir veritabanını sıfırdan oluşturup verileri yeniden üretin" şeklinde belirt.</dd></div>
+          <div><dt>Neden</dt><dd>Sıfır kod, sıfır yanlış silme riski ve en temiz semantik yaklaşım; üstelik betikte doğrudan veritabanı bağlantısı gibi bir arka kapı açılmaz.</dd></div>
+          <div><dt>Bedeli</dt><dd>Okuyucunun veritabanı oluşturma, içe aktarma ve yeniden başlatma adımlarını baştan sona tekrarlaması gerekir; veritabanında gerçek veri varsa bu yöntem hiç kullanılamaz; ayrıca temel (baseline) betik yalnızca boş veritabanında çalışır, mevcut veritabanlarının migration çalıştırması gerekir.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Öneri — A:</b> Demo veritabanı doğası gereği tek kullanımlık bir varlıktır; bunun için veri silen betik kodu yazmak veya betiğe veritabanı parolası vermek, tek bir adımı kısaltmak uğruna uzun vadeli risk almak demektir.</div>
+  </article>
+
+  <!-- Q3 -->
+  <article class="card" id="q3">
+    <div class="q-head">
+      <div class="q-no">Q3</div>
+      <h3 class="q-title">Ana sayfaya hareketli bir demo konulmalı mı; mevcut dikey GIF mi kullanılmalı, yoksa yatay formatta yeni bir video mu kaydedilmeli?</h3>
+    </div>
+    <div class="q-context">
+      Depoda halihazırda bir asistan demo GIF'i mevcut (<code>docs/images/screenshots/06a-assistant-demo.gif</code>, 384×880 dikey); şu anda README:234 altında "Kullanım Kılavuzu → AI Asistanı" bölümünde "Tam bir soru-cevap akışı" alt yazısıyla yer alıyor. İlk ekrandaki üç ekran görüntüsü 1440×900 yatay boyutta olduğundan, üç hücreli tabloya dikey görsel sıkıştırmak tüm satırı aşırı yükseltir.
+      <div class="src">Bağımsız inceleme, ilk önerideki "tek başına ayrı bir satır" yerleşiminin ilk görünümde neredeyse bir ekran boyu ek yer kaplayacağını ve önerinin kendi iddiası olan "anında göze çarpan hareketli bir kanıt sunma" amacıyla çeliştiğini belirtti—bu nedenle bu sorudaki öneri yan yana yerleşim olarak güncellendi.</div>
+    </div>
+    <div class="wire">
+      <div class="wire-row">
+        <div class="wire-box">Yatay Ekran Görüntüsü 1</div>
+        <div class="wire-box">Yatay Ekran Görüntüsü 2</div>
+        <div class="wire-box">Yatay Ekran Görüntüsü 3</div>
+      </div>
+      <div class="wire-gif">
+        <div class="ph">Dikey GIF<br>384 × 880</div>
+        <ul>
+          <li><b>Bu GIF neyi kanıtlıyor</b></li>
+          <li>Model önce hangi tabloyu sorgulayacağına kendisi karar verir</li>
+          <li>Araç çağrıları ve geçen süre görünür durumdadır</li>
+          <li>Bulamadığında bulamadığını söyler, sayı uydurmaz</li>
+        </ul>
+      </div>
+    </div>
+    <div class="opts" style="margin-top:14px">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · GIF ve açıklamaları yan yana koy</span><span class="badge b-star">★ Önerilen</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Üç yatay ekran görüntüsünün hemen altına iki sütunlu bir blok yerleştir: solda 384 genişliğindeki GIF, sağda üç maddelik "Bu GIF neyi kanıtlıyor" açıklaması; alt yazıyı "Tam bir soru-cevap akışı" yerine somut davranışı anlatan bir cümleyle değiştir. GIF mevcut arayüz temasıyla uyumlu değilse yerleştirmeden önce yeniden kaydet.</dd></div>
+          <div><dt>Neden</dt><dd>Görsel zaten hazır ve birkaç satırlık değişiklik yeterli; dikey bir görsel tek başına konulduğunda boş yere tam bir ekran kaplar, yan yana yerleştirildiğinde ise yüksekliği sağdaki açıklamayla dengelenir ve okuyucu neye odaklanması gerektiğini bilir.</dd></div>
+          <div><dt>Bedeli</dt><dd>Görsel hâlâ dikey formattadır; mobilde iki sütun alt alta katlanacağından toplam sayfa uzunluğu değişmez ve GIF'i yeniden kaydetmenin tek seferlik bir maliyeti vardır.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Yatay formatta yeni video kaydet</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>1440×900 yatay boyutta 60–90 saniyelik bir kayıt al: terminalden bir olay gönderilmesinden başlayarak bu satırın olay defterinde görünmesini, profil anlık görüntüsünün bir önceki sürüme bağlanmasını, segment eşleşmesini ve asistanın yanıt verirken bu anlık görüntüye atıfta bulunmasını göster.</dd></div>
+          <div><dt>Neden</dt><dd>İki motorun birbirine nasıl bağlandığını tek seferde net biçimde ortaya koyar; bu, ne statik ekran görüntülerinin ne de sohbet GIF'inin kanıtlayabileceği bir şeydir ve projeyi alıp üzerine geliştirme yapacakların en çok görmek istediği zaman akışıdır.</dd></div>
+          <div><dt>Bedeli</dt><dd>Tekrarlanabilir kayıt adımlarının yazılmasını, ekran kaydını ve kurguyu gerektirir; arayüz veya tanımlar değiştiği anda video güncelliğini yitirir ve uzun vadeli bakım maliyeti ekran görüntülerine kıyasla belirgin şekilde yüksektir.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Mevcut durumu koru</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>İlk ekranda yalnızca üç yatay statik ekran görüntüsünü tutmaya devam et, GIF'i kullanım kılavuzu bölümünde bırak ve yalnızca alt yazısını somut davranışı anlatan bir cümleyle değiştir.</dd></div>
+          <div><dt>Neden</dt><dd>Üç ekran görüntüsü ortak bir temayla yeni çekildiğinden görsel bütünlüğe sahip; eski bir dikey kaydı ilk ekrana karıştırmak tam aksine dağınık bir izlenim yaratır.</dd></div>
+          <div><dt>Bedeli</dt><dd>Sayfaya girenler yine "hareketli" hiçbir kanıt göremez; GIF sayfanın alt yarısında gömülü kalmaya devam eder ve yalnızca aşağıya kadar kaydıranlar tarafından fark edilir.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Öneri — A:</b> Mevcut görsel ve birkaç satırlık değişiklikle "asistanın gerçekten çalıştığını" ilk ekrana taşıyabiliriz; yatay video çekmek daha değerli olsa da sürekli bakım taahhüdü gerektirdiğinden arayüz kararlı hale geldikten sonra yapılmalıdır.</div>
+  </article>
+
+  <!-- Q4 -->
+  <article class="card" id="q4">
+    <div class="q-head">
+      <div class="q-no">Q4</div>
+      <h3 class="q-title">Yöneticilerin ve operasyon ekiplerinin kullanacağı içerikler mevcut kullanım kılavuzuna mı eklenmeli, ayrı bir doküman olarak mı bölünmeli, yoksa bu turda şimdilik yazılmamalı mı?</h3>
+    </div>
+    <div class="q-context">
+      Kullanım kılavuzu yalnızca 141 satırdan oluşuyor, hiç görsel içermiyor ve kendisini "dört çalışma yüzeyi" olarak tanımlıyor; oysa gerçek menüde Veri Operasyonları, Motor Sağlığı, Motor Yönetimi ve Uyumluluk Merkezi de bulunuyor—bu dört terimin tamamı README ve docs aramalarında 0 sonuç veriyor. Analiz Merkezi'ndeki on yeteneğin her biri tek bir cümleyle geçiştirilmiş ve uygulamada halihazırda mevcut ayrıntılar atlanmış: elde tutma (retention) için yalnızca "7/14/30 gün" yazıyor, hunide (funnel) kırılımdan bahsedilmiyor, kayıtlı görünümler ile dışa aktarma ve bağlantı paylaşımına hiç değinilmiyor. Dağıtım dokümanı ise yükseltme için yalnızca "yeni eklenen NNN_*.sql betiklerini sırayla çalıştırın" diyor; gerçekte ise tarihe göre adlandırılmış 30 betik var ve halihazırda çalışan bir örnekte bu talimat izlendiğinde eksik tablolar ve eksik menüler oluşacaktır.
+      <div class="src">Bu, altı soru arasında iş yükü en büyük olan soru ve aynı zamanda "yöneticilerin duvara toslamasına" karşı tek çıkış yolu.</div>
+    </div>
+    <div class="mock-grid">
+      <div class="mock">
+        <div class="mock-h">Şimdi: 141 satır, 5 sayfa</div>
+        <div class="mock-b">
+          <div class="h">4 · Profil ve Analiz</div>
+          <ul><li>4.1 Veri Analizi (her biri tek cümlelik on madde)</li><li>4.2 Kullanıcı Profilleri / Stüdyo</li><li>4.3 RFM</li><li>4.4 Segmentler</li><li>4.5 Düşük Puan İncelemesi</li></ul>
+          <div style="color:#8f2c22;font-size:11.5px">Veri Operasyonları / Motor Sağlığı / Motor Yönetimi / Uyumluluk Merkezi: yok</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h">Değişiklik Sonrası: 300+ satır, 10 sayfa + Operasyon bölümü</div>
+        <div class="mock-b">
+          <div class="h">4 · Profil ve Analiz</div>
+          <ul><li>4.1–4.10 On sayfanın her biri tek tek: yol + yetki + neler yapılabilir + derin bağlantı</li><li>4.11 Operasyon ve Koruma Sınırları: su çizgisi (watermark), eşikler, geçmişe dönük veri tamamlama (backfill), dışa aktarma denetimi</li></ul>
+          <div class="h">6 · Yükseltme</div>
+          <ul><li>İlk Kurulum / Mevcut Veritabanı Yükseltmesi olarak iki bölüm</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="opts" style="margin-top:14px">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Kullanım kılavuzuna genişlet</span><span class="badge b-star">★ Önerilen</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Aynı dokümanın içine eksiksiz bir menü tablosu (yol + tek cümlelik yetki + neler yapılabilir) ekle, yeni bir "Operasyon ve Koruma Sınırları" bölümü aç, on yeteneğin ayrıntılarını tamamla, mevcut bir Analiz Merkezi ekran görüntüsünü göm ve 15 dakikayı 5 dakika olarak düzelt; dağıtım dokümanındaki yükseltme bölümünü "İlk Kurulum" ve "Mevcut Veritabanı Yükseltmesi" olarak ikiye ayır.</dd></div>
+          <div><dt>Neden</dt><dd>Tek bir dosyada her şey okunup biter, beş doküman arasında geçiş yapmaya gerek kalmaz; tanımlar tek bir yerden güncellenir ve eşzamanlı bakımı yapılacak fazladan bir doküman çıkmaz.</dd></div>
+          <div><dt>Bedeli</dt><dd>Doküman 141 satırdan 300 satırın üzerine çıkar; rol bazlı günlük kullanım akışı yönetim içerikleriyle seyrelir ve standart üye rolündeki okuyucuların belgenin yarısından fazlasını atlaması gerekir.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Ayrı bir yönetim dokümanı oluştur</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Kullanım kılavuzunda yalnızca üç rolün günlük kullanım akışını bırakıp on yeteneğin ayrıntılarını ve ekran görüntüsünü tamamla; dört yönetim menüsünü, koruma sınırlarını, yükseltmeyi ve uyumluluğu kapsayan yeni bir yönetim dokümanı oluştur; ana sayfadaki doküman gezintisine bir satır ekle.</dd></div>
+          <div><dt>Neden</dt><dd>İki okuyucu kitlesini tamamen birbirinden ayırır; her iki grup da hiçbir yeri atlamadan baştan sona okuyabilir ve dokümantasyon daha katmanlı bir yapı kazanır.</dd></div>
+          <div><dt>Bedeli</dt><dd>Eşzamanlı bakımı yapılacak bir dosya daha eklenir ve tanımlar değiştiğinde iki yerin birden güncellenmesi gerekir; şu anda toplam yalnızca beş doküman varken bir yenisini ayırmak, kimsenin okumadığı altıncı bir belge yaratma riski taşır.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Bu turda şimdilik yazma</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Yalnızca hatalı yerleri düzelt: 15 dakikayı 5 dakika yap, elde tutma ve huni kırılımlarını doğru şekilde tamamla, yükseltme betiklerini doğru açıkla; menü tablosu, operasyon bölümü veya yeni doküman ekleme.</dd></div>
+          <div><dt>Neden</dt><dd>Bir saat içinde tamamlanabilir; önce insanları yanıltacak bilgiler temizlenir, yönetim içerikleri için ise gerçek kullanıcı geri bildirimleri geldikten sonra karar verilir.</dd></div>
+          <div><dt>Bedeli</dt><dd>Dört yönetim yüzeyi yine dokümansız kalır ve "yeniden oluşturma reddedildi" hatasıyla karşılaşan yöneticiler tahminde bulunmak zorunda kalır; okuyucular da Analiz Merkezi'nde yazılmayan özelliklerin mevcut olmadığını sanmaya devam eder.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Öneri — A:</b> Depodaki beş doküman toplamda 700 küsur satırdan oluşuyor (README dahil toplam 1.100 satır); mevcut okuyucu hacmi altıncı bağımsız bir dokümanı henüz kaldırmaz. İçeriği kullanım kılavuzuna dahil etmek, hem "yöneticinin tosladığı duvarı" hem de "bir üyenin günlük akışını" tek bir yerde aranabilir kılan ve tek bir tanım kaynağının bakımını gerektiren en düşük maliyetli çözümdür.</div>
+  </article>
+
+  <!-- Q5 -->
+  <article class="card" id="q5">
+    <div class="q-head">
+      <div class="q-no">Q5</div>
+      <h3 class="q-title">Ana sayfadaki test senaryosu sayıları için grupları bir kez çalıştırıp gerçek sayılarla mı değiştirelim, sürekli yayınlayan otomatik bir boru hattı (pipeline) mı kuralım, yoksa sayıları tamamen silelim mi?</h3>
+    </div>
+    <div class="q-context">
+      README:339 üzerinde "Arka uç 447 senaryo + Ön uç 200 senaryo" yazıyor. Yaptığım ölçümde arka uçta 169 dosyaya dağılmış test anotasyonlu metot sayısı <b>890 adet</b> çıktı; üstelik etiketler gruplandırılmış durumda (local / dev / p0probe) ve varsayılan komut yalnızca dev grubunu çalıştırıyor. Çalışma alanında ayrıca 136 adet Surefire raporu var ve bunlardan biri olan RedteamCore8Test içinde 8 adet "uygulama bağlamı (ApplicationContext) yükleme hatası" bulunuyor.
+      <div class="src">Dolayısıyla "447" ne statik toplam olan 890'a ne de varsayılan dev grubuna karşılık geliyor—hesaplama ölçütünü kimse açıklayamıyor ve depoda sürekli entegrasyon (CI) bulunmuyor.</div>
+    </div>
+    <div class="opts">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Gruplara göre bir tur çalıştır</span><span class="badge b-star">★ Önerilen</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Üç etiket grubunu ayrı ayrı birer kez çalıştır (local grubu da yerel PostgreSQL gerektirir; dev / p0probe ise hem veritabanı hem önbellek ister), buna ek olarak ön uçta bir kez <code>npm test</code> koş; dört grubun sayılarını, çalıştırma tarihini ve varsayılan komutun yalnızca hangi grubu kapsadığını ana sayfaya yaz; bu sırada bilinen 8 bağlam yükleme hatasının nedenini netleştir.</dd></div>
+          <div><dt>Neden</dt><dd>Altyapı kurmaya gerek kalmadan sayıları tek seferde tekrarlanabilir gerçek verilere dönüştürür; ölçüt açıkça yazıldığında aynı komutu çalıştıran okuyucu aynı sonuca ulaşabilir.</dd></div>
+          <div><dt>Bedeli</dt><dd>Üç grubun ayrı ayrı çalıştırılması saatler sürer; söz konusu 8 hata gerçek çıkarsa bu adım önce test onarımına dönüşür ve doküman güncelleme kapsamını aşar.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Otomatik boru hattı (CI) kur</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Her commit sonrasında testleri otomatik çalıştıran bir boru hattı yapılandır (veritabanı ve önbellek servisleriyle birlikte her üç grubu da koşacak şekilde); ana sayfaya yalnızca "en son boru hattı sonucu geçerlidir" yazıp sonuç bağlantısını ekle.</dd></div>
+          <div><dt>Neden</dt><dd>Sayılar bir daha kaymaz, bozulan testler anında görülür ve "CI boru hattı olmaması" gibi kritik bir eksiklik giderilmiş olur.</dd></div>
+          <div><dt>Bedeli</dt><dd>Çalışma ortamı, gizli anahtarlar (secrets), servis bağımlılıkları ve sonuç görünümü yapılandırmak uzun vadeli bakım maliyeti getirir; ayrıca mevcut 8 hata boru hattını ilk andan kırmızıya düşüreceği için önce bunların temizlenmesi gerekir.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Sayıları kaldır</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Sayı belirtmeden yalnızca test kapsamını (yetki matrisi, durum makineleri, kişisel veri maskeleme, araç sonucu etiketleme, yazma işlemi onayı, protokol ve faturalandırma) ve grup bazlı çalıştırma komutlarını bırak.</dd></div>
+          <div><dt>Neden</dt><dd>Sıfır risk taşır ve yanlış bilgi verme ihtimalini ortadan kaldırır; kapsam listesi başlı başına yeterince bilgi vericidir.</dd></div>
+          <div><dt>Bedeli</dt><dd>Okuyucu mühendislik ölçeğini tahmin edebileceği tek somut kanıtı kaybeder; bir referans uygulamanın en çok göstermek isteyeceği "kapsamlı test derinliği" görünmez olur ve ileride testlerin çalıştırılıp çalıştırılmadığını kimse bilemez.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Öneri — A:</b> Sayıların güvenilir olmamasının nedeni ölçütün yazılmamış ve testlerin koşulmamış olmasıdır; gruplara göre bir tur çalıştırıp gerçek sayıları ve ölçütü kayda geçirmek tek seferlik bir maliyettir. Otomatik boru hattı daha köklü bir çözümdür ancak önce kararlı biçimde yeşil geçen testlere sahip olmak gerekir.</div>
+  </article>
+
+  <!-- Q6 -->
+  <article class="card" id="q6">
+    <div class="q-head">
+      <div class="q-no">Q6</div>
+      <h3 class="q-title">Ana sayfadaki "Ekran görüntüleri v3.28.1 itibarıyla güncellendi" ifadesi için önce sürüm numarasını hizalayıp gerçek bir etiket (tag) mi oluşturmalı, yoksa ekran görüntülerini yalnızca commit kimliğine mi sabitlemeli?</h3>
+    </div>
+    <div class="q-context">
+      README:42 üzerinde "Ekran görüntüleri v3.28.1 itibarıyla güncellendi" yazıyor ancak tüm depoda bu sürüm numarasının geçtiği tek yer burası; <code>git tag</code> çıktısı da 0 sonuç veriyor. Altı görsel <code>a242a89</code> numaralı commit'ten geliyor ve mevcut ana dal (main) o noktadan iki commit ileri gitmiş durumda. Değişiklik günlüğü (changelog) veritabanı tabanlı olduğundan depo temel çizgisinde doğrudan kopyalanabilecek bir v3.28.x sürüm notu bulunmuyor; bu yüzden uygulamaya geçmeden önce yönetim panelindeki "Değişiklik Günlüğü" sayfasından yayınlanmış son kaydı doğrulamak gerekiyor.
+    </div>
+    <div class="mock">
+      <div class="mock-h">Görsel Alt Yazısı: Önce / Sonra</div>
+      <div class="mock-b">
+        <div class="cap"><span class="lbl">Şimdi</span>Ekran görüntüleri v3.28.1 itibarıyla güncellendi (çift temalı varsayılan: T1 Koyu Lacivert Kurumsal); arayüz verileri veri üretme betiğiyle oluşturulmuştur ve gerçek kişisel bilgi içermez.</div>
+        <div class="cap new"><span class="lbl">Sonra (commit'e sabitlenmiş)</span>Ekran görüntüleri a242a89 commit'inden alınmıştır · 2026-10-26; arayüz verileri veri üretme betiğiyle oluşturulmuştur ve gerçek kişisel bilgi içermez.</div>
+        <div class="cap new"><span class="lbl">Sonra (etiketlenmiş)</span>v3.28.x · Ekran görüntüsü commit'i a242a89 · 2026-10-26; arayüz verileri veri üretme betiğiyle oluşturulmuştur ve gerçek kişisel bilgi içermez.</div>
+      </div>
+    </div>
+    <div class="opts" style="margin-top:14px">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Hizalayıp etiket (tag) oluştur</span><span class="badge b-star">★ Önerilen</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Önce yönetim panelindeki değişiklik günlüğünde yayınlanmış son kaydı doğrula ve görsel alt yazısındaki sürüm numarasını buna göre hizala; etiketi <b>ekran görüntülerinin alındığı a242a89 commit'ine</b> koy; sürüm notlarını da bu kayıttan kopyalayıp sürümler (Releases) sayfasına yapıştır.</dd></div>
+          <div><dt>Neden</dt><dd>Sürüm numarası, değişiklik günlüğü ve atıf yapılabilir bir yayın noktası ilk kez birbiriyle örtüşür; okuyucular sorun bildirirken "vX sürümünde tekrarladım" diyebilir.</dd></div>
+          <div><dt>Bedeli</dt><dd>Etiket güncel ana dalın en ucunda olmaz (iki commit geride kalır), dolayısıyla teknik olarak yayın noktası HEAD değildir; ayrıca sonraki sürümlerde de düzenli etiketleme yapmayı sürdürmek gerekir.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Yalnızca commit kimliğine sabitle</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Sürüm numarasını kaldırıp alt yazıda yalnızca "a242a89 · tarih" belirt; etiket oluşturma ve sürüm notu yayınlama.</dd></div>
+          <div><dt>Neden</dt><dd>Sıfır taahhüt ve sıfır bakım gerektirir; doğrulanamayan bir ifadeyi anında ortadan kaldırır ve yine de tam olarak hangi revizyon olduğunu tespit etmeye yeter.</dd></div>
+          <div><dt>Bedeli</dt><dd>Okuyucuların ve hata bildirimlerinin kullanabileceği bir "sürüm" ifadesi kalmaz, yalnızca karmaşık bir commit kodu paylaşılabilir; depoyu takip edenler de sürüm bildirimi almaz.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Şimdilik sürüm yayınlama</span></div>
+        <dl>
+          <div><dt>Ne yapılacak</dt><dd>Bu turda dokunma; eksiksiz değişiklik günlüğüne sahip bir sonraki sürümü bekleyip etiketlemeyi ve alt yazı güncellemesini birlikte yap.</dd></div>
+          <div><dt>Neden</dt><dd>Geçmişte kalmış bir commit için kimsenin kullanmayacağı geriye dönük bir sürüm noktası oluşturmaktan kaçınır ve formaliteden ibaret bir iş yükünü ortadan kaldırır.</dd></div>
+          <div><dt>Bedeli</dt><dd>O zamana kadar bu satır hem depoyla hem de değişiklik günlüğüyle uyuşmamaya devam eder; üstelik "bir sonraki sürüm" tanımlı olmadığından iş kolayca sürüncemede kalabilir.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Öneri — A:</b> Sürüm numarası değişiklik günlüğüyle uyuşmuyor, etiket mevcut değil ve ekran görüntüleri son commit'e ait değil—bu üç sorundan ikisi yalnızca birkaç dakika içinde ortadan kaldırılabilir.</div>
+  </article>
+</section>
+
+<section id="bench">
+  <h2><span class="num">3</span>Popüler Açık Kaynak Projeleri Nasıl Yapıyor (29 Maddeden Seçilen 12 Örnek)</h2>
+  <p class="sub">Araştırmacı ilgili projelerin README ve dokümantasyon sitelerindeki orijinal metinleri bizzat çekti ve her maddeye bağlantı ekledi. Buraya seçilenler "yarın hemen uygulayabileceğimiz" örneklerdir.</p>
+  <div class="bench"><div class="bh"><span class="bn">RAGFlow</span><span class="badge b-ok">Uygula</span></div>
+    <div class="bp">Hızlı Başlangıç'ta "tarayıcıyı açıp bakın" demek yerine çalıştırılabilir bir hazırlık doğrulama komutu (sağlık kontrolü curl komutu) veriyor.</div>
+    <div class="ba">→ Eksiklik 1 ile örtüşüyor: bizde eksik olan tam olarak bu doğrulama ölçütü.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Metabase</span><span class="badge b-warn">Uyarlayarak Uygula</span></div>
+    <div class="bp">İlk ekran sırasını "tek cümlelik konumlandırma → ürün ekran görüntüsü → rozetler" şeklinde sabitliyor; Key Features altındaki her madde "yetenek + tek cümlelik kapsam sınırı + derin bağlantı" yapısında.</div>
+    <div class="ba">→ Q1 ile örtüşüyor: yetenek listesine sıfat yığmak yerine kapsam sınırı ve derin bağlantı eklenmeli.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Dify</span><span class="badge b-ok">Uygula</span></div>
+    <div class="bp">Quick start bölümünde tek seferde baştan sona çalışan en hızlı yolu bırakıp özel yapılandırmaların ve ileri düzey kullanımların tamamını alt dokümanlara taşıyor.</div>
+    <div class="ba">→ Q2 ile örtüşüyor: "veri üret → yeniden oluştur → üç doğrulama ölçütü" adımlarını tek seferde tamamlanan düz bir akış olarak yazmalıyız.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">LobeChat</span><span class="badge b-ok">Uygula</span></div>
+    <div class="bp">"Dağıtıp çalıştırma" ile "klonlayıp kod geliştirme" akışlarını birbirine karışmayan iki ayrı bölüme ayırıyor; her birinin ön koşulları ve adımları bağımsız.</div>
+    <div class="ba">→ README'mizde zaten Yöntem 1 / Yöntem 2 ayrımı var; bunu "yalnızca çalıştırmak isteyenler" ve "kod değiştirecekler" şeklinde daha da netleştirebiliriz.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Apache Superset</span><span class="badge b-ok">Uygula</span></div>
+    <div class="bp">Bağımsız bir "Screenshots &amp; Gifs" bölümü kullanıyor: önce tam akış videosu, ardından ekran ekran görüntüler ve her görselin yanında ilgili yetenek adı yer alıyor.</div>
+    <div class="ba">→ Q3 ile örtüşüyor: GIF'i ilk ekrana sıkıştırmak yerine yanına "neyi kanıtladığını" anlatan bir açıklama koymak gerekiyor.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">AgentScope 2.0</span><span class="badge b-warn">Uyarlayarak Uygula</span></div>
+    <div class="bp">4 satırlık bir tabloya 4 adet GIF yerleştiriyor; her birinin altında kalın yazılmış davranış adı ve "bu adımda gerçekte ne oldu" sorusunu yanıtlayan tek bir cümle bulunuyor.</div>
+    <div class="ba">→ Doğrudan bizim asistan GIF'imize uyarlanabilir: üç maddelik "neyi kanıtlıyor" açıklaması tam olarak bu cümlenin karşılığıdır.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">PostHog</span><span class="badge b-ok">Uygula</span></div>
+    <div class="bp">README içine özellikle "insanlar tarafından depoyu okumaya gönderilen AI ajanları" için yazılmış katlanabilir bir bölüm koyuyor: MCP uç noktaları, kurulum komutları ve llms.txt dizini.</div>
+    <div class="ba">→ Bizde MCP var ama dokümanda yazmıyor; bu uygulama neredeyse tam bizim için biçilmiş kaftan.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Plausible</span><span class="badge b-ok">Uygula</span></div>
+    <div class="bp">Ayrı bir bölüm açarak "bu ürün neden ücretsiz değil / neden XX gibi kullanılamıyor" sorularını doğrudan yanıtlıyor; iş modelini ve tasarım tercihlerini açıkça ortaya koyuyor.</div>
+    <div class="ba">→ Bizde halihazırda "Kimler İçin Uygun Değil" bölümü var; buna "hazır SaaS ürünleriyle arasındaki sınır" hakkında bir cümle daha ekleyebiliriz.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">RuoYi-Vue-Plus</span><span class="badge b-ok">Uygula</span></div>
+    <div class="bp">İkinci ekranda "Bu Çatı vs. RuoYi" başlıklı 46 satırlık bir yetenek karşılaştırma tablosu sunuyor; her satırda bir teknik boyut, sağ ve sol sütunlarda ise somut uygulama yaklaşımları yer alıyor.</div>
+    <div class="ba">→ Bizim üst kaynağımız tam olarak bu; tek bir "Üst Kaynak vs. Bu Depo" tablosu ek geliştirmelerin nerede olduğunu tek seferde netleştirebilir.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Yudao Kaynak Kodu (yudao)</span><span class="badge b-ok">Benimse</span></div>
+    <div class="bp">Özellik listesinden önce katmanlı bir mimari şema veriyor, ardından modülleri üç kademeye ayırıyor: Genel Zorunlu / Genel İsteğe Bağlı / İş İhtiyacına Göre.</div>
+    <div class="ba">→ Q1'deki üç olgunluk kademesiyle aynı mantıkta; bu ifade biçimini doğrudan ödünç alabiliriz.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">JeecgBoot</span><span class="badge b-ok">Benimse</span></div>
+    <div class="bp">İkinci motoru ana README'ye sıkıştırmıyor: ana README'de yalnızca kısa bir tanıtım + video kapağı + tek satırlık "Ayrıntılı konu rehberi için buraya tıklayın" ifadesi bırakıyor.</div>
+    <div class="ba">→ Analiz Merkezimiz de aynı "ana README'de üç madde + özel konu dokümanı" yaklaşımını izleyebilir.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">FastGPT</span><span class="badge b-warn">Uyarlayarak benimse</span></div>
+    <div class="bp">Temel özellikleri onay kutusu (checkbox) listesiyle yazıyor; tamamlananları işaretleyip henüz yapılmayanları boş bırakıyor ve yetenek alanlarına göre numaralandırarak grupluyor.</div>
+    <div class="ba">→ "Hepsini işaretlemekten" daha dürüst; ancak tamamlanmamış maddelerimiz ana sayfada yer almamalı, bu yüzden uyarlanması gerekiyor.</div></div>
+  <p class="sub" style="margin-top:12px">Diğer 17 madde (PostHog'un açık kaynak/ticari dizin ayrımı, LangGraph'ın "Why use" yazım tarzı, MaxKB'nin yetenek karşılaştırma tablosu vb.) raporun "II. Popüler Açık Kaynak Projeler Nasıl Yapıyor" bölümünde yer alıyor.</p>
+</section>
+
+<section id="drafts">
+  <h2><span class="num">4</span>Taslak Durumu: 6 Taslak Yazıldı, 18 Düzeltme Gerekiyor</h2>
+  <p class="sub">Önerilen plana göre yazılan taslaklar raporun beşinci bölümünde yer alıyor ve doğrudan incelenebilir. Ancak son denetimde kodla cümle cümle yapılan karşılaştırmada, anlatımla gerçek uygulamanın uyuşmadığı 18 nokta tespit edildi; bu nedenle <b>doğrudan yapıştırılamaz</b>—uygulamaya geçirmeden önce listeye göre tamamını düzelteceğim.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:6%">Madde</th><th style="width:22%">Hedef Dosya</th><th style="width:16%">Durum</th><th>Düzeltilecek Noktalar (Seçmeler)</th></tr></thead>
+      <tbody>
+        <tr><td>Q1</td><td>README Temel Yetenekler + agent-engine içinde yeni MCP bölümü</td><td><span class="badge b-warn">3 düzeltme gerekli</span></td><td>Kendi geliştirdiğimiz dosya güvenliği/risk kontrolünü "temel altyapıda yerleşik" olarak sayıyor; asistan çekmecesi arka plan rengi token'ının satır numarası yanlış gösterilmiş</td></tr>
+        <tr><td>Q2</td><td>README Hızlı Başlangıç 4. Adım</td><td><span class="badge b-warn">1 düzeltme gerekli</span></td><td>"Toplam yaklaşık 10 dakika" fiilen ölçülmedi; süre vermek yerine doğrulama ölçütleri verilecek şekilde değiştirilmeli</td></tr>
+        <tr><td>Q3</td><td>README Arayüze Hızlı Bakış</td><td><span class="badge b-warn">1 düzeltme gerekli</span></td><td>"Bu nokta hareketli görselde görülebilir" ifadesi kare kare doğrulanmadı; yalnızca görsel açıklamasında görülebilen ilk kareyi betimleyecek şekilde değiştirilmeli</td></tr>
+        <tr><td>Q4</td><td>docs/usage.md + deploy.md</td><td><span class="badge b-danger">11 düzeltme gerekli</span></td><td>Saklama süresindeki "0 = temizleme yok" ifadesi uygulamanın tam tersi (0 değeri 730 güne geri dönüyor); "AI Yapılandırması" menüsü mevcut değil (gerçek adı "AI Modelleri ve Anahtarları"); Yollar sayfasında "Çıkış Sayfası" yok; Profil listesinde "İlk Olay" sütunu yok; boş MCP listesi yine de bağlanıyor; geri soru sorma yalnızca STDIO destekliyor; migration içinde ikinci bir DELETE daha bulunuyor</td></tr>
+        <tr><td>Q5</td><td>README Test ve Kalite</td><td><span class="badge b-warn">2 düzeltme gerekli</span></td><td>Üç sayı grubundaki başarısız test sayıları açıklanmamış; 447 ve 889 rakamlarının ölçüm kapsamları birbiriyle çelişiyor</td></tr>
+        <tr><td>Q6</td><td>README Görsel Açıklaması</td><td><span class="badge b-warn">1 düzeltme gerekli</span></td><td>v3.28.0 veya v3.28.1 sürümlerinden hangisinin yayımlanmış son kayıt olduğunu uygulamaya geçmeden önce yönetim panelinden kontrol et</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note warn" style="margin-top:14px">
+    Bu 18 nokta, bu turun en değerli kısmını oluşturuyor: "akılda kalana göre doküman yazmanın" hataya ne kadar açık olduğunu gösteriyor. Taslaklar düzeltilirken her madde "Özgün metin → Koddaki yeri → Yeni metin" sırasıyla tek tek elden geçirilecek.
+  </div>
+</section>
+
+<section id="plan">
+  <h2><span class="num">5</span>Tüm Önerileri Uygulamak Ne Anlama Geliyor</h2>
+  <div class="card">
+    <ol class="plan">
+      <li><b>Q6 Sürüm Numarası (yaklaşık 30 dk.)</b>: Değişiklik günlüğündeki yayımlanmış son kaydı kontrol et → görsel açıklamasını güncelle → a242a89 commit'ine etiket ekle → sürüm notlarını paylaş. Diğer değişikliklere bağımlı olmadığı için önce bunu yap.</li>
+      <li><b>Q1 Yetenek Listesi (yaklaşık 1.5 saat)</b>: "Temel Yetenekler" bölümünün tamamını yeniden yaz; Analiz Merkezi için üç maddeyi ve MCP'yi ekle; her maddeye olgunluk seviyesi belirleyip derin bağlantı ekle; eşzamanlı olarak agent-engine dokümanına MCP bölümünü ekle.</li>
+      <li><b>Q2 Hızlı Başlangıç (yaklaşık 1 saat)</b>: Veri üretimi → yeniden oluşturma → üç doğrulama ölçütü; gün aşımı temizliği için önce-sorgula-sonra-sil SQL'i ver; 3/10 dakikalık süre ifadelerini tek standartta birleştir.</li>
+      <li><b>Q3 Hareketli Görsel (yaklaşık 2 saat, yeniden kayıt dahil)</b>: Mevcut temayla uyumlu hareketli görseli yeniden kaydet; iki sütunlu blok + üç maddelik "Neyi kanıtlıyor" açıklaması ekle.</li>
+      <li><b>Q4 Yönetim İçeriği (yaklaşık 5 saat)</b>: usage dokümanını 300+ satıra çıkar, deploy dokümanını iki bölüme ayır; önce 18 maddelik kontrol listesine göre taslakları düzelt.</li>
+      <li><b>Q5 Test Rakamları (en az yaklaşık 3 saat)</b>: Gruplara göre tam bir tur + önyüz testlerini çalıştır; önce 8 bağlam yükleme hatasını netleştir—gerçek bir sorunsa ek onarım çalışması eklenecek.</li>
+    </ol>
+    <p style="margin:14px 0 0;font-size:13.5px;color:#6b7783">
+      Toplam yaklaşık 13 saat. Bunlar arasında Q4 ve Q5 "yeniden çalışma gerektirebilecek" iki kalemdir: Q4 taslaktaki 11 düzeltmeye bağlıdır, Q5 ise önce test onarımına dönüşebilir. İki parti halinde teslim edilmesi önerilir: <b>İlk parti: Q6 + Q1 + Q2 + Q3</b> (yaklaşık 5 saat; tamamlandığında README ilk ekran görünümü eksiksiz olur), <b>İkinci parti: Q4 + Q5</b>.
+    </p>
+  </div>
+</section>
+
+<section id="log">
+  <h2><span class="num">6</span>Revizyon Kaydı ve Sınırlar</h2>
+  <div class="card">
+    <p style="margin:0 0 10px"><b>Bu pano v2 (2026-10-27)</b>, bu iş akışı turunda üretilen v1 sürümü temel alınarak bağımsız incelemedeki 14 çekinceye ve son denetimdeki 18 olgusal soruna göre düzeltilmiştir:</p>
+    <ul style="margin:0 0 12px;padding-left:20px;font-size:13.5px;color:#3f4b56">
+      <li>Q2: Özgün öneride yalnızca iki tabloyu silen SQL sorgusu; olay defteri + özneler + kimlik bağlantıları + ziyaretçi ilk görülme tablolarını kapsayacak şekilde tamamlandı ve yeniden oluşturmanın yalnızca 30 günü kapsadığı belirtildi; Seçenek C'ye "temel çizgi (baseline) yalnızca boş veritabanı için geçerlidir" notu eklendi.</li>
+      <li>Q3: Özgün önerideki "hareketli görselin tek başına ayrı bir satırda yer alması" fikri, yine kendisinin belirttiği "ilk ekranın bir ekran boyu uzaması" ifadesiyle çeliştiği için iki sütunlu yan yana düzene geçildi; statik gösterim gerçek yerleşim tel kafesiyle değiştirildi.</li>
+      <li>Q5: Eski "iki kat fark var" iddiası kaldırıldı (447 ne 890'a ne de varsayılan grup kademesine karşılık geliyor) ve "ölçüm kapsamı belirsiz" olarak değiştirildi; local grubunun da veritabanı gerektirdiği ve önyüz testlerinin de çalıştırılması gerektiği eklendi.</li>
+      <li>Q6: Etiketleme hedefi, etiket ile ekran görüntüleri arasındaki kaymayı gidermek için "mevcut ana dala etiket at" yerine "ekran görüntülerinin alındığı a242a89 commit'ine etiket at" olarak değiştirildi; sürüm numarası "yönetim panelindeki yayımlanmış son kayıt esas alınır" şeklinde güncellendi.</li>
+      <li>Q1: Hangi maddenin hangi seviyede işaretleneceğinin kullanıcılar tarafından anlaşılabilmesi için üç olgunluk kademesinin belirlenme ölçütleri eklendi.</li>
+    </ul>
+    <p style="margin:0 0 6px"><b>Sınırlar:</b></p>
+    <ul style="margin:0;padding-left:20px;font-size:13.5px;color:#3f4b56">
+      <li>Bu turda depodaki hiçbir dosyada değişiklik yapılmadı; tüm taslaklar rapordadır ve uygulamaya alınmadan önce kontrol listesine göre bir kez elden geçirilmelidir.</li>
+      <li>Rakip projelerde yalnızca herkese açık README dosyaları ve dokümanlar kontrol edildi; özellikler tek tek denenmedi.</li>
+      <li>Canlı ortam ekran görüntüsü karşılaştırması yapılmadı—bu turda herhangi bir arayüz değişikliği bulunmuyor.</li>
+      <li>Altı maddeden Q4 ve Q5 yeniden çalışma riski taşıyor; kalan dört madde ise düşük riskli değişikliklerdir.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="foot">
+  Veri kaynağı: dwfrun-ec8e02f9 iş akışı (7 aşama, 20 oturum, 1 saat 45 dk.). Kapsamlı araştırma ve 6 taslağın tamamı teslim edilen rapordadır; bu pano ana metni tekrarlamadan yalnızca tercihlere ve kararlara odaklanır. Oluşturulma tarihi: 2026-10-27.
+</div>
+
+</div>
+</body>
+</html>

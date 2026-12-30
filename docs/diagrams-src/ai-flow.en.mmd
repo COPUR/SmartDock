@@ -1,0 +1,27 @@
+%% Agent Runtime: Full Request Pipeline (Ingress → ReAct → Tools → Output)
+flowchart TB
+  A1["Composer (Vue)<br/>Input · @Task · Attachments"]
+  A2["Auth Gate + 16K Input Gate<br/>Unauthenticated → Real 401"]
+  A3["POST /agui/run/{agentId}<br/>Built-in smartdock-assistant"]
+  B1["Model Call (Single-Step Reasoning)"]
+  B2["Model Decorator Chain<br/>Thinking Level · Skills · Date · Memory · PII · Billing"]
+  B3["Tool Decision<br/>tool_calls or finish"]
+  C1["Permissions & Gating<br/>roleLevel · Tri-State Permissions · Config Toggles"]
+  C2["Platform Tools (21)<br/>search · attachment · plan<br/>todo · memory · skill · subagent"]
+  C3["Business Tool SPI (demo 4)<br/>tasks · todos · submissions · create"]
+  C4["HITL Write Confirmation<br/>Execute After Confirmation"]:::accent
+  C5["Result Sanitization<br/>PII Redaction · Injection Tagging"]
+  D1["AGUI Event Stream (28 Types)<br/>TEXT / TOOL_CALL / CUSTOM"]
+  D2["SSE Incremental Rendering · Instant First Frame"]
+  D3["Frontend State Machine<br/>Messages · Plan Cards · TODO · Data Cards"]
+  D4["Persistence & Audit<br/>Sessions · Usage · Tool Audit Trail · Billing"]
+  A1 --> A2 --> A3 --> B1 --> B2 --> B3
+  B3 --> C1 --> C2
+  C1 --> C3
+  C2 --> C4
+  C3 --> C4
+  C4 --> C5 --> B1
+  B3 -->|"Final Answer"| D1
+  D1 --> D2 --> D3
+  D1 --> D4
+  classDef accent fill:#e5533d,stroke:#e5533d,color:#ffffff;

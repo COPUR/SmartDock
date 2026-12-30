@@ -1,0 +1,39 @@
+%% Teknik Mimari (Kod Görünümü): Modül katmanlaması ve bağımlılık yönü; modüller arası iş birliği admin bileşim kökünde toplanır
+flowchart TB
+  subgraph FE["Ön Yüz · Vue 3.5 + Element Plus"]
+    direction LR
+    F1["views/smartdock/*<br/>mission · todo · audit · notice · dashboard · profile"]
+    F2["api/smartdock/core/*<br/>Sözleşme katmanı · Arka uçtaki uç noktalarla bire bir eşleşme"]
+  end
+  subgraph ADMIN["ruoyi-admin · Bileşim Kökü"]
+    direction LR
+    AD1["web/adapter/*<br/>Modüller arası port uyarlaması<br/>Bildirim köprüsü · Denetim sondası"]
+  end
+  subgraph MOD["ruoyi-modules"]
+    direction LR
+    M1["ruoyi-mission<br/>Mikro çekirdek · Kardeş modüllere bağımlı değil<br/>Görev / Gönderim / Denetim / Bildirim"]
+    M2["ruoyi-profile-engine<br/>Olay · Boyut · Anlık Görüntü"]
+    M3["ruoyi-file-security<br/>Port üzerinden system + risk bağımlılığı"]
+    M4["ruoyi-assistant<br/>ReActAgent · Araçlar · AGUI"]
+    M5["ruoyi-risk · ai-billing · job<br/>Risk Kontrolü · Faturalandırma · Zamanlama"]
+  end
+  subgraph COMMON["ruoyi-common/*"]
+    direction LR
+    CM1["mybatis · satoken · redis · oss<br/>excel · log · web · core"]
+  end
+  subgraph DATA["Veri ve Harici Servisler"]
+    direction LR
+    D1[("PostgreSQL 17")]
+    D2[("Redis 7")]
+    D3[("MinIO / S3")]
+    D4["Model Sağlayıcısı<br/>OpenAI Uyumlu"]
+  end
+  FE -->|"REST / SSE"| ADMIN
+  ADMIN --> M1
+  ADMIN --> M2
+  ADMIN --> M4
+  MOD --> COMMON
+  COMMON --> DATA
+  R["Bağımlılık Demir Kuralı<br/>Mikro çekirdek hiçbir kardeş modülü import etmez<br/>Modüller arası = port arayüzü tüketici tarafta<br/>Gerçekleştirim admin bileşim kökünde yer alır"]:::rule
+  COMMON -.-> R
+  classDef rule fill:none,stroke:#e5533d,stroke-width:1.6px,color:#b45309;

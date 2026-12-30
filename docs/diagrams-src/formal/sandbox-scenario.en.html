@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SmartDock Script Sandbox</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .poster { min-height: 900px; display: flex; flex-direction: column; }
+  .flow { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr; align-items: stretch; margin-top: 20px; }
+  .step { background: #fff; border: 2px solid #d8e1ee; border-radius: 14px; padding: 15px 16px 14px; display: flex; flex-direction: column; min-height: 250px; }
+  .step.s1 { border-color: #8bd3d3; background: #f7fdfd; }
+  .step.s2 { border-color: #f3a79a; background: #fff8f6; }
+  .step.s3 { border-color: #86b3f5; background: #f7faff; }
+  .step.s4 { border-color: #8fd4b5; background: #f7fcfa; }
+  .step-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .step-no { width: 30px; height: 30px; border-radius: 9px; background: #0f172a; color: #fff; font-family: Consolas, monospace; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+  .step-ic { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .step-ic svg { width: 20px; height: 20px; }
+  .s1 .step-ic { background: #d9f3f3; color: #0b6b6b; }
+  .s2 .step-ic { background: #fde8e3; color: #b53824; }
+  .s3 .step-ic { background: #e5efff; color: #174da8; }
+  .s4 .step-ic { background: #dff5ea; color: #0b6e4c; }
+  .step-title { font-size: 19px; font-weight: 800; line-height: 1.25; color: #0f172a; }
+  .step-desc { margin-top: 8px; font-size: 14px; line-height: 1.55; color: #334155; }
+  .step-desc b { color: #0f172a; }
+  .step-tag { margin-top: auto; align-self: flex-start; font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 7px; background: #fff; border: 1px solid #cbd5e1; color: #334155; }
+  .s2 .step-tag { background: #fff3f0; border-color: #f0b5aa; color: #a73522; }
+  .s4 .step-tag { background: #e9f8f1; border-color: #8fd4b5; color: #0b6e4c; }
+  .arrow { display: flex; align-items: center; justify-content: center; }
+  .arrow svg { width: 26px; height: 18px; color: #64748b; }
+
+  .routes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  .route { border-radius: 14px; padding: 16px 18px 15px; min-height: 170px; }
+  .route.local { background: #fffaf3; border: 2px solid #efbf7f; }
+  .route.open { background: #f4f8ff; border: 2px solid #86b3f5; }
+  .route-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .os-logo { width: 30px; height: 30px; flex: none; align-self: center; }
+  .route-title { font-size: 19px; font-weight: 800; }
+  .route.local .route-title { color: #a45505; }
+  .route.open .route-title { color: #174da8; }
+  .route-sub { font-size: 12.5px; color: #64748b; }
+  .route.open .route-sub { margin-top: 4px; }
+  .route-note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: #334155; }
+  .route-note b { color: #0f172a; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pill-row .pill { font-size: 12.5px; padding: 4px 9px; }
+  .pill.no { background: #fff1ee; border-color: #f0b5aa; color: #a73522; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .pill.rec { background: #e6f6ee; border-color: #8fd4b5; color: #0b6e4c; font-weight: 700; }
+
+  .scenes { display: grid; grid-template-columns: 130px repeat(3, 1fr); gap: 12px; margin-top: 16px; align-items: stretch; }
+  .scenes-title { display: flex; align-items: center; font-size: 16px; font-weight: 800; color: #0f172a; }
+  .scene { background: #f8fafc; border: 1.5px solid #d8e1ee; border-radius: 11px; padding: 11px 13px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .scene b { font-size: 14.5px; color: #0f172a; }
+  .scene span { font-size: 12.5px; line-height: 1.4; color: #475569; }
+
+  .bottom { margin-top: auto; padding: 14px 16px 4px; border-top: 2px solid #0f172a; display: flex; justify-content: space-between; gap: 20px; font-size: 13px; line-height: 1.5; color: #475569; }
+  .prep { margin-top: 16px; display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 1.5px solid #d8e1ee; border-radius: 11px; padding: 11px 14px; }
+  .prep-title { flex: none; font-size: 13px; font-weight: 800; color: #0f172a; }
+  .prep-items { display: flex; flex: 1; gap: 8px; flex-wrap: wrap; }
+  .prep-items span { font-size: 12.5px; line-height: 1.4; color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 9px; }
+  .prep-items b { color: #0f172a; }
+  .bottom b { color: #0f172a; }
+  .bottom .warn { color: #a73522; font-weight: 700; }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="sandbox-scenario.html" style="color:inherit">中文</a> | <b>English</b> | <a href="sandbox-scenario.tr.html" style="color:inherit">Türkçe</a></nav>
+<div class="poster">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="../../images/brand-mark.svg" alt="">
+      </div>
+      <div>
+        <div class="eyebrow">SMARTDOCK · SCRIPT SANDBOX</div>
+        <h1>Run Scripts: In a Sandbox, Torn Down When Done</h1>
+        <p class="subtitle">Off by default · Confirm before execution · One-off container · Results written back</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip o"><i></i>Off by default</span>
+      <span class="chip b"><i></i>Enabled by super admin</span>
+      <span class="chip g"><i></i>Available after all 3 checks pass</span>
+    </div>
+  </header>
+
+  <section class="flow">
+    <div class="step s1">
+      <div class="step-head">
+        <span class="step-no">1</span>
+        <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+      </div>
+      <div class="step-title">Session Folder</div>
+      <p class="step-desc">Upload files to the session folder and tell the assistant, "Run this with a script."</p>
+      <span class="step-tag">Uploaded originals stay untouched</span>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20M16 3l6 6-6 6"/></svg></div>
+    <div class="step s2">
+      <div class="step-head">
+        <span class="step-no">2</span>
+        <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5M15 7l5 5-5 5M13 4l-2 16"/></svg></span>
+      </div>
+      <div class="step-title">Review Confirmation Card</div>
+      <p class="step-desc">Pauses in the default "Ask" mode to show the full script, working directory, and files to read or write.</p>
+      <span class="step-tag">Runs only after confirmation</span>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20M16 3l6 6-6 6"/></svg></div>
+    <div class="step s3">
+      <div class="step-head">
+        <span class="step-no">3</span>
+        <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></span>
+      </div>
+      <div class="step-title">One-Off Container</div>
+      <p class="step-desc">Mounts only the temporary working directory for this run, with <b>time and memory limits</b>, and streams output back once the command finishes.</p>
+      <span class="step-tag">Torn down when done</span>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20M16 3l6 6-6 6"/></svg></div>
+    <div class="step s4">
+      <div class="step-head">
+        <span class="step-no">4</span>
+        <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span>
+      </div>
+      <div class="step-title">Results Written Back</div>
+      <p class="step-desc">Newly written files are returned to the session folder; anything not returned disappears with the container.</p>
+      <span class="step-tag">New files return to session folder</span>
+    </div>
+  </section>
+
+  <section class="routes">
+    <div class="route local">
+      <div class="route-head">
+        <span class="route-title">Local Docker Route</span>
+        <span class="route-sub">Backend runs docker commands directly</span>
+      </div>
+      <div class="pill-row">
+        <span class="pill ok">Network disabled</span>
+        <span class="pill ok">Read-only root</span>
+        <span class="pill ok">Non-root</span>
+        <span class="pill ok">Capabilities dropped</span>
+        <span class="pill ok">No privilege escalation</span>
+        <span class="pill info">1 CPU / 512 MiB / 128 processes</span>
+      </div>
+      <p class="route-note">Trade-off: The backend must control the host Docker daemon, <b>equivalent to highest privileges on this machine</b>.</p>
+    </div>
+    <div class="route open">
+      <div class="route-head">
+        <img class="os-logo" src="../../images/opensandbox-logo.svg" alt="OpenSandbox logo">
+        <span class="route-title">OpenSandbox Service Route</span>
+        <span class="pill rec">Recommended</span>
+      </div>
+      <div class="route-sub">Open-source sandbox project (Apache-2.0) · Backend sends HTTP only and never touches docker.sock</div>
+      <div class="pill-row">
+        <span class="pill ok">Non-root (pinned tool image)</span>
+        <span class="pill ok">Capabilities reset</span>
+        <span class="pill info">1 CPU / 512 MiB / 4096 processes</span>
+        <span class="pill no">Network disabled</span>
+        <span class="pill no">Read-only root</span>
+      </div>
+      <p class="route-note">Fewer isolation layers than local Docker — <b>do not treat it as strong isolation for running completely untrusted code</b>.</p>
+    </div>
+  </section>
+
+  <section class="scenes">
+    <div class="scenes-title">Typical Use Cases</div>
+    <div class="scene"><b>Spreadsheet Summary</b><span>Merge, clean, aggregate, and export multiple Excel files</span></div>
+    <div class="scene"><b>Batch Document Processing</b><span>Batch-edit Word / PPT files and return them packaged</span></div>
+    <div class="scene"><b>Ad-Hoc Data Scripts</b><span>Run one-off tasks on the spot with Python / Pandas / jq</span></div>
+  </section>
+
+  <section class="prep">
+    <span class="prep-title">Before Enabling</span>
+    <div class="prep-items">
+      <span><b>Docker</b> Engine 24+ · Compose v2.24+</span>
+      <span><b>OpenSandbox Service Route</b> also requires port 8080 and a digest-pinned tool image</span>
+      <span><b>3-Step Check</b> Command found → Service reachable → Hardened test sandbox runs</span>
+    </div>
+  </section>
+
+  <div class="bottom">
+    <span><b>Where to enable:</b> Admin → Runtime & Storage → Re-check (all 3 steps green) → enable "Allow assistant to run scripts"; the sandbox is off by default, and the assistant will not run scripts while it is off.</span>
+    <span><span class="warn">High-risk scripts still require manual review</span> · See docs/sandbox.md</span>
+  </div>
+</div>
+</body>
+</html>

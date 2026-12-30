@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denetim Kapanış Karar Panosu · 8 Madde · v2 Canlı Ortam Sürümü</title>
+<style>
+  :root{
+    --ground:#f7f8fa; --card:#ffffff; --ink:#1c2126; --sub:#5b6470; --faint:#8b949e;
+    --line:#e6eaee; --rowline:#eef1f4; --band:#f3f5f7; --edge:#d9dfe5;
+    --accent:#1d55c8; --accent-soft:#e9f0fc; --accent-line:#ccdcf5;
+    --bad-bg:#fdecec; --bad-ink:#a1332b; --bad-line:#f3c9c5; --bad:#d92d20;
+    --warn-bg:#fff6e2; --warn-ink:#8a5800; --warn-line:#efd8a8;
+    --ok-bg:#e7f4ec; --ok-ink:#1d6b44; --ok-line:#c6e3d1;
+    --primary:#24292f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--ground); color:var(--ink);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:14px; line-height:1.6;
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:1140px; margin:0 auto; padding:28px 20px 60px}
+
+  header.top{padding:6px 0 4px}
+  header.top .meta{font-size:12px; color:var(--sub)}
+  h1{font-size:24px; font-weight:600; line-height:1.35; margin:6px 0 4px}
+  header.top .finding{font-size:15px; color:var(--sub); margin:2px 0 10px; max-width:62em}
+  .howto{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:13px; color:var(--sub); margin:14px 0 0}
+  .howto b{color:var(--ink); font-weight:600}
+
+  .pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; line-height:1.5; white-space:nowrap; vertical-align:1px}
+  .p-warn{background:var(--warn-bg); color:var(--warn-ink); border:1px solid var(--warn-line)}
+  .p-low{background:var(--band); color:var(--sub); border:1px solid var(--line)}
+  .p-ok{background:var(--ok-bg); color:var(--ok-ink); border:1px solid var(--ok-line)}
+  .p-bad{background:var(--bad-bg); color:var(--bad-ink); border:1px solid var(--bad-line)}
+  .p-acc{background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent-line); font-weight:500}
+
+  .kpi{display:grid; grid-template-columns:repeat(6,1fr); background:var(--card); border:1px solid var(--line); border-radius:10px; margin:18px 0 0; overflow:hidden}
+  .kpi>div{padding:12px 14px 10px; border-left:1px solid var(--rowline)}
+  .kpi>div:nth-child(6n+1){border-left:none}
+  .kpi .k{font-size:12px; color:var(--sub)}
+  .kpi .v{font-size:24px; font-weight:600; margin-top:2px}
+  .kpi .s{font-size:11.5px; color:var(--faint); line-height:1.45; margin-top:1px}
+
+  section{margin-top:34px}
+  h2{font-size:18px; font-weight:600; margin:0 0 4px}
+  .lede{font-size:13px; color:var(--sub); margin:0 0 12px; max-width:64em}
+
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; table-layout:fixed}
+  .tscroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  th{font-size:12px; font-weight:400; color:var(--sub); text-align:left; padding:9px 12px; border-bottom:1px solid var(--line)}
+  td{font-size:13px; padding:9px 12px; border-bottom:1px solid var(--rowline); vertical-align:top; overflow-wrap:anywhere}
+  tr:last-child td{border-bottom:none}
+  td .path, .path{font-size:12px; color:var(--sub)}
+  .tnote{font-size:12px; color:var(--faint); margin:6px 2px 0}
+
+  .q{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 18px 16px; margin-top:16px}
+  .q h3{font-size:16px; font-weight:600; margin:0 0 6px; line-height:1.45}
+  .q .bg{font-size:13.5px; color:var(--ink); margin:0 0 12px}
+  .q .bg .path{display:block; margin-top:4px}
+  .pick{background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:10px; padding:10px 14px; margin:12px 0 0; font-size:13.5px}
+  .pick .t{font-weight:600; color:var(--accent)}
+  .pick .why{margin:4px 0 0}
+  .pick .risk{color:var(--sub); margin:2px 0 0}
+
+  /* ---------- 真机截图流程 ---------- */
+  .flow{border:1px solid var(--line); border-radius:10px; background:#fbfcfd; padding:12px 12px 10px; margin-top:14px}
+  .flow input{position:absolute; opacity:0; pointer-events:none}
+  .labrow{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
+  .chip{display:inline-block; padding:4px 12px; border-radius:999px; border:1px solid var(--edge); background:#fff; color:var(--sub); font-size:12.5px; cursor:pointer}
+  .steps{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 10px}
+  .sc{display:none}
+  .stage .win{display:none}
+  .where{font-size:12.5px; color:var(--sub); background:var(--band); border:1px solid var(--line); border-radius:8px; padding:6px 12px; margin:0 0 10px}
+  .where b{color:var(--ink); font-weight:600}
+  .win{position:relative; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff}
+  .win img{width:100%; display:block}
+  .say{font-size:12.5px; color:var(--sub); margin-top:10px}
+  .say b{color:var(--ink); font-weight:600}
+  .cap{font-size:12px; color:var(--faint); margin:8px 2px 0}
+
+  /* 叠加标注 */
+  .mk{position:absolute; border:2px solid var(--bad); border-radius:6px; pointer-events:none}
+  .mkg{position:absolute; border:2px solid var(--ok-ink); border-radius:6px; pointer-events:none}
+  .mk i,.mkg i{position:absolute; top:-24px; left:-2px; font-style:normal; font-size:11.5px; padding:2px 8px; border-radius:4px; color:#fff; white-space:nowrap}
+  .mk i{background:var(--bad)}
+  .mkg i{background:var(--ok-ink)}
+  .pt{position:absolute; background:#fff; border:1.5px dashed #98a1aa; border-radius:6px; color:#8b949e; font-size:11px; display:flex; align-items:center; justify-content:center; text-align:center; pointer-events:none}
+  .tag{position:absolute; background:rgba(28,33,38,.92); color:#fff; font-size:11.5px; line-height:1.5; padding:4px 10px; border-radius:6px; max-width:260px; pointer-events:none}
+  .tag.g{background:rgba(29,107,68,.95)}
+  .evd{border:1px solid var(--line); border-left:3px solid var(--bad); background:#fff; border-radius:8px; padding:9px 12px; font-size:12.5px; color:var(--sub); margin-top:10px}
+  .evd b{color:var(--ink)}
+  .evd code{font-family:Consolas,"Courier New",monospace; font-size:11.5px; background:#f1f3f5; padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+  .simrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; padding:10px; border:1px dashed var(--edge); border-radius:8px; background:#fff}
+  .simrow .lab{font-size:11.5px; color:var(--faint); margin-right:2px}
+  .btn{display:inline-block; font-size:13px; padding:5px 13px; border-radius:6px; border:1px solid #cfd6dd; background:#fff; color:#333a42}
+  .btn-pri{background:var(--primary); border-color:var(--primary); color:#fff}
+  .btn-off{background:#f3f5f7; border-color:#e2e7ec; color:#9aa2ab}
+
+  /* 场景与步骤选中态 */
+  #q1a:checked ~ .labrow label[for="q1a"], #q1b:checked ~ .labrow label[for="q1b"], #q1c:checked ~ .labrow label[for="q1c"],
+  #q2a:checked ~ .labrow label[for="q2a"], #q2b:checked ~ .labrow label[for="q2b"],
+  #q3a:checked ~ .labrow label[for="q3a"], #q3b:checked ~ .labrow label[for="q3b"],
+  #q7a:checked ~ .labrow label[for="q7a"], #q7b:checked ~ .labrow label[for="q7b"],
+  .sc input:checked ~ .steps label{background:var(--primary); border-color:var(--primary); color:#fff}
+  #q1a:checked ~ .sc[data-sc="q1a"], #q1b:checked ~ .sc[data-sc="q1b"], #q1c:checked ~ .sc[data-sc="q1c"],
+  #q2a:checked ~ .sc[data-sc="q2a"], #q2b:checked ~ .sc[data-sc="q2b"],
+  #q3a:checked ~ .sc[data-sc="q3a"], #q3b:checked ~ .sc[data-sc="q3b"],
+  #q7a:checked ~ .sc[data-sc="q7a"], #q7b:checked ~ .sc[data-sc="q7b"]{display:block}
+  #q1a1:checked ~ .stage .win:nth-of-type(1), #q1a2:checked ~ .stage .win:nth-of-type(2), #q1a3:checked ~ .stage .win:nth-of-type(3),
+  #q1b1:checked ~ .stage .win:nth-of-type(1), #q1b2:checked ~ .stage .win:nth-of-type(2),
+  #q1c1:checked ~ .stage .win:nth-of-type(1),
+  #q2a1:checked ~ .stage .win:nth-of-type(1), #q2a2:checked ~ .stage .win:nth-of-type(2),
+  #q2b1:checked ~ .stage .win:nth-of-type(1),
+  #q3a1:checked ~ .stage .win:nth-of-type(1), #q3a2:checked ~ .stage .win:nth-of-type(2), #q3a3:checked ~ .stage .win:nth-of-type(3),
+  #q3b1:checked ~ .stage .win:nth-of-type(1),
+  #q7a1:checked ~ .stage .win:nth-of-type(1), #q7a2:checked ~ .stage .win:nth-of-type(2), #q7a3:checked ~ .stage .win:nth-of-type(3),
+  #q7b1:checked ~ .stage .win:nth-of-type(1){display:block}
+
+  .files{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:12px}
+  .files h4{font-size:13.5px; font-weight:600; margin:0 0 6px}
+  .files ul{margin:0; padding-left:18px}
+  .files li{font-size:12.5px; color:var(--sub); overflow-wrap:anywhere; line-height:1.7}
+
+  .combo{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:12px; font-size:13.5px}
+  .rev{font-size:12.5px; color:var(--sub); margin-top:26px; border-top:1px solid var(--line); padding-top:12px}
+  footer{font-size:12px; color:var(--faint); margin-top:14px}
+
+  @media (max-width:760px){
+    .wrap{padding:20px 14px 48px}
+    .kpi{grid-template-columns:repeat(2,1fr)}
+    .kpi>div{border-left:none; border-top:1px solid var(--rowline)}
+    .kpi>div:nth-child(-n+2){border-top:none}
+    .kpi>div:nth-child(2n){border-left:1px solid var(--rowline)}
+    th,td{padding:8px 9px; font-size:12.5px}
+    th{font-size:11.5px}
+    .tscroll table{min-width:620px}
+    .q{padding:14px 13px}
+    .tag{max-width:200px; font-size:11px}
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261026-audit-closeout-board.html" style="color:inherit">中文</a> | <a href="20261026-audit-closeout-board.en.html" style="color:inherit">English</a> | <b>Türkçe</b></nav>
+<div class="wrap">
+
+<header class="top">
+  <div class="meta">Karar Panosu v2 · 2026-10-27 · Kaynak: Tam Depo Derinlemesine Denetim Raporu (82 bulgu, tamamı farklı bir incelemeci tarafından bağımsız olarak doğrulandı)</div>
+  <h1>Denetim Kapanışı: Eksik İş Mantığı ve Eksik Menüler — Bundan Sonra Nasıl Düzeltilmeli</h1>
+  <p class="finding">Sonuç: "Unutulup yapılmamış büyük bir özellik" yok; ele alınması gerekenler <b>tıklayınca bozulan 4 giriş noktası</b> ile <b>kayıtların güncellenmediği, taahhütlerle gerçek durumun uyuşmadığı 15 nokta</b>. Bu pano, kararınızı gerektiren 8 maddeyi masaya yatırıyor; çözümü netleşmiş olup yalnızca uygulamaya geçmeyi bekleyenler karar maddesi sayılmamış ve 3. Bölümde listelenmiştir.</p>
+  <div class="howto"><b>Nasıl yanıtlanır:</b> Sohbete dönüp doğrudan yazmanız yeterlidir; örneğin "Tamamı önerildiği gibi" veya madde madde "Madde 1 Seçenek B, diğerleri önerildiği gibi" diyebilirsiniz. <b>Arayüz gerçekliği:</b> Tüm "Düzeltme Öncesi" görselleri <b>canlı ortam ekran görüntüsüdür</b> (2026-10-27 tarihinde yerel 5188 demo ortamında admin ve user001 çift perspektifinden çekilmiş toplam 12 görüntü); "Düzeltme Sonrası" görselleri ise canlı ekran görüntüsü üzerine işlenmiş <b>katmanlı simülasyonlardır</b>, üzerlerinde "Simülasyon" etiketi yer alır ve uygulama tamamlandığında gerçek ekran görüntüleriyle değiştirilecektir.</div>
+</header>
+
+<section id="s0">
+  <h2>Tek Bakışta: Sayısal Özet Tablosu</h2>
+  <div class="kpi">
+    <div><div class="k">Denetim Bulguları</div><div class="v">82</div><div class="s">bulgu, tamamı bağımsız çapraz kontrolden geçti</div></div>
+    <div><div class="k">Doğrulanan</div><div class="v">77</div><div class="s">= 19 Orta + 58 Düşük</div></div>
+    <div><div class="k">Çürütülüp Kapatılan</div><div class="v">5</div><div class="s">Eski kayıtlar aslında tamamlanmış</div></div>
+    <div><div class="k">Orta Riskli</div><div class="v">19</div><div class="s">4 giriş noktası + 15 kayıt-gerçeklik uyuşmazlığı</div></div>
+    <div><div class="k">Düşük Riskli</div><div class="v">58</div><div class="s">33 iş mantığı + 25 menü ve yetki</div></div>
+    <div><div class="k">Karar Dosyası Envanteri</div><div class="v">107</div><div class="s">91 tamamlandı / 14 uygulama bekliyor / 2 karar bekliyor</div></div>
+  </div>
+  <p class="tnote">Sayısal tutarlılık kontrolü: 82 = 48 iş mantığı + 29 menü/yetki + 5 çürütülen; 77 = 19 + 58; 107 = 91 + 14 + 2. Tam tablolar için raporun 2. ve 3. bölümlerine bakın.</p>
+</section>
+
+<section id="s1">
+  <h2>Tıklayınca Bozulan Dört Giriş Noktası (Orta Riskli, Tamamı Doğrulandı)</h2>
+  <p class="lede">Bu dört nokta, kullanıcı arayüzünde görünür olduğu halde tıklandığında kullanılamayan veya ulaşılamayan yerlerdir ve bu denetimin en kritik çıktısını oluşturmaktadır. Madde madde kanıtlar raporun 2. Bölümünde, canlı ekran görüntülü akışlar ise bu panonun 3. Bölümünde yer almaktadır.</p>
+  <div class="tscroll"><table>
+    <colgroup><col style="width:34%"><col style="width:44%"><col style="width:12%"><col style="width:10%"></colgroup>
+    <tr><th>Sorun</th><th>Kanıt Noktası</th><th>Seviye</th><th>İlgili Madde</th></tr>
+    <tr><td>"Davetle Kayıt" özelliğinin tamamı işlevsiz: arka uçtaki dört uç noktanın (oluşturma / listeleme / iptal / roller) hiçbiri mevcut değil; rol açılır listesi sürekli boş kalıyor, liste her zaman "Veri yok" gösteriyor ve bağlantı oluşturma sürekli engelleniyor</td><td><span class="path">system/user/index.vue:100; api/system/inviteLink/index.ts:27-42; canlı testte GET /inviteLink/list ve /roles çağrılarının ikisi de code:404 "İstek adresi mevcut değil" döndürüyor</span></td><td><span class="pill p-bad">Tıklayınca Tıkanıyor</span></td><td>Madde 1</td></tr>
+    <tr><td>Dosya Yönetimi'ndeki "Önizleme Anahtarı" düğmesine bağlı yetki dizesine sistemde hiçbir rol sahip değil: Süper Yönetici olmayanlar düğmeyi asla göremezken, düğmenin fiilen çağırdığı uç nokta bambaşka bir yetki dizesini kontrol ediyor</td><td><span class="path">system/oss/index.vue:55 ↔ SysConfigController.java:110</span></td><td><span class="pill p-warn">Orta</span></td><td>Madde 2</td></tr>
+    <tr><td>AI Asistan Yönetimi sayfası hiçbir standart role bağlanmamış: Kiracı Yöneticileri sayfaya giremiyor</td><td><span class="path">baseline/04_role_menu.sql içinde 11925/11927 için sıfır eşleşme; canlı veritabanında yalnızca Snowflake kimlikli tekil bir role tanımlı</span></td><td><span class="pill p-warn">Orta</span></td><td>Madde 3</td></tr>
+    <tr><td>Demo veritabanı menüleri yetkili SQL referansının gerisinde: veritabanında 11972 eksik, 11971 ise hâlâ eski ad ve eski yetki dizesini taşıyor</td><td><span class="path">smartdock_shots üzerinde canlı sorgu: 11972 eksik; güncel SQL durumu 02_reference.sql:581/582 içinde</span></td><td><span class="pill p-warn">Orta</span></td><td>Madde 3</td></tr>
+  </table></div>
+</section>
+
+<section id="s2">
+  <h2>Karar Gerektirmeyenler: Onaylanmış Uygulama Listesi</h2>
+  <p class="lede">Bu maddelerin sorumluları ve çözüm yöntemleri denetim öncesinde zaten belirlenmişti; denetim yalnızca bunların "henüz yapılmadığını" yeniden doğruladı. Yalnızca bilgi amaçlı listelenmiştir, karar maddesi değildir.</p>
+  <div class="tscroll"><table>
+    <colgroup><col style="width:44%"><col style="width:34%"><col style="width:22%"></colgroup>
+    <tr><th>Konu</th><th>Kanıt Noktası</th><th>Atama</th></tr>
+    <tr><td>401 sayfasında 375px genişlikte gerçek taşma (313px görsel iki sütunlu düzeni bozuyor)</td><td><span class="path">401.vue:16 hâlâ 313 olarak duruyor, değiştirilmemiş</span></td><td>Parti 4 (çözüm netleşti)</td></tr>
+    <tr><td>Asistan Parti 2 + Parti 3 kapsamındaki 19 bekleyen düzeltme (arama boş durum metni, rozet köşe yuvarlaklığı token'ları, hata kartları vb.)</td><td><span class="path">Temel commit 6913e76</span></td><td>Uygulama bekliyor, kararlar kesinleşti</td></tr>
+    <tr><td>Kapsamlı dcs yeniden adlandırması (78 tablo + 69 yetki dizesi + modül/paket/dizin)</td><td><span class="path">Asistan çalışma penceresiyle koordinasyon gerektiriyor</span></td><td>Parti 11B</td></tr>
+    <tr><td>11 adet dört segmentli yetki dizesi (6 risk kontrolü + 4 asistan + menü 11900)</td><td><span class="path">Kapsamlı yeniden adlandırma sırasında yetki dizeleri topluca standartlaştırılacağından doğal olarak kapsanıyor</span></td><td>Parti 11B ile birlikte</td></tr>
+    <tr><td>9 işlevsiz düğme ve 2 yetim görünüm (ai-doc-domain ve tenant-wallet ölü sayfaları)</td><td><span class="path">Silme işlemi iş mantığına dokunan bir aksiyondur; kapsamlı yeniden adlandırma öncesinde özel bir temizlikle yapılması bir grup dosyanın fazladan düzenlenmesini önler</span></td><td>Parti 11B ile önerilir</td></tr>
+    <tr><td>33 düşük riskli iş maddesi (partilerin bekleyen havuzu: 4 PII maddesi, Parti 10'dan 7 madde, backfill kesinti boşluğu vb.)</td><td><span class="path">Raporun 2. Bölümündeki bekleyen kayıt havuzu</span></td><td>İlk kayda göre tetiklenmeyi bekliyor</td></tr>
+    <tr><td>İncelemede çürütülen 5 madde (yanıt bekleyen 22 madde, Parti 9 hesap kapatma, sıfırlama işaretçisi, CHAT kapısı, Giriş Sayfası V5)</td><td><span class="path">Commit referansları raporun 2. Bölümünün sonunda kayıtlı</span></td><td>Doğrudan kapatıldı</td></tr>
+  </table></div>
+
+  <div class="files">
+    <h4>Karar / Plan Dosyası Envanteri (107 dosya): <span class="pill p-ok">91 Tamamlandı</span> <span class="pill p-warn">14 Onaylandı, Uygulama Bekliyor</span> <span class="pill p-bad">2 Karar Bekliyor</span></h4>
+    <ul>
+      <li><b>Karar Bekleyen 2 Dosya (yanıtınızı bekliyor): </b>20261026-readme-deepopt-board.html (8 madde yanıt bekliyor) | 20261027-presentation-r2-board.html (Sunum Katmanı 2. Tur, yanıt bekliyor)</li>
+      <li><b>Onaylanmış, Uygulama Bekleyen 14 Dosya: </b>20261021-ability2-master-plan.md, 20261023-assistant-ui-decision-board.html, 20261023-batch-newreq-plan.md, 20261023-phase2-final-dev-plan.md, 20261026-ability2-skill-b-plan.md, 20261026-assistant-pages-plan.md, 20261026-batch11b-12-plan.md, 20261026-execution-master-plan.md, 20261026-shell-wave1-plan.md, 20261026-window-consolidated-board.html, batch11b-12-decision-board.html, phase2-development-plan.html, phase2-execution-prompt.md, phase2-master-plan.md</li>
+      <li>Türe göre: Karar HTML 34 · Plan MD 23 · Öncesi/Sonrası Karşılaştırma 22 · Kabul İstemleri 8 · Denetim Raporu 5 · Prototip 5 · Araştırma 4 · Diğer 6 (toplam 107). Tamamlanan 91 dosyadan 16'sında hâlâ açık notlar bulunuyor; dosya bazında tam tablo için raporun 3. Bölümüne bakın.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="s3">
+  <h2>Sekiz Karar Maddesi</h2>
+  <p class="lede">Her madde için 2-3 seçenek sunulmuş ve beş boyutta karşılaştırılmıştır: "İlk Bakışta Değişiklik / Günlük Kullanım / Hata Önleme / Uygun Olduğu Senaryo / Maliyet". Ön yüzü ilgilendiren maddelere düzeltme öncesi ve sonrası akışlar eklenmiştir: Düzeltme Öncesi = canlı ortam ekran görüntüsü, Düzeltme Sonrası = canlı ekran görüntüsü üzerine işlenmiş simülasyon (kırmızı çerçeveler, beyaz yamalar ve siyah etiketler sayfanın doğal içeriği değil, pano içi işaretlemelerdir).</p>
+
+  <!-- ============ 题1 ============ -->
+  <div class="q">
+    <h3>Madde 1 · Çalışmayan "Davetle Kayıt" Özelliği Nasıl Ele Alınmalı? <span class="pill p-bad">Tıklayınca Tıkanıyor</span> <span class="pill p-low">Ön Yüz</span></h3>
+    <p class="bg">Düğme ve açılır pencere eksiksiz görünüyor ancak arka uçtaki dört uç noktanın (oluşturma / listeleme / iptal / roller) hiçbiri mevcut değil. <b>2026-10-27 canlı ortam testinde doğrulanan tıkanma yolu:</b> Açılır penceredeki "Kayıt Sonrası Rol" açılır listesi sürekli boş geliyor (rol getirme uç noktası 404 döndürüyor) → form tamamlanamıyor → "Davet Bağlantısı Oluştur" işlemi her seferinde "Lütfen kayıt sonrası rolü seçin" uyarısına takılıyor; mevcut bağlantılar listesi de sürekli "Henüz davet bağlantısı yok" gösteriyor (listeleme uç noktasındaki 404 hatası sessizce yutulduğundan kullanıcı yalnızca veri olmadığını sanıyor).
+      <span class="path">user/index.vue:100; api/system/inviteLink/index.ts:27-42; tüm arka uçta bu sınıf adına yalnızca SysTenantLoginChecker.java:12 satırındaki bir yorumda değiniliyor</span></p>
+
+    <div class="flow" data-ui>
+      <input type="radio" id="q1a" name="q1sc" checked><input type="radio" id="q1b" name="q1sc"><input type="radio" id="q1c" name="q1sc">
+      <div class="labrow"><label class="chip" for="q1a">Düzeltme Öncesi (Canlı Çekim)</label><label class="chip" for="q1b">Düzeltme Sonrası · Seçenek A Kaldırma (Simülasyon)</label><label class="chip" for="q1c">Düzeltme Sonrası · Seçenek B Arka Ucu Tamamlama (Temsili)</label></div>
+
+      <div class="sc" data-sc="q1a">
+        <input type="radio" id="q1a1" name="q1at" checked><input type="radio" id="q1a2" name="q1at"><input type="radio" id="q1a3" name="q1at">
+        <div class="steps"><label class="chip" for="q1a1">1 Sayfayı Bulun</label><label class="chip" for="q1a2">2 Pencereyi Açın</label><label class="chip" for="q1a3">3 Tıkanma Noktası Testi</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-user-page.png" alt="Araç çubuğundaki Davetle Kayıt düğmesinin kırmızı çerçeveyle işaretlendiği Kullanıcı Yönetimi sayfası canlı ekran görüntüsü">
+            <span class="mk" style="left:45.9%;top:30.4%;width:8.6%;height:5.4%"><i>İşte bu düğme</i></span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü (Süper Yönetici oturumu). <b>Nerede bulunur:</b> Üst menüde "Sistem Yönetimi → Kullanıcı Yönetimi" altında, araç çubuğunda <b>"Daha Fazla"nın sağındaki</b> "Davetle Kayıt" düğmesi. Diğer düğmeler kadar normal görünüyor.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-invite-dialog.png" alt="Davetle Kayıt açılır penceresinin canlı ekran görüntüsü">
+            <span class="tag" style="left:50%;top:12%;transform:translateX(-50%)">Açılır pencere açılıyor, form alanları eksiksiz, görünürde her şey normal</span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü: Hedef Birim / Kayıt Sonrası Rol / Geçerlilik Süresi (7 Gün · 30 Gün · Kalıcı) / Davet Bağlantısı Oluştur alanları ve altta "Mevcut Bağlantılar" listesi yer alıyor. Bu aşamaya kadar kimse bir sorun olduğunu fark edemez.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-invite-error.png" alt="Rol açılır listesi boş ve bağlantı listesi veri yok durumunda olan Davetle Kayıt penceresi">
+            <span class="tag" style="left:50%;top:10%;transform:translateX(-50%)">Rol açılır listesi boş; liste sürekli "Henüz davet bağlantısı yok" gösteriyor</span>
+          </div>
+          <div class="evd"><b>Canlı uç nokta testi (2026-10-27, pencere açılır açılmaz tetiklenir):</b><br>
+            GET <code>/inviteLink/roles</code> → <code>{"code":404,"msg":"İstek adresi mevcut değil"}</code><br>
+            GET <code>/inviteLink/list?pageNum=1&amp;pageSize=10</code> → <code>{"code":404,"msg":"İstek adresi mevcut değil"}</code><br>
+            "Davet Bağlantısı Oluştur"a tıklanır → ön yüzde <b>"Lütfen kayıt sonrası rolü seçin"</b> uyarısı çıkar (rol uç noktası çalışmadığı için seçim yapılamaz ve bu adım asla geçilemez).</div>
+          <p class="say"><b>Tıkanma döngüsü:</b> Roller çekilemiyor → form tamamlanamıyor → bağlantı oluşturma sürekli engelleniyor; hata mesajları yutulduğundan kullanıcı yalnızca "henüz davet kaydı yok" sanıyor. Özellik fiilen yok hükmünde ama arayüzde durmaya devam ediyor.</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q1b">
+        <input type="radio" id="q1b1" name="q1bt" checked><input type="radio" id="q1b2" name="q1bt">
+        <div class="steps"><label class="chip" for="q1b1">1 Aynı Sayfa Karşılaştırması (Düğme Kaldırıldı)</label><label class="chip" for="q1b2">2 Araç Çubuğu Yakın Plan</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-user-page.png" alt="Orijinal düğme konumu üzerine kaldırma simülasyonu işlenmiş Kullanıcı Yönetimi sayfası canlı ekran görüntüsü">
+            <span class="pt" style="left:45.9%;top:30.4%;width:8.6%;height:5.4%">Davetle Kayıt<br> (Kaldırıldı · Simülasyon)</span>
+          </div>
+          <p class="say">Aynı canlı ekran görüntüsü üzerinde düğmenin eski yerine işlenmiş <b>kaldırma simülasyonu</b> (beyaz yama pano içi işaretlemedir): araç çubuğunda yalnızca gerçekten çalışan işlevler kalır; Ekle / Düzenle / Sil gibi tıklama akışlarında sıfır değişiklik olur.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-toolbar-closeup.png" alt="Kullanıcı Yönetimi araç çubuğunun yakın plan canlı ekran görüntüsü"></div>
+          <div class="simrow"><span class="lab">Kaldırma sonrası (simülasyon): </span><span class="btn btn-pri">Ekle</span><span class="btn">Düzenle</span><span class="btn">Sil</span><span class="btn">Daha Fazla</span><span class="lab"> — "Davetle Kayıt" düğmesi; açılır penceresi, API istemci dosyası, 9181 numaralı menü kaydı ve rol bağlantılarıyla birlikte tamamen temizlenir</span></div>
+          <p class="say">Değişiklik günlüğüne "Düzeltme · Kullanılamayan Davetle Kayıt giriş noktası kaldırıldı" kaydı düşülür; böylece kayıtlarda sahte işlev kalmaz.</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q1c">
+        <input type="radio" id="q1c1" name="q1ct" checked>
+        <div class="steps"><label class="chip" for="q1c1">1 Tamamlandığında Görünümü (Temsili)</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q1-invite-dialog.png" alt="Üzerine tamamlanmış başarılı durum simülasyonu işlenmiş Davetle Kayıt açılır penceresi canlı ekran görüntüsü">
+            <span class="tag g" style="left:50%;top:9%;transform:translateX(-50%)">Bağlantı oluşturuldu: https://…/register?invite=8f3k2 (temsili)</span>
+            <span class="tag g" style="left:50%;top:62%;transform:translateX(-50%)">Listede kopyalanabilir / iptal edilebilir ilk kayıt görünür (temsili)</span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü üzerinde temsili katman (takvime alınmadı): bu pencere ancak arka uçta oluşturma / listeleme / iptal / roller uç noktalarının dördü yazılıp yeni bir davet kayıtları tablosu oluşturulduğunda gerçekten kullanılabilir hale gelir.</p>
+        </div>
+      </div>
+      <p class="cap">Düzeltme Öncesi = canlı ekran görüntüsü (2026-10-27 · 5188 demo ortamı); Düzeltme Sonrası = canlı ekran görüntüsü üzerinde simülasyon katmanı, uygulama tamamlandığında gerçek ekran görüntüleriyle değiştirilecektir.</p>
+    </div>
+
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Boyut</th><th>Seçenek A: Tüm Zinciri Kaldırma</th><th>Seçenek B: Arka Ucu Tamamlama</th><th>Seçenek C: Silmeden Gizleme</th></tr>
+      <tr><td>İlk Bakışta Değişiklik</td><td>Kullanıcı Yönetimi sayfasında bir düğme eksilir, geri kalan her şey aynı kalır</td><td>Düğme gerçekten çalışır hale gelir, davet bağlantısı gönderilebilir</td><td>Düğme kaybolur, kod tabanda kalır</td></tr>
+      <tr><td>Günlük Kullanım</td><td>Arayüzde görünüp de çalışmayan sahte özellik ortadan kalkar</td><td>Yöneticiler davet yoluyla kullanıcı ekleme kanalına kavuşur</td><td>Seçenek A ile aynı</td></tr>
+      <tr><td>Hata Önleme (Tuzak hâlâ duruyor mu?)</td><td>Tuzak tamamen ortadan kalkar; kayıtlar ile gerçek durum tutarlı olur</td><td>Özellik uçtan uca tamamlanır</td><td>Tuzak yalnızca gizlenir, yok olmaz; bir sonraki denetimde tekrar raporlanır</td></tr>
+      <tr><td>Uygun Olduğu Senaryo</td><td>Açık kaynak genel sürüm (şu an davetli kayıt ihtiyacı yok)</td><td>Gerçekten çok kiracılı davet senaryosu bulunan kurulumlar</td><td>Tutulup tutulmayacağına karar verilemeyen geçiş dönemi</td></tr>
+      <tr><td>Maliyet</td><td>Yaklaşık 0.5 gün (ön yüz + SQL + değişiklik günlüğü)</td><td>Yaklaşık 2-3 gün + güvenlik incelemesi (bağlantı kötüye kullanımını önleme)</td><td>Yaklaşık 0.1 gün</td></tr>
+      <tr><td>Risk</td><td>İleride davet sistemi istenirse yeniden yapılmalı (git geçmişinden geri alınabilir)</td><td>Kullanıcısı olmayan bir ihtiyaç için peşinen güvenlik maliyeti üstlenmek</td><td>Ölü kodun uzun süre sistemde kalması</td></tr>
+    </table>
+    <div class="pick"><span class="t">Önerilen · Seçenek A: Tüm Zinciri Kaldırma</span>
+      <p class="why">Proje genel amaçlı bir açık kaynak platform olarak konumlandırılıyor ve Davetle Kayıt iç sistemden kalma bir kalıntı; arayüzde sürekli tıkanan bir özellik bırakmak güveni en çok zedeleyen şeydir, bu nedenle tamamen kaldırmak en küçük ve en dürüst değişikliktir.</p>
+      <p class="risk">Risk ve önlem: İleride bir müşteri özellikle davetli kayıt talep ederse, git geçmişindeki eski uygulama referans alınarak Seçenek B doğrultusunda yeniden geliştirilir.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题2 ============ -->
+  <div class="q">
+    <h3>Madde 2 · Dosya Yönetimi "Önizleme Anahtarı" Düğmesindeki Yetki Uyuşmazlığı <span class="pill p-warn">Orta Riskli</span> <span class="pill p-low">Ön Yüz</span></h3>
+    <p class="bg">Düğmenin görünürlüğü system:oss:edit yetki dizgesine bağlıdır; ancak tüm sistemde ne ön uçta ne de arka uçta böyle bir dizge tanımlıdır, yani yalnızca süper yönetici (tam yetkiyle) bunu görebilir. Oysa düğmenin gerçekte çağırdığı kaydetme uç noktası system:config:edit yetkisini kontrol eder. Sonuç: Gerçek yetkiye sahip yöneticiler anahtarı göremez; arayüzde "kimin görebildiği" ile "kimin kullanabildiği" birbiriyle uyuşmaz.
+      <span class="path">oss/index.vue:55 → api/system/config/index.ts:51 → SysConfigController.java:110</span></p>
+
+    <div class="flow" data-ui>
+      <input type="radio" id="q2a" name="q2sc" checked><input type="radio" id="q2b" name="q2sc">
+      <div class="labrow"><label class="chip" for="q2a">Düzeltme Öncesi (Canlı Görünüm)</label><label class="chip" for="q2b">Düzeltme Sonrası · Seçenek A Tek Satırlık Hizalama (Simülasyon)</label></div>
+
+      <div class="sc" data-sc="q2a">
+        <input type="radio" id="q2a1" name="q2at" checked><input type="radio" id="q2a2" name="q2at">
+        <div class="steps"><label class="chip" for="q2a1">1 Süper Yönetici Görünümü (Düğme Burada)</label><label class="chip" for="q2a2">2 Uyuşmazlık Nerede</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q2-oss-page.png" alt="Dosya Yönetimi sayfasının canlı ekran görüntüsü; önizleme anahtarı düğmesi kırmızı çerçeveyle işaretlenmiş">
+            <span class="mk" style="left:27.5%;top:30.4%;width:9.9%;height:5.4%"><i>Önizleme Anahtarı : Devre Dışı</i></span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü (süper yönetici girişiyle). <b>Nerede bulunur:</b> Üst menüde "Sistem Yönetimi → Dosya Yönetimi", araç çubuğunda <b>"Sil" ile "Yapılandırma Yönetimi" arasında</b>. Süper yönetici tam yetkisi sayesinde bunu görebildiği için normalde kimse bir anormallik fark etmemiştir.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q2-toolbar-closeup.png" alt="Dosya Yönetimi araç çubuğunun yakın plan canlı ekran görüntüsü">
+            <span class="tag" style="left:50%;top:8%;transform:translateX(-50%)">Normal yönetici: Bu konumda söz konusu düğme hiç görünmüyor</span>
+          </div>
+          <div class="evd"><b>Uyuşmazlık kanıtı (tüm depoda üç yönlü mutabakat):</b><br>
+            Düğme görünürlüğü <code>system:oss:edit</code> yetkisine bağlı → ön uç v-hasPermi / arka uç anotasyonları / menü SQL <b>üçünde de 0 eşleşme</b> (hiçbir rol bu yetkiyi alamaz);<br>
+            Düğmenin gerçekte çağırdığı <code>POST /system/config/updateByKey</code> → yetki kontrolü <code>system:config:edit</code> (SysConfigController.java:110).</div>
+          <p class="say"><b>Sonuç:</b> Bir yönetici gerçekten config:edit yetkisine sahip olsa bile (uç noktayı aslında çağırabilse de) bu anahtarı hiçbir zaman göremez; görebilenler ile kullanabilenler aynı kişiler değildir.</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q2b">
+        <input type="radio" id="q2b1" name="q2bt" checked>
+        <div class="steps"><label class="chip" for="q2b1">1 Hizalama Sonrası (Simülasyon İşaretlemesi)</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q2-toolbar-closeup.png" alt="Dosya Yönetimi araç çubuğunun yakın plan canlı ekran görüntüsü; üzerine hizalama sonrası simülasyon işaretlemesi eklenmiş">
+            <span class="mkg" style="left:30%;top:6%;width:38%;height:88%"><i>system:config:edit yetkisine bağlandı (Simülasyon)</i></span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü üzerine simülasyon katmanı: Ön uçta tek satırlık değişiklikle düğmenin yetki kontrolü <b>system:config:edit</b> (gerçekte çağırdığı uç noktanın yetki kapısı) olarak güncellendiğinde, bu yetkiye sahip yöneticiler düğmeyi hem görebilir hem kullanabilir—görünen = kullanılabilir.</p>
+        </div>
+      </div>
+      <p class="cap">Düzeltme öncesi = canlı ekran görüntüsü (2026-10-27 · 5188 demo ortamı); düzeltme sonrası = canlı temel görüntü üzerine simülasyon katmanı, devreye alındıktan sonra yeni canlı ekran görüntüsüyle değiştirilecektir.</p>
+    </div>
+
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Boyut</th><th>Seçenek A: Ön Uçta Tek Satırlık Hizalama</th><th>Seçenek B: Arka Uçta Ayrı Yetki Tanımlama</th><th>Seçenek C: Mevcut Haliyle Bırak (Kayıt Altına Al)</th></tr>
+      <tr><td>İlk görünür değişiklik</td><td>config:edit yetkili yöneticiler anahtarı ilk kez görür</td><td>Seçenek A ile aynı</td><td>Değişiklik yok</td></tr>
+      <tr><td>Günlük kullanım</td><td>Görebilen aynı zamanda kullanabilir</td><td>Seçenek A ile aynı</td><td>Süper yönetici olmayanlar asla kullanamaz</td></tr>
+      <tr><td>Hata önleme</td><td>Düğme görünürlüğü gerçek yetkiyle tutarlıdır</td><td>Seçenek A ile aynı, ayrıca yetki ayrıntı düzeyi daha ince</td><td>Kayıtlarda kalıcı bir "yetim yetki dizgesi" asılı kalır</td></tr>
+      <tr><td>Uygun olduğu durum</td><td>Küçük adımlı hızlı düzeltme</td><td>"Sistem yapılandırmasını değiştirme" ile "dosya anahtarını değiştirme" yetkilerini kesin olarak ayırması gereken çok rollü kiracılar</td><td>Bu denetim bulgusunun önemsenmediği durumlar</td></tr>
+      <tr><td>Maliyet</td><td>Yaklaşık 10 dakika + çift görünümlü regresyon testi</td><td>Yaklaşık 1 gün (arka uç arayüzü + menü SQL çift yazımı)</td><td>0</td></tr>
+      <tr><td>Risk</td><td>config:edit rolündekilere fazladan bir düğme görünür (zaten çağırma yetkileri vardı)</td><td>Tek bir düğme için yeni yetki dizgesi eklenir, yapılandırma yüzeyi genişler</td><td>Sonraki denetim turunda tekrar raporlanır</td></tr>
+    </table>
+    <div class="pick"><span class="t">Önerilen · Seçenek A: Ön Uçta Tek Satırlık Hizalama</span>
+      <p class="why">Düğmeyi kimin göreceği, gerçekte çağırdığı uç noktanın yetkisiyle tutarlı olmalıdır; tek satırlık değişiklik "arayüz hayır diyor, API evet diyor" uyuşmazlığını ortadan kaldırır.</p>
+      <p class="risk">Risk ve önlem: İleride daha ayrıntılı yetki ayrımı gerekirse o zaman Seçenek B'ye yükseltilebilir; bu değişiklikle çakışmaz.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题3 ============ -->
+  <div class="q">
+    <h3>Madde 3 · Menü Kayıtlarındaki Üçlü Sorun: Şimdi mi Düzeltilsin, Parti mi Beklensin? <span class="pill p-warn">Orta Risk</span> <span class="pill p-low">Menü ve Ön Uç</span></h3>
+    <p class="bg">Üç konu: (1) Yapay Zeka Asistanı Yönetimi sayfası (menü 11925/11927) başlangıç SQL'inde hiçbir standart role bağlanmamış, bu yüzden kiracı yöneticileri sayfaya giremiyor (4. Parti'de belirlenen çözüm = eksik yetki atamasını tamamlamak); (2) Demo veritabanındaki 11971/11972 menüleri güncel SQL tanımlarının gerisinde kalmış; (3) Ön uç yönlendirici (router) dosyasındaki bir yorum satırı var olmayan bir SQL dosyasına işaret ederek sonraki geliştiricileri yanıltıyor.
+      <span class="path">04_role_menu.sql içinde 11925/11927 için sıfır eşleşme; doğrudan kontrolde smartdock_shots içinde 11972 eksik; router/index.ts:178-179</span></p>
+
+    <div class="flow" data-ui>
+      <input type="radio" id="q3a" name="q3sc" checked><input type="radio" id="q3b" name="q3sc">
+      <div class="labrow"><label class="chip" for="q3a">Düzeltme Öncesi (Canlı Görünüm · Çift Perspektif)</label><label class="chip" for="q3b">Düzeltme Sonrası · Seçenek A Öncelikli Müdahale (Simülasyon)</label></div>
+
+      <div class="sc" data-sc="q3a">
+        <input type="radio" id="q3a1" name="q3at" checked><input type="radio" id="q3a2" name="q3at"><input type="radio" id="q3a3" name="q3at">
+        <div class="steps"><label class="chip" for="q3a1">1 Normal Üye Giriş Noktasını Arıyor</label><label class="chip" for="q3a2">2 Manuel URL ile Doğrudan Erişim</label><label class="chip" for="q3a3">3 Karşılaştırma: Yalnızca Süper Yöneticide Var</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q3-member-view.png" alt="Normal üye user001 giriş yaptıktan sonraki canlı ekran görüntüsü">
+            <span class="tag" style="left:50%;top:6%;transform:translateX(-50%)">Normal üye (user001, canlı ortam): Üstteki "Yapay Zeka Asistanı" grubu altında yalnızca Oturumlar/Bellek var, "Yapay Zeka Asistanı Yönetimi" yok</span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü (user001 girişiyle). <b>Giriş noktası nerede:</b> Üst menüdeki "Yapay Zeka Asistanı" grubu; süper yöneticide burada ek olarak "Yapay Zeka Asistanı Yönetimi" öğesi yer alırken üyelerde bulunmaz.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q3-member-403.png" alt="Normal üyenin yönetim sayfası adresine doğrudan gittiğinde karşılaştığı 403 sayfasının canlı ekran görüntüsü">
+            <span class="tag" style="left:50%;top:8%;transform:translateX(-50%)">Manuel /ai/assistant-admin girişi → 403 Sayfa Kullanılamıyor (canlı ortam)</span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü: Üye adresi bilip doğrudan gitse bile "Sayfa Kullanılamıyor" hatası alır; yetki gerçekten verilmemiştir, tam bir çıkmaz sokaktır.</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q3-admin-view.png" alt="Süper yönetici girişiyle Yapay Zeka Asistanı Yönetimi sayfasının canlı ekran görüntüsü">
+            <span class="mkg" style="left:34%;top:2.5%;width:31%;height:5.5%"><i>Yapay Zeka Asistanı → Yapay Zeka Asistanı Yönetimi (süper yöneticiye görünür)</i></span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü (süper yönetici): Aynı giriş noktası ve aynı sayfa, işlev sorunsuz çalışıyor; tek sorun <b>varsayılan rollere 11925/11927 menülerinin bağlanmamış olması</b> (baseline/04_role_menu.sql içinde sıfır eşleşme var; canlı veritabanında yalnızca tek bir tekil [snowflake] rol bu yetkiye sahip).</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q3b">
+        <input type="radio" id="q3b1" name="q3bt" checked>
+        <div class="steps"><label class="chip" for="q3b1">1 Yetki Ataması Tamamlandıktan Sonra (Simülasyon İşaretlemesi)</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q3-admin-view.png" alt="Süper yöneticinin Yapay Zeka Asistanı Yönetimi sayfasının canlı ekran görüntüsü; üzerine yetki tamamlama sonrası simülasyon işaretlemesi eklenmiş">
+            <span class="tag g" style="left:50%;top:8%;transform:translateX(-50%)">11925/11927 yetkileri tanımlandıktan sonra, yetkili roller aynı giriş noktasına ve sayfaya erişir (simülasyon · görsel süper yöneticinin canlı ekranından)</span>
+          </div>
+          <p class="say">Yetki ataması hem baseline hem de migration tarafına çift yazımla eklendikten sonra, kiracı yöneticilerinin üst menüsünde "Yapay Zeka Asistanı Yönetimi" görünür ve bu sayfaya girilebilir. Aynı küçük partide ek olarak: demo veritabanındaki 11971/11972 kayıtları güncel SQL tanımlarıyla hizalanır + router:178 satırındaki eski yorum silinir.</p>
+        </div>
+      </div>
+      <p class="cap">Düzeltme öncesi = canlı ekran görüntüleri (2026-10-27 · 5188 demo ortamı · user001 ve admin çift perspektifi); düzeltme sonrası = canlı temel görüntü üzerine simülasyon katmanı, devreye alındıktan sonra yeni canlı ekran görüntüsüyle değiştirilecektir.</p>
+    </div>
+
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Boyut</th><th>Seçenek A: Öncelikli Küçük Müdahale Partisi</th><th>Seçenek B: 4. Parti'ye Dahil Et</th><th>Seçenek C: Parti 11B'ye Ertele</th></tr>
+      <tr><td>İlk görünür değişiklik</td><td>Kiracı yöneticileri yönetim sayfasına hemen girebilir</td><td>Ancak 4. Parti başladıktan sonra girilebilir</td><td>En geç (kapsamlı yeniden adlandırma partisi)</td></tr>
+      <tr><td>Günlük kullanım</td><td>Menü ile veritabanı kayıtları tutarlı hale gelir; orta riskli iki denetim bulgusu erkenden kapatılır</td><td>Seçenek A ile aynı, yalnızca birkaç gün daha geç</td><td>Seçenek A ile aynı, daha da geç</td></tr>
+      <tr><td>Hata önleme</td><td>Hatalı yorum kaldırılır, sonraki geliştiricileri yanıltmaz</td><td>Seçenek A ile aynı</td><td>Eski yorum bir süre daha kalır</td></tr>
+      <tr><td>Uygun olduğu durum</td><td>Mevcut "başlangıç bekleme" boşluğu; SQL/yorum düzeyinde düşük riskli işler</td><td>Takvimi bölmek istemeyenler</td><td>Yetki dizgelerine tek seferde dokunmak isteyenler</td></tr>
+      <tr><td>Maliyet</td><td>Yaklaşık yarım gün + çift perspektifli canlı kabul testi</td><td>0 ek maliyet (mevcut plan dahilinde)</td><td>0 ek maliyet</td></tr>
+      <tr><td>Risk</td><td>4. Parti listesiyle küçük bir kesişim var; 4. Parti planının güncellenmesi gerekir</td><td>Çıkmaz giriş noktası haftalarca daha kalır</td><td>En geç müdahale; denetim bulguları en uzun süre açık kalır</td></tr>
+    </table>
+    <div class="pick"><span class="t">Önerilen · Seçenek A: Öncelikli Küçük Müdahale Partisi</span>
+      <p class="why">Üçü de SQL ve yorum düzeyinde düşük riskli değişikliklerdir; "kiracı yöneticisi çıkmazını" takvim bekleyerek uzatmaya değmez. 4. Parti'deki çözüm zaten kararlaştırılmış olduğundan, şimdi yapmak yalnızca erken teslim anlamına gelir.</p>
+      <p class="risk">Risk ve önlem: Mükerrer çalışmayı önlemek için 4. Parti planındaki "P1-1 Eksik Yetki Ataması" maddesi eşzamanlı olarak düşülür.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题4 ============ -->
+  <div class="q">
+    <h3>Madde 4 · Güncellenmeyen Dört Kayıt Defteri ve Bir Hatalı Varsayım <span class="pill p-warn">Orta Risk</span> <span class="pill p-low">Yalnızca Doküman</span></h3>
+    <p class="bg">Dört kayıt defteri güncelliğini yitirmiş: phase2 ana defterindeki Parti 12 satırında hâlâ "Karar Bekliyor" yazıyor (oysa kararı verildi ve geliştirildi); UI ana defteri §0.3 bölümü 10-24 tarihinde kalmış; eksiklik taban defterindeki iki madde hâlâ karar bekliyor olarak işaretli (22 maddenin tamamı 10-26 tarihinde kesinleşti); Yetenek 2 ana defterindeki "Sonraki Parti" satırı güncelliğini kaybetmiş. Ayrıca tehlikeli bir hatalı varsayım var: Parti 11B uygulama planında "Protokol/Schema UI sayfası hiç oluşturulmadı" yazıyor; bu durum kod tabanının tam tersidir ve buna dayanarak AGENTS.md eşleştirme tablosunu düzenlemek yanlış satırların silinmesine yol açar.
+      <span class="path">phase2-master-plan.md:18/:52; batch11b-12-plan.md:36; admin.vue:52-126 (UI zaten 025ea12 içinde oluşturuldu)</span></p>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Boyut</th><th>Seçenek A: Özel Doküman Partisinde Tek Seferde Güncelleme</th><th>Seçenek B: Yalnızca En Tehlikeli Noktayı Düzelt</th><th>Seçenek C: Kayda Geçir, Dokunma</th></tr>
+      <tr><td>İlk görünür değişiklik</td><td>Sekiz kayıt noktasının tamamı açıldığında güncel durumu yansıtır</td><td>Yalnızca "UI sayfası hiç oluşturulmadı" satırı düzeltilir</td><td>Yok</td></tr>
+      <tr><td>Günlük kullanım</td><td>Sonraki oturumlarda eski kayıtlara dayanarak yanlış karar verilmez</td><td>Yanlış satır silme riski ortadan kalkar</td><td>Yanlış değerlendirme riski devam eder</td></tr>
+      <tr><td>Hata önleme</td><td>Hatalı varsayımların tamamı temizlenir</td><td>Kısmi</td><td>Yok</td></tr>
+      <tr><td>Uygun olduğu durum</td><td>Çok pencereli paralel çalışma disiplini</td><td>Zamanın kısıtlı olduğu durumlar</td><td>Kayıt-gerçeklik uyumunun önemsenmediği durumlar</td></tr>
+      <tr><td>Maliyet</td><td>Yaklaşık 1-2 saat (.workshop içindeki dosyalar, git'e girmez)</td><td>Yaklaşık 10 dakika</td><td>0</td></tr>
+      <tr><td>Risk</td><td>Kod riski yok</td><td>Diğer eski kayıtlar başka çalışma pencerelerini yanıltmaya devam eder</td><td>Kayıtlar ile gerçek durum arasındaki uyumsuzluk birikmeye devam eder</td></tr>
+    </table>
+    <div class="pick"><span class="t">Önerilen · Seçenek A: Özel Doküman Partisinde Tek Seferde Güncelleme</span>
+      <p class="why">Düşük maliyetli ve sıfır kod riskli; üstelik "hatalı kayda göre uygulama yapma" durumu daha önce gerçekten bir kez yaşandı (hatalı varsayım, eşleştirme tablosundan silinmemesi gereken satırların silinmesine yol açabilir).</p>
+      <p class="risk">Risk ve önlem: Yok; bu sırada Parti 9 / Parti 10 kapanış satırlarına gerçek commit numaraları da eklenir.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题5 ============ -->
+  <div class="q">
+    <h3>Madde 5 · Kayıtlarda İfadesi Değiştirilen "Dışa Aktarma Onay Akışı" Taahhüdü Nasıl Kapatılacak? <span class="pill p-warn">Orta Risk</span> <span class="pill p-low">Yalnızca Doküman veya Büyük Geliştirme</span></h3>
+    <p class="bg">2. Faz ana defterinde iki yerde "CSV dışa aktarmanın onay akışına bağlanacağı" taahhüt edilmiş, ancak Parti 11 kapanış satırı sessizce yalnızca "dışa aktarma denetimi" yapıldığı şeklinde değiştirilmiş; kod tabanında gerçekten de hiçbir onay akışı uygulaması yok. Bu durum "taahhüt edilip yapılmamış, üstelik kayıtlarda ifade değiştirilmiş" kategorisine giriyor.
+      <span class="path">phase2-master-plan.md:89/:107 ile :17 karşılaştırması; tüm arka uçta "onay" için yapılan grep aramasında yalnızca iki yorum satırı eşleşiyor</span></p>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Boyut</th><th>Seçenek A: Kayıtları Gerçek Durumla Hizala</th><th>Seçenek B: Şimdi Geliştirip Tamamla</th><th>Seçenek C: Belirsiz Haliyle Bırak</th></tr>
+      <tr><td>İlk görünür değişiklik</td><td>Ana deftere dürüstçe "Onay akışı uygulanmadı, dışa aktarma denetimi teslim edildi" notu düşülür</td><td>Dışa aktarma öncesinde ek bir onay adımı gelir</td><td>Yok</td></tr>
+      <tr><td>Günlük kullanım</td><td>Kayıtları okuyanlar artık yanıltılmaz</td><td>Dışa aktarma Başvuru → Onay → İzin sürecinden geçer</td><td>Mevcut durumla aynı</td></tr>
+      <tr><td>Hata önleme</td><td>Taahhütler ile gerçek durum yeniden hizalanır</td><td>Eksik işlev tamamlanır</td><td>Kayıt-gerçeklik uyumsuzluğu açık kalır</td></tr>
+      <tr><td>Uygun olduğu durum</td><td>Şu anda onay akışı ihtiyacının olmadığı durumlar</td><td>Gerçekten mevzuat uyumluluğu gereksinimi olan müşteri senaryoları</td><td>——</td></tr>
+      <tr><td>Maliyet</td><td>Yaklaşık 20 dakika + yapılacaklar havuzuna (backlog) kayıt</td><td>Yaklaşık 3-5 gün (yeni tablo + durum makinesi + arayüz sayfaları)</td><td>0</td></tr>
+      <tr><td>Risk</td><td>Eksikliği kabul etmek (zaten yapılmamıştı)</td><td>Kimsenin kullanmadığı bir süreç bakım yüküne dönüşür</td><td>Sonraki denetim turunda tekrar raporlanır</td></tr>
+    </table>
+    <div class="pick"><span class="t">Önerilen · Seçenek A: Kayıtları Gerçek Durumla Hizala</span>
+      <p class="why">Bir işlevin yapılmamış olması ayıp değildir; asıl ayıp olan kayıtlarda ifade değiştirmektir. Önce kayıtları dürüstçe düzeltelim, gerçek bir onay akışı ihtiyacı doğduğunda Seçenek B olarak projelendiririz.</p>
+      <p class="risk">Risk ve önlem: Onay akışını gerçekten istiyorsanız doğrudan Seçenek B'yi seçip önceliğini belirtin.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题6 ============ -->
+  <div class="q">
+    <h3>Madde 6 · Üç Depo Hijyeni Konusu: Push, Dallar ve Geçmiş Sıfırlama <span class="pill p-warn">Orta Risk</span> <span class="pill p-low">git İşlemleri</span></h3>
+    <p class="bg">(1) Uzak depoya gönderilmemiş 36 yerel commit (birden fazla çalışma penceresindeki işleri içeriyor; origin 10-25 tarihinde kalmış); (2) Askıda kalan dallar: docs/readme-slim (106 commit geride; sadeleştirme yaklaşımı ana daldaki iki turlu kapsamlı README iyileştirmesiyle zaten aşıldı) ve yerel pr-1/pr-1-merge; (3) Erken dönemdeki ".git dizinini silip tek commit'e sıfırlama" planı ne uygulandı ne de iptal edildi ve projenin mevcut açık kaynak durumuyla çelişiyor.
+      <span class="path">git log origin/master..master; merge-base ile readme-slim dalının birleştirilmediği doğrulandı; batch-7.md:25</span></p>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Boyut</th><th>Seçenek A: Temizle + Resmen İptal Et</th><th>Seçenek B: readme-slim Dalını Değerlendirme İçin Tut</th><th>Seçenek C: Geçmiş Sıfırlamayı Uygula</th></tr>
+      <tr><td>İlk görünür değişiklik</td><td>Dal listesi temizlenir, 36 commit uzak depoya gönderilir</td><td>Push + pr-1 serisini sil, readme-slim'i tut</td><td>Tüm depo tek bir commit'e indirgenir</td></tr>
+      <tr><td>Günlük kullanım</td><td>Pencereler arasında biriken push borcu kalmaz</td><td>Seçenek A ile aynı, ek olarak bir yapılacak işi kalır</td><td>Geçmiş izlenemez hale gelir</td></tr>
+      <tr><td>Hata önleme</td><td>Çelişkili plan resmen kapatılır</td><td>Çelişki kısmen kapatılır</td><td>Uzaktaki tam geçmişle çakışır</td></tr>
+      <tr><td>Uygun olduğu durum</td><td>Açık kaynak ana dalının mevcut durumu</td><td>Sadeleştirilmiş bir README tutma ihtimalini koruma</td><td>——</td></tr>
+      <tr><td>Maliyet</td><td>Push işlemi sizde veya pencereler arası koordine edilir; dal silme yaklaşık 5 dk</td><td>Soldakiyle aynı + sonradan rebase değerlendirmesi</td><td>Force push ile açık kaynak deponun üzerine yazma</td></tr>
+      <tr><td>Risk</td><td>readme-slim'e özgü içerik varsa kaybolur (denetimde doğrulandı: içerik zaten yenisiyle değiştirilmiş)</td><td>İki farklı README versiyonu bir arada kalır</td><td>Uygun değil: uzak depoda zaten tam geçmiş mevcut</td></tr>
+    </table>
+    <div class="pick"><span class="t">Önerilen · Seçenek A Temizlik + Resmi İptal</span>
+      <p class="why">"Geçmiş sıfırlama", halihazırda push edilmiş açık kaynak deposu gerçeğiyle çeliştiği için resmen iptal edilmelidir; readme-slim dalının misyonu ana daldaki kapsamlı iyileştirmelerle tamamlanmıştır, tutulması yalnızca çift başlılığa yol açar.</p>
+      <p class="risk">Risk ve önlem: silmeden önce git show ile readme-slim'e özgü içerikleri örnekleme yoluyla kontrol edin (denetimde bir tur kontrol yapıldı, tamamının yerini yeni içerikler almış durumda).</p>
+    </div>
+  </div>
+
+  <!-- ============ 题7 ============ -->
+  <div class="q">
+    <h3>Madde 7 · Schema "Doğrula" Düğmesinin Doğruyu Söylemesi <span class="pill p-warn">Orta Risk</span> <span class="pill p-low">Önyüz ve Arkayüz</span></h3>
+    <p class="bg"><b>2026-10-27 canlı test bulgusu (orijinal denetim metninden daha kesin):</b> Boş bırakıldığında veya geçerli bir JSON olmadığında önyüz bunu engeller ("Schema JSON geçersiz", "Lütfen önce olay adını girin" uyarısı verir); ancak geçerli bir JSON olduğu sürece—<code style="font-family:Consolas,monospace;font-size:12px">{"foo":"bar"}</code> gibi rastgele yazılmış bir içerik bile olsa—arkayüz her zaman valid:true döndürür ve sayfada yeşil renkli "Doğrulama Başarılı" mesajı yanar. Şemanın kendisi doğrulamaya hiç girmez: arkayüz yalnızca props/context/traits olmak üzere üç alanı kabul eder.
+      <span class="path">admin.vue:117 (önyüz schema alanını gönderir); ProfileSchemaController.java:53-56 (arkayüz bunu okumaz)</span></p>
+
+    <div class="flow" data-ui>
+      <input type="radio" id="q7a" name="q7sc" checked><input type="radio" id="q7b" name="q7sc">
+      <div class="labrow"><label class="chip" for="q7a">Düzeltme Öncesi (Canlı Ekran Görüntüsü · Sahte Yeşil Işık Testi Dahil)</label><label class="chip" for="q7b">Düzeltme Sonrası · Seçenek A Gerçek Schema Doğrulaması (Simülasyon)</label></div>
+
+      <div class="sc" data-sc="q7a">
+        <input type="radio" id="q7a1" name="q7at" checked><input type="radio" id="q7a2" name="q7at"><input type="radio" id="q7a3" name="q7at">
+        <div class="steps"><label class="chip" for="q7a1">1 Bu Sayfayı Bulun</label><label class="chip" for="q7a2">2 Kayıt Alanı Yakın Görünümü</label><label class="chip" for="q7a3">3 Sahte Yeşil Işık Testi</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q7-schema-page.png" alt="Motor Yönetimi sayfasındaki Protokol ve Schema sekmesinin canlı ekran görüntüsü"></div>
+          <p class="say">Canlı ekran görüntüsü (süper yönetici girişi). <b>Nerede bulunur:</b> Üst menü "Profilleme ve Analiz → Motor Yönetimi" → "<b>Protokol ve Schema</b>" sekmesi. Üst kısım entegrasyon protokolüdür ("Mevcut Protokolü Doğrula" düğmesini içerir; bu düğme protokolü gerçekten doğrular).</p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q7-validate-closeup.png" alt="Schema Kaydet / Güncelle alanının yakın plan canlı ekran görüntüsü"></div>
+          <p class="say">Canlı yakın görünüm: sayfanın alt kısmındaki "Schema Kaydet / Güncelle" alanı—olay adı, sürüm, "Doğrula" ve "Kaydet" düğmeleri ile büyük Schema JSON giriş kutusu. <b>Sorunlu olan, bu alandaki "Doğrula" düğmesidir.</b></p>
+          <div class="win"><img src="20261026-audit-closeout-shots/q7-false-green.png" alt="Rastgele yazılmış Schema JSON içeriğinin doğrulamadan geçtiğini ve yeşil Doğrulama Başarılı uyarısını gösteren canlı ekran görüntüsü">
+            <span class="mk" style="left:12%;top:52%;width:76%;height:12%"><i>Rastgele içerik girilmesine rağmen "Doğrulama Başarılı" yanıyor</i></span>
+          </div>
+          <div class="evd"><b>Canlı test (2026-10-27, canlı sistem işlemi):</b><br>
+            Schema kutusuna <code>{"foo":"bar","bu rastgele yazıldı":true}</code> girin → "Doğrula"ya tıklayın<br>
+            POST <code>/profile/schema/validate</code> çağrısı <code>{"valid":true,"errors":[]}</code> döndürür<br>
+            Sayfada düğmenin yanında yeşil <b>"Doğrulama Başarılı"</b> yanar—şemanın kendisinin tek bir karakteri bile doğrulanmamıştır.</div>
+          <p class="say">Bu bir "örnek veri girilmemesi" sorunu değildir (boş JSON için önyüz koruması mevcuttur); asıl sorun, <b>doğrulama işleminin şemanın kendisini doğrulama nesnesi olarak hiç ele almamasıdır</b>: hangi geçerli JSON girilirse girilsin yeşil ışık yanar.</p>
+        </div>
+      </div>
+
+      <div class="sc" data-sc="q7b">
+        <input type="radio" id="q7b1" name="q7bt" checked>
+        <div class="steps"><label class="chip" for="q7b1">1 Acil Müdahale Sonrası (Simülasyon İşaretlemesi)</label></div>
+        <div class="stage">
+          <div class="win"><img src="20261026-audit-closeout-shots/q7-false-green.png" alt="Acil müdahale sonrası simülasyon işaretlemeleri eklenmiş aynı canlı test ekran görüntüsü">
+            <span class="tag g" style="left:50%;top:14%;transform:translateX(-50%)">Acil müdahale sonrası: aynı rastgele içerik engellenecek ve dürüstçe "Schema geçersiz: type/properties gibi zorunlu yapılar eksik" hatası verilecektir (simülasyon)</span>
+          </div>
+          <p class="say">Canlı ekran görüntüsü üzerine simülasyon katmanı: acil müdahale = doğrulamanın <b>şemanın kendisini gerçekten doğrulamasını</b> sağlamak (önyüzde yerel doğrulama veya arkayüzün schema alanını dahil etmesi, yaklaşık yarım gün), böylece sahte yeşil ışık aynı gün ortadan kalkar; eksiksiz örnek veri girişi yeniden tasarımı ise kayıtlardaki gibi Paket 11B'ye bırakılır.</p>
+        </div>
+      </div>
+      <p class="cap">Düzeltme öncesi = canlı ekran görüntüleri ve canlı sistem işlemleri (2026-10-27 · 5188 demo ortamı, sahte yeşil ışık simülasyon değil gerçek kayıttır); Düzeltme sonrası = canlı ekran görüntüsü üzerine simülasyon katmanı, uygulandıktan sonra yeni canlı ekran görüntüsüyle değiştirilecektir.</p>
+    </div>
+
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Boyut</th><th>Seçenek A Şemanın Kendisini Gerçekten Doğrula</th><th>Seçenek B Eksiksiz Örnek Veri Girişi Yeniden Tasarımı</th><th>Seçenek C Yalnızca Metin Değişikliği</th></tr>
+      <tr><td>İlk görülen değişiklik</td><td>Rastgele içerik engellenir, gerçek hata nedeni bildirilir</td><td>Örnek veri giriş arayüzü eklenir</td><td>Düğme metni değişir</td></tr>
+      <tr><td>Günlük kullanım</td><td>Yeşil ışık yeniden güvenilir olur</td><td>Hem schema hem örnek veri gerçekten doğrulanır</td><td>Yeşil ışık hala yanıltıcı olabilir</td></tr>
+      <tr><td>Hata önleme</td><td>Sahte yeşil ışık anında ortadan kalkar</td><td>İşlev döngüsü tam kapanır</td><td>Tuzak yerinde kalır</td></tr>
+      <tr><td>Uygun olduğu durum</td><td>Paket 11B'yi beklerken aradaki geçiş dönemi</td><td>Acilen schema doğrulamasına ihtiyaç duyulan senaryolar</td><td>——</td></tr>
+      <tr><td>Maliyet</td><td>Yaklaşık 0.5 gün (önyüzde yerel doğrulama veya arkayüze schema alanının dahil edilmesi)</td><td>Yaklaşık 2-3 gün (önyüz girişi + arkayüz doğrulaması)</td><td>Yaklaşık 5 dakika</td></tr>
+      <tr><td>Risk</td><td>Tam sürüm hala eksik kalır (Paket 11B'ye kaydedildi)</td><td>Paket 11B kapsamlı yeniden adlandırma takvimiyle çakışır</td><td>Yanıltıcı düğme farklı bir ifadeyle yanıltmaya devam eder</td></tr>
+    </table>
+    <div class="pick"><span class="t">Önerilen · Seçenek A Şemanın Kendisini Gerçekten Doğrula</span>
+      <p class="why">Düğme şu anda yalnızca "geçerli JSON mu" kontrolü yapıyor; acil müdahale bunun "geçerli Schema mı" kontrolü yapmasını sağlayarak yarım günlük maliyetle yeşil "Doğrulama Başarılı" onayını yeniden anlamlı hale getirir.</p>
+      <p class="risk">Risk ve önlem: tamamen bitmiş sanılmaması için acil müdahale sürümünün değişiklik günlüğünde "eksiksiz örnek doğrulamasının halen yolda olduğu" açıkça belirtilmelidir.</p>
+    </div>
+  </div>
+
+  <!-- ============ 题8 ============ -->
+  <div class="q">
+    <h3>Madde 8 · Genel Uygulama Sırası: "Acil Müdahale Paketi" Eklensin mi <span class="pill p-warn">Takvimleme</span></h3>
+    <p class="bg">Denetimdeki 19 orta riskli bulgu arasından giriş noktası niteliğindeki maddeler (Madde 1/2/3/7) hemen düzeltilebilir; kalanların çoğu halihazırda bir pakete atanmıştır (Paket 4, Paket 11B, Doküman Paketi). Belirlenmiş ana uygulama sırası şöyledir: Kabuk Dalga 1 → Asistan Paket 2/Paket 3 → Paket B → Paket 4 → Paket 11B → Paket 12.
+      <span class="path">20261026-execution-master-plan.md uygulama sırası</span></p>
+    <table>
+      <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+      <tr><th>Boyut</th><th>Seçenek A Acil Müdahale Paketi → Mevcut Takvime Dönüş</th><th>Seçenek B Tümünü Paket 4'e Dahil Et</th><th>Seçenek C Özel Denetim Paketiyle 19 Maddenin Tümünü Temizle</th></tr>
+      <tr><td>İlk görülen değişiklik</td><td>1-2 gün içinde dört giriş noktasının tamamı çalışır hale gelir veya kaldırılır</td><td>Bozuk giriş noktaları haftalarca kalmaya devam eder</td><td>Orta riskli bulgular tek seferde sıfırlanır</td></tr>
+      <tr><td>Günlük kullanım</td><td>Diğer çalışmalara sıfır kesinti</td><td>Takvim en istikrarlı halinde kalır</td><td>Takvimde büyük değişiklik</td></tr>
+      <tr><td>Hata önleme</td><td>Kayıt-gerçeklik uyumsuzlukları eşzamanlı düzeltilir (Madde 4/5 doküman paketiyle birlikte aradan çıkar)</td><td>Kayıtlar eski kalmaya devam eder</td><td>Tümü düzeltilir ancak kapsamlı yeniden adlandırma işlerinin zaten Paket 11B'yi beklemesi gerekir</td></tr>
+      <tr><td>Uygun olduğu durum</td><td>"Önce acil müdahale, sonra mevcut plana devam" temposu</td><td>Hiç yeni paket eklemek istememe durumu</td><td>Tüm açıkları tek seferde sıfırlama yaklaşımı</td></tr>
+      <tr><td>Maliyet</td><td>Acil Müdahale Paketi için yaklaşık 1-2 gün</td><td>0 ek maliyet</td><td>Yaklaşık 1 hafta, mevcut uygulama sırasını bozar</td></tr>
+      <tr><td>Risk</td><td>Paket 4 listesinden bir kalemin düşülmesi gerekir (Madde 3 önden tamamlanmış olur)</td><td>Kullanıcılar aynı sorunlara takılmaya devam eder</td><td>Asistan pencereleriyle koordinasyon yüzeyi genişler</td></tr>
+    </table>
+    <div class="pick"><span class="t">Önerilen · Seçenek A Acil Müdahale Paketi → Mevcut Takvime Dönüş</span>
+      <p class="why">Acil Müdahale Paketi = Madde 1A + Madde 2A + Madde 3A + Madde 7A + Madde 4/Madde 5 doküman güncellemesi; 1-2 günde bağımsız bir commit ile kapatılır, ardından birbirini etkilemeden belirlenmiş ana uygulama sırasıyla devam edilir.</p>
+      <p class="risk">Risk ve önlem: Acil Müdahale Paketi kapatılırken Paket 4 planı ve değişiklik günlüğü güncellenerek önden tamamlanan maddeler listeden düşülür.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <h2>Önerilen Kombinasyon Özeti</h2>
+  <div class="combo">
+    <table style="border:none; table-layout:fixed">
+      <colgroup><col style="width:14%"><col style="width:16%"><col style="width:70%"></colgroup>
+      <tr><th>Madde</th><th>Öneri</th><th>Tek Cümlelik Özet</th></tr>
+      <tr><td>Madde 1 Davetle Kayıt</td><td><span class="pill p-acc">Seçenek A Kaldır</span></td><td>Sürekli kilitli kalan sahte özellik zincirinin tamamını sil, değişiklik günlüğüne düzeltme kaydı düş</td></tr>
+      <tr><td>Madde 2 Önizleme Anahtarı</td><td><span class="pill p-acc">Seçenek A Tek Satırlık Hizalama</span></td><td>Düğme görünürlüğünü gerçekten çağırdığı API yetkisiyle hizala</td></tr>
+      <tr><td>Madde 3 Menü Kayıtları</td><td><span class="pill p-acc">Seçenek A Önden Acil Müdahale</span></td><td>Eksik 11925/11927 yetkilerini tanımla + demo veritabanını hizala + eski yorum satırlarını sil</td></tr>
+      <tr><td>Madde 4 Güncellenmeyen Kayıt Defteri</td><td><span class="pill p-acc">Seçenek A Tek Seferde Güncelle</span></td><td>Sekiz doküman kaydının tamamını hizala ve hatalı ön kabulü ortadan kaldır</td></tr>
+      <tr><td>Madde 5 Onay Akışı</td><td><span class="pill p-acc">Seçenek A Kayıtları Gerçeklikle Hizala</span></td><td>Uygulanmadığını açıkça belirt ve yapılacaklar havuzuna kaydet</td></tr>
+      <tr><td>Madde 6 Depo Hijyeni</td><td><span class="pill p-acc">Seçenek A Temizlik + İptal</span></td><td>36 commit'in push edilmesini koordine et, askıdaki dalları sil, geçmiş sıfırlamayı iptal et</td></tr>
+      <tr><td>Madde 7 Doğrula Düğmesi</td><td><span class="pill p-acc">Seçenek A Gerçek Schema Doğrulaması</span></td><td>Doğrulamanın şemanın kendisini kontrol etmesini sağla, sahte yeşil ışığı ortadan kaldır</td></tr>
+      <tr><td>Madde 8 Uygulama Sırası</td><td><span class="pill p-acc">Seçenek A Acil Müdahale Paketi</span></td><td>Acil Müdahale Paketini 1-2 günde kapat, ardından belirlenmiş ana uygulama sırasına dön</td></tr>
+    </table>
+    <p class="tnote">Not: Sekiz maddenin tümündeki öneriler her bir madde için en düşük maliyetli ve dürüst çözümlerdir; birbirinden bağımsızdır ve karıştırılarak seçilebilir (örneğin Madde 1 için arkayüzü tamamlamak üzere Seçenek B seçilip diğerlerinde önerilere uyulabilir); farklı bir kombinasyon isterseniz doğrudan sohbette belirtmeniz yeterlidir. Acil Müdahale Paketi (Madde 8A), doğal olarak Madde 1A/2A/3A/7A ile Madde 4/5 doküman güncellemelerini bir araya getirir.</p>
+  </div>
+</section>
+
+<div class="rev"><b>Revizyon Geçmişi</b>:<br>
+  v2.1 (2026-10-27) — Mobil 390px görünüm yeniden kontrolünde üstteki iki geniş tablonun son sütunlarının kesildiği yakalandı (nowrap rozetler fixed sütun genişliğini aşıp tablo düzeyindeki overflow:hidden tarafından kırpılıyordu): her iki tablo yatay kaydırma kapsayıcısına alındı ve dar ekranlarda kırpılmadan yatay kaydırılabilmesi için 620px minimum genişlik verildi; Madde 3'teki geniş beyaz kesikli çizgi yaması "kaldırma gösterimi" anlamı taşıdığından (üzerini kapatarak kaybolma efekti verir) korundu.<br>
+  v2 (2026-10-27) — "Simülasyon arayüzü çok yüzeysel, özelliğin nerede olduğu anlaşılmıyor" yönündeki kullanıcı geri bildirimi üzerine baştan sona yenilendi: önyüzle ilgili dört maddenin akışı <b>canlı ekran görüntüsü altlığı + işaretleme katmanı</b> yapısına geçirildi (yerel 5188 demo ortamından admin ve user001 çift bakış açısıyla alınmış 12 gerçek ekran görüntüsü) ve her maddeye "Nerede bulunur" yol satırı eklendi; Madde 1 ve Madde 7'nin arıza tanımları canlı yeniden testlerle düzeltildi—Madde 1'in gerçek nedeni = rol/liste uç noktasındaki 404 hatasının yutulması nedeniyle formun kilitlenmesi (Oluştur düğmesi sürekli "Lütfen kayıt sonrası rolü seçin" uyarısına takılıyor); Madde 7 = boş JSON için önyüz koruması mevcut, asıl yanıltmaca herhangi bir geçerli JSON için her zaman valid:true dönmesi (ham API yanıtı eklendi), bu doğrultuda Seçenek A "Düğmeyi devre dışı bırak" yerine "Şemanın kendisini gerçekten doğrula" olarak değiştirildi.<br>
+  v1 (2026-10-26) — Eksik İş Mantığı ve Menü Eksiklikleri Derinlemesine İnceleme Raporu'na (82 bulgu: 77 doğrulandı / 5 çürütüldü) dayanarak her biri 3 seçenekli ve beş kriterli karşılaştırma içeren 8 karar maddesi hazırlandı.</div>
+<footer>Düzeltme öncesi = canlı ekran görüntüleri (2026-10-27 gerçek kayıt) | Düzeltme sonrası = canlı ekran görüntüsü üzerine simülasyon katmanı, uygulandıktan sonra yeni canlı ekran görüntüsüyle değiştirilecek | Karar panosu arşivi: .workshop/plans/20261026-audit-closeout-board.html | Karar için tek kanal: doğrudan sohbette belirtin</footer>
+
+</div>
+</body>
+</html>

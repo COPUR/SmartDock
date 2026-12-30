@@ -1,0 +1,24 @@
+%% Built-in demo: Task and submission state machine (provides events for profiles and tools for the assistant)
+flowchart TB
+  subgraph T["Task Lifecycle (Publisher)"]
+    direction LR
+    T1["DRAFT<br/>Draft · Dynamic fields"] -->|"Publish"| T2["COLLECTING<br/>Collecting · Accepting submissions"]
+    T2 -->|"Close<br/>Verify no in-flight pending reviews"| T3["CLOSED<br/>Read-only · History retained"]
+    T1 -.->|"Can be closed directly"| T3
+  end
+  subgraph S["Submission Lifecycle (Member)"]
+    direction LR
+    S0["Not submitted<br/>Render form from field definitions"] -->|"Submit v1"| S1["PENDING_AUDIT<br/>Awaiting review"]
+    S1 -->|"Review passed"| S2["APPROVED<br/>Archived · Counted toward completion rate"]
+    S1 -->|"Return · Reason required"| S3["REJECTED<br/>Retain return comments"]
+    S3 -->|"Revise and resubmit<br/>version + 1"| S1
+  end
+  subgraph X["Side Effects of Each Transition"]
+    direction TB
+    X1["In-app notification<br/>Idempotent via dedup_key"]
+    X2["Profile events<br/>task.published / task.closed<br/>data.submitted / data.audit_passed / data.audit_rejected"]
+    X3["Queryable via assistant tools<br/>Full operation audit trail"]
+    X4["Full version history retained<br/>Resubmission creates a new version without overwriting old records"]
+  end
+  T2 -.-> X
+  S1 -.-> X

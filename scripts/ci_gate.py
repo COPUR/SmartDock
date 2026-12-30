@@ -293,6 +293,11 @@ def get_git_diff_and_commits(repo_root: pathlib.Path, *, base_ref: str, head_ref
     return diff_proc.stdout, log_proc.stdout
 
 
+def _stack_has_code_changes(changed_files: list[str], prefix: str) -> bool:
+    """Return True when a stack directory has non-Markdown code/config changes."""
+    return any(p.startswith(prefix) and not p.lower().endswith(".md") for p in changed_files)
+
+
 def run_verify_stage(
     repo_root: pathlib.Path,
     *,
@@ -300,8 +305,8 @@ def run_verify_stage(
     full: bool = False,
 ) -> StageResult:
     """Invoke scripts/verify.sh when present, or equivalent fallback stages."""
-    backend_changed = full or any(p.startswith("backend/") for p in changed_files)
-    frontend_changed = full or any(p.startswith("frontend/") for p in changed_files)
+    backend_changed = full or _stack_has_code_changes(changed_files, "backend/")
+    frontend_changed = full or _stack_has_code_changes(changed_files, "frontend/")
     verify_sh = repo_root / "scripts" / "verify.sh"
     if verify_sh.is_file():
         cmd = ["bash", str(verify_sh)]
@@ -356,6 +361,13 @@ def run_verify_stage(
         if proc.returncode != 0:
             return StageResult("verify", False, f"converter unittest failed (exit {proc.returncode})")
         ran.append("converter")
+
+    i18n_script = repo_root / "scripts" / "check_docs_i18n_links.py"
+    if i18n_script.is_file():
+        proc = _run_cmd([sys.executable, str(i18n_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"docs i18n link check failed (exit {proc.returncode})")
+        ran.append("docs-i18n")
 
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 

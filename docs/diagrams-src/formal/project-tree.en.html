@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SmartDock Project Structure</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .tree-head { margin-bottom: 18px; }
+  .tree-box { background: #f6f8fb; border: 1.5px solid #d8e1ee; border-radius: 14px; overflow: hidden; }
+  .tree-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #eef2f8; border-bottom: 1.5px solid #d8e1ee; }
+  .tree-bar .file { font-size: 15px; font-weight: 700; color: #334155; display: flex; align-items: center; gap: 9px; }
+  .tree-bar .file svg { width: 18px; height: 18px; color: #64748b; }
+  .tree-bar .copy { font-size: 12.5px; color: #64748b; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; padding: 3px 9px; }
+  .tree { padding: 16px 22px 18px; font-family: Consolas, "Cascadia Code", "JetBrains Mono", "Microsoft YaHei", monospace; font-size: 15.5px; line-height: 1.72; }
+  .row { display: grid; grid-template-columns: 520px 1fr; align-items: baseline; }
+  .row .name { white-space: pre; color: #0f172a; }
+  .row .comment { color: #64748b; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 15px; }
+  .dir { font-weight: 700; color: #0f3d91 !important; }
+  .root { font-weight: 800; color: #0f172a !important; font-size: 17px; }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="project-tree.html" style="color:inherit">中文</a> | <b>English</b> | <a href="project-tree.tr.html" style="color:inherit">Türkçe</a></nav>
+<div class="poster">
+  <header class="top tree-head">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="../../images/brand-mark.svg" alt="">
+      </div>
+      <div>
+        <div class="eyebrow">SMARTDOCK · REPOSITORY MAP</div>
+        <h1>Project Structure</h1>
+        <p class="subtitle">Backend Maven Multi-Module + Frontend Vue 3 SPA · Monorepo Layout</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip"><i></i>Spring Boot 3.5 · Java 21</span>
+      <span class="chip b"><i></i>Vue 3.5 · Vite</span>
+      <span class="chip g"><i></i>Apache-2.0</span>
+    </div>
+  </header>
+
+  <div class="tree-box">
+    <div class="tree-bar">
+      <span class="file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+        smart-dock / Repository Directory
+      </span>
+      <span class="copy">Compact View</span>
+    </div>
+    <div class="tree">
+      <div class="row"><span class="name root">smart-dock/</span><span class="comment">Monorepo: frontend + backend + deployment + docs</span></div>
+      <div class="row"><span class="name dir">├── backend/</span><span class="comment">Spring Boot 3.5 · Java 21 · Maven multi-module</span></div>
+      <div class="row"><span class="name">│   ├── <b>ruoyi-admin/</b></span><span class="comment">Composition root · startup · port adapters</span></div>
+      <div class="row"><span class="name dir">│   ├── ruoyi-modules/</span><span class="comment">Business modules · one-way dependencies</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-mission/</b></span><span class="comment">Built-in collection demo</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-profile-engine/</b></span><span class="comment">User profile engine</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-assistant/</b></span><span class="comment">AI assistant engine</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-assistant-spi/</b></span><span class="comment">Business tool SPI</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-ai-billing/</b></span><span class="comment">Wallet / credit billing</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-file-security/</b></span><span class="comment">File security review</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-system/</b></span><span class="comment">Platform baseline · extension marketplace</span></div>
+      <div class="row"><span class="name">│   │   ├── <b>ruoyi-risk/</b></span><span class="comment">Risk control reporting</span></div>
+      <div class="row"><span class="name">│   │   └── <b>ruoyi-job/</b></span><span class="comment">Scheduled jobs</span></div>
+      <div class="row"><span class="name">│   ├── ruoyi-common/</span><span class="comment">MyBatis · Sa-Token · Redis · OSS · SSE</span></div>
+      <div class="row"><span class="name">│   ├── ruoyi-extend/</span><span class="comment">Monitoring & scheduling extensions</span></div>
+      <div class="row"><span class="name">│   ├── config.example.yml</span><span class="comment">External YAML template (secrets kept out of repo)</span></div>
+      <div class="row"><span class="name">│   ├── script/</span><span class="comment">SQL baseline / migrations · start/stop scripts</span></div>
+      <div class="row"><span class="name">│   └── mcp-demo/</span><span class="comment">MCP demo service</span></div>
+      <div class="row"><span class="name dir">├── frontend/</span><span class="comment">Vue 3.5 · Vite · Element Plus · TS</span></div>
+      <div class="row"><span class="name">│   └── src/</span><span class="comment"></span></div>
+      <div class="row"><span class="name">│       ├── api/</span><span class="comment">API wrappers · contract layer</span></div>
+      <div class="row"><span class="name">│       ├── views/</span><span class="comment">Workspace · profiles · analytics · admin pages</span></div>
+      <div class="row"><span class="name">│       ├── components/</span><span class="comment">Shell · assistant · card components</span></div>
+      <div class="row"><span class="name">│       ├── router/ store/ utils/</span><span class="comment">Routing · state · unified request layer</span></div>
+      <div class="row"><span class="name">│       └── assets/styles/</span><span class="comment">Design tokens & themes</span></div>
+      <div class="row"><span class="name dir">├── deploy/</span><span class="comment">Docker Compose · Nginx · conversion / sandbox</span></div>
+      <div class="row"><span class="name">│   └── .env.example</span><span class="comment">Compose environment variable template</span></div>
+      <div class="row"><span class="name dir">├── docs/</span><span class="comment">Architecture docs · diagram gallery · diagram sources</span></div>
+      <div class="row"><span class="name">├── tools/</span><span class="comment">Data-plane MCP tools</span></div>
+      <div class="row"><span class="name">├── scripts/</span><span class="comment">Doc / screenshot / path gate checks</span></div>
+      <div class="row"><span class="name">└── .workshop/</span><span class="comment">Local working notes (gitignored)</span></div>
+    </div>
+  </div>
+
+  <div class="footer-line">
+    <span><b>Dependency Rules:</b> Microkernel does not import sibling modules · cross-module ports defined in consumer · new code under <code>com.smartdock.&lt;domain&gt;.&lt;layer&gt;</code></span>
+    <span>SmartDock · Apache-2.0 · docs/architecture.md</span>
+  </div>
+</div>
+</body>
+</html>

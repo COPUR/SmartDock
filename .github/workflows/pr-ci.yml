@@ -30,12 +30,12 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           CHANGED="$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}" || git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")"
-          if printf '%s\n' "$CHANGED" | grep -q '^backend/'; then
+          if printf '%s\n' "$CHANGED" | grep -E '^backend/' | grep -qviE '\.md$'; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"
           fi
-          if printf '%s\n' "$CHANGED" | grep -q '^frontend/'; then
+          if printf '%s\n' "$CHANGED" | grep -E '^frontend/' | grep -qviE '\.md$'; then
             echo "frontend=true" >> "$GITHUB_OUTPUT"
           else
             echo "frontend=false" >> "$GITHUB_OUTPUT"

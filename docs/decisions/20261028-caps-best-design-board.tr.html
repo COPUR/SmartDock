@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yetenekler Sayfası Nasıl Düzeltilmeli · Öneri ve Öncesi/Sonrası Karşılaştırması (v3)</title>
+<style>
+  :root{
+    --ink:#1f2d3d; --sub:#64748b; --faint:#94a3b8;
+    --rule:#e4e7ec; --rule2:#f1f5f9; --bg:#f8fafc; --card:#fff;
+    --brand:#409eff; --brand-ink:#337ecc;
+    --red:#f56c6c; --red-bg:#fef0f0; --red-line:#fde2e2;
+    --org:#e6a23c; --org-bg:#fdf6ec;
+    --ok:#67c23a; --ok-bg:#f0f9eb; --ok-line:#e1f3d8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.75 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);padding:28px 16px 80px}
+  .wrap{max-width:1180px;margin:0 auto}
+  .banner{background:linear-gradient(135deg,#1f2d3d,#33445c);color:#fff;border-radius:12px;padding:26px 28px;margin-bottom:22px;overflow:hidden;word-break:break-word}
+  .banner h1{font-size:24px;font-weight:700}
+  .banner p{margin-top:10px;color:#c8d3e2;font-size:14px}
+  .banner b{color:#fff}
+  .sec{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:26px 28px;margin-bottom:22px}
+  .sec>h2{font-size:20px;font-weight:700;margin-bottom:6px}
+  .sec>.lead{color:var(--sub);font-size:13.5px;margin-bottom:14px}
+  h3{font-size:16px;font-weight:700;margin:20px 0 8px}
+  .note{background:var(--rule2);border-left:3px solid var(--brand);border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px;color:var(--sub);margin:12px 0}
+  .note b{color:var(--ink)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;font-size:13px}
+  .flow .st{background:#f8fafc;border:1px solid var(--rule);border-radius:8px;padding:6px 12px}
+  .flow .st.hot{background:#ecf5ff;border-color:#b3d8ff;color:var(--brand-ink);font-weight:600}
+  .flow .ar{color:var(--faint);font-size:15px}
+  .pill{display:inline-block;border-radius:999px;padding:0 10px;font-size:12px;line-height:20px;white-space:nowrap;border:1px solid transparent}
+  .pill.b{background:#ecf5ff;color:var(--brand-ink);border-color:#d9ecff}
+  .pill.g{background:var(--ok-bg);color:#529b2e;border-color:var(--ok-line)}
+  .pill.gr{background:#f4f4f5;color:#909399;border-color:#e9e9eb}
+  .pill.r{background:var(--red-bg);color:#c45656;border-color:var(--red-line)}
+  /* Öncesi ve sonrası karşılaştırma */
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  figure.shot{margin:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff;position:relative}
+  figure.shot img{display:block;width:100%;height:auto}
+  figure.shot figcaption{padding:9px 12px 9px 96px;font-size:12.5px;color:var(--sub);border-top:1px solid var(--rule2);background:#fafbfc;line-height:1.65}
+  .stamp{position:absolute;top:10px;left:10px;z-index:2;font-size:13px;font-weight:700;border-radius:6px;padding:3px 10px;box-shadow:0 1px 6px rgba(15,23,42,.25)}
+  .stamp.before{background:#475569;color:#fff}
+  .stamp.after{background:var(--brand);color:#fff}
+  .stamp.alt{background:var(--org);color:#fff}
+  .vsline{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-size:12.5px;color:var(--faint)}
+  /* Seçenekler */
+  .opt{border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:10px 0;position:relative}
+  .opt .oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt .oh b{font-size:14.5px}
+  .opt .why{font-size:13px;color:var(--sub);margin-top:5px}
+  .opt .why b{color:var(--ink)}
+  .opt.rec{border-color:#b3d8ff;background:#fafcff}
+  .opt.rec::before{content:"★ Önerilen";position:absolute;top:-11px;right:14px;background:var(--brand);color:#fff;font-size:12px;border-radius:999px;padding:1px 10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 4px}
+  th{background:#f8fafc;color:var(--sub);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);font-size:12px;white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--rule2);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  /* Katlanabilir ek */
+  details.app{border:1px solid var(--rule);border-radius:10px;margin:10px 0;background:#fff}
+  details.app summary{cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px}
+  details.app summary::before{content:"▸";color:var(--brand);font-size:13px;transition:transform .15s}
+  details.app[open] summary::before{transform:rotate(90deg)}
+  details.app .appbody{padding:2px 18px 16px;border-top:1px dashed var(--rule)}
+  .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+  .idea{border:1px solid var(--rule);border-radius:10px;padding:11px 13px;font-size:12.5px;background:#fff}
+  .idea .ih{display:flex;justify-content:space-between;gap:6px;margin-bottom:4px}
+  .idea p{color:var(--sub);line-height:1.6}
+  .idea.k{opacity:.8;background:#fbfbfc}
+  .idea.k .ih b{text-decoration:line-through;text-decoration-color:#f56c6c66}
+  /* Taslak şema (ek küçük görsel) */
+  .mini{border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin:10px 0;font-size:12.5px;color:var(--sub)}
+  .foot{color:var(--faint);font-size:12px;line-height:1.9}
+  code{background:var(--rule2);border-radius:4px;padding:0 5px;word-break:break-all}
+  .rev{border-top:1px dashed var(--rule);margin-top:18px;padding-top:12px;color:var(--faint);font-size:12px}
+  .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:6px}
+  .toc a{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);font-size:13.5px}
+  .toc a:hover{border-color:var(--brand)}
+  .toc .qno{flex:none;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .toc small{display:block;color:var(--faint);font-size:12px}
+  @media (max-width:760px){
+    body{padding:16px 10px 60px}
+    .sec{padding:18px 14px}
+    .pair{grid-template-columns:1fr}
+    figure.shot figcaption{padding-left:12px;padding-top:38px}
+    .wall{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261028-caps-best-design-board.html" style="color:inherit">中文</a> | <a href="20261028-caps-best-design-board.en.html" style="color:inherit">English</a> | <b>Türkçe</b></nav>
+<div class="wrap">
+
+  <div class="banner">
+    <h1>Yetenekler Sayfası Nasıl Düzeltilmeli — Tek Bir Önerilen Plan Var, Tüm Öncesi/Sonrası Karşılaştırmaları Aşağıda</h1>
+    <p><b>Önerilen plan (tek cümleyle): </b>Yetenekler sayfasını yedi kurala göre "<b>üstte tek cümlelik durum kontrolü özeti, ortada yetenek listesi, altta servis listesi</b>" şeklinde yeniden yazmak ve iki küçük anahtar eklemek ("Role Göre" görünüm geçişi ve ilk ekranda yalnızca tek satırlık durum kontrolünü bırakmak). §1 bu planın <b>Öncesi → Sonrası canlı karşılaştırmasıdır</b>; §2 değiştirilebilir üç küçük seçimdir (yanıt verilmezse önerilen uygulanır); süreç ve gerekçelerin tamamı eklerde daraltılmış haldedir. En zahmetsiz yanıt: sohbette "<b>Tüm önerileri onayla</b>" demeniz yeterli.</p>
+  </div>
+
+  <div class="sec">
+    <h2>Bu Pano Nasıl Kullanılır</h2>
+    <div class="flow">
+      <span class="st hot">① §1'deki Öncesi/Sonrası karşılaştırmasına bakın (önerilen plan budur)</span><span class="ar">→</span>
+      <span class="st">② İtirazınız varsa §2'deki ilgili soruyu açın</span><span class="ar">→</span>
+      <span class="st done" style="background:#f0f9eb;border-color:#c2e7b0;color:#529b2e">③ "Tüm önerileri onayla" diye yanıtlayın veya hangi sorunun değişeceğini belirtin</span>
+    </div>
+    <div class="toc">
+      <a href="#q1"><span class="qno">1</span><span>Bu yeniden yazım hangi yolla yapılmalı<small>★ B · Plan B (§1'deki yaklaşım); A aynı görünür ama düzeltme yöntemi farklıdır; C iki sütunlu farklı bir görünümdür</small></span></a>
+      <a href="#q2"><span class="qno">2</span><span>"Role Göre" geçişi olsun mu<small>★ Evet — "bir kişi neleri kullanabilir?" sorusunu tek tıkla yanıtlar</small></span></a>
+      <a href="#q3"><span class="qno">3</span><span>Sayfaya girildiğinde ilk bakışta ne görülmeli<small>★ A · Tek satırlık durum kontrolü; B · Salt liste; C · Üç kademeli ön ayar kartları</small></span></a>
+    </div>
+  </div>
+
+  <!-- ═══════════ §1 Öncesi ve Sonrası ═══════════ -->
+  <div class="sec" id="s1">
+    <h2>§1 Öncesi → Sonrası (Önerilen Plan · Canlı Ekran Görüntüleri)</h2>
+    <p class="lead">Solda <b>Öncesi</b> = mevcut sayfa; sağda <b>Sonrası</b> = önerilen planın gerçek sayfaya enjekte edilmiş görünümü. Gerçek ön uç + gerçek arka uç + gerçek veri (10 kullanılabilir yetenek, 1 kapalı yetenek ve durum kontrolü çubuğunun tamamı API'den dönen gerçek içeriktir); sayfa yenilendiğinde enjekte edilen durum sıfırlanır, ürün kodunun tek bir satırına bile dokunulmamıştır.</p>
+
+    <h3>① Yetenek Listesi Bölümü (En Temel Bölüm)</h3>
+    <div class="pair">
+      <figure class="shot"><span class="stamp before">Öncesi</span><img src="20261028-bestdesign-assets/before-sec1.png" alt="Öncesi: Yetenek Listesi bölümü"><figcaption>Üst üste dört yatay şerit: başlık → iki satırlık açıklama → sarı durum kontrolü çubuğu → "Satır bazında ince ayar / Tek tıkla önerilen" seçim satırı; her grupta ayrıca tekrarlanan bir açıklama satırı var; sütun başlığı yok. Bölüm yüksekliği: <b>917px</b></figcaption></figure>
+      <figure class="shot"><span class="stamp after">Sonrası · Önerilen</span><img src="20261028-bestdesign-assets/after-B-sec1.png" alt="Sonrası: Yetenek Listesi bölümü"><figcaption>Tek şeride indirildi: başlık ("?" açıklaması + "Yeteneğe Göre | Role Göre" + Yalnızca yüksek riskli tek satırda birleştirildi) → tek satırlık durum kontrolü + iki eylem → gri sütun başlıkları (Yetenek / Risk / Kiracı Geçersiz Kılma / Detaylar) → 44px satırlar. Bölüm yüksekliği: <b>778px</b></figcaption></figure>
+    </div>
+
+    <h3>② Harici Servisler Bölümü (Üç Satırlık Yerel Komutların Satır Yüksekliğini Şişirmesi)</h3>
+    <div class="pair">
+      <figure class="shot"><span class="stamp before">Öncesi</span><img src="20261028-bestdesign-assets/before-sec2.png" alt="Öncesi: Harici Servisler bölümü"><figcaption>İki uzun açıklama + tüm yerel komutu doğrudan tabloya yayan "Başlatma Yöntemi" sütunu</figcaption></figure>
+      <figure class="shot"><span class="stamp after">Sonrası · Önerilen</span><img src="20261028-bestdesign-assets/after-B-sec2.png" alt="Sonrası: Harici Servisler bölümü"><figcaption>Açıklamalar "?" içine alındı; komut sütunu kaldırıldı ("Yerel Betik" etiketi zaten mevcut, tam metin "Düzenle" içinde görülür)</figcaption></figure>
+    </div>
+
+    <h3>③ Asistan Davranış İlkeleri Bölümü (Dokümantasyon Yetenekler Sayfasına Sıkışmamalı)</h3>
+    <div class="pair">
+      <figure class="shot"><span class="stamp before">Öncesi</span><img src="20261028-bestdesign-assets/before-sec4.png" alt="Öncesi: Davranış İlkeleri bölümü"><figcaption>Yetenekler sekmesinin en altına sıkıştırılmış, yetki yapılandırmasıyla iç içe geçmiş 518px'lik istem dokümanı</figcaption></figure>
+      <figure class="shot"><span class="stamp after">Sonrası · Önerilen</span><img src="20261028-bestdesign-assets/after-B-sec4.png" alt="Sonrası: Davranış İlkeleri taşındı"><figcaption>"Kurallar" sayfasının ilk bölümüne taşındıktan sonra geriye yalnızca bir taşıma notu (92px) kalır; ortadaki Beceri Kütüphanesi bölümü olduğu gibi korunur</figcaption></figure>
+    </div>
+    <div class="note"><b>Üç bölüm toplamı: Yetenekler sekmesinin toplam yüksekliği 2428px → 1863px (%23 daha ince)</b>; üstteki dört yatay şerit teke iner; üç farklı yerleşim dili tek dilde birleşir.</div>
+
+    <h3>④ Aynı Önerilen Tasarım Mobil Görünümde ve Koyu Temada da Geçerlidir</h3>
+    <div class="pair">
+      <figure class="shot"><span class="stamp after">Mobil 390 · Önerilen</span><img src="20261028-bestdesign-assets/after-B-390-sec1.png" alt="Sonrası: Mobil görünüm"><figcaption>İlk ekran ölçümünde <b>sıfır yatay taşma</b>; geçersiz kılma sütunu kurallara uygun şekilde Detaylar içine alınır, tek satır iki satıra dönüşür</figcaption></figure>
+      <figure class="shot"><span class="stamp after">Koyu Tema · Önerilen</span><img src="20261028-bestdesign-assets/after-B-dark-sec1.png" alt="Sonrası: Koyu tema"><figcaption>Koyu tema otomatik uyum sağlar — tüm değişiklikler sayfanın kendi renk belirteçlerini (token) kullanır, ayrıca tema çalışması gerekmez</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- ═══════════ §2 Üç Küçük Seçim ═══════════ -->
+  <div class="sec" id="s2">
+    <h2>§2 Üç Küçük Seçim (Her Birinin Önerisi Var; Yanıt Yoksa = Önerilen Uygulanır)</h2>
+
+    <h3 id="q1">Soru 1 · Bu Yeniden Yazım Hangi Yolla Yapılmalı?</h3>
+    <p class="lead">Seçenek A ve B <b>tamamlandığında birebir aynı görünür</b> (§1'in sağ tarafındaki görünüm); tek fark "nasıl düzeltildiği ve ileride tekrar dağılıp dağılmayacağıdır". Seçenek C ise tamamen farklı bir görünümdür.</p>
+    <div class="opt"><div class="oh"><b>Seçenek A · Plan A: Liste İyileştirmesi</b><span class="pill gr">≈10.5 saat</span></div><p class="why">Mevcut kod üzerinde beş noktaya yerinde yama uygulanır (§1'deki beş değişiklik). Küçük adımlarla durdurulabilir, riski en düşüktür; <b>dezavantajı</b>: eski yapı yerinde kalır, kurallara uyum kişisel özene bağlıdır ve bir sonraki özellik eklemesinde yapı tekrar bozulabilir.</p></div>
+    <div class="opt rec"><div class="oh"><b>Seçenek B · Plan B: Yedi Kurala Göre Tam Bölüm Yeniden Yazımı</b><span class="pill b">≈11–12 saat</span></div><p class="why">Önce "bir ayarlar sayfası nasıl düzenlenmeli" sorusu yedi kural halinde yazılır (Ek C), ardından Yetenekler sekmesi bu kurallara göre baştan yazılır ve <b>her kurala bir otomatik kontrol eşlik eder</b> — yapı bozulursa sistem uyarı verir. Seçenek A'dan yaklaşık 1 saat fazla sürer; karşılığında "bir daha dağılmama" garantisi sağlar.</p></div>
+    <div class="opt"><div class="oh"><b>Seçenek C · Plan C: İki Sütunlu (Sol Liste · Sağ Detaylar)</b><span class="pill r">Şimdilik önerilmez</span></div><p class="why">Tek bir yeteneği incelemek için en rahat düzendir; ancak yalnızca 11 öğe iki sütunu doldurmaya yetmez, mobil görünüm için ayrı bir yerleşim gerekir ve tüm sayfayı tek bakışta tarama imkanı kaybolur. Yetenek sayısı 30'un üzerine çıktığında tekrar değerlendirilmelidir. Görünümü aşağıdaki gibidir:</p></div>
+    <figure class="shot"><span class="stamp alt">Seçenek C · Farklı Bir Görünüm</span><img src="20261028-bestdesign-assets/after-C.png" alt="Plan C iki sütunlu canlı görünüm"><figcaption>Plan C canlı görünüm: satır içi kontrollerin tamamı kaldırıldı; sol sütunda salt liste (ilk satır açık mavi seçili), sağ sütunda sabit detaylar (alt başlık / risk / üç kademeli düğmeler / açıklama)</figcaption></figure>
+
+    <h3 id="q2">Soru 2 · "Role Göre" Geçişi Olsun mu?</h3>
+    <p class="lead">"Bir kişi neleri kullanabilir?" sorusuna bakmak için şu anda sayfanın en altına inip daraltılabilir grubu açmak gerekiyor; geçiş eklendiğinde tek tıkla yanıtlanır.</p>
+    <div class="opt rec"><div class="oh"><b>Seçenek A · Evet</b><span class="pill b">+~1.5 saat</span></div><p class="why">Başlığa "Yeteneğe Göre | Role Göre" eklenir; tıklandığında aşağıdaki canlı görünüm açılır — kademe verileri satırlardan anlık hesaplanır ve eski daraltılabilir grup silinir. Tek bir giriş noktası iki soruyu birden yanıtlar (bu yeteneği kimler kullanabilir / bu kişi neleri kullanabilir).</p></div>
+    <div class="opt"><div class="oh"><b>Seçenek B · Hayır, daraltılabilir grubu koru</b></div><p class="why">Bir kontrol eksilir ve 1.5 saat tasarruf edilir; bedeli ise "bir kişi neleri kullanabilir?" sorusu için her seferinde sayfanın en altına inip grubu açmak zorunda kalmaktır.</p></div>
+    <figure class="shot"><span class="stamp after">Seçenek A · Role Göre Görünüm</span><img src="20261028-bestdesign-assets/after-B-role.png" alt="Role Göre görünümü canlı ekran görüntüsü"><figcaption>"Role Göre" tıklandığındaki canlı görünüm: "Üyelerin doğrudan kullanabildikleri / Görev yayınlayabilenlere eklenenler / Yalnızca yöneticilerin kullanabildikleri" şeklinde üç isim etiketi grubu (isimlerin yanında yüksek risk için kırmızı, orta risk için turuncu nokta ile)</figcaption></figure>
+
+    <h3 id="q3">Soru 3 · Sayfaya Girildiğinde İlk Bakışta Ne Görülmeli?</h3>
+    <p class="lead">Üstte yalnızca tek bir şerit bırakılır (önerilen Seçenek A zaten §1'de gösterildi); Seçenek B ve C'nin canlı görünümleri aşağıdadır.</p>
+    <div class="opt rec"><div class="oh"><b>Seçenek A · Tek satırlık durum kontrolü + iki eylem</b></div><p class="why">Bir ayarlar sayfası ilk bakışta "benim ilgilenmem gereken bir şey var mı?" sorusunu yanıtlamalıdır — işlem gerekiyorsa düğmeler görünür, gerekmiyorsa kendiliğinden sakin yeşil bir cümleye dönüşür. §1'deki ilk sağ görsel tam olarak budur.</p></div>
+    <div class="opt"><div class="oh"><b>Seçenek B · Salt liste, durum kontrolü sağ üst düğmeye alınır</b></div><p class="why">En sakin seçenektir; ancak yüksek risk uyarıları kullanıcının düğmeye tıklamasına bağlı kalır ve yetki sıkılaştırmaları gözden kaçabilir.</p></div>
+    <div class="opt"><div class="oh"><b>Seçenek C · Üç kademeli ön ayar kartlarını üste sabitle</b></div><p class="why">İlk gelişte en pratik seçenektir; ancak ön ayarlar ikinci kez nadiren kullanılır ve her gelişte dikkat çeken üç büyük düğme ayarlar sayfasının sakinlik ilkesiyle çelişir.</p></div>
+    <div class="pair">
+      <figure class="shot"><span class="stamp alt">Seçenek B · Salt Liste</span><img src="20261028-bestdesign-assets/top-Yi.png" alt="Soru 3 Seçenek B canlı görünüm"><figcaption>Durum kontrolü çubuğu kaldırılır, sağ üst köşede tek bir "Durum Kontrolü" düğmesi yer alır</figcaption></figure>
+      <figure class="shot"><span class="stamp alt">Seçenek C · Üç Kademeli Ön Ayar Kartları</span><img src="20261028-bestdesign-assets/top-Bing.png" alt="Soru 3 Seçenek C canlı görünüm"><figcaption><b>Bu görsel gerçek işlev ve gerçek tıklamayla alındı</b> (sayfadaki mevcut "Tek tıkla önerilen" görünümüne geçilerek çekildi, enjeksiyon değil): Korumacı / Standart (Önerilen) / Esnek üç kademeli kartlar + "Toplam 2 satır değişecek" önizlemesinin tamamı gerçektir</figcaption></figure>
+    </div>
+  </div>
+
+  <!-- ═══════════ §3 Nasıl Yanıtlanır ═══════════ -->
+  <div class="sec" id="s3">
+    <h2>§3 Nasıl Yanıt Verilir (Sohbette Yazın, Panodaki İşaretlemeler Sayılmaz)</h2>
+    <table>
+      <tr><th>İsteğiniz</th><th>Bu Cümleyi Yazın</th><th>Yapacağım İşlem</th></tr>
+      <tr><td>En zahmetsiz yol</td><td><b>"Tüm önerileri onayla"</b></td><td>Plan B yeniden yazımı + Role Göre geçişi + ilk ekranda tek satırlık durum kontrolü; yaklaşık 11–12 saatte dört parti halinde tamamlanır (Ek D) ve her parti sonunda canlı öncesi/sonrası karşılaştırması paylaşılır</td></tr>
+      <tr><td>Yalnızca yolu değiştir</td><td>"Soru 1: Seçenek A (veya C), geri kalanı önerildiği gibi"</td><td>A = mevcut kodda beş yerinde yama; C = iki sütunlu düzen (süre ayrıca yaklaşık 14 saatten başlar)</td></tr>
+      <tr><td>Küçük değişiklik</td><td>"Soru 2 olmasın", "Soru 3: Seçenek C" vb.</td><td>Yalnızca ilgili noktayı değiştirir, geri kalanını önerildiği gibi uygularım</td></tr>
+    </table>
+    <div class="note">Önceki beş soruluk panoyla ilişkisi: <b>Seçenek B</b> seçilirse önceki panodaki Q1 (Davranış İlkelerinin taşınması) aynen uygulanır, Q2–Q5 ise bu yeniden yazıma dahil edilir; <b>Seçenek A</b> seçilirse önceki panodaki beş sorunun tamamı ★ önerilerine göre uygulanır. İki pano birbiriyle çelişmez.</div>
+  </div>
+
+  <!-- ═══════════ Ek ═══════════ -->
+  <div class="sec" id="apps">
+    <h2>Ekler (Açmak İçin Tıklayın: Neden, Nasıl Düşünüldü ve Nasıl Uygulanacak)</h2>
+
+    <details class="app"><summary>Ek A · Neden Bunu Öneriyoruz: Bu Sayfa Aslında "Düşük Sıklıklı Bir Ayarlar Sayfası"</summary><div class="appbody">
+      <table>
+        <tr><th>Bu Sayfaya Neden Gelinir</th><th>Ne Sıklıkla</th><th>Mevcut Deneyim</th></tr>
+        <tr><td>İlk kurulumda yetki kademelerini makul şekilde ayarlamak</td><td>Açılışta bir kez</td><td>Orta — değiştirilebiliyor ama nereden başlanacağı belirsiz</td></tr>
+        <tr><td>Durum kontrolü uyarı verdiğinde yüksek riskli öğeleri sıkılaştırmak</td><td>Ara sıra</td><td>İyi — tek tıkla sıkılaştırma doğrudan durum kontrolü çubuğunda</td></tr>
+        <tr><td>"Bu yeteneği kimler kullanabilir?" diye bakmak</td><td>Biri sorduğunda</td><td>İyi — doğrudan satırda yazıyor</td></tr>
+        <tr><td>"Bu kişi neleri kullanabilir?" diye bakmak</td><td>Biri sorduğunda</td><td>Orta — alttaki daraltılabilir grupta gizli</td></tr>
+        <tr><td>Harici servis kaydetmek</td><td>Nadiren</td><td>İyi — ancak komutlar satırı 80px'e şişiriyor</td></tr>
+        <tr><td>Davranış İlkelerini düzenlemek</td><td>Nadiren</td><td>Kötü — doküman Yetenekler sayfasının altına sıkışmış</td></tr>
+      </table>
+      <div class="note"><b>Bu altı işin hiçbiri her gün yapılmıyor → burası düşük sıklıklı bir "ayarlar sayfası".</b> Bir ayarlar sayfasının ilk erdemi bilgi yoğunluğu değil, sakinlik ve tutarlı kurallardır (her gelişte yerleşimi yeniden öğrenmek zorunda kalmamak). Şu anki "dağınıklığın" temel nedeni, sayfanın hareketli bir gezinme sayfası mantığıyla döşenmiş olmasıdır.</div>
+    </div></details>
+
+    <details class="app"><summary>Ek B · Tüm Beyin Fırtınası Süreci: 12 Fikir, 6'sı Elendi</summary><div class="appbody">
+      <div class="wall">
+        <div class="idea"><div class="ih"><b>① Liste + Sütun Başlıkları</b><span class="pill g">Korundu</span></div><p>Satır başına bir yetenek düzeni korunur; 12px gri sütun başlıkları eklenerek 800px'lik boşluğa anlam kazandırılır.</p></div>
+        <div class="idea"><div class="ih"><b>② Tek Satırlık Durum Kontrolünü Üste Sabitleme</b><span class="pill g">Korundu</span></div><p>İnsan kararı gerektiren tek yer; doğal olarak ilk bakışta görülmeli.</p></div>
+        <div class="idea"><div class="ih"><b>③ Role Göre Geçişi</b><span class="pill g">Korundu</span></div><p>"Bir kişi neleri kullanabilir?" sorgusu daraltılabilir grubu karıştırmaktan tek tıkla yanıtlanmaya dönüşür.</p></div>
+        <div class="idea"><div class="ih"><b>④ Komutları Özetleme</b><span class="pill g">Korundu</span></div><p>Listede yalnızca "Yerel Betik" yazar; tam metin Düzenle içinde görülür.</p></div>
+        <div class="idea"><div class="ih"><b>⑤ Üç Kademeli Ön Ayarlar</b><span class="pill b">Birleştirildi</span></div><p>Ayrıca üste sabitlenmez; durum kontrolü çubuğundaki eylemlere dahil edilir.</p></div>
+        <div class="idea"><div class="ih"><b>⑥ Ters Sorgu Açılır Menüsü</b><span class="pill b">Birleştirildi</span></div><p>Silindi; işlevini Role Göre geçişi devraldı.</p></div>
+        <div class="idea k"><div class="ih"><b>⑦ Anahtar Panosu</b><span class="pill r">Elendi</span></div><p>Yetki kademesi aç/kapa anahtarı değil dört seçenekten biridir; anahtar kontrolü yanıltıcı olur.</p></div>
+        <div class="idea k"><div class="ih"><b>⑧ Senaryo Paketleri</b><span class="pill r">Elendi</span></div><p>11 öğe paketlemeye değmez; 30 öğeyi geçince tekrar değerlendirilir.</p></div>
+        <div class="idea k"><div class="ih"><b>⑨ Arama Kutusu</b><span class="pill r">Elendi</span></div><p>11 satır tek bakışta taranabilir; pire için yorgan yakmak olur.</p></div>
+        <div class="idea k"><div class="ih"><b>⑩ Tam Sayfa Sihirbaz</b><span class="pill r">Elendi</span></div><p>Sihirbaz olağan durumu gizler; düşük sıklıklı bir sayfada her gelişte tüm tablo tek bakışta görülmelidir.</p></div>
+        <div class="idea k"><div class="ih"><b>⑪ Kurallar Sayfasına Birleştirme</b><span class="pill r">Elendi</span></div><p>Kurallar sayfası zaten 1978px; üzerine 917px daha sıkıştırmak durumu kötüleştirir (yalnızca 518px'lik Davranış İlkeleri oraya taşınır).</p></div>
+        <div class="idea k"><div class="ih"><b>⑫ Tam Tabloya Geçiş</b><span class="pill r">Elendi</span></div><p>Tablo çizgileri ağırlaşır ve satır yüksekliği kontrolden çıkar; önceki turlarda daha yeni düzeltildi.</p></div>
+      </div>
+    </div></details>
+
+    <details class="app"><summary>Ek C · Plan B'nin Yedi Kuralı (Her Biri Otomatik Kontrollü)</summary><div class="appbody">
+      <table>
+        <tr><th>#</th><th>Kural</th><th>Nasıl Doğrulanır (Otomatik Kontrol)</th></tr>
+        <tr><td><b>1</b></td><td>Bölüm = tek kart: kart adı + sayaç + "?" + içerik; kart içinde ikinci katman çerçeve olmadan yalnızca ayırıcı çizgiler kullanılır</td><td>Üç bölüm kartı içindeki iç içe çerçeve katmanı sayısı ≤1</td></tr>
+        <tr><td><b>2</b></td><td>Bir satır = 44px: ad + en fazla bir risk rozeti + bir kademe kontrolü + Detaylar</td><td>Satır yüksekliği 44±2px; satır içi rozet sayısı ≤1</td></tr>
+        <tr><td><b>3</b></td><td>Açıklamalar sayfada yer kaplamaz: tüm açıklamalar "?" içine alınır</td><td>Sabit açıklama metni sayısı ≤2</td></tr>
+        <tr><td><b>4</b></td><td>Renk yalnızca risklere ve ana düğmelere verilir: yüksek risk kırmızı, orta risk turuncu, geri kalanı gri/nötr mürekkep</td><td>Satır içi gri dışı renk sayısı = rozet sayısı + ana düğme sayısı</td></tr>
+        <tr><td><b>5</b></td><td>Eş genişlikli rakamlar, 12px gri sütun başlıkları</td><td>Sütun başlığı yazı boyutu ≤12px; rakamlar tabular-nums</td></tr>
+        <tr><td><b>6</b></td><td>Üstte yalnızca tek şerit: tek satırlık durum kontrolü + iki eylem</td><td>Liste kartından önceki yatay şerit sayısı =1</td></tr>
+        <tr><td><b>7</b></td><td>Kapalı olanlar araya karışmaz: etkin olmayanlar daraltılabilir gruba alınır</td><td>Ana liste satır sayısı = kullanılabilir sayısı (şu an 10)</td></tr>
+      </table>
+      <div class="note">Yedi kuralın tamamı tek cümlede özetlenir: <b>"Üstte tek cümlelik durum kontrolü özeti, ortada yetenek listesi, altta servis listesi."</b> Tek solukta anlatılamıyorsa tasarım yine raydan çıkmış demektir.</div>
+    </div></details>
+
+    <details class="app"><summary>Ek D · Uygulama Yolu ve İşçilik Süresi (Onay Sonrası Yürütülür)</summary><div class="appbody">
+      <div class="flow">
+        <span class="st">Parti 0: Değişiklik öncesi ekran kanıtı alma</span><span class="ar">→</span>
+        <span class="st hot">Parti 1: Davranış İlkelerini Kurallar sayfasına taşıma</span><span class="ar">→</span>
+        <span class="st hot">Parti 2: Liste ve Servis bölümlerini yedi kurala göre yeniden yazma</span><span class="ar">→</span>
+        <span class="st hot">Parti 3: Role Göre geçişi + durum kontrolü çubuğunu sadeleştirme</span><span class="ar">→</span>
+        <span class="st" style="background:#f0f9eb;border-color:#c2e7b0;color:#529b2e">Kapanış: 51 doğrulama kontrolünü ~70'e çıkarma + öncesi/sonrası sayfası + değişiklik günlüğü</span>
+      </div>
+      <table>
+        <tr><th>Parti</th><th>Kabul Kriterleri</th><th>Önceki Panodaki Karşılığı</th></tr>
+        <tr><td>Parti 1: Davranış İlkelerinin Taşınması</td><td>Yetenekler sekmesi 2428 → ~2000px; Kurallar sayfası gezintisine "Davranış İlkeleri" eklenir</td><td>= Q1</td></tr>
+        <tr><td>Parti 2: İki Bölümün Yeniden Yazımı</td><td>Yedi doğrulama kontrolünün tamamı yeşil; 390 genişlikte sıfır taşma</td><td>Q2–Q5'i kapsar</td></tr>
+        <tr><td>Parti 3: Geçiş + İlk Ekran</td><td>Role Göre görünümüne geçildiğinde "bir kişi neleri kullanabilir?" yanıtlanır; yatay şerit sayısı = 1</td><td>Soru 2 / Soru 3 çıktısı</td></tr>
+      </table>
+      <p class="foot">Soru 1 için Seçenek A seçilirse: Parti 2, beş noktada yerinde yamayla değiştirilir, geri kalanlar aynı kalır; Seçenek C seçilirse: uygulama yolu yeniden sıralanır ve tahmini süre yaklaşık 14 saatten başlar.</p>
+    </div></details>
+
+    <details class="app"><summary>Ek E · Ekran Görüntüsü Alma Kriterleri ve Çıktı Konumları</summary><div class="appbody">
+      <p class="foot">Gerçek yönetici hesabı oturumuyla (ön uç 5188 / arka uç 8090) 1440×900 ve 390×844 olmak üzere iki çözünürlükte kaydedilmiştir; "Düzeltme Sonrası" görünümü canlı sayfa enjeksiyonuyla simüle edilmiştir (yapı ve stiller canlı sayfaya enjekte edilir) ve sayfa yenilendiğinde eski haline döner; Soru 3, Seçenek C ise gerçek işlevsellik ve gerçek tıklamalarla çalışır. Enjeksiyon betiği <code>.workshop/tmp/20261027-admin/sim-bestdesign.mjs</code> konumundadır, 15 orijinal görsel <code>20261028-bestdesign-assets/</code> dizinindedir (bu panoyla aynı dizin); pano anlık görüntüsü ise depoda <code>docs/decisions/</code> altına işlenmiştir. <b>Bu pano için ürün kodunda sıfır değişiklik yapılmıştır</b>.</p>
+    </div></details>
+
+    <div class="rev">Revizyon Geçmişi: v1 (2026-10-28): Beyin fırtınası panosu. v2 (aynı gün): 12 adet gerçek cihaz karşılaştırma görseli eklendi. v3 (aynı gün): "Hangilerinin öneri, hangi grupların öncesi/sonrası karşılaştırması olduğu anlaşılmıyor" şeklindeki kullanıcı geri bildirimine göre tüm düzen yeniden yapılandırıldı: öneriler girişte tek bir cümlede toplandı, üç adet öncesi/sonrası karşılaştırma grubu daha büyük etiketlerle §1'e taşındı ve tüm süreç içerikleri (fikir duvarı / kurallar / uygulama yolu / efor saatleri) daraltılarak eklere alındı.</div>
+  </div>
+
+</div>
+</body>
+</html>

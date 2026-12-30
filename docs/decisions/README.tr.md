@@ -1,0 +1,34 @@
+[中文](README.md) | [English](README.en.md) | **Türkçe**
+
+# Karar Kayıtları Dizini
+
+Burada **tasarım aşamasındaki kararların anlık görüntüleri** yer alır: neden değişiklik yapıldığı, o sırada hangi seçeneklerin bulunduğu, her birinin maliyetinin ne olduğu ve sonunda hangisinin seçildiği.
+
+## Önce Netleştirelim: Bu Nedir, Ne Değildir?
+
+- **Nedir**: Bir arayüz, etkileşim veya ölçüt üzerinde işe koyulmadan önce birden fazla seçeneğin ortaya konup karşılaştırıldığı süreç kaydıdır. Öncesi-sonrası karşılaştırma görselleri içerir.
+- **Ne değildir**: Gereksinim dokümanı, API dokümanı veya kullanım kılavuzu değildir. Mevcut davranış için her zaman kod ve [Yol Haritası](../roadmap.tr.md) esas alınır.
+- **Neden yalnızca bu kadarı var**: Günlük geliştirme sürecindeki plan taslakları, geçici betikler ve iç ortam bilgileri (iç ağ adresleri ile yerel makine yolları içerdiğinden) depoya dahil edilmez. Yalnızca **sonuçları uzun vadeli referans değeri taşıyan** kararlar hassas verilerden arındırıldıktan sonra burada arşivlenir.
+
+"O sırada hangi sürümlerin tartışıldığını" değil de "belirli bir tanım veya ölçütün neden böyle olduğunu" görmek istiyorsanız [Tasarım Ödünleşimleri](../design-decisions.tr.md) belgesini okuyun.
+
+## Dizin
+
+| Tarih | Karar | Kapsam |
+|---|---|---|
+| 2026-10-26 | [Denetim Kapanışı: Eksik İş Akışları ve Menü Eksikleri Nasıl Düzeltilir](20261026-audit-closeout-board.tr.html) (8 soru, 12 canlı ekran görüntüsüyle) | Davetle kayıt, OSS açma/kapama yetkileri, rol bağlama, demo verileri, şema doğrulama |
+| 2026-10-26 | [İnce Ayar Denetimi: Neler, Nasıl Düzeltilmeli](20261026-polish-board.tr.html) (9 soru) | Site geneli görsel ayrıntılar: simge tıklama alanları, grafik boşlukları, açılır pencere alt çubukları, tablo ölçütleri |
+| 2026-10-27 | ["Yayındaki Yetenekleri" Okuyucunun Görebileceği Şekilde Anlatmak](20261027-presentation-r2-board.tr.html) (6 soru) | README sunum katmanı: yetenek listesi, ekran görüntüsü seçimi, metin doğruluk kontrolü |
+| 2026-10-27 | [Arayüz Stil Yönü + Altı Ayrıntı Sorusu](20261027-style-direction-board.tr.html) | Kabuk katmanı: kenar çubuğu seçili durumu, üst gruplar, kart köşe yuvarlatması, dış çerçeve boşlukları, kritik sayıların renklendirilmesi |
+| 2026-10-28 | [Yetenekler Sayfası "Hâlâ Biraz Dağınık": Dört Temel Neden + Beş Çoktan Seçmeli Soru](20261028-caps-mess-board.tr.html) | Asistan Yönetimi sayfası bilgi mimarisi |
+| 2026-10-28 | [Yetenekler Sayfası Nasıl Düzeltilir: Öneriler ve Öncesi/Sonrası Karşılaştırması](20261028-caps-best-design-board.tr.html) (7 soru, 15 öncesi-sonrası karşılaştırma görseliyle) | Yukarıdakiyle aynı; role göre geçiş ve ilk ekran sağlık kontrolü dahil |
+
+## Nasıl Okunur
+
+1. Önce her panonun başındaki "Düzeltme Öncesi/Sonrası Simüle UI" bölümüne bakın — neyin değiştiğini metinden daha hızlı açıklar.
+2. Ardından "Soru Listesi" içinde ilgilendiğiniz soruya geçin; her soruda **bu seçeneğin neden önerildiği** ve **maliyetinin ne olduğu** yazılıdır.
+3. Panodaki sayılar (boyutlar, yazı tipi boyutları, renk değerleri) o sırada canlı uygulamadan alınan gerçek ölçüm değerleridir ve doğrudan mevcut kodla karşılaştırılabilir.
+
+## Yeni Karar Kaydı Ekleme
+
+Yeni karar panoları sonuçlandırıldığında aynı şekilde arşivlenir: bu dizine kopyalanır, hassas verilerden arındırılır (iç ağ adresleri, yerel makine yolları ve iç ortam açıklamaları kaldırılır) ve yukarıdaki tabloya bir satır eklenir.

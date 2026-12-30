@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDock Presentation Layer Optimization · Round 2 Decision Board</title>
+<style>
+  :root{
+    --ink:#1f2933; --ink-2:#3f4b56; --muted:#6b7783; --line:#e2e8ec; --line-2:#eef2f4;
+    --bg:#f5f7f8; --card:#ffffff; --accent:#0f766e; --accent-soft:#eef7f5;
+    --warn:#a16207; --warn-soft:#fdf6e7; --danger:#b42318; --danger-soft:#fdf0ee;
+    --mono:ui-monospace,SFMono-Regular,"Cascadia Mono","Consolas",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 22px 90px}
+  header.head{margin-bottom:34px}
+  .kicker{font-size:12.5px;letter-spacing:.08em;color:var(--accent);font-weight:600;text-transform:uppercase}
+  h1{font-size:30px;line-height:1.3;margin:10px 0 12px;letter-spacing:-.01em}
+  .lede{font-size:15.5px;color:var(--ink-2);max-width:820px;margin:0 0 18px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+  .b-todo{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+  .b-ok{background:var(--accent-soft);color:var(--accent);border-color:#cde8e3}
+  .b-warn{background:var(--warn-soft);color:var(--warn);border-color:#f2e2bd}
+  .b-mute{background:#f2f5f7;color:var(--muted);border-color:var(--line)}
+  .b-star{background:var(--accent);color:#fff}
+  .b-danger{background:var(--danger-soft);color:var(--danger);border-color:#f5d2cd}
+  section{margin:0 0 40px}
+  h2{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
+  h2 .num{color:var(--muted);font-weight:500;margin-right:8px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 22px 18px}
+  .card + .card{margin-top:14px}
+  .note{background:var(--accent-soft);border:1px solid #d6e9e5;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#155e57}
+  .note.warn{background:var(--warn-soft);border-color:#f0e0bb;color:#7c5306}
+  .note.danger{background:var(--danger-soft);border-color:#f2d4cf;color:#8f2c22}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px}
+  .stat b{display:block;font-size:24px;line-height:1.2;letter-spacing:-.02em}
+  .stat span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  th{background:#f3f6f7;font-weight:600;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td code,li code,p code,.mono{font-family:var(--mono);font-size:12px;background:#f4f6f7;padding:1px 5px;border-radius:4px;color:#33414d;word-break:break-all}
+  .q-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:4px}
+  .q-no{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:700;padding-top:3px}
+  .q-title{font-size:18px;line-height:1.45;margin:0;flex:1 1 420px}
+  .q-context{color:var(--ink-2);font-size:14px;margin:12px 0 16px}
+  .q-context .src{color:var(--muted);font-size:12.5px}
+  .opts{display:grid;gap:10px}
+  .opt{border:1px solid var(--line);border-radius:10px;padding:14px 15px;background:#fcfdfd}
+  .opt.rec{border-color:#a9d3cc;background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+  .opt-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .opt-name{font-weight:700;font-size:14.5px}
+  .opt dl{margin:0;display:grid;gap:5px}
+  .opt dl div{display:flex;gap:8px;align-items:flex-start}
+  .opt dt{flex:0 0 42px;font-size:12px;color:var(--muted);padding-top:2px;white-space:nowrap}
+  .opt dd{margin:0;font-size:13.5px;color:var(--ink-2);flex:1}
+  .verdict{margin-top:14px;padding:11px 13px;border-top:1px dashed #cfe0dd;font-size:13.5px;color:#155e57}
+  .verdict b{color:var(--accent)}
+  .mock-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 2px}
+  .mock{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+  .mock-h{font-size:12px;font-weight:700;color:var(--muted);background:#f3f6f7;padding:7px 11px;border-bottom:1px solid var(--line)}
+  .mock-b{padding:12px 13px;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
+  .mock-b .h{font-weight:700;color:var(--ink);margin:6px 0 3px}
+  .mock-b ul{margin:2px 0 6px;padding-left:16px}
+  .mock-b li{margin:1px 0}
+  .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);margin-left:4px;white-space:nowrap}
+  .tag.st{color:#155e57;border-color:#bcdcd6;background:#f0f8f6}
+  .tag.ev{color:#7c5306;border-color:#efdcb3;background:#fdf7e9}
+  .tag.dm{color:#8f2c22;border-color:#f0d0cb;background:#fdf1ef}
+  .wire{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px}
+  .wire-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .wire-box{border:1px dashed #cfd8dd;border-radius:6px;background:#f8fafb;height:64px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+  .wire-gif{display:grid;grid-template-columns:128px 1fr;gap:12px;margin-top:10px;border:1px solid #d9e6e4;border-radius:8px;background:var(--accent-soft);padding:10px}
+  .wire-gif .ph{border:1px dashed #a9cfc9;border-radius:4px;height:140px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#155e57;text-align:center;padding:6px;background:#fff}
+  .wire-gif ul{margin:0;padding-left:16px;font-size:12px;color:var(--ink-2)}
+  .wire-gif li{margin:3px 0}
+  .cap{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0;font-size:12.5px;color:var(--ink-2)}
+  .cap.new{border-left-color:var(--accent)}
+  .cap .lbl{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
+  .bench{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 14px;margin-bottom:9px}
+  .bench .bh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .bench .bn{font-weight:700;font-size:13.5px}
+  .bench .bp{font-size:13.5px;color:var(--ink-2)}
+  .bench .ba{font-size:12.5px;color:var(--muted);margin-top:3px}
+  ol.plan{margin:8px 0 0;padding-left:22px}
+  ol.plan li{margin:7px 0;font-size:14px}
+  .foot{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;font-size:12.5px;color:var(--muted)}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+  .toc a{font-size:12.5px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px}
+  .toc a:hover{border-color:#bcd3cf;color:var(--accent)}
+  @media (max-width:860px){
+    h1{font-size:24px}
+    .grid-4{grid-template-columns:1fr 1fr}
+    .mock-grid{grid-template-columns:1fr}
+    .wrap{padding:26px 14px 70px}
+  }
+  @media (max-width:520px){
+    .grid-4{grid-template-columns:1fr}
+    .wire-row{grid-template-columns:1fr}
+    .wire-gif{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261027-presentation-r2-board.html" style="color:inherit">中文</a> | <b>English</b> | <a href="20261027-presentation-r2-board.tr.html" style="color:inherit">Türkçe</a></nav>
+<div class="wrap">
+
+<header class="head">
+  <div class="kicker">SmartDock · Presentation Layer Optimization · Round 2</div>
+  <h1>Presenting "Already-Shipped Capabilities" So Readers Can Actually See Them</h1>
+  <p class="lede">
+    No code or documentation was modified in this round. The workflow cross-checked <b>26 capabilities</b> shipped recently against <b>29 open-source practices</b> across 4 tiers item by item, identified <b>9 gaps</b>, formulated <b>6 decision questions</b>, and prepared <b>6 drafts</b> based on the recommended options. Final review of the drafts flagged <b>18</b> factual issues to fix (concentrated in the usage guide draft), all listed item by item—so each question stops at the "proposal" stage, and I will revise the drafts against the verification checklist before applying any changes.
+  </p>
+  <div class="meta">
+    <span class="badge b-todo">Awaiting Sign-Off</span> <span>2026-10-27</span> <span>·</span> <span>A one-line reply is all that's needed: <b>"Approve all recommendations"</b>, or specify per question like "Q2: C"</span>
+  </div>
+  <nav class="toc">
+    <a href="#gaps">Identified Gaps</a> <a href="#q1">Q1 Capability List</a> <a href="#q2">Q2 Demo Data Cleanup</a> <a href="#q3">Q3 GIF Placement</a> <a href="#q4">Q4 Admin Content</a> <a href="#q5">Q5 Test Counts</a> <a href="#q6">Q6 Version Number</a> <a href="#bench">Open-Source Benchmark</a> <a href="#drafts">Draft Status</a> <a href="#plan">What "Approve All Recommendations" Means</a>
+  </nav>
+</header>
+
+<section id="overview">
+  <div class="grid-4">
+    <div class="stat"><b>26</b><span>Newly added capabilities (backed by code evidence)</span></div>
+    <div class="stat"><b>29</b><span>Open-source practices (with source links)</span></div>
+    <div class="stat"><b>9</b><span>Identified gaps, 4 independently verified</span></div>
+    <div class="stat"><b>18</b><span>Draft issues pending fixes, concentrated in a single file</span></div>
+  </div>
+  <div class="note" style="margin-top:16px">
+    <b>First, to be clear on the boundaries of this round:</b> "presentation and documentation" only—adding already-shipped capabilities into the README and docs, correcting inaccurate statements, and filling in missing evidence assets. None of the questions propose building new features, and no UI will be changed. Repository files remain completely untouched (README is currently being edited in another window).
+  </div>
+</section>
+
+<section id="gaps">
+  <h2><span class="num">1</span>The Nine Identified Gaps</h2>
+  <p class="sub">Every item points to specific locations in the repository. Items marked "Verified" were re-checked item by item in the repository by an independent subagent; items marked "Pending Verification" have not yet undergone secondary confirmation and should be treated as leads.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th style="width:26%">Gap</th><th style="width:11%">Type</th><th style="width:7%">Priority</th><th style="width:10%">Verification</th><th>Evidence (Excerpt)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Quick Start lacks verifiable readiness criteria</b></td><td>Documentation Gap</td><td>High</td>
+          <td><span class="badge b-ok">Verified</span></td>
+          <td>README:36 says "10 minutes" while :91 says "about 3 minutes"; :157-160 requires manually clicking "Rebuild Summary" after seeding data; cross-day cleanup only says "clear out the demo- prefix first" without providing commands; <code>seed-analytics-demo.js</code> has no reset/rebuild flags</td>
+        </tr>
+        <tr>
+          <td><b>README Core Capabilities omits the entire Analytics Center</b></td><td>Capability Description</td><td>High</td>
+          <td><span class="badge b-ok">Verified</span></td>
+          <td>README:79-83 lists only 3 items under Profile Engine; :222 describes module responsibilities only as "event sourcing, dimension calculation, snapshot versioning"; the entire "Behavior Analytics Center" appears 0 times under Core Capabilities</td>
+        </tr>
+        <tr>
+          <td><b>Analytics Center docs are outdated: 10 capabilities undocumented</b></td><td>Documentation Gap</td><td>High</td>
+          <td><span class="badge b-ok">Verified</span></td>
+          <td>usage.md:76-80 only mentions daily granularity for retention, omits breakdown for funnels, and makes no mention of saved views/export/sharing; :80 states "15 minutes" whereas the code is 5 minutes (<code>AnalyticsService.java:1344</code>, read firsthand)</td>
+        </tr>
+        <tr>
+          <td><b>Only 5 of the 10 Profile & Analytics pages are documented</b></td><td>Documentation Gap</td><td>High</td>
+          <td><span class="badge b-ok">Verified</span></td>
+          <td>usage.md:53-60 describes itself as "four workspaces"; Data Operations 12001 / Engine Health 12002 / Engine Management 11989 / Compliance Center 12010 yield 0 search hits across README+docs</td>
+        </tr>
+        <tr>
+          <td><b>Test count methodology is unclear and there is no CI</b></td><td>Evidence Asset</td><td>High</td>
+          <td><span class="badge b-warn">Pending Verification</span></td>
+          <td>README:339 states "Backend 447 + Frontend 200"; my static count found 890 backend <code>@Test</code> annotations across 169 files; tagged into groups local/dev/p0probe; repository has no .github</td>
+        </tr>
+        <tr>
+          <td><b>Guardrails and backfill are undocumented; admins will hit a wall</b></td><td>Documentation Gap</td><td>Medium</td>
+          <td><span class="badge b-warn">Pending Verification</span></td>
+          <td>Rebuild window earlier than the watermark throws an error directly (<code>AnalyticsService.java:1405-1429</code>); three thresholds live in <code>ProfileScaleGuard</code>; backfill has an API, but the frontend has 0 backfill buttons</td>
+        </tr>
+        <tr>
+          <td><b>Upgrade docs do not explain how to run migration scripts</b></td><td>Documentation Gap</td><td>Medium</td>
+          <td><span class="badge b-warn">Pending Verification</span></td>
+          <td>deploy.md:74 says incremental scripts follow "NNN_*.sql", whereas in reality there are 30 files named <code>migration/2026-10-2x_*.sql</code>; compose initdb runs only on an empty data volume</td>
+        </tr>
+        <tr>
+          <td><b>MCP is missing from both README and engine docs</b></td><td>Capability Description</td><td>Medium</td>
+          <td><span class="badge b-warn">Pending Verification</span></td>
+          <td>Verified firsthand: "MCP" has <b>0</b> hits in both README and docs/agent-engine.md; only docs/usage.md:96-135 dedicates a full section to it</td>
+        </tr>
+        <tr>
+          <td><b>v3.28.1 has no verifiable tag, Release, or demo</b></td><td>Evidence Asset</td><td>Low</td>
+          <td><span class="badge b-warn">Pending Verification</span></td>
+          <td><code>git tag</code> outputs 0 results; README:42 states v3.28.1; searching the repository finds no artifact matching this version number</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="questions">
+  <h2><span class="num">2</span>Six Questions Requiring Your Sign-Off</h2>
+  <p class="sub">Each question offers 2–3 options, with ★ marking the recommendation. Under each question you'll find why it needs to be decided now along with each option's trade-off—an option presented without its trade-off isn't a real option.</p>
+
+  <!-- Q1 -->
+  <article class="card" id="q1">
+    <div class="q-head">
+      <div class="q-no">Q1</div>
+      <h3 class="q-title">For the capability list on the repository homepage, should we label each item with "whether it's stable enough to build on as a foundation," or only add deep links?</h3>
+    </div>
+    <div class="q-context">
+      Currently, "Core Capabilities" (README:69-87) consists of 8 items plus a platform baseline paragraph, with no documentation links on any item. The Behavior Analytics Center is completely absent from this list; external tool MCP (a universal connector interface allowing the assistant to invoke external tools) appears 0 times in the README and 0 times in the Agent Engine docs. Adding links requires deciding which section each item points to first, and this round is rewriting this list anyway.
+      <div class="src">The four admin menu pages (Data Operations / Engine Health / Engine Management / Compliance Center) are out of scope for this question and belong to Q4.</div>
+    </div>
+    <div class="mock-grid">
+      <div class="mock">
+        <div class="mock-h">Current: 8 capabilities, no deep links, no Analytics Center</div>
+        <div class="mock-b">
+          <div class="h">📊 User Profile Engine</div>
+          <ul><li>Event-sourced scoring: …replayable, reconcilable</li><li>Configurable dimensions: six operators…</li><li>Universal ingestion: any business source…</li></ul>
+          <div class="h">🧩 Agent Engine (Flagship)</div>
+          <ul><li>Multi-agent registry / ReAct tool loop / Tool SPI / Safety guardrails / Billing</li></ul>
+          <div style="color:#8f2c22;font-size:11.5px">↑ The entire layer of funnels, retention, paths, and export is invisible</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h">After: Capabilities + Maturity + Deep Links</div>
+        <div class="mock-b">
+          <div class="h">📊 User Profile Engine</div>
+          <ul>
+            <li>Event-sourced scoring <span class="tag st">Stable</span> →</li>
+            <li>Configurable dimensions <span class="tag st">Stable</span> →</li>
+            <li>Behavior Analytics Center <span class="tag ev">Evolving</span> →</li>
+          </ul>
+          <div class="h" style="font-size:12px">· Session rebuild & daily rollups / Funnel · Retention · Path / Custom analytics + CSV export</div>
+          <div class="h">🧩 Agent Engine</div>
+          <ul><li>External tools (MCP) <span class="tag ev">Evolving</span> →</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="opts" style="margin-top:14px">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Add maturity labels + deep links</span><span class="badge b-star">★ Recommended</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Structure each item in three parts: one-sentence capability + maturity badge + documentation deep link; limit maturity to three tiers with explicit criteria—<b>Stable foundation</b> (covered by unit tests, no major API breaking changes planned) / <b>Evolving</b> (usable, but definitions or UI may still change) / <b>Demo only</b> (exists solely to prove out the end-to-end flow). Also add three Analytics Center items and MCP.</dd></div>
+          <div><dt>Why</dt><dd>What people reading a reference implementation fear most isn't a smaller feature set—it's investing effort customizing something only to find the ground gives way. Marking "which parts are solid enough to build on" on the map upfront sets clear expectations on behalf of the team.</dd></div>
+          <div><dt>Trade-off</dt><dd>Maturity is the team's own judgment—mislabeling it misleads readers, and every iteration requires updating the labels; putting "Demo only" on the homepage may also turn away readers who only want a turnkey product.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Add deep links only</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Still add the three Analytics Center items and MCP, with a documentation link at the end of each item, but omit maturity labels.</dd></div>
+          <div><dt>Why</dt><dd>Solves the real problem of "seeing capabilities listed without being able to click through to details" in about a dozen changed lines, without introducing subjective labels that require ongoing maintenance.</dd></div>
+          <div><dt>Trade-off</dt><dd>Readers still cannot tell which parts can serve as a solid foundation and which are still in flux—the exact question developers building on top of the project ask first.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Recommended — A:</b> A core selling point of this project is having the candor to show how things actually work under the hood; maturity labels and deep links are two sides of the same coin—telling you which pieces you can rely on, and on what grounds.</div>
+  </article>
+
+  <!-- Q2 -->
+  <article class="card" id="q2">
+    <div class="q-head">
+      <div class="q-no">Q2</div>
+      <h3 class="q-title">When re-running demo data across different days, should cleanup be done manually by the reader in the database, automated inside the data-seeding script, or handled by recreating the entire demo database?</h3>
+    </div>
+    <div class="q-context">
+      Event IDs generated by the seeding script carry a <code>demo-</code> prefix, making repeated runs on the same day idempotent, whereas runs across different days accumulate. Both README:160 and profile-engine.md:179 only say "please clear out old demo- prefixed data first" without giving any commands. The script communicates strictly over HTTP (login + ingestion endpoints) and accepts only base/username/password/days/visitors. Because the rebuild endpoint is synchronous, "triggering a rebuild right after deletion" is technically feasible.
+      <div class="src">Cleanup isn't a matter of deleting from a single table: the event ledger, subject registry, identity links, and visitor first-seen records all live in the database, while sessions and daily rollups must be recalculated via a rebuild.</div>
+    </div>
+    <div class="opts">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Document the cleanup commands</span><span class="badge b-star">★ Recommended</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Add a "query-before-delete" psql snippet to the README: filter by <code>demo-</code> prefix + tenant condition to delete from the event ledger, subject registry, identity links, and visitor first-seen records; afterward, click "Rebuild Summary" once following the existing workflow, and note that rebuild covers only the last 30 days by default.</dd></div>
+          <div><dt>Why</dt><dd>Zero new code—readers can simply copy and paste; combining the prefix with a tenant filter strictly bounds the blast radius of accidental deletion, and querying before deleting gives a chance to back out.</dd></div>
+          <div><dt>Trade-off</dt><dd>Requires readers to connect to the database with credentials; the SQL must cover all four tables—missing even one leaves dirty data behind—making the docs longer; and the final rebuild step still requires a manual click.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · One-command reset via script</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Add <code>--reset</code> to the seeding script: connect directly to the database to delete demo- data, then automatically invoke a rebuild afterward.</dd></div>
+          <div><dt>Why</dt><dd>Readers only need to remember a single command, never touch SQL, and won't miss any tables.</dd></div>
+          <div><dt>Trade-off</dt><dd>Turns the script from "HTTP-only" into one requiring database host and credentials; introduces more failure modes, and any schema change requires updating the deletion logic in lockstep.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Recreate the database</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Explicitly state in the docs: "Demo data is disposable—across days, recreate an empty database and re-run the seeding script."</dd></div>
+          <div><dt>Why</dt><dd>Zero code, zero accidental-deletion risk, the cleanest semantics, and opens no direct-database backdoor in the script.</dd></div>
+          <div><dt>Trade-off</dt><dd>Readers must repeat database creation, schema import, and service restart from scratch; this path becomes completely unusable once the database holds real data; moreover, the baseline script works only on an empty database, whereas existing databases must run migration scripts.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Recommended — A:</b> A demo dataset is inherently disposable; writing script logic to delete data or handing database credentials to the script introduces long-term risk just to save a single manual step.</div>
+  </article>
+
+  <!-- Q3 -->
+  <article class="card" id="q3">
+    <div class="q-head">
+      <div class="q-no">Q3</div>
+      <h3 class="q-title">Should the homepage feature an animated demo—using the existing portrait GIF, or re-recording a landscape video?</h3>
+    </div>
+    <div class="q-context">
+      The repository already contains an assistant demo GIF (<code>docs/images/screenshots/06a-assistant-demo.gif</code>, 384×880 portrait), currently embedded at README:234 under "Usage Guide → AI Assistant" with the caption "A complete Q&A session." The three above-the-fold screenshots are 1440×900 landscape, so squeezing a portrait GIF into a three-column table would stretch the entire row vertically.
+      <div class="src">Independent review pointed out that the original proposal of placing it on "its own dedicated row" would consume nearly an extra screen of vertical space near the top, contradicting its own claim of "immediately adding animated proof"—so the recommendation for this question was revised to a side-by-side layout.</div>
+    </div>
+    <div class="wire">
+      <div class="wire-row">
+        <div class="wire-box">Landscape Screenshot 1</div>
+        <div class="wire-box">Landscape Screenshot 2</div>
+        <div class="wire-box">Landscape Screenshot 3</div>
+      </div>
+      <div class="wire-gif">
+        <div class="ph">Portrait GIF<br>384 × 880</div>
+        <ul>
+          <li><b>What this GIF proves</b></li>
+          <li>The model decides on its own which table to query first</li>
+          <li>Tool calls and execution latency are visible</li>
+          <li>When data isn't found, it says so instead of fabricating numbers</li>
+        </ul>
+      </div>
+    </div>
+    <div class="opts" style="margin-top:14px">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Side-by-side GIF and takeaways</span><span class="badge b-star">★ Recommended</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Add a two-column block right below the three landscape screenshots: the 384-wide GIF on the left, and three "What this GIF proves" bullets on the right; replace the caption "A complete Q&A session" with a concrete behavior statement. If the GIF doesn't match the current UI theme, re-record it before placing it.</dd></div>
+          <div><dt>Why</dt><dd>The asset already exists and takes only a few lines to change; placing a portrait image on its own would waste a full screen of vertical space, whereas side by side its height is absorbed by the explanation on the right—and readers immediately know what to look for.</dd></div>
+          <div><dt>Trade-off</dt><dd>It is still a portrait asset, so on mobile the two columns stack vertically and total page length stays the same; re-recording the GIF incurs a one-time cost.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Re-record a landscape video</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Record a 60–90 second 1440×900 landscape clip: from posting an event in the terminal, to that row appearing in the event ledger, the profile snapshot chaining onto the previous version, a segment match triggering, and the assistant citing that snapshot in its answer.</dd></div>
+          <div><dt>Why</dt><dd>Shows in one pass how the two engines connect—something neither static screenshots nor a chat GIF can prove, and the exact end-to-end sequence developers building on top of SmartDock want to see most.</dd></div>
+          <div><dt>Trade-off</dt><dd>Requires writing reproducible recording steps, capturing the screen, and editing; any UI or definition change immediately dates the video, making long-term maintenance noticeably costlier than screenshots.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Keep the status quo</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Keep only the three landscape static screenshots above the fold, leave the GIF under the usage guide, and merely rewrite its caption into a concrete behavior statement.</dd></div>
+          <div><dt>Why</dt><dd>The three screenshots were just retaken under a unified theme for a consistent look; mixing an older portrait recording into the hero area would make it look unpolished.</dd></div>
+          <div><dt>Trade-off</dt><dd>Visitors landing on the page still see zero animated proof; the GIF stays buried in the lower half of the page, where only people who scroll all the way down will ever find it.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Recommended — A:</b> With an existing asset and a few changed lines, we can put proof that "the assistant is actually running live" right near the top; a landscape video is even more worthwhile, but it is an ongoing maintenance commitment best saved until the UI stabilizes.</div>
+  </article>
+
+  <!-- Q4 -->
+  <article class="card" id="q4">
+    <div class="q-head">
+      <div class="q-no">Q4</div>
+      <h3 class="q-title">For administrator and operations content, should we expand the existing usage guide, split it into a standalone document, or defer it for this round?</h3>
+    </div>
+    <div class="q-context">
+      The usage guide is only 141 lines long with zero images and calls itself "four workspaces," whereas the actual menu also includes Data Operations, Engine Health, Engine Management, and Compliance Center—all four terms yield 0 search hits across README and docs. Each of the ten Analytics Center capabilities gets only a single sentence, omitting details already implemented: retention mentions only "7/14/30 days," funnels omit breakdown, and there is no mention of saved views, export, or link sharing. For upgrades, the deployment guide merely says "execute newly added NNN_*.sql scripts in order," whereas in reality there are 30 date-named scripts—following those instructions on an already-running instance will miss tables and menu items.
+      <div class="src">This is the most labor-intensive of the six questions, and also the only way out for administrators hitting a wall.</div>
+    </div>
+    <div class="mock-grid">
+      <div class="mock">
+        <div class="mock-h">Current: 141 lines, 5 pages</div>
+        <div class="mock-b">
+          <div class="h">4 · Profiles and Analytics</div>
+          <ul><li>4.1 Data Analytics (ten items in one sentence each)</li><li>4.2 User Profiles / Studio</li><li>4.3 RFM</li><li>4.4 Segments</li><li>4.5 Low-Score Review</li></ul>
+          <div style="color:#8f2c22;font-size:11.5px">Data Operations / Engine Health / Engine Management / Compliance Center: missing</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-h">After: 300+ lines, 10 pages + Operations section</div>
+        <div class="mock-b">
+          <div class="h">4 · Profiles and Analytics</div>
+          <ul><li>4.1–4.10 All ten pages individually: path + permissions + what you can do + deep link</li><li>4.11 Operations and Guardrails: watermarks, thresholds, backfill, export audit</li></ul>
+          <div class="h">6 · Upgrades</div>
+          <ul><li>Split into Fresh Install / Existing Database Upgrade</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="opts" style="margin-top:14px">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Expand into the usage guide</span><span class="badge b-star">★ Recommended</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>In the same file, add a complete menu table (path + one-line permission requirement + what you can do), add a new "Operations and Guardrails" section, fill in details for all ten capabilities, embed an existing Analytics Center screenshot, and fix "15 minutes" to "5 minutes"; split the upgrade section of the deployment guide into "Fresh Install" and "Existing Database Upgrade."</dd></div>
+          <div><dt>Why</dt><dd>Readers get everything in a single file without jumping across five documents; definitions only need to be updated in one place, and we avoid creating yet another document to keep in sync.</dd></div>
+          <div><dt>Trade-off</dt><dd>Grows from 141 lines to over 300 lines, diluting the role-based walkthrough narrative with admin material and forcing regular member readers to skip over more than half the guide.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Split into a separate admin guide</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Keep the usage guide focused solely on the day-to-day walkthrough for the three roles while filling in the ten capability details and that screenshot; create a new admin guide covering the four admin menus, guardrails, upgrades, and compliance; add one entry to the homepage documentation navigation.</dd></div>
+          <div><dt>Why</dt><dd>Cleanly separates the two audiences so each can read straight through from start to finish without skipping, giving the documentation a clearer hierarchy.</dd></div>
+          <div><dt>Trade-off</dt><dd>Adds one more file to keep in sync, requiring edits in two places whenever definitions change; with only five docs today, splitting further risks creating a sixth document that nobody reads.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Defer for this round</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Fix only factual errors: change 15 minutes to 5 minutes, correct the retention and funnel granularities, and accurately describe the upgrade scripts; skip the menu table, operations section, and any new document.</dd></div>
+          <div><dt>Why</dt><dd>Can be finished within an hour, clearing out misleading information right away while deferring admin documentation until real user feedback comes in.</dd></div>
+          <div><dt>Trade-off</dt><dd>The four admin workspaces remain undocumented, leaving admins to guess when they hit a "rebuild rejected" error; and readers will continue assuming undocumented Analytics Center features don't exist.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Recommended — A:</b> Across the repository, the five docs total just over 700 lines (1,100 lines including the README), so reader volume doesn't justify a sixth standalone document yet. Folding everything into the usage guide keeps both "where admins hit a wall" and "a day in the life of a member" searchable in one place—the lowest-cost way to maintain a single source of truth.</div>
+  </article>
+
+  <!-- Q5 -->
+  <article class="card" id="q5">
+    <div class="q-head">
+      <div class="q-no">Q5</div>
+      <h3 class="q-title">For the test case counts on the homepage, should we run each group once to replace them with real numbers, set up an automated pipeline to publish them continuously, or drop the numbers altogether?</h3>
+    </div>
+    <div class="q-context">
+      README:339 claims "Backend 447 test cases + Frontend 200 test cases." My firsthand check found <b>890</b> test-annotated methods on the backend across 169 files; moreover, tests are split into tag groups (local / dev / p0probe), and the default command runs only the dev group. The workspace also holds 136 Surefire reports, one of which—RedteamCore8Test—shows 8 "ApplicationContext failure" errors.
+      <div class="src">So "447" matches neither the static total of 890 nor the default dev group—nobody can explain how it was counted, and the repository has no continuous integration.</div>
+    </div>
+    <div class="opts">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Run one pass by group</span><span class="badge b-star">★ Recommended</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Run each of the three tag groups once (even the local group requires local PostgreSQL, while dev / p0probe require both database and cache), plus one frontend <code>npm test</code> run; record all four group counts, the run date, and which group the default command covers on the homepage; and investigate the 8 known context-loading failures along the way.</dd></div>
+          <div><dt>Why</dt><dd>Turns the numbers into reproducible real figures in a single pass without standing up CI infrastructure; once the methodology is stated clearly, readers running the same command will get matching results.</dd></div>
+          <div><dt>Trade-off</dt><dd>Running all three groups separately takes hours; and if those 8 errors turn out to be real failures, this task turns into fixing tests first, expanding scope beyond documentation changes.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Set up an automated CI pipeline</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Configure a pipeline that runs tests automatically on every commit (all three groups, complete with database and cache service containers), and update the homepage to point to a live results entry stating "refer to the latest pipeline run."</dd></div>
+          <div><dt>Why</dt><dd>Numbers never drift out of date again, broken tests surface immediately, and it closes the glaring gap of having no CI pipeline.</dd></div>
+          <div><dt>Trade-off</dt><dd>Configuring runners, secrets, service dependencies, and result reporting creates ongoing maintenance overhead; moreover, those 8 existing errors will immediately turn the pipeline red and must be cleaned up first.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Remove the numbers</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Keep only the coverage scope (permission matrix, state machines, PII masking, tool-result tagging, write-action confirmation, protocol and billing) along with the grouped test commands, omitting specific counts.</dd></div>
+          <div><dt>Why</dt><dd>Zero risk of stating wrong numbers, while the coverage list itself remains informative.</dd></div>
+          <div><dt>Trade-off</dt><dd>Readers lose the only concrete proxy for gauging engineering scale; the thorough test coverage that a reference implementation most wants to showcase becomes invisible, and nobody can tell whether tests are still being run going forward.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Recommended — A:</b> The count lacks credibility because the methodology wasn't documented and nobody ran it; running one grouped pass to establish verified numbers and clear criteria is a one-time cost. A CI pipeline is more thorough, but it presupposes a test suite that reliably passes green first.</div>
+  </article>
+
+  <!-- Q6 -->
+  <article class="card" id="q6">
+    <div class="q-head">
+      <div class="q-no">Q6</div>
+      <h3 class="q-title">For the homepage line "Screenshots updated as of v3.28.1," should we align the version number and cut a real Git tag first, or simply anchor the screenshots to a commit hash?</h3>
+    </div>
+    <div class="q-context">
+      README:42 states "Screenshots updated as of v3.28.1," yet this is the sole occurrence of that version string anywhere in the repository, and <code>git tag</code> outputs 0 tags. All six screenshots come from commit <code>a242a89</code>, and the main branch has moved two commits ahead since then. Because the changelog is database-driven, the repository baseline contains no ready-to-copy v3.28.x release notes—so before applying this, we need to check the latest published entry on the admin console's "Changelog" page.
+    </div>
+    <div class="mock">
+      <div class="mock-h">Caption: Before / After</div>
+      <div class="mock-b">
+        <div class="cap"><span class="lbl">Current</span>Screenshots updated as of v3.28.1 (dual-theme default: T1 Deep Navy); UI data is generated by the seeding script and contains no real personal information.</div>
+        <div class="cap new"><span class="lbl">After (anchored to commit)</span>Screenshots captured from commit a242a89 · 2026-10-26; UI data is generated by the seeding script and contains no real personal information.</div>
+        <div class="cap new"><span class="lbl">After (tagged)</span>v3.28.x · Screenshot commit a242a89 · 2026-10-26; UI data is generated by the seeding script and contains no real personal information.</div>
+      </div>
+    </div>
+    <div class="opts" style="margin-top:14px">
+      <div class="opt rec">
+        <div class="opt-head"><span class="opt-name">A · Align version and create a tag</span><span class="badge b-star">★ Recommended</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>First check the latest published entry in the admin console's changelog and align the caption's version number to it; tag <b>commit a242a89 where the screenshots were taken</b>; copy the release notes from that changelog entry onto the repository Releases page.</dd></div>
+          <div><dt>Why</dt><dd>Aligns the version number, changelog, and a citable release point for the first time, letting readers report issues with "reproduced on vX."</dd></div>
+          <div><dt>Trade-off</dt><dd>The tag won't point to the tip of main (it lags by two commits), so strictly speaking the release point isn't HEAD; and future releases must remember to keep tagging consistently.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">B · Anchor to commit hash only</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Drop the version number so the caption reads only "a242a89 · date," without creating a Git tag or publishing release notes.</dd></div>
+          <div><dt>Why</dt><dd>Zero commitment and zero maintenance—immediately stops making an unverifiable claim while still pinpointing the exact revision.</dd></div>
+          <div><dt>Trade-off</dt><dd>Readers and issue reports have no human-friendly "version" to reference—only a raw commit hash—and repository watchers receive no release notifications.</dd></div>
+        </dl>
+      </div>
+      <div class="opt">
+        <div class="opt-head"><span class="opt-name">C · Defer cutting a release</span></div>
+        <dl>
+          <div><dt>What to do</dt><dd>Leave it untouched in this round, and wait for the next version with a complete changelog to tag and update the caption together.</dd></div>
+          <div><dt>Why</dt><dd>Avoids retroactively minting a release artifact that nobody will consume for a past commit, saving a round of ceremonial release work.</dd></div>
+          <div><dt>Trade-off</dt><dd>Until then, that caption remains out of sync with both the repository and the changelog; and since "the next version" has no scheduled definition, it can easily drag on indefinitely.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="verdict"><b>Recommended — A:</b> The version number doesn't match the changelog, the tag doesn't exist, and the screenshots aren't from HEAD—two of these three inconsistencies can be eliminated in just a few minutes.</div>
+  </article>
+</section>
+
+<section id="bench">
+  <h2><span class="num">3</span>How Popular Open-Source Projects Do It (12 Picks Out of 29)</h2>
+  <p class="sub">Our researcher fetched the actual READMEs and documentation pages directly, with source links on every item. Below are the ones we could adopt starting tomorrow.</p>
+  <div class="bench"><div class="bh"><span class="bn">RAGFlow</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Instead of saying "open a browser and take a look," Quick Start provides an executable readiness check command (a health-check curl).</div>
+    <div class="ba">→ Maps to Gap 1: this readiness check is the exact piece we're missing.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Metabase</span><span class="badge b-warn">Adapt First</span></div>
+    <div class="bp">Fixes the above-the-fold order to "one-line positioning → product screenshot → badges"; every item under Key Features follows "capability + one-line qualifier + deep link."</div>
+    <div class="ba">→ Maps to Q1: add qualifiers and deep links to the capability list instead of piling on adjectives.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Dify</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Quick start keeps only a single fastest path that works end to end on the first try, pushing all custom configuration and advanced usage down into the docs.</div>
+    <div class="ba">→ Maps to Q2: write "seed data → rebuild → three readiness checks" as a single end-to-end path.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">LobeChat</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Splits "deploy and run" and "clone and modify code" into two self-contained sections, each with its own prerequisites and steps.</div>
+    <div class="ba">→ Our README already separates Option 1 and Option 2; we can make the distinction between "just want to run it" and "want to modify code" even clearer.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Apache Superset</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Dedicates a standalone "Screenshots &amp; Gifs" section: a full walkthrough video first, followed by screen-by-screen screenshots, each paired with a capability name.</div>
+    <div class="ba">→ Maps to Q3: rather than just cramming a GIF above the fold, pair it with a clear statement of what it proves.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">AgentScope 2.0</span><span class="badge b-warn">Adapt First</span></div>
+    <div class="bp">Places 4 GIFs in a 4-row table, with a bold behavior name under each followed by one sentence explaining "what actually happened in this step."</div>
+    <div class="ba">→ Directly applicable to our assistant GIF: the three "what this proves" bullets serve that exact role.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">PostHog</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Includes a collapsible block in the README written specifically for "AI agents sent by humans to read this repository": MCP endpoints, install commands, and an llms.txt index.</div>
+    <div class="ba">→ We ship MCP support yet never mention it in the README—this practice looks practically tailor-made for us.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Plausible</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Dedicates a section to answering head-on "why isn't this free / why doesn't it work like XX," laying out the business model and design trade-offs openly.</div>
+    <div class="ba">→ We already have a "Who It Is Not For" note; we can add one line clarifying the boundary between SmartDock and turnkey SaaS products.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">RuoYi-Vue-Plus</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Places a 46-row capability comparison table ("This Framework vs. RuoYi") on the second screen, with one technical dimension per row and concrete implementation approaches side by side.</div>
+    <div class="ba">→ This is our upstream; a single "Upstream vs. This Repo" table can clarify our incremental additions at a glance.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">Yudao Source Code (yudao)</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Places a layered architecture diagram before the feature list, then groups modules into three tiers: General Required / General Optional / Business On-Demand.</div>
+    <div class="ba">→ Shares the same rationale as Q1's three maturity tiers; we can borrow its phrasing directly.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">JeecgBoot</span><span class="badge b-ok">Adopt</span></div>
+    <div class="bp">Keeps the second engine out of the main README: the main README retains only a short intro + video cover + a single "Click here for the detailed topic guide" line.</div>
+    <div class="ba">→ Our Analytics Center can follow the same "three items in the main README + dedicated topic doc" approach.</div></div>
+  <div class="bench"><div class="bh"><span class="bn">FastGPT</span><span class="badge b-warn">Adapt & adopt</span></div>
+    <div class="bp">Writes core features as a checkbox list—checked for implemented items, unchecked for unimplemented ones—numbered and grouped by capability domain.</div>
+    <div class="ba">→ More honest than checking every box, though our unimplemented items shouldn't appear on the front page—needs adaptation.</div></div>
+  <p class="sub" style="margin-top:12px">The remaining 17 items (PostHog's open-source vs. commercial directory split, LangGraph's "Why use" framing, MaxKB's capability comparison table, etc.) are in section "II. How Popular Open-Source Projects Do It" of the report.</p>
+</section>
+
+<section id="drafts">
+  <h2><span class="num">4</span>Draft Status: 6 Drafts Written, 18 Items to Fix</h2>
+  <p class="sub">The drafts written per the recommended options are in the fifth section of the report and ready to read. However, a sentence-by-sentence final audit against the code found 18 places where claims do not match the implementation, so they <b>cannot be pasted in directly</b>—I will revise them against the checklist before landing.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:6%">Item</th><th style="width:22%">Target File</th><th style="width:16%">Status</th><th>Issues to Fix (Excerpts)</th></tr></thead>
+      <tbody>
+        <tr><td>Q1</td><td>README Core Capabilities + new MCP section in agent-engine</td><td><span class="badge b-warn">3 fixes needed</span></td><td>Misattributes in-house file security/risk control as "built into the base framework"; cites the wrong line number for the assistant drawer background-color token</td></tr>
+        <tr><td>Q2</td><td>README Quick Start Step 4</td><td><span class="badge b-warn">1 fix needed</span></td><td>"About 10 minutes overall" was not benchmarked; replace the duration estimate with verification criteria</td></tr>
+        <tr><td>Q3</td><td>README UI at a Glance</td><td><span class="badge b-warn">1 fix needed</span></td><td>"You can see this in the animated GIF" was not verified frame by frame; change to describing only the first frame visible with the caption</td></tr>
+        <tr><td>Q4</td><td>docs/usage.md + deploy.md</td><td><span class="badge b-danger">11 fixes needed</span></td><td>Retention period "0 = no cleanup" contradicts the implementation (0 reverts to 730 days); the "AI Configuration" menu does not exist (actually named "AI Models & Keys"); the Paths page has no "Exit Page"; the Profiles list has no "First Event" column; an empty MCP list still mounts; clarification prompts only support STDIO; migration contains a second DELETE</td></tr>
+        <tr><td>Q5</td><td>README Testing & Quality</td><td><span class="badge b-warn">2 fixes needed</span></td><td>Failure counts for the three metric sets are undisclosed; the 447 and 889 figures use conflicting counting scopes</td></tr>
+        <tr><td>Q6</td><td>README Figure Caption</td><td><span class="badge b-warn">1 fix needed</span></td><td>Check the admin console before landing to confirm whether v3.28.0 or v3.28.1 is the latest published entry</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note warn" style="margin-top:14px">
+    These 18 discrepancies are the most valuable finding of this round: they show just how easy it is to get things wrong when writing documentation from memory. During revision, each item will be reviewed step by step as "Original text → Code location → Revised text."
+  </div>
+</section>
+
+<section id="plan">
+  <h2><span class="num">5</span>What Following All Recommendations Entails</h2>
+  <div class="card">
+    <ol class="plan">
+      <li><b>Q6 Version Number (~30 min)</b>: Check the latest published changelog entry → update figure captions → tag commit a242a89 → post release notes. Do this first, as it does not depend on other changes.</li>
+      <li><b>Q1 Capability List (~1.5 hr)</b>: Rewrite the entire "Core Capabilities" section, add three Analytics Center items and MCP, assign a maturity tier and deep link to each item, and add a corresponding MCP section to agent-engine.</li>
+      <li><b>Q2 Quick Start (~1 hr)</b>: Seed data → rebuild → three verification criteria; provide check-before-delete SQL for cross-day cleanup; align the 3/10-minute timing claims.</li>
+      <li><b>Q3 Animated GIF (~2 hr, including re-recording)</b>: Re-record the GIF to match the current theme; use a two-column block + three "What this proves" points.</li>
+      <li><b>Q4 Admin Content (~5 hr)</b>: Expand usage to 300+ lines and split deploy into two sections; revise the drafts against the 18-item audit checklist first.</li>
+      <li><b>Q5 Test Metrics (from ~3 hr)</b>: Run a full pass by test group + frontend; investigate the 8 context-loading failures first—if they are genuine bugs, remediation work will be added.</li>
+    </ol>
+    <p style="margin:14px 0 0;font-size:13.5px;color:#6b7783">
+      Total: ~13 hours. Of these, Q4 and Q5 are the two items with potential rework: Q4 depends on 11 draft fixes, while Q5 may turn into fixing tests first. Recommended delivery in two batches: <b>First batch: Q6 + Q1 + Q2 + Q3</b> (~5 hours, completing the README above-the-fold view), <b>Second batch: Q4 + Q5</b>.
+    </p>
+  </div>
+</section>
+
+<section id="log">
+  <h2><span class="num">6</span>Revision History and Boundaries</h2>
+  <div class="card">
+    <p style="margin:0 0 10px"><b>This board v2 (2026-10-27)</b> builds on the v1 output from this workflow run, incorporating revisions for 14 reservations from the independent review and 18 factual issues from the final audit:</p>
+    <ul style="margin:0 0 12px;padding-left:20px;font-size:13.5px;color:#3f4b56">
+      <li>Q2: Expanded the original recommended SQL from deleting only two tables to covering event ledger + subjects + identity links + visitor first-seen, and clarified that rebuilding covers only 30 days; added "baseline applies only to an empty database" to Option C.</li>
+      <li>Q3: Placing the "GIF on its own row" as originally recommended contradicted its own note about "adding an extra screenful above the fold," so it was changed to a side-by-side two-column layout; replaced the static diagram with a real layout wireframe.</li>
+      <li>Q5: Removed the earlier "off by a factor of two" claim (447 matches neither 890 nor the default group tier) and replaced it with "unclear counting scope"; noted that the local group also requires a database and that frontend tests must be run too.</li>
+      <li>Q6: Changed the tag target from "tag the current main branch" to "tag commit a242a89 where the screenshots were taken" to eliminate drift between the tag and screenshots; updated version selection to "follow the latest published entry in the admin console."</li>
+      <li>Q1: Added classification criteria for the three maturity tiers; otherwise readers cannot tell which items receive which tier.</li>
+    </ul>
+    <p style="margin:0 0 6px"><b>Boundaries:</b></p>
+    <ul style="margin:0;padding-left:20px;font-size:13.5px;color:#3f4b56">
+      <li>No repository files were modified in this round; all drafts reside in the report and must be revised against the audit checklist before landing.</li>
+      <li>Competitor projects were checked solely against their public READMEs and documentation, without hands-on testing of individual features.</li>
+      <li>No live screenshot comparison was performed—this round involves no UI changes.</li>
+      <li>Among the six items, Q4 and Q5 carry rework risk, while the remaining four are low-risk changes.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="foot">
+  Data source: workflow dwfrun-ec8e02f9 (7 stages, 20 sessions, 1 hr 45 min). The full research and all 6 drafts are in the delivered report; this board focuses solely on trade-offs and decisions without repeating the main text. Generated on 2026-10-27.
+</div>
+
+</div>
+</body>
+</html>

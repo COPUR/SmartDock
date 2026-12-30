@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>SmartDock Betik Sandbox'ı</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .poster { min-height: 900px; display: flex; flex-direction: column; }
+  .flow { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr; align-items: stretch; margin-top: 20px; }
+  .step { background: #fff; border: 2px solid #d8e1ee; border-radius: 14px; padding: 15px 16px 14px; display: flex; flex-direction: column; min-height: 250px; }
+  .step.s1 { border-color: #8bd3d3; background: #f7fdfd; }
+  .step.s2 { border-color: #f3a79a; background: #fff8f6; }
+  .step.s3 { border-color: #86b3f5; background: #f7faff; }
+  .step.s4 { border-color: #8fd4b5; background: #f7fcfa; }
+  .step-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .step-no { width: 30px; height: 30px; border-radius: 9px; background: #0f172a; color: #fff; font-family: Consolas, monospace; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+  .step-ic { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .step-ic svg { width: 20px; height: 20px; }
+  .s1 .step-ic { background: #d9f3f3; color: #0b6b6b; }
+  .s2 .step-ic { background: #fde8e3; color: #b53824; }
+  .s3 .step-ic { background: #e5efff; color: #174da8; }
+  .s4 .step-ic { background: #dff5ea; color: #0b6e4c; }
+  .step-title { font-size: 19px; font-weight: 800; line-height: 1.25; color: #0f172a; }
+  .step-desc { margin-top: 8px; font-size: 14px; line-height: 1.55; color: #334155; }
+  .step-desc b { color: #0f172a; }
+  .step-tag { margin-top: auto; align-self: flex-start; font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 7px; background: #fff; border: 1px solid #cbd5e1; color: #334155; }
+  .s2 .step-tag { background: #fff3f0; border-color: #f0b5aa; color: #a73522; }
+  .s4 .step-tag { background: #e9f8f1; border-color: #8fd4b5; color: #0b6e4c; }
+  .arrow { display: flex; align-items: center; justify-content: center; }
+  .arrow svg { width: 26px; height: 18px; color: #64748b; }
+
+  .routes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  .route { border-radius: 14px; padding: 16px 18px 15px; min-height: 170px; }
+  .route.local { background: #fffaf3; border: 2px solid #efbf7f; }
+  .route.open { background: #f4f8ff; border: 2px solid #86b3f5; }
+  .route-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .os-logo { width: 30px; height: 30px; flex: none; align-self: center; }
+  .route-title { font-size: 19px; font-weight: 800; }
+  .route.local .route-title { color: #a45505; }
+  .route.open .route-title { color: #174da8; }
+  .route-sub { font-size: 12.5px; color: #64748b; }
+  .route.open .route-sub { margin-top: 4px; }
+  .route-note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: #334155; }
+  .route-note b { color: #0f172a; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pill-row .pill { font-size: 12.5px; padding: 4px 9px; }
+  .pill.no { background: #fff1ee; border-color: #f0b5aa; color: #a73522; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .pill.rec { background: #e6f6ee; border-color: #8fd4b5; color: #0b6e4c; font-weight: 700; }
+
+  .scenes { display: grid; grid-template-columns: 130px repeat(3, 1fr); gap: 12px; margin-top: 16px; align-items: stretch; }
+  .scenes-title { display: flex; align-items: center; font-size: 16px; font-weight: 800; color: #0f172a; }
+  .scene { background: #f8fafc; border: 1.5px solid #d8e1ee; border-radius: 11px; padding: 11px 13px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .scene b { font-size: 14.5px; color: #0f172a; }
+  .scene span { font-size: 12.5px; line-height: 1.4; color: #475569; }
+
+  .bottom { margin-top: auto; padding: 14px 16px 4px; border-top: 2px solid #0f172a; display: flex; justify-content: space-between; gap: 20px; font-size: 13px; line-height: 1.5; color: #475569; }
+  .prep { margin-top: 16px; display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 1.5px solid #d8e1ee; border-radius: 11px; padding: 11px 14px; }
+  .prep-title { flex: none; font-size: 13px; font-weight: 800; color: #0f172a; }
+  .prep-items { display: flex; flex: 1; gap: 8px; flex-wrap: wrap; }
+  .prep-items span { font-size: 12.5px; line-height: 1.4; color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 9px; }
+  .prep-items b { color: #0f172a; }
+  .bottom b { color: #0f172a; }
+  .bottom .warn { color: #a73522; font-weight: 700; }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="sandbox-scenario.html" style="color:inherit">中文</a> | <a href="sandbox-scenario.en.html" style="color:inherit">English</a> | <b>Türkçe</b></nav>
+<div class="poster">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="../../images/brand-mark.svg" alt="">
+      </div>
+      <div>
+        <div class="eyebrow">SMARTDOCK · SCRIPT SANDBOX</div>
+        <h1>Betik Çalıştırma: Sandbox'ta Çalışır, Bitince Kaldırılır</h1>
+        <p class="subtitle">Varsayılan olarak kapalı · Onaydan sonra çalıştırma · Tek kullanımlık konteyner · Sonuçları geri yazma</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip o"><i></i>Varsayılan olarak kapalı</span>
+      <span class="chip b"><i></i>Süper yönetici etkinleştirir</span>
+      <span class="chip g"><i></i>3 adımlı kontrol geçilince kullanılabilir</span>
+    </div>
+  </header>
+
+  <section class="flow">
+    <div class="step s1">
+      <div class="step-head">
+        <span class="step-no">1</span>
+        <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+      </div>
+      <div class="step-title">Oturum Klasörü</div>
+      <p class="step-desc">Dosyaları oturum klasörüne yükleyin ve asistana "Bunu bir betikle çalıştır" deyin.</p>
+      <span class="step-tag">Yüklenen orijinallere dokunulmaz</span>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20M16 3l6 6-6 6"/></svg></div>
+    <div class="step s2">
+      <div class="step-head">
+        <span class="step-no">2</span>
+        <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5M15 7l5 5-5 5M13 4l-2 16"/></svg></span>
+      </div>
+      <div class="step-title">Önce Onay Kartı</div>
+      <p class="step-desc">Varsayılan "Önce Sor" modunda duraklar: betik metnini, çalışma dizinini ve okunacak/yazılacak dosyaları gösterir.</p>
+      <span class="step-tag">Yalnızca onaydan sonra çalışır</span>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20M16 3l6 6-6 6"/></svg></div>
+    <div class="step s3">
+      <div class="step-head">
+        <span class="step-no">3</span>
+        <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></span>
+      </div>
+      <div class="step-title">Tek Kullanımlık Konteyner</div>
+      <p class="step-desc">Yalnızca bu çalıştırmaya ait geçici çalışma dizinini bağlar; <b>süre ve bellek sınırlıdır</b>; komut bitince çıktıyı geri akıtır.</p>
+      <span class="step-tag">İş bitince kaldırılır</span>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20M16 3l6 6-6 6"/></svg></div>
+    <div class="step s4">
+      <div class="step-head">
+        <span class="step-no">4</span>
+        <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span>
+      </div>
+      <div class="step-title">Sonuçların Geri Yazılması</div>
+      <p class="step-desc">Yeni oluşturulan dosyalar oturum klasörüne aktarılır; aktarılmayanlar konteynerle birlikte silinir.</p>
+      <span class="step-tag">Yeni dosyalar oturum klasörüne döner</span>
+    </div>
+  </section>
+
+  <section class="routes">
+    <div class="route local">
+      <div class="route-head">
+        <span class="route-title">Yerel Docker Yolu</span>
+        <span class="route-sub">Arka uç doğrudan docker komutlarını çalıştırır</span>
+      </div>
+      <div class="pill-row">
+        <span class="pill ok">Ağ erişimi kapalı</span>
+        <span class="pill ok">Salt okunur kök</span>
+        <span class="pill ok">Root dışı</span>
+        <span class="pill ok">Yetenekler kaldırılmış</span>
+        <span class="pill ok">Yetki yükseltme yasak</span>
+        <span class="pill info">1 çekirdek / 512 MiB / 128 süreç</span>
+      </div>
+      <p class="route-note">Bedeli: Arka ucun ana makinedeki Docker'ı yönetebilmesi gerekir; bu da <b>makinedeki en yüksek yetkiye eşdeğerdir</b>.</p>
+    </div>
+    <div class="route open">
+      <div class="route-head">
+        <img class="os-logo" src="../../images/opensandbox-logo.svg" alt="OpenSandbox logosu">
+        <span class="route-title">OpenSandbox Servis Yolu</span>
+        <span class="pill rec">Önerilen</span>
+      </div>
+      <div class="route-sub">Açık kaynaklı sandbox projesi (Apache-2.0) · Arka uç yalnızca HTTP gönderir, docker.sock'a dokunmaz</div>
+      <div class="pill-row">
+        <span class="pill ok">Root dışı (sabitlenmiş araç imajı)</span>
+        <span class="pill ok">Sistem yetenekleri sıfırlanmış</span>
+        <span class="pill info">1 çekirdek / 512 MiB / 4096 süreç</span>
+        <span class="pill no">Ağ erişimi kapalı</span>
+        <span class="pill no">Salt okunur kök</span>
+      </div>
+      <p class="route-note">Yerel Docker'a göre daha az yalıtım katmanı içerir; <b>tamamen güvenilmeyen kodları çalıştırmak için güçlü bir yalıtım olarak görmeyin</b>.</p>
+    </div>
+  </section>
+
+  <section class="scenes">
+    <div class="scenes-title">Tipik Senaryolar</div>
+    <div class="scene"><b>Tablo Birleştirme</b><span>Birden fazla Excel dosyasını birleştirme, temizleme ve özetleyip dışa aktarma</span></div>
+    <div class="scene"><b>Toplu Belge İşleme</b><span>Word / PPT dosyalarını topluca düzenleyip paketleyerek geri gönderme</span></div>
+    <div class="scene"><b>Pratik Veri Araçları</b><span>Python / Pandas / jq ile anında tek seferlik çalıştırma</span></div>
+  </section>
+
+  <section class="prep">
+    <span class="prep-title">Etkinleştirmeden Önce</span>
+    <div class="prep-items">
+      <span><b>Docker</b> Engine 24+ · Compose v2.24+</span>
+      <span><b>OpenSandbox Servis Yolu</b> ek olarak 8080 portunu ve digest ile sabitlenmiş araç imajını gerektirir</span>
+      <span><b>3 Adımlı Kontrol</b> Komut bulunur → Servise bağlanılır → Sıkılaştırılmış test sandbox'ı çalışır</span>
+    </div>
+  </section>
+
+  <div class="bottom">
+    <span><b>Nereden açılır:</b> Yönetim → Çalışma Ortamı ve Depolama → Yeniden Kontrol Et (3 adım da yeşil) → "Asistanın betik çalıştırmasına izin ver" seçeneğini açın; sandbox varsayılan olarak kapalıdır ve kapalıyken asistan betik çalıştırmaz.</span>
+    <span><span class="warn">Yüksek riskli betikler yine de manuel incelenmelidir</span> · Ayrıntılar için bkz. docs/sandbox.md</span>
+  </div>
+</div>
+</body>
+</html>

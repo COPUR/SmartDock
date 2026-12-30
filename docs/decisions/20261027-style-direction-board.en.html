@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartDock UI Style Decisions (Direction + 6 Detail Questions)</title>
+<style>
+  /* 版式取自 tasteskill 的 page 口径：靠留白与底色分区，不用细线；
+     一个字号族 4-9 级；颜色只给状态与数据，页面本身保持墨色。 */
+  :root {
+    --ink: #12171e;
+    --ink-2: #3c4653;
+    --muted: #5a6675;
+    --faint: #8b95a3;
+    --ground: #eff2f5;
+    --surface: #ffffff;
+    --tone: #f6f8fa;
+    --accent: #2f6feb;
+    --warn-bg: #fdf3e3;
+    --warn-ink: #7d5102;
+    --danger-bg: #fceceb;
+    --danger-ink: #9c272c;
+    --good-bg: #e9f5ee;
+    --good-ink: #1a6540;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.68;
+    letter-spacing: 0.01em;
+  }
+  img { display: block; max-width: 100%; height: auto; background: var(--tone); }
+  a { color: var(--accent); text-decoration: none; }
+
+  .shell { max-width: 1200px; margin: 0 auto; padding: 0 32px 96px; }
+
+  .head { padding: 72px 0 44px; }
+  .head h1 {
+    margin: 0 0 18px;
+    max-width: 15em;
+    font-size: clamp(30px, 4.2vw, 52px);
+    line-height: 1.14;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  .nb { white-space: nowrap; }
+  .head .lede { max-width: 780px; margin: 0; font-size: 19px; line-height: 1.66; color: var(--ink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .chip--hold { background: var(--warn-bg); color: var(--warn-ink); }
+  .chip--done { background: var(--good-bg); color: var(--good-ink); }
+
+  .layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 56px; align-items: start; }
+  .rail { position: sticky; top: 32px; }
+  .rail p { margin: 0 0 12px; font-size: 13px; color: var(--faint); }
+  .rail ol { margin: 0; padding: 0; list-style: none; counter-reset: q; }
+  .rail li { margin-bottom: 6px; counter-increment: q; }
+  .rail a {
+    display: block;
+    padding: 7px 10px 7px 34px;
+    position: relative;
+    border-radius: 9px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.4;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  .rail a::before {
+    position: absolute;
+    left: 10px;
+    color: var(--faint);
+    content: counter(q);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rail a:hover { background: var(--surface); color: var(--ink); }
+  .rail a.is-here { background: var(--accent); color: #fff; }
+  .rail a.is-here::before { color: rgba(255,255,255,.72); }
+
+  section { margin-bottom: 76px; scroll-margin-top: 24px; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    line-height: 1.26;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+  h3 { margin: 34px 0 10px; font-size: 19px; font-weight: 600; }
+  p { margin: 0 0 14px; }
+  .sub { color: var(--muted); font-size: 15px; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .fig { margin: 0; }
+  .fig img { border-radius: 10px; }
+  .fig figcaption { margin-top: 9px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .fig figcaption b { color: var(--ink-2); font-weight: 600; }
+  .wide { margin: 0; }
+  .wide figcaption { margin-top: 9px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .wide figcaption b { color: var(--ink-2); font-weight: 600; }
+  .duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 30px;
+    align-items: start;
+  }
+  .duo figcaption { font-size: 15px; color: var(--muted); }
+  .duo figcaption b { display: block; margin-bottom: 6px; color: var(--ink-2); font-weight: 600; }
+  .duo figcaption p { margin: 0 0 14px; }
+
+  .rates { margin: 0; padding: 0; list-style: none; }
+  .rates li {
+    display: grid;
+    grid-template-columns: 14px 80px minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    font-size: 14px;
+  }
+  .rates li + li { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+  .rate-swatch { width: 14px; height: 14px; border-radius: 4px; }
+  .rates b { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .rates .ok { color: var(--good-ink); }
+  .rates .bad { color: var(--danger-ink); }
+
+  /* 六题一览：真数据表（表格允许横线；其余装饰仍按白名单） */
+  .sum-wrap { margin: 20px 0 0; }
+  .sum { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .sum th {
+    padding: 0 16px 10px 0;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .sum td { padding: 14px 16px 14px 0; vertical-align: top; color: var(--muted); line-height: 1.55; }
+  .sum tr + tr td { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+  .sum td:first-child { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+  .sum .pick { display: block; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .sum .num { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .sum .ev { font-size: 13px; color: var(--faint); }
+  @media (max-width: 760px) {
+    .sum, .sum tbody, .sum tr, .sum td { display: block; width: 100%; }
+    .sum thead { display: none; }
+    .sum tr { padding: 16px 0; }
+    .sum tr + tr { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+    .sum td { padding: 0 0 7px; border: 0; }
+    .sum td::before { content: attr(data-th) '：'; margin-right: 8px; color: var(--faint); font-size: 12.5px; }
+    .sum td:first-child { font-size: 16px; margin-bottom: 8px; }
+    .sum td:first-child::before { content: none; }
+  }
+
+  .faults { margin: 0; padding: 0; list-style: none; }
+  .faults li { padding: 18px 0 18px 22px; position: relative; }
+  .faults li::before {
+    position: absolute; left: 0; top: 28px;
+    width: 8px; height: 8px; border-radius: 2px; background: var(--accent); content: '';
+  }
+  .faults li + li { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+  .faults b { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .faults span { color: var(--muted); font-size: 15px; }
+
+  .st {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    vertical-align: 2px;
+  }
+  .st--done { background: var(--good-bg); color: var(--good-ink); }
+  .st--open { background: var(--warn-bg); color: var(--warn-ink); }
+
+  .settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .settled li {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .settled .tag { color: var(--faint); font-size: 13px; padding-top: 2px; }
+  .settled b { font-weight: 620; }
+  .settled p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+  .revises { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .revises li { background: var(--surface); border-radius: 12px; padding: 20px 22px; }
+  .revises .was { color: var(--faint); font-size: 14px; }
+  .revises .now { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+  .revises .now b { font-weight: 620; }
+
+  .q { background: var(--surface); border-radius: var(--r); padding: 30px; margin-bottom: 26px; }
+  .q__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .q__no {
+    padding: 3px 10px; border-radius: 8px;
+    background: var(--tone); color: var(--muted);
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  .q h2 { font-size: 25px; margin: 0; }
+  .badge {
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  }
+  .badge--pick { background: var(--good-bg); color: var(--good-ink); }
+
+  .opts { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .opt { border-radius: 12px; padding: 18px 20px; background: var(--tone); }
+  .opt--pick { background: #eef3fe; }
+  .opt__top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .opt__name { font-size: 16px; font-weight: 620; }
+  .opt p { margin: 0; font-size: 15px; color: var(--ink-2); }
+  .opt p + p { margin-top: 7px; }
+  .opt .risk { color: var(--warn-ink); }
+  .opt .risk b, .opt .why b { font-weight: 600; }
+
+  .footnote { margin-top: 14px; padding: 14px 16px; border-radius: 10px; background: var(--tone); font-size: 14.5px; color: var(--ink-2); }
+  .footnote b { font-weight: 620; }
+
+  .steps { margin: 18px 0 0; padding: 0; list-style: none; }
+  .steps li { padding: 14px 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; }
+  .steps li + li { border-top: 1px solid rgba(18,23,30,.07); } /* taste-skill-ignore */
+  .steps .when { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 3px; }
+  .steps .what b { display: block; font-weight: 600; }
+
+  footer { color: var(--faint); font-size: 13.5px; }
+  footer p { margin: 0 0 6px; }
+
+  @media (max-width: 900px) {
+    .shell { padding: 0 20px 72px; }
+    .head { padding: 40px 0 28px; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .rail { position: static; }
+    .rail ol { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .grid2 { grid-template-columns: minmax(0, 1fr); }
+    .duo { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .rates li { grid-template-columns: 14px 76px minmax(0, 1fr); }
+    .rates li > span:last-child { grid-column: 2 / -1; }
+    .settled li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .q { padding: 22px 18px; }
+    .steps li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    h2 { font-size: 24px; }
+    section { margin-bottom: 56px; }
+  }
+</style>
+</head>
+<body>
+<nav class="lang-switch" aria-label="Language" style="text-align:right;font:14px/1.6 system-ui,sans-serif;padding:6px 14px"><a href="20261027-style-direction-board.html" style="color:inherit">中文</a> | <b>English</b> | <a href="20261027-style-direction-board.tr.html" style="color:inherit">Türkçe</a></nav>
+<div class="shell">
+
+  <header class="head">
+    <h1>UI Style<br />From Direction to Details, Decided in One Go</h1>
+    <p class="lede">You noted that "compared to the previous UI, something feels off and it's tiring to look at." The overall direction has been set and partially implemented; this page breaks the remaining open points into six code-ready multiple-choice questions, each paired with live before-and-after comparisons. Look at the screenshots first, then read the questions.</p>
+    <p class="lede" style="margin-top:12px"><b>Status:</b>All six questions on this page have been implemented as recommended (commit fcbb4e6 / changelog v3.30.0); 8 issues uncovered during a multi-reviewer audit were fixed along the way. For item-by-item before-and-after comparisons, see <b>20261027-style-landing-before-after.html</b>.</p>
+    <div class="chips">
+      <span class="chip chip--done">3 direction items implemented</span>
+      <span class="chip chip--done">All 6 questions implemented</span>
+      <span class="chip chip--done">4-reviewer audit + 8 fixes</span>
+      <span class="chip chip--done">Before/after page published</span>
+      <span class="chip chip--done">Live screenshots</span>
+      <span class="chip">4 self-revisions upfront</span>
+      <span class="chip chip--done">Change scope verified line by line</span>
+      <span class="chip">2026-10-27</span>
+    </div>
+    <p class="lede" style="margin-top:14px"><b>How to read the screenshots on this page:</b>Each comparison image is cropped down to just the one or two rows being evaluated. The <b style="color:#ce2046">red box</b> highlights the exact area that changes, and the red callout line pointing right leads to its explanation. <b>"Current"</b> is the version running in the repository; <b>"Preview"</b> is a screenshot taken after I temporarily edited a few style lines (code has been rolled back, used only to preview the effect).</p>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <p>On This Page (Clickable)</p>
+      <ol>
+        <li><a href="#summary">6 Questions at a Glance (Start Here)</a></li>
+        <li><a href="#diag">Diagnosis: 8 Gaps</a></li>
+        <li><a href="#settled">Already Decided</a></li>
+        <li><a href="#revise">4 Places Where I Overruled Myself</a></li>
+        <li><a href="#now">Current Baseline</a></li>
+        <li><a href="#q1">Light-Mode Selected State</a></li>
+        <li><a href="#q2">Dark-Mode Selected State</a></li>
+        <li><a href="#q3">Parent Group Display</a></li>
+        <li><a href="#q4">Card Border Radius</a></li>
+        <li><a href="#q5">The Outer Card Gap</a></li>
+        <li><a href="#q6">Coloring Key Numbers</a></li>
+        <li><a href="#plan">Rollout Order & Acceptance</a></li>
+      </ol>
+    </aside>
+
+    <main>
+
+      <section id="summary">
+        <h2>6 Questions at a Glance: Options, Scope of Change, and Evidence</h2>
+        <p class="sub">Review all six questions on a single screen. I verified every entry in the "Scope of Change" column directly against the codebase (in the previous draft, Question 5's scope was estimated—and turned out to be wrong once checked—so I re-verified all of them this time).</p>
+
+        <div class="sum-wrap">
+          <table class="sum">
+            <thead>
+              <tr><th>Question</th><th>Recommendation</th><th>What Changes (Plain English)</th><th>Scope of Change (Verified)</th><th>Evidence</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-th="Question">Question 1</td>
+                <td data-th="Recommendation"><span class="pick">Option A · Solid primary color block</span></td>
+                <td data-th="What Changes">Assign a "selected background + white text" pair to each of the 4 skins, route all 5 sidebar selected states through this token pair, and remove the 3px left accent bar</td>
+                <td data-th="Scope of Change"><span class="num">theme-framed.scss + sidebar.scss, ~15 lines</span></td>
+                <td data-th="Evidence" class="ev">Live simulation + Live screenshot</td>
+              </tr>
+              <tr>
+                <td data-th="Question">Question 2</td>
+                <td data-th="Recommendation"><span class="pick">Option A · Solid block darkened one step</span></td>
+                <td data-th="What Changes">Add a dedicated selected-block color to each of the two dark skins; leave light mode unchanged</td>
+                <td data-th="Scope of Change"><span class="num">theme-framed.scss, 2 token values</span></td>
+                <td data-th="Evidence" class="ev">Live simulation; contrast ratio 4.57 / 5.24 (calculated values)</td>
+              </tr>
+              <tr>
+                <td data-th="Question">Question 3</td>
+                <td data-th="Recommendation"><span class="pick">Option A · Subtle background only on parent</span></td>
+                <td data-th="What Changes">Switch the parent group row's background from a solid block to the hover fill, reserving the solid block exclusively for leaf items</td>
+                <td data-th="Scope of Change"><span class="num">theme-framed.scss, 1 rule</span></td>
+                <td data-th="Evidence" class="ev">Live screenshots (first version vs. revised version)</td>
+              </tr>
+              <tr>
+                <td data-th="Question">Question 4</td>
+                <td data-th="Recommendation"><span class="pick">Option A · 8px across all 4 skins</span></td>
+                <td data-th="What Changes">Raise card and control border radii from 4 to 8 in both white-sidebar skins (nav pills recommended to match)</td>
+                <td data-th="Scope of Change"><span class="num">theme-framed.scss, 4 to 6 token values</span></td>
+                <td data-th="Evidence" class="ev">Live screenshots (4× zoom + 1:1)</td>
+              </tr>
+              <tr>
+                <td data-th="Question">Question 5</td>
+                <td data-th="Recommendation"><span class="pick">Option C · Full-bleed gray canvas</span></td>
+                <td data-th="What Changes">Change outer card and top bar backgrounds to the gray canvas; zero out the 8px gap, 14px outer card radius, and outer card shadow</td>
+                <td data-th="Scope of Change"><span class="num">2 files, 6 places</span></td>
+                <td data-th="Evidence" class="ev">14 pages × 4 skins, 23 live screenshots</td>
+              </tr>
+              <tr>
+                <td data-th="Question">Question 6</td>
+                <td data-th="Recommendation"><span class="pick">Option A · Color actionable numbers only</span></td>
+                <td data-th="What Changes">Add a modifier class to each of two metric strips: "Low-Score Entities" on the home page and "Watch / High Risk" on the User Profile page</td>
+                <td data-th="Scope of Change"><span class="num">views/index.vue + smartdock/profile/index.vue, ~12 lines</span></td>
+                <td data-th="Evidence" class="ev">Live simulation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="sub" style="margin-top:18px">If all six recommendations are chosen: 5 files touched, no new pages, no backend changes, and the AI Assistant chat area stays untouched. Changes are concentrated in style tokens and two metric strips, while page structure only changes at the single canvas layer in Question 5.</p>
+        <p class="sub" style="margin-top:10px"><b>There are three types of evidence—don't mix them up:</b><b>Live screenshot</b> = actual pixels captured from the running system; <b>Live simulation</b> = screenshot taken after temporarily editing a few style lines (code rolled back, shown only to preview the effect); <b>Calculated value</b> = number computed via the contrast ratio formula, not judged by eye.</p>
+      </section>
+
+      <section id="diag">
+        <h2>Diagnosis: 8 Gaps, 3 Already Closed</h2>
+        <p class="sub">Placed side by side with the reference UI, our page skeleton already matches (dark sidebar, gray background, white cards, full-height flush bottom). Below are all eight gaps: the first three have already landed in commits, and the remaining five are up for decision in this round.</p>
+        <ul class="faults">
+          <li>
+            <b>Whole page looked like a floating sheet of paper<span class="st st--done">Implemented</span></b>
+            <span>The outer card previously had an 8px floating inset, 14px large border radius, and double-layered shadow, leaving a gap all around at 1920 width that read like an "unaligned sheet of paper." Now the outer card runs full-height flush to the bottom, with the top bar and tabs tucked inside.</span>
+          </li>
+          <li>
+            <b>Blank strip left hanging at the bottom<span class="st st--done">Implemented</span></b>
+            <span>This gray strip was originally an 80px clearance reserved for the floating ball, but since the floating ball can be dragged anywhere, that premise didn't hold. Now the outer card extends full-height to the bottom edge, and the ball floats above the content.</span>
+          </li>
+          <li>
+            <b>All-white surfaces blurred together<span class="st st--done">Implemented</span></b>
+            <span>Previously, the "light sidebar + canvas + cards" were all white, separated only by 1px hairlines. Now the sidebar is darkened and backed by a gray base layer, separating the sidebar from the content area through contrast. However, the content area itself is still one big sheet of white paper with cards sitting inside it (this extra layer is what Question 5 removes).</span>
+          </li>
+          <li>
+            <b>Navigation lacks a visual anchor<span class="st st--open">Pending Decision</span></b>
+            <span>The active page background (#2a3a4c) and hover background (#263545) differ by only 4%, making it impossible to spot where you are at a glance. This maps to Questions 1 and 2.</span>
+          </li>
+          <li>
+            <b>Two blue blocks on the same screen<span class="st st--open">Pending Decision</span></b>
+            <span>When a second-level menu is expanded, both the parent group and the child item get a filled background, making it look as if two menu items are selected at once. This maps to Question 3.</span>
+          </li>
+          <li>
+            <b>Cards look too boxy<span class="st st--open">Pending Decision</span></b>
+            <span>Card border radius is 8px—only 4px in the white-sidebar skin—while the outer frame is 14px, creating three different levels of "sharpness" on a single screen. This maps to Question 4.</span>
+          </li>
+          <li>
+            <b>Key priorities lack semantic color<span class="st st--open">Pending Decision</span></b>
+            <span>Every number on the screen shares the exact same ink color, so "1 Pending Review" and "3 Entities" carry identical visual weight. This maps to Question 6.</span>
+          </li>
+          <li>
+            <b>One structural layer off from the reference UI: that gap<span class="st st--open">Pending Decision</span></b>
+            <span>An 8px gray gap still sits between the sidebar and the content, making the content area look like a white sheet floating over a gray base, whereas the reference UI is flush. The previous six questions missed this; this round adds it as Question 5.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="settled">
+        <h2>Already Decided</h2>
+        <p class="sub">These two items no longer need sign-off; they are recorded here as premises for the six questions below and so we don't re-litigate them from scratch next time.</p>
+        <ul class="settled">
+          <li>
+            <span class="tag">Direction 1</span>
+            <div>
+              <b>Align shell layer with the reference UI skeleton<span class="st st--done">Implemented</span></b>
+              <p>Dark sidebar, light gray canvas, white cards, full-height flush-bottom outer card, with the top bar and tabs tucked inside the card. At the time, we compared "keep floating card + boost contrast" against "minimal correction," and chose the most thorough option that best matched the reference UI.</p>
+            </div>
+          </li>
+          <li>
+            <span class="tag">Direction 2</span>
+            <div>
+              <b>Apply semantic colors to key numbers<span class="st st--open">Refined into a more specific question</span></b>
+              <p>The agreed direction is to apply color, but asking "should we add color or not?" is too coarse—the real question is "which numbers get color, and how many per screen?" In this round, Question 6 reframes it with finer granularity.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section id="revise">
+        <h2>4 Places Where I Overruled Myself Upfront</h2>
+        <p class="sub">In the previous draft, I gave recommendations for six questions. Upon self-review this round, I found three didn't hold up and revised them, folded one redundant question into another, and later caught a fourth issue (my rationale for Question 5 was based on an estimate). All four are documented here.</p>
+        <ul class="revises">
+          <li>
+            <span class="was">Original recommendation: Unify card border radius at 12px across all 4 skins to match the reference UI</span>
+            <div class="now">
+              <b>Revised to: Unify at 8px across all 4 skins.</b>
+              Comparing 8 and 12 side by side in the live build at 1440 width shows almost no visible difference, and chasing that 4px would force a new rule decoupling control radius from card radius—not worth it. The real problem to solve is simply that the white-sidebar skin sits at 4px, out of step with the rest; raising 4 to 8 requires fewer changes, delivers the exact same benefit (consistency across all 4 skins), and avoids adding an extra rule.
+            </div>
+          </li>
+          <li>
+            <span class="was">Originally listed as a separate question: After enlarging card radii, should inputs and buttons become rounder too?</span>
+            <div class="now">
+              <b>Dropped.</b>
+              Since card border radius stays at 8px and control border radius is already 8px, the two are naturally aligned—there is no "should controls follow suit" question. Treating it as a standalone question in the previous draft mixed up cause and effect on my part.
+            </div>
+          </li>
+          <li>
+            <span class="was">Originally planned to suggest: Avoid high-saturation blue blocks in dark mode and use a dark slate-blue "one step lighter than the sidebar" instead (common practice in dark UIs)</span>
+            <div class="now">
+              <b>Ruled out after a live simulation.</b>
+              When mocked up live (shown on the left in Question 2), the selected item became nearly indistinguishable from adjacent unselected rows—throwing away the "spot where you are within three seconds" goal all over again. Dark mode keeps the solid block, simply darkening the blue by one step to preserve white-text contrast. I tested this approach and it failed; documenting it here so we don't revisit it later.
+            </div>
+          </li>
+          <li>
+            <span class="was">Original recommendation: Choose "Option A · Keep the gap for now" on Question 5, on the grounds that switching to a gray canvas would "affect every page and require a full-site regression pass"</span>
+            <div class="now">
+              <b>That rationale was an estimate—disproved by actual testing.</b>
+              I built Option C on the live system and captured 23 live screenshots across 14 pages and all 4 skins (including dark mode, white-sidebar dark mode, and mobile view). In reality, it only requires 6 edits: two background colors (outer card and top bar) plus three sizing tokens. Not a single line of page-level code needs to change, because every page's content already lives inside white cards. The change footprint is even smaller than "Option B," while solving three problems at once: the gap, paper-on-paper layering, and cards lacking a contrasting base. Question 5 now recommends Option C.
+            </div>
+          </li>
+        </ul>
+        <p class="sub" style="margin-top:20px">I also added a missing question. The original six questions focused entirely on surface details like "how to style the selected state" or "how large the border radius should be," overlooking a more structural issue: the 8px gap around the outer card. That gap is actually the biggest remaining structural difference between us and the reference UI—see Question 5.</p>
+      </section>
+
+      <section id="now">
+        <h2>Current Baseline (Live Build, 4 Skins)</h2>
+        <p class="sub">Below is the version currently running in the repository, which forms the baseline for all six questions. Subsequent "Preview" screenshots were captured by temporarily tweaking CSS on top of this build, and the code has since been rolled back.</p>
+        <figure class="wide">
+          <img src="./20261027-style-assets/full-t1-light.jpg" alt="Current Home Page (Default Skin)" />
+          <figcaption><b>Default Skin · Home Page</b>: The dark sidebar is in place, while the content area is a single sheet of white paper; the selected item is only slightly darker than its neighbors.</figcaption>
+        </figure>
+        <div class="grid2" style="margin-top:20px">
+          <figure class="fig">
+            <img src="./20261027-style-assets/full-t1-dark.jpg" alt="Current Home Page (Dark Mode)" />
+            <figcaption><b>Dark Mode</b>: Both the sidebar and content surface are dark, relying on 1px lines to hold the visual hierarchy.</figcaption>
+          </figure>
+          <figure class="fig">
+            <img src="./20261027-style-assets/full-t7-light.jpg" alt="Current Home Page (White-Sidebar Skin)" />
+            <figcaption><b>White-Sidebar Skin</b>: Card border radius is only 4px, noticeably boxier than the default skin.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="q1">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">Question 1</span>
+            <h2>How to Highlight the Active Page in Light Mode</h2>
+            <span class="badge badge--pick">Recommended: Solid Primary Color Block · Implemented</span>
+          </div>
+          <p class="sub">There is only one evaluation criterion: can a first-time visitor point out "which page I'm currently on" within three seconds? Dark mode is covered separately in Question 2, because whether both modes should use the exact same treatment deserves an independent decision.</p>
+
+          <div class="grid2" style="margin-top:20px">
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-t1-before.jpg" alt="Current Sidebar (Selected Row Highlighted in Red Box)" />
+              <figcaption><b>Current</b>: Inside the red box is the active page row—it is barely darker than the rows above and below, making it almost impossible to tell it's selected; the thin blue line on the left edge is the only clue.</figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-t1-after.jpg" alt="Preview: Solid Primary Color Block on Selected Item (Highlighted in Red Box)" />
+              <figcaption><b>Preview</b>: The entire row is now filled with the primary color with white text, and the left accent bar is removed. The red box frames the exact area that changed.</figcaption>
+            </figure>
+          </div>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Option A · Full-Row Solid Primary Color Block + White Text</span><span class="badge badge--pick">Recommended · Implemented</span></div>
+              <p class="why"><b>Why:</b>Consistent with the reference UI; the color block is the only solid surface in the entire sidebar, immediately drawing the eye when scanning so finding your place takes zero effort. The 3px left accent bar is removed at the same time: the solid block is already the emphasis, so layering a bar on top would be redundant.</p>
+              <p class="risk"><b>Trade-offs & Risks:</b>Every screen gets one high-saturation blue block, meaning no other element on the page should use a color block of equal intensity (buttons and chart colors must sit in different visual tiers).</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option B · Keep Current Dark Pill + Left Accent Bar</span></div>
+              <p class="why"><b>Why:</b>Visually quietest; adds no extra visual weight to the page.</p>
+              <p class="risk"><b>Trade-offs & Risks:</b>With only 4% contrast, it effectively looks unselected; the accent bar acts as a secondary emphasis that amounts to redundant decoration. This is the direct cause of "not being able to tell where you are."</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option C · Brighten Text to Pure White Only, No Background Fill</span></div>
+              <p class="why"><b>Why:</b> Without any color blocks, the page feels lightest.</p>
+              <p class="risk"><b>Costs and risks:</b> Text already brightens on hover, making the two states indistinguishable; once the menu grows long, a text-only difference is much harder to scan than a color block.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="q2">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">Question 2</span>
+            <h2>Should the selected state in dark mode follow the same approach as light mode?</h2>
+            <span class="badge badge--pick">Recommended: Use a solid block as well, with the blue darkened by one step · Implemented</span>
+          </div>
+          <p class="sub">Large, highly saturated color blocks in dark UIs can easily cause glare, so this case warrants a separate decision. I actually built the fourth option following the "stepped-brightness approach common in dark UIs," and the conclusion is that it is too weak—see the comparison below.</p>
+
+          <div class="grid2" style="margin-top:20px">
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-dark-lifted.jpg" alt="Dark-mode stepped-brightness simulation (red box marks the selected row)" />
+              <figcaption><b>Option D simulation (one step brighter, no blue fill)</b>: Even after adding a blue left bar and a blue icon to the red-boxed row, it is still almost indistinguishable from adjacent rows.</figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-dark-solid.jpg" alt="Dark-mode solid primary-color block (red box marks the selected row)" />
+              <figcaption><b>Option A (solid block, blue darkened by one step)</b>: On that same red-boxed row, filling the entire block with deeper blue and turning the text white makes it recognizable at a glance. The trade-off is one extra bright surface on the page.</figcaption>
+            </figure>
+          </div>
+
+          <figure class="duo" style="margin-top:24px">
+            <div>
+              <ul class="rates">
+                <li><span class="rate-swatch" style="background:#2f6feb"></span><b>#2f6feb</b><span>Default skin selected block</span><span class="ok">White text 4.6:1 (passes)</span></li>
+                <li><span class="rate-swatch" style="background:#2b66d9"></span><b>#2b66d9</b><span>White-sidebar skin selected block</span><span class="ok">White text 5.2:1 (passes)</span></li>
+                <li><span class="rate-swatch" style="background:#4a8cf7"></span><b>#4a8cf7</b><span>Default skin primary color</span><span class="bad">White text 3.3:1 (fails)</span></li>
+                <li><span class="rate-swatch" style="background:#4583ff"></span><b>#4583ff</b><span>White-sidebar skin primary color</span><span class="bad">White text 3.5:1 (fails)</span></li>
+              </ul>
+            </div>
+            <figcaption>
+              <b>Why we cannot directly use each skin's own bright blue</b>
+              <p>The primary colors in the dark skins are inherently bright; using them directly as a background fill behind white text fails the 4.5 accessibility contrast threshold in both skins. Therefore, the selected block uses a dedicated one-step darker blue, splitting duties with the bright blue used for buttons and links.</p>
+            </figcaption>
+          </figure>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Option A · Solid block + one-step darker blue (#2f6feb / #2b66d9)</span><span class="badge badge--pick">Recommended · Implemented</span></div>
+              <p class="why"><b>Why:</b> White-text contrast ratios of 4.6:1 and 5.2:1 both pass the threshold; behavior matches light mode, so users do not have to relearn it when switching skins.</p>
+              <p class="risk"><b>Costs and risks:</b> Dark mode ends up with two blues (a deeper blue for selected blocks, a brighter blue for buttons and links); this division of roles must be accepted and never mixed.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option B · Directly use the skin's bright blue + white text</span></div>
+              <p class="why"><b>Why:</b> Fewest color values—no need to maintain two sets.</p>
+              <p class="risk"><b>Costs and risks:</b> Contrast ratios of 3.3:1 and 3.5:1 fall short of the threshold—this fails a hard requirement, not a matter of aesthetic preference.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option C · Bright blue fill + dark text</span></div>
+              <p class="why"><b>Why:</b> Easiest way to pass the contrast calculation.</p>
+              <p class="risk"><b>Costs and risks:</b> A sudden patch of "bright fill with dark text" inside a dark sidebar outshines everything around it, looking more like an alert banner than a selected item.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option D · No blue fill; only brighten the row by one step (common practice in dark UIs)</span></div>
+              <p class="why"><b>Why:</b> Least glaring on the eyes; in theory, this is how dark themes are supposed to work.</p>
+              <p class="risk"><b>Costs and risks:</b> When built in the live UI (first image on the left), the selection is barely visible, and even adding a left bar and a colored icon cannot save it. I personally ruled this option out.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="q3">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">Question 3</span>
+            <h2>How to style a parent group (the row containing the active page)</h2>
+            <span class="badge badge--pick">Recommended: Subtle background tint only · Implemented</span>
+          </div>
+          <p class="sub">This issue only surfaced in the live UI during trial implementation: filling both the parent and child rows visually reads as "two menu items selected at the same time."</p>
+
+          <div class="grid2" style="margin-top:20px">
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-parent-before.jpg" alt="Solid blocks on both parent and child rows (red boxes mark the parent and child items respectively)" />
+              <figcaption><b>Trial build v1 (discarded)</b>: The upper red box is the parent "Profiles & Analytics," and the lower red box is the current page "User Profiles"; with two blue blocks stacked vertically, it looks as though two menus are selected simultaneously.</figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-parent-after.jpg" alt="Subtle tint on parent, solid block on child (marked by respective red boxes)" />
+              <figcaption><b>Revised trial build</b>: For the same two rows, the parent retains only a faint background tint (nearly matching the surrounding surface inside the box), leaving the solid block exclusively for the current-page row.</figcaption>
+            </figure>
+          </div>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Option A · Subtle parent tint + off-white text, solid block reserved for leaf items</span><span class="badge badge--pick">Recommended · Implemented</span></div>
+              <p class="why"><b>Why:</b> The parent row communicates only "this group is open and contains the current page," not "I am the current page." Only when the solid block appears in a single spot across the entire app does the visual anchor stay unique.</p>
+              <p class="risk"><b>Costs and risks:</b> The background colors of the parent and child rows do not differ much, so reading the grouping hierarchy relies on indentation and the expanded state; if indentation gets compressed until it is barely noticeable, a bit of extra left padding will be needed.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option B · Solid blocks on both parent and child</span></div>
+              <p class="why"><b>Why:</b> Low effort—one single rule covers everything.</p>
+              <p class="risk"><b>Costs and risks:</b> That produces the image on the left—a visual double selection, which was the single most jarring flaw in this round.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option C · Turn parent text white only, with no background fill</span></div>
+              <p class="why"><b>Why:</b> Even cleaner than Option A, adding no background fill at all.</p>
+              <p class="risk"><b>Costs and risks:</b> White text becomes invisible in the white-sidebar skin, forcing separate per-skin rules; moreover, the signal for "whether this group contains the current page" is essentially lost.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="q4">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">Question 4</span>
+            <h2>What corner radius to use for cards</h2>
+            <span class="badge badge--pick">Recommended: Standardize on 8px across all four skins · Implemented</span>
+          </div>
+          <p class="sub">I revised my recommendation on this question once. I originally recommended standardizing on 12px (aligned with the reference UI), then switched to 8px across the board after placing 8 and 12 side by side—here is why.</p>
+
+          <figure class="wide" style="margin-top:20px">
+            <img src="./20261027-style-assets/cmp-radius-pair.jpg" alt="Live comparison of the same dialog with 8px vs. 12px corner radius (top row magnified 4 times, bottom row at 1:1 actual size)" />
+            <figcaption><b>This is a live screenshot of the exact same "Add User" dialog</b>, differing only in corner radius: 8px on the left and 12px on the right. The top row is magnified 4 times to show the curve clearly, where you can tell the right side is slightly rounder; the bottom row is at 1:1 actual size—what you truly see on screen—where the curves in the two small boxes are nearly indistinguishable. The total difference is just 4 pixels.</figcaption>
+          </figure>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Option A · Standardize on 8px across all four skins (raise both cards and controls in white-sidebar skins from 4 to 8)</span><span class="badge badge--pick">Recommended · Implemented</span></div>
+              <p class="why"><b>Why:</b> The real problem is inconsistency across the four skins, not that 8 is too small. The two white-sidebar skins currently use "card 4 / control 4 / nav pill 4," whereas the default skins use "8 / 8 / 8"; raising all three tokens to 8 brings all four skins onto a single standard. The change is purely numeric and does not touch any implementation rules.</p>
+              <p class="risk"><b>Costs and risks:</b> Not identical to the 12 used in the reference UI. However, the relaxed feel of surfaces in the reference UI comes mainly from larger padding and line height, not from those extra 4px.</p><p class="risk"><b>I got something wrong here in the previous revision:</b> At the time I wrote "only two tokens change; control radius is already 8," but after checking the codebase I found that control radius in the white-sidebar skins is also 4px. So controls must be raised to 8 along with cards; otherwise we would introduce a new "card 8, control 4" mismatch.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option B · Standardize on 12px across all four skins (aligned with the reference UI)</span></div>
+              <p class="why"><b>Why:</b> Matches the cards in the reference UI and gives surfaces a more relaxed feel.</p>
+              <p class="risk"><b>Costs and risks:</b> Element Plus's default border radius currently maps to the card token (the --el-border-radius-base line in the stylesheet), so changing cards would also pull inputs and buttons up to 12px. Keeping them at 8 requires pointing that line to the control token instead—a one-line edit, but it introduces a new convention. As for the payoff, the 1:1 comparison above already shows that it is virtually invisible to the naked eye.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option C · Standardize on 14px, matching the outer frame</span></div>
+              <p class="why"><b>Why:</b> One corner radius everywhere—simplest to think about.</p>
+              <p class="risk"><b>Costs and risks:</b> A 14px radius paired with 20px padding looks overly round, approaching a pill-like feel; when a table is embedded inside a card, the four corners clip into the table header text.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option D · Leave completely unchanged</span></div>
+              <p class="why"><b>Why:</b> Zero risk.</p>
+              <p class="risk"><b>Costs and risks:</b> The white-sidebar skins remain at 4px, so the perceived "sharpness" of surfaces shifts whenever switching skins—an inconsistency that will keep reading as "something feels off."</p>
+            </li>
+          </ul>
+
+          <div class="footnote">
+            <b>Question 6 from the previous revision (whether inputs and buttons should also become rounder when the corner radius increases) has been merged here.</b> With Option A, cards and controls move up to 8px together and stay aligned without any extra rules; only if the radius goes higher (Option B at 12px, Option C at 14px) do we need to touch that Element Plus mapping line.<br /><br /><b>Also, I misstated the cost of this item in the previous revision:</b> I originally wrote "only two tokens in the white-sidebar skins change; control radius is already 8." Checking the code revealed that both control radius and nav-pill radius in the two white-sidebar skins are 4px as well, so controls must be updated alongside cards. The change-scope column has been updated with the verified count.</div>
+        </div>
+      </section>
+
+      <section id="q5">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">Question 5</span>
+            <h2>Should we keep the 8px gap around the outer card?</h2>
+            <span class="badge badge--pick">Recommended: Option C · Full gray canvas · Implemented</span>
+          </div>
+          <p class="sub">This is the most structural item—one that was omitted from the six questions in the previous revision—and my earlier judgment on it was wrong. I originally recommended "keep it for now," arguing that "switching to a gray canvas touches every page and requires full-site regression testing." Only after building all three directions in the live app did I realize that argument was an unverified guess: the actual change is just 6 places. Below are two pairs of comparisons captured on the same machine and viewport.</p>
+
+          <figure class="wide" style="margin-top:20px">
+            <img src="./20261027-style-assets/cmp-canvas-before-home.jpg" alt="Current: Content area is a single sheet of white paper with an 8px gray margin around all four sides" />
+            <figcaption><b>Current (Home)</b>: Notice that the content area is one continuous white sheet, exposing only an 8px ring of gray around the edges. Because cards sit on top of this white sheet, they can only be separated by 1px hairlines—this is where that "paper-on-paper floating card" feel comes from.</figcaption>
+          </figure>
+          <figure class="wide" style="margin-top:16px">
+            <img src="./20261027-style-assets/cmp-canvas-after-home.jpg" alt="Option C: Full-bleed gray canvas with white cards floating on top" />
+            <figcaption><b>Option C (Home)</b>: On the same page, the white sheet is gone—the entire area is a light gray canvas with white cards floating directly over the gray. The top bar and tab strip also merge into the gray background rather than forming a separate white band. Cards have a clear backing, and the page gains depth and hierarchy.</figcaption>
+          </figure>
+
+          <div class="grid2" style="margin-top:16px">
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-canvas-before-analytics.jpg" alt="Current: Analytics page also places cards on white paper" />
+              <figcaption><b>Current (Analytics)</b>: Not an exception specific to Home—the Analytics page has the exact same "cards inside a white sheet" layout.</figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./20261027-style-assets/cmp-canvas-after-analytics.jpg" alt="Option C: Analytics page likewise uses white cards on a gray canvas" />
+              <figcaption><b>Option C (Analytics)</b>: With the exact same set of changes, the metric strip and chart cards on the Analytics page float naturally over the gray canvas.</figcaption>
+            </figure>
+          </div>
+
+          <ul class="opts">
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option A · Keep as is for now (status quo)</span></div>
+              <p class="why"><b>Why:</b> Zero code changes and zero risk; the other five questions in this batch are already plenty for one iteration.</p>
+              <p class="risk"><b>Costs and risks:</b> Retains the "paper-on-paper" layering: the content area is a white sheet with cards sitting inside that white sheet—the exact "floating card on paper" feel you pointed out; structurally it will always remain one layer away from the reference UI, forcing us to revisit it in the next batch.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option B · Remove the gap and corner radius only, keeping the content area white</span></div>
+              <p class="why"><b>Why:</b> Moves structurally one step closer to the reference UI with even fewer edits than Option C.</p>
+              <p class="risk"><b>Costs and risks:</b> I simulated this combination in the previous revision, and it was a regression: once the white sheet goes edge-to-edge, the whole screen washes out in white; cards and backing share the exact same color with only a 1px line to separate them, looking even flatter than today. So Option B cannot stand alone—if we do it, we must change the canvas too (which is Option C).</p>
+            </li>
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Option C · Remove gap and corner radius + switch content area to a full gray canvas</span><span class="badge badge--pick">Recommended · Implemented</span></div>
+              <p class="why"><b>Why:</b> Reaches the reference UI's structure in a single step: white cards floating on a gray canvas, giving cards a clear backing and the page real hierarchy instead of "one sheet of paper." Moreover, the measured change footprint is actually much smaller than Option B: Option B requires extra work to solve "cards losing contrast once the white sheet goes edge-to-edge," whereas Option C lets the gray canvas take over naturally so the problem disappears on its own.</p>
+              <p class="risk"><b>Costs and risks:</b> About 6 edits across two files: two background colors for the outer card and top bar, plus three sizing tokens (zeroing out the 8px gap, zeroing out the 14px outer-card corner radius, and removing the outer-card shadow). Not a single line of page code needs to change, because each page's content is already wrapped in white cards.<br /><b>Verification coverage:</b> Sampled 14 out of 51 menus (covering all eight categories: Home, lists, forms, charts, sessions, logs, and file management), with 23 live screenshots across all four skins plus the 390 mobile viewport—zero layout regressions. <b>Not yet verified:</b> The remaining 37 menus have not been clicked through individually (low-frequency pages such as cache, scheduled tasks, and menu management), so a full menu-by-menu sweep is still needed after rollout; this step is included as the fourth step of the rollout plan.</p>
+            </li>
+          </ul>
+
+          <div class="footnote">
+            <b>Why I changed my stance:</b> The previous revision relied primarily on "how big the change would be," but that estimate was never verified. Running it live made the truth clear: Option C actually has the smallest change footprint of the three options (by making a problem that would otherwise need separate handling disappear naturally) while solving the most problems—eliminating that gap, the paper-on-paper layering, and unbacked cards all at once. This is the fourth time in this round that I overturned my own earlier judgment, as logged above in the "Four Places Where I Overturned My Own Judgment" section.
+          </div>
+        </div>
+      </section>
+
+      <section id="q6">
+        <div class="q">
+          <div class="q__head">
+            <span class="q__no">Question 6</span>
+            <h2>Should key numbers be colored?</h2>
+            <span class="badge badge--pick">Recommended: Color only numbers that require action · Implemented</span>
+          </div>
+          <p class="sub">The codebase currently specifies: "KPI numbers always use the primary text color; red, yellow, and green are reserved exclusively for status pills." The first round asked whether to apply color at all; this round asks which number to color and how many per screen.</p>
+
+          <figure class="wide" style="margin-top:20px">
+            <img src="./20261027-style-assets/cmp-kpi-before.jpg" alt="Current Home metric strip: all in neutral ink (red box marks Low-Score Entities)" />
+            <figcaption><b>Current</b>: The red box highlights "Low-Score Entities 1," which shares the exact same color and font size as 3, 119, and 65.6 beside it—at a glance, there is no way to tell it is the one with an issue to handle.</figcaption>
+          </figure>
+          <figure class="wide" style="margin-top:16px">
+            <img src="./20261027-style-assets/cmp-kpi-after.jpg" alt="Trial build: Low-Score Entities in amber (marked by red box)" />
+            <figcaption><b>Trial build (Home)</b>: In that same red-boxed cell, the number is now amber. The other three numbers remain in neutral ink, making this the only number on the screen that requires action.</figcaption>
+          </figure>
+          <figure class="wide" style="margin-top:16px">
+            <img src="./20261027-style-assets/cmp-kpi-risk.jpg" alt="Trial build: Attention in yellow, High Risk in red (marked by respective red boxes)" />
+            <figcaption><b>Trial build (User Profiles)</b>: The two red boxes highlight "Attention" and "High Risk": amber for Attention and red for High Risk, forming a severity ladder, while the adjacent entity count and average score remain in neutral ink.</figcaption>
+          </figure>
+
+          <ul class="opts">
+            <li class="opt opt--pick">
+              <div class="opt__top"><span class="opt__name">Option A · Color only numbers that require action, at most one spot per screen</span><span class="badge badge--pick">Recommended · Implemented</span></div>
+              <p class="why"><b>Why:</b> Gives the eye a clear focal point so a quick glance tells you whether anything needs attention; color preserves its "good/bad" semantics rather than being applied automatically by numeric magnitude.</p>
+              <p class="risk"><b>Costs and risks:</b> Requires deciding page by page which number actually calls for action rather than applying a global automatic rule; a wrong call will mislead priorities, so it must be authored as an explicit declaration rather than automated logic.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option B · Keep all numbers neutral (maintain current rule)</span></div>
+              <p class="why"><b>Why:</b> Most restrained, preserving the calm expected of an admin console.</p>
+              <p class="risk"><b>Costs and risks:</b> "1 High Risk" and "3 Entities" carry identical visual weight, forcing users to read the labels themselves to figure out which one needs attention.</p>
+            </li>
+            <li class="opt">
+              <div class="opt__top"><span class="opt__name">Option C · Assign a different color to every metric</span></div>
+              <p class="why"><b>Why:</b> Visually the liveliest—four distinct numbers stand out at a glance.</p>
+              <p class="risk"><b>Costs and risks:</b> Four colored blocks in a row turn into a rainbow; color completely loses its "good/bad" meaning and can no longer signal priority.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="plan">
+        <h2>If All Recommendations Are Chosen: Rollout Order & Acceptance</h2>
+        <p class="sub">When all six recommendations are selected, changes are concentrated in tokens across the four skins, five menu states, and one canvas background color; no new pages are added and page-level authoring patterns remain unchanged. The only item that touches "structure" is Question 5 (removing the outer-card gap + switching the content area to a gray canvas), so it is isolated as Step 4 and followed by a menu-by-menu sweep once completed.</p>
+        <ol class="steps">
+          <li><span class="when">Step 1</span><span class="what"><b>Update tokens across all four skins</b>Set selected-block colors (skin primary color in light mode, darkened by one step in dark mode) and raise the white-sidebar card corner radius from 4→8 in a single pass.</span></li>
+          <li><span class="when">Step 2</span><span class="what"><b>Consolidate the five sidebar selected states</b>Route second-level menu child items, the collapsed state, and the mobile drawer through the same token set instead of defining separate light-blue backgrounds for each; give parent items only a subtle background tint.</span></li>
+          <li><span class="when">Step 3</span><span class="what"><b>Color key numbers</b>Add two explicit modifier classes to the metric component: highlight only "Low-Score Entities" on the Home page and "Attention / High Risk" on the User Profiles page, leaving all other numbers untouched.</span></li>
+          <li><span class="when">Step 4</span><span class="what"><b>Switch to the gray canvas (Question 5, Option C)</b>Point both the outer-card and top-bar backgrounds to the gray canvas, zero out the three tokens for the 8px gap, 14px outer-card corner radius, and outer-card shadow, and keep the 1px bottom line on the top bar. Afterward, click through every page across the menu, focusing on pages not yet spot-checked such as Monitoring, Cache, Scheduled Tasks, and File Management.</span></li>
+          <li><span class="when">Step 5</span><span class="what"><b>Verify all four skins item by item in the live build</b>Inspect the "selected, hover, and parent" states across Default / Dark / White-Sidebar / White-Sidebar Dark, then test the collapsed state and the mobile drawer.</span></li>
+          <li><span class="when">Step 6</span><span class="what"><b>Publish a before-and-after comparison page and log the change</b>Compile live comparisons across all four skins + computed-value assertions, and add a plain-English entry to the changelog.</span></li>
+        </ol>
+        <h3>Hard Criteria for Acceptance</h3>
+        <p class="sub">The selected-item background matches the skin's primary color (using the one-step darker shade in dark skins), with white-text contrast of at least 4.5:1; card corner radius is 8px across all four skins while control corner radius remains 8px; there is only one solid primary-color block within a single screen; both the outer-card and top-bar backgrounds match the gray canvas with no gap left around the edges; the 390-wide drawer still renders "solid child item, subtle parent tint" when opened; the production build passes; and both super-admin and standard-user perspectives are checked through.</p>
+      </section>
+
+      <footer>
+        <p>Status: Waiting for your reply in chat on the six questions—you can either reply "All as recommended" or specify your choice question by question.</p>
+        <p>Zero repository code was modified in this round; the trial patches are stored separately in a temporary directory and will be cleanly applied according to your choices once you reply.</p>
+        <p>Revision History · 2026-10-27: The first draft only asked about overall direction; the second draft broke the post-direction details into six questions; this edition consolidates everything onto a single page, overturns three earlier recommendations upon self-review (unifying corner radius at 8, dropping the standalone question, and ruling out the dark-mode stepped-brightness option after live testing), and adds a question on "the outer-card gap." 2026-10-27 Addendum: Question 5 was changed from "Option A · Keep it for now" to "Option C · Full gray canvas." The change scope behind the original call was an estimate; after running it live across 14 pages and all four skins with 23 live screenshots, that estimate was disproved—the actual change touches only 6 places.</p>
+      </footer>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+    var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var i = targets.indexOf(e.target);
+        if (i < 0) return;
+        links.forEach(function (l) { l.classList.remove('is-here'); });
+        links[i].classList.add('is-here');
+      });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    targets.forEach(function (t) { if (t) io.observe(t); });
+  })();
+</script>
+</body>
+</html>

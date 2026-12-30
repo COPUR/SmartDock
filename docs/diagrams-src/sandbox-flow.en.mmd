@@ -1,0 +1,6 @@
+%% Sandbox execution: disabled by default; when enabled, scripts run in a single-use container that is destroyed upon completion
+flowchart LR
+  E["Assistant requests script execution<br/>Tenant toggle disabled by default"] --> S["Single-use container<br/>Non-root · Only current session files mounted"]
+  S --> L["Execution limits<br/>Read-only root · Allowlist<br/>Time limit · Memory limit"]
+  L --> O["Results returned<br/>stdout / stderr"]
+  O --> D["Container destroyed"]

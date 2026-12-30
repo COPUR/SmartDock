@@ -1,0 +1,14 @@
+%% Kullanıcı Profili: Olay → Metrik → Anlık Görüntü (iş eylemleri yalnızca olay yayınlar)
+flowchart LR
+  A["İş Eylemleri<br/>task.published vb."] --> P["ProfileEventPublisher<br/>Birleşik Olay Cephesi"]
+  P --> E[("profile_event<br/>Salt eklemeli yazma · JSONB<br/>eventUid ile idempotent")]
+  E --> R["Boyut Verisi Çekme + Puanlama<br/>Özne · pencere · operatör bazında"]
+  R --> S[("profile_score_snapshot<br/>Anlık görüntü yazma · Profil sayfası ve asistan veri kartı okur")]:::accent
+  subgraph RULE["Kural Modeli (calc_config)"]
+    direction TB
+    R1["6 Operatör<br/>COUNT · DISTINCT<br/>SUM · AVG · RATE"]
+    R2["Pencere · Puanlama · Eksik Veri<br/>all / rolling-Nd<br/>linear / bucket"]
+    R1 --> R2
+  end
+  RULE -.-> R
+  classDef accent fill:#e5533d,stroke:#e5533d,color:#ffffff;

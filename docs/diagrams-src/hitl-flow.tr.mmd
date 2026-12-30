@@ -1,0 +1,18 @@
+%% Yazma işlemi onayı (HITL): salt okunur araçlar doğrudan çalıştırılır; yazma araçları veritabanına kaydetmeden önce durup onay kartı gösterir
+flowchart LR
+  M["Model araç seçer"]
+  R{"Risk kapısı"}
+  Q["Doğrudan çalıştır"]
+  C["Onay kartı<br/>Nelerin değişeceğini belirtir"]:::accent
+  X["Onay sonrası veritabanına yaz"]
+  N["Çalıştırılmaz<br/>Taslak korunur"]:::dash
+  A["Denetim izi"]
+  M --> R
+  R -->|"Salt okunur"| Q
+  R -->|"Yazma işlemi"| C
+  C -->|"Çalıştırmayı onayla"| X
+  C -->|"İptal"| N
+  X --> A
+  Q --> A
+  classDef accent fill:#e5533d,stroke:#e5533d,color:#ffffff;
+  classDef dash fill:none,stroke:#6b7280,stroke-width:1.5px,stroke-dasharray:5 4;
