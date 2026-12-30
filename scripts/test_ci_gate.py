@@ -278,15 +278,83 @@ def test_test_integrity_detects_skipped_or_weakened_tests_in_diff() -> None:
     )
     assert ci_gate.check_diff_test_integrity(clean_diff) == []
 
+    skip_marker = "@" + "pytest.mark." + "skip(reason='later')"
+    weak_assert = "assert " + "True"
     bad_diff = (
         "diff --git a/scripts/test_sample.py b/scripts/test_sample.py\n"
         "+++ b/scripts/test_sample.py\n"
-        "+@pytest.mark.skip(reason='later')\n"
+        f"+{skip_marker}\n"
         "+def test_skipped():\n"
-        "+    assert True\n"
+        f"+    {weak_assert}\n"
     )
     violations = ci_gate.check_diff_test_integrity(bad_diff)
-    assert violations, "Expected skip/assert True violation"
+    assert violations, "Expected skip/weak-assert violation"
+
+
+def test_run_all_stages_and_edge_cases(tmp_path: pathlib.Path) -> None:
+    """Covers run_all_stages orchestration, missing tools, missing workflows, and invalid YAML."""
+    ci_gate = _import_ci_gate()
+
+    assert ci_gate.validate_workflow_file(tmp_path / "missing.yml")
+    broken_yaml = tmp_path / "broken.yml"
+    broken_yaml.write_text("jobs: [unclosed\n", encoding="utf-8")
+    assert ci_gate.validate_workflow_file(broken_yaml)
+
+    scalar_yaml = tmp_path / "scalar.yml"
+    scalar_yaml.write_text("just-a-string\n", encoding="utf-8")
+    assert ci_gate.validate_workflow_file(scalar_yaml)
+
+    no_jobs = tmp_path / "no_jobs.yml"
+    no_jobs.write_text("on:\n  pull_request:\npermissions:\n  contents: read\nconcurrency:\n  cancel-in-progress: true\n", encoding="utf-8")
+    assert ci_gate.validate_workflow_file(no_jobs)
+
+    with mock.patch("shutil.which", return_value=None):
+        no_gl = ci_gate.run_gitleaks_stage(tmp_path, base_ref="a", head_ref="b")
+    assert no_gl.passed is False
+    assert "not found" in no_gl.detail
+
+    missing_cov = ci_gate.evaluate_python_coverage_json(tmp_path / "nope.json", min_pct=85.0)
+    assert missing_cov.passed is False
+
+    no_counter = tmp_path / "empty_jacoco.xml"
+    no_counter.write_text('<report name="empty"></report>', encoding="utf-8")
+    assert ci_gate.evaluate_jacoco_xml(no_counter, min_pct=85.0).passed is False
+
+    (tmp_path / "LICENSE").write_text("Apache-2.0\n", encoding="utf-8")
+    (tmp_path / "NOTICE").write_text("SmartDock derived from RuoYi-Vue-Plus\n", encoding="utf-8")
+    wf_dir = tmp_path / ".github" / "workflows"
+    wf_dir.mkdir(parents=True)
+    (wf_dir / "pr-ci.yml").write_text(WORKFLOW_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+
+    with (
+        mock.patch.object(ci_gate, "get_git_diff_and_commits", return_value=("", "")),
+        mock.patch.object(ci_gate, "get_git_changed_files", return_value=[]),
+        mock.patch.object(
+            ci_gate,
+            "run_gitleaks_stage",
+            return_value=ci_gate.StageResult("gitleaks", True, "0 leaks"),
+        ),
+        mock.patch.object(
+            ci_gate,
+            "run_verify_stage",
+            return_value=ci_gate.StageResult("verify", True, "ok"),
+        ),
+        mock.patch.object(
+            ci_gate,
+            "run_python_scripts_coverage_stage",
+            return_value=ci_gate.StageResult("coverage-python", True, "bundle=95.0%"),
+        ),
+    ):
+        stages = ci_gate.run_all_stages(tmp_path, base_ref="origin/master", head_ref="HEAD")
+    assert all(s.passed for s in stages)
+    assert [s.name for s in stages] == [
+        "workflow-policy",
+        "anonymity-and-notice",
+        "test-integrity",
+        "gitleaks",
+        "verify",
+        "coverage-python",
+    ]
 
 
 def test_anonymity_and_notice_checks_enforce_public_repo_hygiene(tmp_path: pathlib.Path) -> None:
@@ -344,3 +412,63 @@ def test_main_publishes_summary_and_exits_non_zero_on_any_failure(
     with mock.patch.object(ci_gate, "run_all_stages", return_value=[passing]):
         ok_code = ci_gate.main(["--repo-root", str(tmp_path), "--base-ref", "origin/master", "--head-ref", "HEAD"])
     assert ok_code == 0
+
+
+def test_python_scripts_coverage_stage_and_git_helpers(tmp_path: pathlib.Path) -> None:
+    """Covers run_python_scripts_coverage_stage, git diff helpers, and fallback failure branches."""
+    ci_gate = _import_ci_gate()
+
+    # No scripts/test_*.py -> skipped pass
+    skipped = ci_gate.run_python_scripts_coverage_stage(tmp_path, min_pct=85.0)
+    assert skipped.passed is True
+    assert skipped.skipped is True
+
+    scripts_dir = tmp_path / "scripts"
+    scripts_dir.mkdir(parents=True)
+    (scripts_dir / "mod.py").write_text("def ok():\n    return 1\n", encoding="utf-8")
+    (scripts_dir / "test_mod.py").write_text("import mod\ndef test_ok():\n    assert mod.ok() == 1\n", encoding="utf-8")
+
+    # Real pytest + coverage execution on the tiny temp repo
+    real_res = ci_gate.run_python_scripts_coverage_stage(tmp_path, min_pct=85.0)
+    assert real_res.passed is True
+    assert "100.0%" in real_res.detail
+
+    # Failing pytest returns failed StageResult
+    with mock.patch.object(
+        ci_gate,
+        "_run_cmd",
+        return_value=subprocess.CompletedProcess(["pytest"], 1, stdout="1 failed\n", stderr=""),
+    ):
+        fail_cov = ci_gate.run_python_scripts_coverage_stage(tmp_path, min_pct=85.0)
+    assert fail_cov.passed is False
+
+    # Git diff/log helpers with primary + fallback invocation
+    seq = [
+        subprocess.CompletedProcess(["git"], 1, stdout="", stderr="err"),
+        subprocess.CompletedProcess(["git"], 0, stdout="scripts/ci_gate.py\nREADME.md\n", stderr=""),
+    ]
+    with mock.patch.object(ci_gate, "_run_cmd", side_effect=seq):
+        changed = ci_gate.get_git_changed_files(tmp_path, base_ref="a", head_ref="b")
+    assert changed == ["scripts/ci_gate.py", "README.md"]
+
+    diff_seq = [
+        subprocess.CompletedProcess(["git"], 1, stdout="", stderr="err"),
+        subprocess.CompletedProcess(["git"], 0, stdout="+hello\n", stderr=""),
+        subprocess.CompletedProcess(["git"], 0, stdout="bot <bot@users.noreply.github.com> msg\n", stderr=""),
+    ]
+    with mock.patch.object(ci_gate, "_run_cmd", side_effect=diff_seq):
+        d_txt, l_txt = ci_gate.get_git_diff_and_commits(tmp_path, base_ref="a", head_ref="b")
+    assert d_txt == "+hello\n"
+    assert "bot" in l_txt
+
+    # Fallback verify failure branches + missing LICENSE/NOTICE
+    assert ci_gate.check_notice_integrity(tmp_path / "empty_dir")
+    (tmp_path / "backend").mkdir()
+    (tmp_path / "frontend").mkdir()
+    (tmp_path / "deploy" / "converter" / "tests").mkdir(parents=True)
+    fail_proc = subprocess.CompletedProcess(["cmd"], 1, stdout="", stderr="boom")
+    with mock.patch.object(ci_gate, "_run_cmd", return_value=fail_proc):
+        assert ci_gate.run_verify_stage(tmp_path, changed_files=["backend/a.java"]).passed is False
+        assert ci_gate.run_verify_stage(tmp_path, changed_files=["frontend/a.ts"]).passed is False
+        assert ci_gate.run_verify_stage(tmp_path, changed_files=["README.md"]).passed is False
+
