@@ -21,7 +21,7 @@ Bir ajan sabit kodlanmış tekil bir nesne (singleton) değil, kayıt defterinde
 public AguiAgentRegistryCustomizer assistantAgentRegistryCustomizer() {
     return registry -> registry.registerFactory(
         AssistantAgentFactory.AGENT_ID,      // "smartdock-assistant"
-        agentFactory::createFromLogin);      // 按登录租户惰性创建
+        agentFactory::createFromLogin);      // Oturum açan kiracıya göre geç (lazy) oluşturulur
 }
 ```
 
@@ -100,16 +100,16 @@ faturalandırma dekoratörü en dış katmandadır, öncelikle modelin döndürd
 konuşma metninin tamamı yazılmaz.
 
 **Beceri enjeksiyonu neden belleğin iç katmanındadır**: Beceri metni mevcut tura özgü geçici bir sistem talimatıdır ve bellek dekoratörünün iç katmanında yer alır;
-dekoratörlerin tamamı mesaj listesinin sonuna ekleme yaptığından gerçek mesaj sırası `[原文…, 记忆段, 日期段, 技能段]` şeklindedir. Beceri bölümü oturum belleğine yazılmaz; seçimi kaldırıldığında tamamen kalkar.
+dekoratörlerin tamamı mesaj listesinin sonuna ekleme yaptığından gerçek mesaj sırası `[orijinal..., bellek-bölümü, tarih-bölümü, beceri-bölümü]` şeklindedir. Beceri bölümü oturum belleğine yazılmaz; seçimi kaldırıldığında tamamen kalkar.
 
 ## 4. Beceri ve İstem Varlıkları
 
 **Beceri Kütüphanesi (kademeli açıklama: önce yalnızca tek cümlelik bir özet sunulur, model işe yarayacağına karar verirse tam metni çeker; B partisinden itibaren resmi çerçeve tarafından yüklenir)**:
 
-- Beceri varlıkları resmi **SKILL.md biçimindedir**: `resources/skills/<技能名>/SKILL.md`, YAML frontmatter (dosya başlığında YAML ile yazılan üstveri alanı: `name/description/version/displayName/minRole`) + gövde metni; **frontmatter içindeki tek cümlelik açıklama (description), modelin bu beceriyi ne zaman kullanacağına karar verirken dayandığı tek ölçüttür** (eski triggers tetikleyici sözcük mekanizması 2026-10-28 tarihinde kaldırılmıştır, yazılsa bile dikkate alınmaz);
-- Yükleme işlemi resmi **katmanlı AgentSkillRepository deposu** (`AssistantSkillSource`) üzerinden yürütülür: classpath `/skills` (yerleşik) → `config/skills/<技能名>/SKILL.md` (dağıtım zamanı geçersiz kılma/ekleme/silme; aynı isimde sonraki katman kazanır) → **çevrimiçi veritabanı katmanı** (Yetenek Merkezi `/ai/assistant-caps?s=skills` üzerinden doğrudan düzenlenir, en yüksek önceliğe sahiptir; 2026-10-28'den itibaren kullanımda olup 2026-12-11'de Yönetim Konsolu'ndan Yetenek Merkezi'ne taşınmıştır); eski `config/prompts/skills/*.md` düz geçersiz kılma yolu kullanımdan kaldırılmıştır;
+- Beceri varlıkları resmi **SKILL.md biçimindedir**: `resources/skills/<beceri-adi>/SKILL.md`, YAML frontmatter (dosya başlığında YAML ile yazılan üstveri alanı: `name/description/version/displayName/minRole`) + gövde metni; **frontmatter içindeki tek cümlelik açıklama (description), modelin bu beceriyi ne zaman kullanacağına karar verirken dayandığı tek ölçüttür** (eski triggers tetikleyici sözcük mekanizması 2026-10-28 tarihinde kaldırılmıştır, yazılsa bile dikkate alınmaz);
+- Yükleme işlemi resmi **katmanlı AgentSkillRepository deposu** (`AssistantSkillSource`) üzerinden yürütülür: classpath `/skills` (yerleşik) → `config/skills/<beceri-adi>/SKILL.md` (dağıtım zamanı geçersiz kılma/ekleme/silme; aynı isimde sonraki katman kazanır) → **çevrimiçi veritabanı katmanı** (Yetenek Merkezi `/ai/assistant-caps?s=skills` üzerinden doğrudan düzenlenir, en yüksek önceliğe sahiptir; 2026-10-28'den itibaren kullanımda olup 2026-12-11'de Yönetim Konsolu'ndan Yetenek Merkezi'ne taşınmıştır); eski `config/prompts/skills/*.md` düz geçersiz kılma yolu kullanımdan kaldırılmıştır;
 - Sistem istemindeki beceri kataloğu bölümü, her çağrıda resmi **DynamicSkillMiddleware** tarafından dinamik olarak yeniden oluşturulur (görünürlüğü alt sınıfımız `AssistantSkillGateMiddleware` yönetir);
-- Gövde metninin bağlama girdiği üç yolun tamamı aynı kapıdan geçer (frontmatter `minRole` + kiracı araç anahtar matrisindeki `skill:<技能名>` satırları; off = çıkarılır, member/admin = yetki eşiği yalnızca yükseltilebilir, düşürülemez; **devre dışı bırakılan beceriler tüm roller için tamamen maskelenir ve süper yöneticilere bile görünmez**): modelin resmi `load_skill_through_path` çağrısıyla kendisinin çekmesi, kullanıcının ilgili turda seçerek enjekte etmesi (`SkillInjectModelDecorator`) ve `view_skill` aracıyla yedek olarak çekilmesi;
+- Gövde metninin bağlama girdiği üç yolun tamamı aynı kapıdan geçer (frontmatter `minRole` + kiracı araç anahtar matrisindeki `skill:<beceri-adi>` satırları; off = çıkarılır, member/admin = yetki eşiği yalnızca yükseltilebilir, düşürülemez; **devre dışı bırakılan beceriler tüm roller için tamamen maskelenir ve süper yöneticilere bile görünmez**): modelin resmi `load_skill_through_path` çağrısıyla kendisinin çekmesi, kullanıcının ilgili turda seçerek enjekte etmesi (`SkillInjectModelDecorator`) ve `view_skill` aracıyla yedek olarak çekilmesi;
 - Anahtar matrisindeki değişiklikler kurulum yüzeyi parmak izi aracılığıyla önbellekteki oturumları geçersiz kılar; devam eden konuşmaları yarıda kesmeden **bir sonraki yeni oturumda geçerli olur**;
 - Tek bir beceri gövdesi için üst sınır **20000 karakterdir**; bu sınırı aşan kayıtlar reddedilir;
 - Katmanlı geçerlilik süresi: **çevrimiçi veritabanı katmanındaki değişiklikler kaydedildikten sonra saniyeler içinde devreye girer** (Redis yayınıyla anında geçersiz kılma, 30 saniye yedek süre); `config/skills` dağıtım dizini katmanındaki değişiklikler hala yeniden başlatma gerektirir; konteyner dağıtımlarında `config/skills` dizini ayrıca bağlanmalıdır;

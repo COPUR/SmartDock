@@ -11,11 +11,11 @@
 ## 2. Build Artifacts
 
 ```bash
-# 后端：产出 backend/ruoyi-admin/target/ruoyi-admin.jar
+# Backend: produces backend/ruoyi-admin/target/ruoyi-admin.jar
 cd backend
 mvn clean package -DskipTests
 
-# 前端：产出 frontend/dist/
+# Frontend: produces frontend/dist/
 cd frontend
 npm install && npm run build:prod
 ```
@@ -25,7 +25,7 @@ not the daemon). This step runs during `docker compose build backend`, and the b
 
 - If the build machine has no internet access, uses the Sandbox Service (OpenSandbox) route, or does not need to run scripts: `INSTALL_DOCKER_CLI=false docker compose up -d --build backend`
   (can also be added to `deploy/.env`). An image built this way cannot use the legacy route: if you choose the legacy route, step 1 on that admin console page will report that the docker command was not found.
-- If you have your own package repository: `DOCKER_CE_MIRRORS="地址1 地址2"` (wrap multiple URLs in quotes), tried in order during the build.
+- If you have your own package repository: `DOCKER_CE_MIRRORS="url1 url2"` (wrap multiple URLs in quotes), tried in order during the build.
   By default, two mirror sites in China are tried first, falling back to the official repository.
 
 The repository signing key is pinned by fingerprint: the build stops immediately if the retrieved key is not Docker's official key, preventing unsigned packages from being installed.
@@ -59,7 +59,7 @@ SMARTDOCK_MCP_HEADERS_KEY=$(openssl rand -base64 24) \
 SMARTDOCK_KB_CREDENTIAL_KEY=$(openssl rand -base64 24) \
 SMARTDOCK_JWT_SECRET=$(openssl rand -hex 32) \
 SMARTDOCK_CONVERTER_TOKEN=$(openssl rand -base64 24) \
-SMARTDOCK_BOOTSTRAP_TOKEN=<请自行生成随机值，至少 16 位；不要提交真实值> \
+SMARTDOCK_BOOTSTRAP_TOKEN=<generate-random-secret-at-least-16-chars-never-commit> \
 docker compose up -d
 ```
 
@@ -85,7 +85,7 @@ docker compose up -d
    On a fresh installation, all five business modules are disabled by default, leaving only the core; enable them on demand in the Enterprise Admin Console under "Platform Operations → Platform Settings → Business Modules", where toggles take effect immediately;
    existing database upgrades backfill module states from current entitlements; the "Getting Started" checklist on the Enterprise Admin home page also provides permission-aware entry points for the four steps: Business Modules, AI Models & Keys, Invite or Manage Members, and Deployment Mode;
 3. Enter provider API keys in the Enterprise Admin Console under "Platform Operations → Platform Settings → AI Models & Keys" (the baseline intentionally ships without any keys);
-4. Attachment access: Initial installation with `scripts/install.sh` automatically creates the MinIO bucket `smartdock`, enables anonymous read-only downloads, and writes back to `sys_oss_config`: `endpoint=minio:9000`, `domain=http://<公网基址>/oss`, `access_policy=1`, `status=0`; browsers access attachments via the nginx `/oss/` read-only proxy without exposing port 9000 directly to the public internet. Follow the same convention when configuring manually (`endpoint` must not include `http://`, and attachments will return 404 if `domain` omits `/oss`);
+4. Attachment access: Initial installation with `scripts/install.sh` automatically creates the MinIO bucket `smartdock`, enables anonymous read-only downloads, and writes back to `sys_oss_config`: `endpoint=minio:9000`, `domain=http://<public-base-url>/oss`, `access_policy=1`, `status=0`; browsers access attachments via the nginx `/oss/` read-only proxy without exposing port 9000 directly to the public internet. Follow the same convention when configuring manually (`endpoint` must not include `http://`, and attachments will return 404 if `domain` omits `/oss`);
 5. Verify the three passwords and default secrets before going to production: confirm that `POSTGRES_PASSWORD` / `REDIS_PASSWORD` / `MINIO_PASSWORD` and `SMARTDOCK_JWT_SECRET` have all been populated with random values by `.env` (`scripts/verify.sh` scans to ensure 0 leftover default values). The RSA API encryption key pair in `api-decrypt` is hardcoded as a matching pair across frontend and backend; it has not been changed in this batch and is listed for review before production launch;
 6. (Optional) Lower JVM memory: edit `JAVA_OPTS` in compose.
 
@@ -123,7 +123,7 @@ Steps to enable:
    ```bash
    cd deploy
    cp opensandbox/config.toml.example opensandbox/config.toml
-   openssl rand -hex 16          # 这把钥匙两边共用
+   openssl rand -hex 16          # Shared secret used by both sides
    ```
 
    Edit two fields in `opensandbox/config.toml`: set `api_key` to the value generated above; set `allowed_host_paths` to the absolute path of the session folder on
@@ -131,8 +131,8 @@ Steps to enable:
 
    ```bash
    SMARTDOCK_RUNTIME_SANDBOX_URL=http://172.17.0.1:8080
-   SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<上面生成的值>
-   SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/绝对路径/assistant-workspace
+   SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<value-generated-above>
+   SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/absolute-path/assistant-workspace
    ```
 
    `172.17.0.1` is the gateway of the default bridge network; verify against `Gateway` in `docker network inspect bridge`.
@@ -238,7 +238,7 @@ Steps to enable:
 
    ```bash
    export SMARTDOCK_CONVERTER_TOKEN=$(openssl rand -base64 24)
-   # 写进 deploy/.env（已 gitignore）：SMARTDOCK_CONVERTER_TOKEN=...
+   # Put into deploy/.env (gitignored): SMARTDOCK_CONVERTER_TOKEN=...
    #                          SMARTDOCK_CONVERSION_ENABLED=true
    ```
 
@@ -310,7 +310,7 @@ missing even one will cause false successes such as "confirmation card on A, rep
 1. **Same shared-state mode across the entire cluster**: Set `SMARTDOCK_ASSISTANT_SHARED_STATE_MODE=redis` on all nodes;
    do not set `local` on some nodes and `redis` on others (a `local` node will treat active runs on other machines as dead and finalize them).
 2. **Unique instance ID per node**: Set `SMARTDOCK_ASSISTANT_INSTANCE_ID=backend-a` / `backend-b` (or use the default
-   `hostname:pid:随机码`). Starting two processes with the same ID will be rejected by the startup check—otherwise both sides assume
+   `hostname:pid:random-id`). Starting two processes with the same ID will be rejected by the startup check—otherwise both sides assume
    "I am the owner" and terminate each other's active runs.
 3. **Session-sticky routing at the ingress**: nginx must apply consistent hashing on `X-Thread-Id` (a load-balancing algorithm that pins the same session to the same machine) and enable
    `SMARTDOCK_ASSISTANT_STICKY_REQUIRE_HEADER=true` (returning 400 immediately when the header is missing to avoid silently routing to the wrong machine):
@@ -352,9 +352,9 @@ missing even one will cause false successes such as "confirmation card on A, rep
      -jar ruoyi-admin.jar \
      --server.port=8090 \
      --spring.datasource.dynamic.datasource.master.url=jdbc:postgresql://127.0.0.1:5432/smartdock \
-     --spring.datasource.dynamic.datasource.master.password=<你的库口令> \
+     --spring.datasource.dynamic.datasource.master.password=<your-db-password> \
      --spring.data.redis.host=127.0.0.1 --spring.data.redis.port=6379 --spring.data.redis.database=0 \
-     --spring.data.redis.password=<你的Redis口令>
+     --spring.data.redis.password=<your-redis-password>
    ```
 4. Frontend: After running `npm run build:prod`, serve `dist/` with any static web server and reverse-proxy `/prod-api` to port 8090
    (refer to `deploy/frontend/nginx.conf`, and make sure to keep the SSE buffering-disabled settings).
@@ -365,10 +365,10 @@ The official delivery package includes built-in scripts (under `deploy/`, server
 
 ```bash
 bash scripts/upgrade.sh deploy/update/smartdock-<tag>.tar.gz
-bash scripts/upgrade.sh --rollback <时间标签|latest>
+bash scripts/upgrade.sh --rollback <timestamp-tag|latest>
 ```
 
-`upgrade.sh` validates `manifest.json` / `MANIFEST.md5`, backs up the database and existing jar/dist/migration directories to `update/bak/<时间>/`, calculates new migrations against `state/applied-migrations.txt` and executes them within a single transaction, then replaces jar/dist, rebuilds and restarts the services, and runs `verify.sh`; on failure, it retains the snapshot and prints the rollback command. See `deploy/README.md` for details.
+`upgrade.sh` validates `manifest.json` / `MANIFEST.md5`, backs up the database and existing jar/dist/migration directories to `update/bak/<timestamp>/`, calculates new migrations against `state/applied-migrations.txt` and executes them within a single transaction, then replaces jar/dist, rebuilds and restarts the services, and runs `verify.sh`; on failure, it retains the snapshot and prints the rollback command. See `deploy/README.en.md` for details.
 
 Manual steps (without the script):
 
@@ -383,13 +383,13 @@ Manual steps (without the script):
 
 1. **`docker cp` will always fail when mounted read-only**—copying files into the container will be rejected. To replace files, modify the directory on the host.
 2. **Swapping old and new directories with `mv` leaves the container serving the old files**—the mount locks onto that directory at container startup, so after swapping it still points to the old one;
-   `nginx -s reload` does not help (it only reloads configuration without remounting); you must run `docker restart <前端容器>`.
+   `nginx -s reload` does not help (it only reloads configuration without remounting); you must run `docker restart <frontend-container>`.
 
 Verification (faster than checking the page and directly catches unswapped files): check the entry JS filename both on the host and inside the container—the two must match.
 
 ```bash
-grep -o 'index-[A-Za-z0-9_-]*\.js' <宿主 dist 目录>/index.html
-docker exec <前端容器> grep -o 'index-[A-Za-z0-9_-]*\.js' /usr/share/nginx/html/index.html
+grep -o 'index-[A-Za-z0-9_-]*\.js' <host-dist-dir>/index.html
+docker exec <frontend-container> grep -o 'index-[A-Za-z0-9_-]*\.js' /usr/share/nginx/html/index.html
 ```
 
 ## 8. Health Check
@@ -403,6 +403,6 @@ cd /opt/smartdock/deploy && bash scripts/verify.sh
 It covers default secret values, container health, PostgreSQL table inventory/timezone, Redis PING, MinIO buckets and `/oss/` proxy, backend API, in-container JWT injection, listening ports (5432/6379/9000/9001/8080 must not be publicly exposed), log rotation/backup cron jobs, and OpenSandbox configuration and digest. Debug and monitoring endpoints always return 404 through nginx (per security compliance policy; see nginx.conf); check health status at the container layer:
 
 ```bash
-docker compose ps                    # 各服务 healthcheck 状态
-docker logs -f smartdock-backend --tail 200   # 后端无独立探针, 看启动日志与 GC（垃圾回收）/异常
+docker compose ps                    # Healthcheck status for each service
+docker logs -f smartdock-backend --tail 200   # Backend has no standalone health probe; inspect startup logs, GC, and exceptions
 ```

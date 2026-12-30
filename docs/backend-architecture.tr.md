@@ -19,41 +19,41 @@
 Önce şu üç cümleyi aklınızda tutun:
 
 1. **Bu bir mikroservis değil, monolitik bir uygulamadır.** Tek bir `ruoyi-admin` süreci, 9 iş modülünü ve 24 ortak bileşeni aynı JVM içine yükler; modüller birbirini HTTP üzerinden değil, Maven bağımlılıkları ve Spring Bean çağrıları üzerinden çağırır.
-2. **İş kodları "alanlara (domain)" göre ayrılır, her alanın içi ise "dört katman" halinde dizilir.** Profilleme, analitik, veri toplama demosu, risk kontrolü, faturalandırma, dosya güvenliği, sistem yönetimi ve AI asistanı birer modülde yer alır; her alanın içi sabit olarak `controller → service → domain → infrastructure/mapper` yapısındadır ve yeni kodlar yalnızca `com.smartdock.<域>.<层>` içine yazılır.
+2. **İş kodları "alanlara (domain)" göre ayrılır, her alanın içi ise "dört katman" halinde dizilir.** Profilleme, analitik, veri toplama demosu, risk kontrolü, faturalandırma, dosya güvenliği, sistem yönetimi ve AI asistanı birer modülde yer alır; her alanın içi sabit olarak `controller → service → domain → infrastructure/mapper` yapısındadır ve yeni kodlar yalnızca `com.smartdock.<alan>.<katman>` içine yazılır.
 3. **Agent giriş noktası bu depoda değil, çatı (framework) JAR dosyasındadır.** `/agui/run/{agentId}` HTTP uç noktası AgentScope'un `agentscope-agui-spring-boot-starter` sınıfı tarafından sağlanır; bu depo üç şeyden sorumludur: **kapı bekçiliği** (`AssistantRuntimeContextResolver` oturum açma/yetki/kota/veritabanına kayıt işlemlerini yapar), **montaj** (`AssistantAgentFactory` model, araç ve ara katmanları birleştirerek bir `ReActAgent` oluşturur) ve **çerçeveleme (frame üretimi)** (`AssistantEventEnricher` motor olaylarını önyüzün tanıdığı AGUI olaylarına ve özel kartlara çevirir).
 
 Panoramik görünüm (sonraki her bölüm bunun bir parçasını açacaktır):
 
 ```mermaid
 flowchart TB
-  subgraph L1["接入层"]
-    FE["前端 Vue 3<br/>页面 / AGUI 客户端"]
+  subgraph L1["Erişim Katmanı"]
+    FE["Ön Yüz Vue 3<br/>Sayfalar / AGUI İstemcisi"]
   end
-  subgraph L2["ruoyi-admin 单体进程（默认 8090）"]
+  subgraph L2["ruoyi-admin Tekil Süreci (varsayılan 8090)"]
     direction TB
-    SEC["Filter 链 + Sa-Token<br/>登录 / 权限 / 租户"]
-    subgraph L3["业务域"]
-      MISSION["ruoyi-mission<br/>采集 demo"]
-      PROFILE["ruoyi-profile-engine<br/>画像 + 分析"]
-      ASSIST["ruoyi-assistant<br/>AI 助手"]
-      BILL["ruoyi-ai-billing<br/>模型与计费"]
-      RISK["ruoyi-risk<br/>风控"]
-      FILE["ruoyi-file-security<br/>文件安全"]
-      SYS["ruoyi-system<br/>用户/角色/菜单/租户"]
+    SEC["Filter Zinciri + Sa-Token<br/>Oturum / Yetki / Kiracı"]
+    subgraph L3["İş Alanları"]
+      MISSION["ruoyi-mission<br/>Veri Toplama Demosu"]
+      PROFILE["ruoyi-profile-engine<br/>Profilleme + Analitik"]
+      ASSIST["ruoyi-assistant<br/>AI Asistanı"]
+      BILL["ruoyi-ai-billing<br/>Modeller ve Faturalandırma"]
+      RISK["ruoyi-risk<br/>Risk Kontrolü"]
+      FILE["ruoyi-file-security<br/>Dosya Güvenliği"]
+      SYS["ruoyi-system<br/>Kullanıcı / Rol / Menü / Kiracı"]
     end
-    COMMON["ruoyi-common/*<br/>24 个公共件"]
+    COMMON["ruoyi-common/*<br/>24 Paylaşılan Modül"]
   end
-  subgraph L4["数据与外部"]
-    PG[("PostgreSQL 17<br/>业务表 + agentscope schema")]
-    REDIS[("Redis / Redisson<br/>缓存 / 锁 / 会话")]
-    OSS["对象存储 MinIO"]
-    LLM["模型供应商<br/>OpenAI 兼容接口"]
+  subgraph L4["Veri ve Dış Servisler"]
+    PG[("PostgreSQL 17<br/>İş Tabloları + agentscope schema")]
+    REDIS[("Redis / Redisson<br/>Önbellek / Kilitler / Oturumlar")]
+    OSS["Nesne Depolama MinIO"]
+    LLM["Model Sağlayıcıları<br/>OpenAI Uyumlu API"]
   end
   FE -->|HTTP / SSE| SEC
-  SEC --> 业务域
-  业务域 --> COMMON
-  业务域 --> PG
-  业务域 --> REDIS
+  SEC --> L3
+  L3 --> COMMON
+  L3 --> PG
+  L3 --> REDIS
   FILE --> OSS
   ASSIST --> LLM
   BILL --> PG
@@ -95,18 +95,18 @@ flowchart TB
 Kök `backend/pom.xml` yalnızca 4 bileşeni bir araya getirir:
 
 ```text
-ruoyi-vue-plus（根 pom，packaging=pom）
-├── ruoyi-admin          ← 唯一可启动的 Web 服务（启动类 org.dromara.DromaraApplication）
-├── ruoyi-common         ← 24 个公共件（pom 聚合）
-├── ruoyi-extend         ← 2 个独立服务（监控端、SnailJob 调度端）
-└── ruoyi-modules        ← 9 个业务模块（pom 聚合）
+ruoyi-vue-plus (kök pom, packaging=pom)
+├── ruoyi-admin          ← Tek çalıştırılabilir web servisi (başlangıç sınıfı org.dromara.DromaraApplication)
+├── ruoyi-common         ← 24 paylaşılan modül (pom kümelemesi)
+├── ruoyi-extend         ← 2 bağımsız servis (İzleme sunucusu, SnailJob zamanlayıcı sunucusu)
+└── ruoyi-modules        ← 9 iş modülü (pom kümelemesi)
 ```
 
 `ruoyi-admin` başlangıç (startup) sınıfı:
 
 - Yol: `backend/ruoyi-admin/src/main/java/org/dromara/DromaraApplication.java`
 - Temel anotasyonlar: `@SpringBootApplication(scanBasePackages = {"org.dromara", "com.smartdock"})`
-- İki tarama kökünün (scan root) bulunması tarihsel nedenlere dayanır: `org.dromara.*` RuoYi temelini ve ana asistan hattını, `com.smartdock.*` ise yeni alan (domain) kodlarını barındırır. **Yeni kodlar yalnızca `com.smartdock.<域>.<层>` içine eklenmelidir; `org.dromara` altına artık yeni iş sınıfı eklemeyin** (ayrıntılar için `backend/AGENTS.md` içindeki paket hijyeni kapısına bakın).
+- İki tarama kökünün (scan root) bulunması tarihsel nedenlere dayanır: `org.dromara.*` RuoYi temelini ve ana asistan hattını, `com.smartdock.*` ise yeni alan (domain) kodlarını barındırır. **Yeni kodlar yalnızca `com.smartdock.<alan>.<katman>` içine eklenmelidir; `org.dromara` altına artık yeni iş sınıfı eklemeyin** (ayrıntılar için `backend/AGENTS.md` içindeki paket hijyeni kapısına bakın).
 
 ### 2.2 İş Modüllerine Genel Bakış (Kod Ölçeği Dahil)
 
@@ -129,17 +129,17 @@ ruoyi-vue-plus（根 pom，packaging=pom）
 
 ```mermaid
 flowchart TB
-  ADMIN["ruoyi-admin<br/>启动 + 组合根"]
-  MISSION["ruoyi-mission<br/>采集 demo"]
-  PROFILE["ruoyi-profile-engine<br/>画像 + 分析"]
-  ASSIST["ruoyi-assistant<br/>AI 助手"]
-  SPI["ruoyi-assistant-spi<br/>业务工具插座"]
-  BILL["ruoyi-ai-billing<br/>模型与计费"]
-  RISK["ruoyi-risk<br/>风控"]
-  FILE["ruoyi-file-security<br/>文件安全"]
-  SYS["ruoyi-system<br/>系统管理"]
-  JOB["ruoyi-job<br/>SnailJob 示例"]
-  COMMON["ruoyi-common/*<br/>24 个公共件"]
+  ADMIN["ruoyi-admin<br/>Başlatma + Bileşim Kökü"]
+  MISSION["ruoyi-mission<br/>Veri Toplama Demosu"]
+  PROFILE["ruoyi-profile-engine<br/>Profilleme + Analitik"]
+  ASSIST["ruoyi-assistant<br/>AI Asistanı"]
+  SPI["ruoyi-assistant-spi<br/>İş Aracı Soketi"]
+  BILL["ruoyi-ai-billing<br/>Modeller ve Faturalandırma"]
+  RISK["ruoyi-risk<br/>Risk Kontrolü"]
+  FILE["ruoyi-file-security<br/>Dosya Güvenliği"]
+  SYS["ruoyi-system<br/>Sistem Yönetimi"]
+  JOB["ruoyi-job<br/>SnailJob Örneği"]
+  COMMON["ruoyi-common/*<br/>24 Paylaşılan Modül"]
 
   ADMIN --> MISSION
   ADMIN --> PROFILE
@@ -180,10 +180,10 @@ flowchart TB
 Yeni kodların paket adları için geçerli tek bir biçim vardır:
 
 ```text
-com.smartdock.<域>.<层>
-  域：profile / analytics / mission / risk / aibilling / filesecurity / assistant / shared
-  层：controller / service / mapper / domain/bo / domain/vo / domain/model
-      / domain/gateway / infrastructure / query / protocol / engine / tools / support / config
+com.smartdock.<alan>.<katman>
+  alan:   profile / analytics / mission / risk / aibilling / filesecurity / assistant / shared
+  katman: controller / service / mapper / domain/bo / domain/vo / domain/model
+          / domain/gateway / infrastructure / query / protocol / engine / tools / support / config
 ```
 
 Katmanların her birine ne konur (tek cümlelik özet):
@@ -199,17 +199,17 @@ Katmanların her birine ne konur (tek cümlelik özet):
 Platform dönüşümünde (2026-12-14) eklenen yeni paketler de ayrı bir Maven modülü açılmadan bu biçime uygun yerleştirilmiştir:
 
 ```text
-com.smartdock.shared.module      → ruoyi-system   业务模块闸、开关、审计与恢复点
-com.smartdock.shared.deployment  → ruoyi-system   部署形态（solo / shared / org）与 owner
-com.smartdock.shared.security    → ruoyi-system   强制改密标记与硬闸
-com.smartdock.market             → ruoyi-system   扩展市场目录 / 安装 / 来源管理
-com.smartdock.shared.bootstrap   → ruoyi-admin    首启建 owner（/auth/bootstrap）
-com.smartdock.assistant.market   → ruoyi-assistant 技能包 / 连接器两类市场处理器
+com.smartdock.shared.module      → ruoyi-system    İş modülü kapıları, anahtarlar, denetim ve geri yükleme noktaları
+com.smartdock.shared.deployment  → ruoyi-system    Dağıtım biçimleri (solo / shared / org) ve sahip (owner)
+com.smartdock.shared.security    → ruoyi-system    Zorunlu şifre değişikliği bayrağı ve sert kapı
+com.smartdock.market             → ruoyi-system    Uzantı pazaryeri kataloğu / kurulum / kaynak yönetimi
+com.smartdock.shared.bootstrap   → ruoyi-admin     İlk açılışta sahip oluşturma (/auth/bootstrap)
+com.smartdock.assistant.market   → ruoyi-assistant İki pazaryeri işleyicisi: beceri paketleri / bağlayıcılar
 ```
 
 > Her paketin sorumlulukları ve temel sınıfları için [Mimari Açıklaması](architecture.tr.md) §5.1 bölümüne bakın.
 
-**`legacy` şu anda nedir**: `com.smartdock.assistant.legacy` ağacının tamamı 9. Dalga'da (2026-11-21) temizlenmiştir ve bu dizin artık mevcut değildir; kural geçerliliğini korumaktadır: yeni özellikler yalnızca `com.smartdock.assistant.<层>` içine yazılır, tekrar legacy dizini oluşturmayın. Güncel durumda `assistant` kök dizini altında 335 adet main Java dosyası bulunmaktadır (2026-12-15 sayımı).
+**`legacy` şu anda nedir**: `com.smartdock.assistant.legacy` ağacının tamamı 9. Dalga'da (2026-11-21) temizlenmiştir ve bu dizin artık mevcut değildir; kural geçerliliğini korumaktadır: yeni özellikler yalnızca `com.smartdock.assistant.<katman>` içine yazılır, tekrar legacy dizini oluşturmayın. Güncel durumda `assistant` kök dizini altında 335 adet main Java dosyası bulunmaktadır (2026-12-15 sayımı).
 
 ### 2.5 Komutlar ve Giriş Noktaları Hızlı Başvuru Tablosu
 
@@ -234,30 +234,30 @@ com.smartdock.assistant.market   → ruoyi-assistant 技能包 / 连接器两类
 ```mermaid
 sequenceDiagram
   autonumber
-  participant B as 浏览器
-  participant P as Vite 代理 /dev-api
-  participant F as Servlet Filter 链
-  participant S as Sa-Token 拦截器
+  participant B as Tarayıcı
+  participant P as Vite Proxy /dev-api
+  participant F as Servlet Filter Zinciri
+  participant S as Sa-Token Kesicisi
   participant C as Controller
   participant V as Service
   participant M as MyBatis-Plus
   participant DB as PostgreSQL / Redis
 
   B->>P: HTTP + Authorization: Bearer xxx
-  P->>F: 转发到 8090
-  F->>F: TraceId → XSS → 可重复读 body
-  F->>S: 进入 Spring MVC
-  S->>S: 登录态 + clientId 一致性 + @SaCheckPermission
-  S->>C: 放行
-  C->>C: BO 参数校验（@Validated）
-  C->>V: 调 Service 用例
+  P->>F: 8090 portuna ilet
+  F->>F: TraceId → XSS → Tekrar okunabilir gövde
+  F->>S: Spring MVC'ye giriş
+  S->>S: Oturum durumu + clientId tutarlılığı + @SaCheckPermission
+  S->>C: İzin ver
+  C->>C: BO parametre doğrulaması (@Validated)
+  C->>V: Service kullanım senaryosunu çağır
   V->>M: Mapper / LambdaQuery
-  M->>M: 租户插件 → 数据权限 → 分页 → 乐观锁
+  M->>M: Kiracı eklentisi → Veri kapsamı → Sayfalama → İyimser kilit
   M->>DB: SQL
-  DB-->>M: 行
-  M-->>V: 实体
-  V-->>C: VO / 业务结果
-  C-->>B: R<T> 或 TableDataInfo
+  DB-->>M: Satırlar
+  M-->>V: Varlık (Entity)
+  V-->>C: VO / İş sonucu
+  C-->>B: R<T> veya TableDataInfo
 ```
 
 ### 3.1 Yedi Kesişen (Cross-Cutting) Kontrol Noktası ve Görevleri
@@ -287,7 +287,7 @@ public R<Void> publish(@PathVariable Long taskId) {
 }
 ```
 
-1. **Yetki**: `@SaCheckPermission` üç parçalı biçimde (`域:资源:动作`) olmalıdır; iki parçalı biçim süper yönetici `*:*:*` deseniyle eşleşmez.
+1. **Yetki**: `@SaCheckPermission` üç parçalı biçimde (`alan:kaynak:eylem`) olmalıdır; iki parçalı biçim süper yönetici `*:*:*` deseniyle eşleşmez.
 2. **Parametre**: BO üzerindeki `@NotNull`/`@Size` vb. doğrulamalar; hatalar `GlobalExceptionHandler` tarafından standart olarak 400 yanıtına dönüştürülür.
 3. **Dönüş**: `R.ok(data)` veya `TableDataInfo`; önyüz yakalayıcıları (interceptors) yanıtı zarf yapısına göre açar.
 
@@ -346,18 +346,18 @@ Bu bölüm her iş alanını şu sırayla ele alır: **bu alan ne işe yarar →
 
 ```mermaid
 flowchart LR
-  A["业务动作<br/>（发布任务/提交/登录/风控）"] --> B["ProfileEventPublisher<br/>publish / publishQuiet"]
-  B --> C["prepare：租户/长度/Schema 校验<br/>+ 身份归并 resolveAndLink"]
-  C --> D["事务提交后 afterCommit"]
-  D --> E["ProfileEventMapper.insertIgnore<br/>profile_event（幂等）"]
+  A["İş Eylemi<br/>(görev yayınla / gönderim / giriş / risk)"] --> B["ProfileEventPublisher<br/>publish / publishQuiet"]
+  B --> C["prepare: kiracı / uzunluk / schema doğrulaması<br/>+ kimlik birleştirme resolveAndLink"]
+  C --> D["İşlem onayı sonrası (afterCommit)"]
+  D --> E["ProfileEventMapper.insertIgnore<br/>profile_event (idempotent)"]
   E --> F["upsert profile_subject<br/>+ analytics_visitor_first_seen"]
-  D --> G["ProfileRecalcTrigger<br/>@Async 去抖"]
-  D --> H["AnalyticsRollupTrigger<br/>@Async 2 秒去抖"]
+  D --> G["ProfileRecalcTrigger<br/>@Async geciktirme (debounce)"]
+  D --> H["AnalyticsRollupTrigger<br/>@Async 2 sn geciktirme"]
   G --> I["ProfileScoreEngine.recalcSubject"]
-  I --> J["profile_score_snapshot<br/>prev_snapshot_id 串链"]
-  I --> K["ProfileReviewService<br/>低分复核"]
+  I --> J["profile_score_snapshot<br/>prev_snapshot_id zinciri"]
+  I --> K["ProfileReviewService<br/>Düşük puan incelemesi"]
   H --> L["AnalyticsService.rebuildRecent"]
-  L --> M["AnalyticsSessionizer<br/>会话重建"]
+  L --> M["AnalyticsSessionizer<br/>Oturum yeniden kurma"]
   M --> N["analytics_session"]
   L --> O["analytics_daily"]
 ```
@@ -402,7 +402,7 @@ flowchart LR
 | Senaryo | Kural |
 |---|---|
 | Açık (explicit) `sessionId` varsa | Doğrudan oturum anahtarı `s:{sessionId}` üretmek için kullanılır; her sessionId bir oturumdur |
-| Açık sessionId yoksa | 30 dakikalık hareketsizlikte bölünür; örtük anahtar `v:{visitor}:{分钟桶}` **ilk olaya sabitlenir** (her olayda kova değiştirmez) |
+| Açık sessionId yoksa | 30 dakikalık hareketsizlikte bölünür; örtük anahtar `v:{visitor}:{dakikaKovası}` **ilk olaya sabitlenir** (her olayda kova değiştirmez) |
 | Yeni ziyaretçi | İlgili `source` altındaki ilk oturum |
 | Hemen çıkma (bounce) | Tek sayfalık oturum; arama davranışı varsa hemen çıkma sayılmaz; `page_leave` "devam etme" sayılmaz |
 | Gecikmeli olaylar | Geç ulaşan olayların oturum kaybına yol açmaması için yeniden oluşturma penceresi sola doğru en fazla 7 gün genişletilir |
@@ -411,18 +411,18 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  A["profile_event 新事件"] --> B["AnalyticsRollupTrigger.onEvent<br/>@Async + JVM 2 秒去抖"]
-  B --> C["AnalyticsService.rebuildRecent<br/>Redisson 重建锁 + 读取水位"]
-  C --> D["AnalyticsSessionizer.rebuild<br/>删窗口旧会话 → 拉事件 → build"]
-  D --> E{"有 sessionId?"}
-  E -- 是 --> F["s:{sessionId}"]
-  E -- 否 --> G["30 分钟切分<br/>隐式键锚定首事件"]
+  A["Yeni profile_event"] --> B["AnalyticsRollupTrigger.onEvent<br/>@Async + JVM 2 sn geciktirme"]
+  B --> C["AnalyticsService.rebuildRecent<br/>Redisson yeniden kurma kilidi + okuma filigranı"]
+  C --> D["AnalyticsSessionizer.rebuild<br/>Eski pencere oturumlarını sil → olayları çek → kur"]
+  D --> E{"sessionId var mı?"}
+  E -- Evet --> F["s:{sessionId}"]
+  E -- Hayır --> G["30 dk hareketsizlik bölünmesi<br/>Örtük anahtar ilk olaya sabitlenir"]
   F --> H["analytics_session"]
   G --> H
   H --> I["AnalyticsService.rollup<br/>deleteRange + upsert"]
   I --> J["analytics_daily"]
-  J --> K["趋势 / 漏斗 / 留存 / 路径 / 自定义"]
-  L["每日 00:20<br/>AnalyticsDailyBackfillJob"] --> I
+  J --> K["Trendler / Huniler / Tutma / Yollar / Özel"]
+  L["Her gün 00:20<br/>AnalyticsDailyBackfillJob"] --> I
 ```
 
 **Temel Sınıflar**:
@@ -463,14 +463,14 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  subgraph S1["任务"]
-    D["DRAFT 草稿"] -->|publish| C["COLLECTING 采集中"]
-    C -->|close（在途提交审毕）| X["CLOSED 已关闭"]
+  subgraph S1["Görev"]
+    D["DRAFT (Taslak)"] -->|publish| C["COLLECTING (Toplanıyor)"]
+    C -->|"close (süren gönderimler incelendi)"| X["CLOSED (Kapalı)"]
   end
-  subgraph S2["提交"]
-    P["PENDING_AUDIT 待审"] -->|approve| A["APPROVED 通过"]
-    P -->|reject| R["REJECTED 退回"]
-    R -->|重提（新版本号）| P
+  subgraph S2["Gönderim"]
+    P["PENDING_AUDIT (İnceleme Bekliyor)"] -->|approve| A["APPROVED (Onaylandı)"]
+    P -->|reject| R["REJECTED (İade Edildi)"]
+    R -->|"yeniden gönder (yeni sürüm)"| P
   end
 ```
 
@@ -487,24 +487,24 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   autonumber
-  participant P as 发布人
+  participant P as Yayınlayıcı
   participant T as TaskService
   participant S as SubmissionService
   participant A as AuditService
   participant E as ProfileEventPublisher
   participant N as NoticeService
   P->>T: publish(taskId)
-  T->>T: 校验字段/成员/审核人 + CAS 状态迁移
-  T->>E: task.published（publishQuiet）
-  T->>N: 逐个成员通知
+  T->>T: Alan / üye / inceleyici doğrulaması + CAS durum geçişi
+  T->>E: task.published (publishQuiet)
+  T->>N: Her üyeye bildirim gönder
   P->>S: submit(taskId, data)
-  S->>S: 任务状态/成员校验 + 字段校验 + 新版本行
-  S->>E: data.submitted（带 responseHours）
-  S->>N: 通知审核人
+  S->>S: Görev durumu / üye kontrolü + alan doğrulaması + yeni sürüm satırı
+  S->>E: data.submitted (responseHours ile)
+  S->>N: İnceleyiciye bildirim gönder
   P->>A: decide(submissionId, PASS/REJECT)
-  A->>A: 归属校验 + CAS 审核状态
+  A->>A: Sahiplik kontrolü + CAS inceleme durumu
   A->>E: data.audit_passed / data.audit_rejected
-  A->>N: 通知提交人
+  A->>N: Gönderene bildirim gönder
 ```
 
 **Temel Sınıflar**:
@@ -540,16 +540,16 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  A["业务动作<br/>登录/提交/文件驳回"] --> B["RiskEventCollector.record<br/>@Async"]
-  B --> C{"白名单/幂等键命中?"}
-  C -- 是 --> X["跳过"]
-  C -- 否 --> D["risk_event"]
-  D --> E["RiskScoreService.assess<br/>事件分 + 全局分取更严"]
+  A["İş Eylemi<br/>giriş / gönderim / dosya reddi"] --> B["RiskEventCollector.record<br/>@Async"]
+  B --> C{"Beyaz liste / idempotans anahtarı eşleşti mi?"}
+  C -- Evet --> X["Atla"]
+  C -- Hayır --> D["risk_event"]
+  D --> E["RiskScoreService.assess<br/>Olay puanı ile genel puanın daha katısı"]
   E --> F{"L0–L4"}
-  F -- L3/L4 --> G["RiskActionService<br/>临时冻结等处置"]
-  F -- L1–L4 --> H["CaptchaService<br/>验证码难度"]
-  D --> I["RiskBehaviorSink<br/>→ 画像 RISK 事件"]
-  J["内容机审<br/>ContentModerationService"] --> B
+  F -- L3/L4 --> G["RiskActionService<br/>Geçici dondurma vb. aksiyonlar"]
+  F -- L1–L4 --> H["CaptchaService<br/>CAPTCHA zorluk düzeyi"]
+  D --> I["RiskBehaviorSink<br/>→ Profil RISK olayı"]
+  J["İçerik Denetimi<br/>ContentModerationService"] --> B
 ```
 
 **Temel Sınıflar**:
@@ -595,24 +595,24 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   autonumber
-  participant M as 模型调用（BillingModelDecorator）
+  participant M as Model Çağrısı (BillingModelDecorator)
   participant S as AiBillingService
   participant W as TenantWalletService
-  participant C as 积分服务
-  participant DB as 账本表
+  participant C as Kredi Servisi
+  participant DB as Defter Tabloları
 
-  M->>M: 前置余额闸 / 积分闸
-  M->>M: 透传模型流，聚合 usage
-  M->>S: recordTransactional(...) 或 recordTransactionalUnified(...)
-  S->>S: 幂等键回查 + findEffectivePrice + 算价
-  alt 纯钱包（无预付层）
+  M->>M: Ön bakiye kapısı / kredi kapısı
+  M->>M: Model akışını geçir, usage topla
+  M->>S: recordTransactional(...) veya recordTransactionalUnified(...)
+  S->>S: İdempotans anahtarı sorgusu + findEffectivePrice + fiyat hesaplama
+  alt Yalnızca cüzdan (ön ödemeli katman yok)
     S->>W: deductForAiUsageJoinTx
     W->>DB: tenant_wallet + tenant_wallet_ledger
-  else 预付层优先（两层并存）
+  else Ön ödemeli öncelikli (iki katman birlikte)
     S->>C: deductTwoLayer
-    C->>DB: ai_credit_ledger（+ tenant_wallet_ledger 兜底缺口，仅开关开时）
+    C->>DB: ai_credit_ledger (+ açık için tenant_wallet_ledger yedeği, yalnızca anahtar açıkken)
   end
-  S->>DB: ai_usage（一条用量单据）
+  S->>DB: ai_usage (tek kullanım kaydı)
 ```
 
 **Temel Sınıflar**:
@@ -647,18 +647,18 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  U["上传文件"] --> G{"FileGuardChecker<br/>扩展名 → 魔数 → 宏/PDF JS/SVG XSS"}
-  G -- 拒绝 --> R["抛错，文件不落 OSS"]
-  G -- 通过/待审 --> O["上传 OSS + 插 sys_oss"]
-  O --> E["OssFileUploadedEvent（同事务）"]
-  E --> Q{"判定序"}
-  Q --> Q1["guard 命中 → PENDING"]
-  Q --> Q2["反馈/助手类目 → EXEMPT 留痕"]
-  Q --> Q3["开关关/管理员/类目未启用 → SKIPPED"]
-  Q --> Q4["其余 → PENDING"]
-  Q4 --> V["人工审核"]
-  V -- 通过 --> A["CAS approved；头像回写"]
-  V -- 驳回 --> J["CAS rejected + 通知 + 风控事件"]
+  U["Dosya Yükle"] --> G{"FileGuardChecker<br/>Uzantı → Sihirli baytlar → Makro / PDF JS / SVG XSS"}
+  G -- Reddet --> R["Hata fırlat, dosya OSS'ye yazılmaz"]
+  G -->|"Geç / İnceleme Bekliyor"| O["OSS'ye yükle + sys_oss ekle"]
+  O --> E["OssFileUploadedEvent (aynı işlem)"]
+  E --> Q{"Değerlendirme Sırası"}
+  Q --> Q1["Guard isabeti → PENDING"]
+  Q --> Q2["Geri bildirim / asistan kategorisi → EXEMPT (iz kayıtlı)"]
+  Q --> Q3["Anahtar kapalı / yönetici / kategori devre dışı → SKIPPED"]
+  Q --> Q4["Diğerleri → PENDING"]
+  Q4 --> V["Manuel İnceleme"]
+  V -- Onayla --> A["CAS approved; avatar geri yazılır"]
+  V -- Reddet --> J["CAS rejected + bildirim + risk olayı"]
 ```
 
 **Temel Sınıflar**:
@@ -699,24 +699,24 @@ flowchart TB
 **Dinamik Menüler** (ön yüz yönlendirmelerinin kaynağı):
 
 ```text
-sys_menu 表
+sys_menu tablosu
   → SysMenuServiceImpl.selectMenuTreeByUserId(userId)
-     超管：全部菜单；普通用户：角色 + 租户套餐关联的菜单
-  → buildMenus() 转 RouterVo（path/component/meta/hidden/children）
+     Süper yönetici: tüm menüler; Normal kullanıcı: roller + kiracı paketine bağlı menüler
+  → buildMenus() ile RouterVo dönüşümü (path/component/meta/hidden/children)
   → GET /system/menu/getRouters
-  → 前端 permissionStore.generateRoutes() + router.addRoute()
+  → Ön yüz permissionStore.generateRoutes() + router.addRoute()
 ```
 
 **Kiracı Başlatma**:
 
 ```text
 SysTenantServiceImpl.insertByBo
-  → 创建租户 + 套餐/菜单/角色/字典初始化
+  → Kiracı oluştur + paket / menüler / roller / sözlükleri başlat
   → TenantCoreProvisioners.runAll(tenantId)
-      → ModuleTenantProvisioningHandler（order=0）补五个模块开关行（默认全关）
-      → AssistantCoreProvisioner 补助手默认配置行
-      → BillingCoreProvisioner / FileReviewConfigProvisioner 补计费 / 文件审核默认行
-      （风控的 RiskTenantProvisioningHandler 仍走模块自有 provisioning 钩子，按需补规则）
+      → ModuleTenantProvisioningHandler (order=0) 5 modül anahtarı satırını ekler (varsayılan hepsi kapalı)
+      → AssistantCoreProvisioner varsayılan asistan yapılandırma satırını ekler
+      → BillingCoreProvisioner / FileReviewConfigProvisioner varsayılan faturalandırma / dosya inceleme satırlarını ekler
+      (Risk modülünün RiskTenantProvisioningHandler bileşeni kendi provisioning kancasını kullanmaya devam eder ve kuralları isteğe bağlı ekler)
 ```
 
 **Temel Sınıflar**:
@@ -809,7 +809,7 @@ Bu depodaki `application.yml` içinde yalnızca ilgili üç anahtar yapılandır
 ```yaml
 agentscope:
   agui:
-    server-side-memory: true      # 打开服务端会话缓存
+    server-side-memory: true      # Sunucu tarafı oturum önbelleğini etkinleştir
     default-agent-id: smartdock-assistant
 ```
 
@@ -819,24 +819,24 @@ Yol öneki yapılandırılmadığından gerçek uç nokta doğrudan `/agui/run/{
 
 ```mermaid
 flowchart TB
-  U["前端 aguiClient<br/>POST /agui/run/smartdock-assistant"] --> F1["AguiAuthStatusFilter<br/>未登录 → 真 401"]
-  F1 --> F2["AssistantResumeUnlockFilter<br/>悬挂确认卡 → 注入 resume=cancelled"]
-  F2 --> C1["框架 AguiRestController<br/>（starter jar 内）"]
-  C1 --> C2["框架 AguiMvcController<br/>建 SseEmitter + worker 线程"]
-  C2 --> C3["框架 AguiRequestProcessor<br/>解析 threadId/runId/agentId"]
-  C3 --> R["AssistantRuntimeContextResolver<br/>登录/权限/体积/开关/配额/预算/准入/落库"]
-  R --> H["AssistantIdentityHolder<br/>同线程身份桥"]
-  R --> A["agentId 解析<br/>path > header > forwardedProps > 默认"]
-  A --> S["ThreadSessionManager<br/>(user, thread) 缓存"]
-  S -- 未命中 --> F["AssistantAgentFactory.createFromLogin"]
+  U["Ön yüz aguiClient<br/>POST /agui/run/smartdock-assistant"] --> F1["AguiAuthStatusFilter<br/>Oturumsuz → gerçek 401"]
+  F1 --> F2["AssistantResumeUnlockFilter<br/>Asılı onay kartı → resume=cancelled enjekte et"]
+  F2 --> C1["Çerçeve AguiRestController<br/>(starter jar içinde)"]
+  C1 --> C2["Çerçeve AguiMvcController<br/>SseEmitter + worker iş parçacığı oluştur"]
+  C2 --> C3["Çerçeve AguiRequestProcessor<br/>threadId / runId / agentId ayrıştır"]
+  C3 --> R["AssistantRuntimeContextResolver<br/>Oturum / yetki / boyut / anahtar / kota / bütçe / kabul / kayıt"]
+  R --> H["AssistantIdentityHolder<br/>Aynı iş parçacığı kimlik köprüsü"]
+  R --> A["agentId çözümleme<br/>path > header > forwardedProps > varsayılan"]
+  A --> S["ThreadSessionManager<br/>(user, thread) önbelleği"]
+  S -- Iskalama --> F["AssistantAgentFactory.createFromLogin"]
   F --> AG["ReActAgent"]
-  AG --> D["模型装饰器链<br/>Billing → PII → Memory → Date → Skill → Thinking"]
-  AG --> T["工具 + 权限上下文<br/>平台 21 个 + SPI + MCP"]
-  AG --> MW["中间件链<br/>PlanGate / SkillGate / SkillUsage / Heartbeat / Eviction / Compaction"]
+  AG --> D["Model Dekoratör Zinciri<br/>Billing → PII → Memory → Date → Skill → Thinking"]
+  AG --> T["Araçlar + Yetki Bağlamı<br/>21 Platform + SPI + MCP"]
+  AG --> MW["Ara Katman Zinciri<br/>PlanGate / SkillGate / SkillUsage / Heartbeat / Eviction / Compaction"]
   AG --> ST["agentscope schema<br/>JdbcAgentStateStore"]
-  AG --> EN["AssistantEventEnricher<br/>标准事件 + CUSTOM 帧 + 落库"]
-  EN --> HUB["AssistantRunStreamHub<br/>回放汇"]
-  HUB --> SSE["SSE 帧 → 前端"]
+  AG --> EN["AssistantEventEnricher<br/>Standart olaylar + CUSTOM çerçeveleri + kalıcılık"]
+  EN --> HUB["AssistantRunStreamHub<br/>Yeniden oynatma merkezi"]
+  HUB --> SSE["SSE çerçeveleri → Ön yüz"]
 ```
 
 **Şemayı okuma sırası**: Önce sol üstten sağ alta uzanan ana omurgayı takip edin (istek girişi → geçit bekçisi → agent seçimi → agent çalıştırma → çerçeve üretimi), ardından her düğümün yanındaki bu depoya ait sınıflara dönüp bakın. Aşağıda akışı bu sırayla adım adım inceliyoruz.
@@ -905,7 +905,7 @@ Kapılardan geçtikten sonra resolver altı iş daha yapar:
 3. **Uzman bağlama** (Uzman Modu Faz 1; gerçekte 10. kapı `persistUserSide` içinde, kimlik köprüsünden önce gerçekleşir, burada konuya göre birlikte listelenmiştir): İlk mesaj `forwardedProps.expertId` taşıdığında katı biçimde çözümlenir (`ExpertIdParser`; gönderilmiş ancak çözümlenemiyorsa normal oturum gibi çalıştırılmaz, doğrudan 400 döner), ardından kullanıcı mesajıyla birlikte `RunLedgerService.persistUserRound(…, expertId)` içine girer ve aynı işlem içinde oturum satırının `expert_id` alanına yazılır; sonraki her turda uzman oturum satırına göre kurgulanır (bkz. 5.17).
 4. **Plan kartı kararını işleme**: `planDecision=confirm/cancel/adjust` → `planSignal.decide`. Eğer confirm kartı alamazsa (eski kart / ikinci tıklama), run koşullu olarak sonlandırılır, tur iade edilir ve 409 "Bu plan kartı zaten işlendi, lütfen yenileyip tekrar deneyin" hatası fırlatılır.
 5. **Manuel beceri kullanım istatistiği**: Kullanıcının kapsülden beceri seçmesi de "kullanım" sayılır, `skillUsageService.record`; HITL devam ettirme isteği `resume` taşıdığında mükerrer kayıt yapılmaz.
-6. **Önbellek geçersiz kılma kararı**: Model seçimi, özel seçim kapsamı, özerklik veya kiracı kurgu parmak izinden herhangi biri değiştiğinde (eski arayüzde açık web erişimi kapatma da buna dahildir) → `ThreadSessionManager.removeSession("t:租户:用户", threadId)`, bir sonraki istekte agent yeniden oluşturulur; yetki yüzeyi değiştiğinde ek olarak `markRuleInstallPending` işaretlenir ve fabrikanın yeni kuralları eski oturum state'ine geri yüklemesi sağlanır.
+6. **Önbellek geçersiz kılma kararı**: Model seçimi, özel seçim kapsamı, özerklik veya kiracı kurgu parmak izinden herhangi biri değiştiğinde (eski arayüzde açık web erişimi kapatma da buna dahildir) → `ThreadSessionManager.removeSession("t:<kiracı>:<kullanıcı>", threadId)`, bir sonraki istekte agent yeniden oluşturulur; yetki yüzeyi değiştiğinde ek olarak `markRuleInstallPending` işaretlenir ve fabrikanın yeni kuralları eski oturum state'ine geri yüklemesi sağlanır.
 
 #### 5.4.3 Kolayca Gözden Kaçabilecek Bir Kiracı Kapsamı Farkı
 
@@ -917,8 +917,8 @@ Resolver'ın döndürdüğü `RuntimeContext.userId` değeri `"t:" + tenantId + 
 flowchart LR
   P["AguiRequestProcessor"] --> D["DefaultAgentResolver"]
   D -->|server-side-memory=true| T["ThreadSessionManager"]
-  T -->|命中| A["复用已有 ReActAgent"]
-  T -->|未命中| R["AguiAgentRegistry.getAgent('smartdock-assistant')"]
+  T -->|İsabet| A["Mevcut ReActAgent örneğini yeniden kullan"]
+  T -->|Iskalama| R["AguiAgentRegistry.getAgent('smartdock-assistant')"]
   R --> F["AssistantAgentFactory.createFromLogin()"]
   F --> A
 ```
@@ -951,7 +951,7 @@ Dosya: `backend/ruoyi-modules/ruoyi-assistant/src/main/java/com/smartdock/assist
 | 3 | Üç ayrı sorguda yarı yeni yarı eski veri okunmasını önlemek için `assistantConfigService.effective(tenantId)` ile memory/toolGate/compaction tek seferde okunur | L182-186 |
 | 4 | `ToolIdentity.from(user)` kimlik anlık görüntüsü (rol kademesi, kiracı, kullanıcı) | L197 |
 | 5 | Model dekoratör zincirini içten dışa doğru inşa eder (bkz. 5.7) | L198-227 |
-| 6 | `new Toolkit()`, `PermissionContextState.Builder`, oturum çalışma alanı `s/<租户>/<用户>/<thread>` | L228-234 |
+| 6 | `new Toolkit()`, `PermissionContextState.Builder`, oturum çalışma alanı `s/<kiracı>/<kullanıcı>/<thread>` | L228-234 |
 | 7 | `autoAllow` yüklemi + `AuditScope` + `AssistantActionLedgerHook` (yazma işlemi denetimi) | L239-244 |
 | 8 | `ToolRegistry.registerAll(...)`: 21 platform aracını kaydeder ve **aynı döngüde** ALLOW/ASK kurallarını üretir | L245-260 |
 | 9 | `ProviderToolRegistry.registerProviders(...)`: mission/profile/analytics olmak üzere üç SPI sağlayıcısını kaydeder | L265-266 |
@@ -973,12 +973,12 @@ Dosya: `backend/ruoyi-modules/ruoyi-assistant/src/main/java/com/smartdock/assist
 
 ```mermaid
 flowchart LR
-  B["BillingModelDecorator<br/>最外层：计费/余额闸"] --> P["AssistantPiiModelDecorator<br/>脱敏"]
-  P --> M["MemoryInjectModelDecorator<br/>长期记忆（租户开关）"]
-  M --> D["DateInjectModelDecorator<br/>今天日期"]
-  D --> S["SkillInjectModelDecorator<br/>当轮技能正文"]
-  S --> T["ThinkingTierModelDecorator<br/>思考档位"]
-  T --> O["OpenAIChatModel<br/>真正发 HTTP 请求"]
+  B["BillingModelDecorator<br/>En dış katman: faturalandırma / bakiye kapısı"] --> P["AssistantPiiModelDecorator<br/>PII maskeleme"]
+  P --> M["MemoryInjectModelDecorator<br/>Uzun süreli hafıza (kiracı anahtarı)"]
+  M --> D["DateInjectModelDecorator<br/>Bugünün tarihi"]
+  D --> S["SkillInjectModelDecorator<br/>Mevcut tur beceri gövdesi"]
+  S --> T["ThinkingTierModelDecorator<br/>Düşünme kademesi"]
+  T --> O["OpenAIChatModel<br/>Gerçek HTTP isteği"]
 ```
 
 **Bu diyagram nasıl okunur**: Sol taraf en dış katmandır (istek sınırına en yakın), sağ taraf ise en iç katmandır (modele en yakın). Bir model çağrısı `Billing.stream()` noktasından girer, katman katman `delegate.stream()` üzerinden ilerler ve `OpenAIChatModel` noktasında gerçekten ağa çıkar; dönüşte de yine katman katman dışarı çıkar.
@@ -995,7 +995,7 @@ flowchart LR
 **Ters hatırlanması kolay üç nokta**:
 
 1. **PII, ücretlendirmenin iç katmanındadır**: Modele fiilen gönderilen içerik zaten maskelenmiştir; ücretlendirme dış katmandadır, öncelikle modelin döndürdüğü usage değerini kullanır, eksikse ağa çıkan karakter sayısına göre tahmin yapar.
-2. **Beceri, hafızanın iç katmanındadır**: Mesaj sonuna ekleme sırası `[原文…, 记忆段, 日期段, 技能段]` şeklindedir — önce hafıza eklenir (daha içte), ardından tarih, en son beceri (daha dışta). Dolayısıyla "beceri bölümü en sondadır."
+2. **Beceri, hafızanın iç katmanındadır**: Mesaj sonuna ekleme sırası `[orijinal mesajlar…, hafıza bloğu, tarih bloğu, beceri bloğu]` şeklindedir — önce hafıza eklenir (daha içte), ardından tarih, en son beceri (daha dışta). Dolayısıyla "beceri bölümü en sondadır."
 3. **Sidecar'lar da ücretlendirilir**: Başlık üretimi ve takip sorusu üretimi aynı `BillingModelDecorator` yapısını yeniden kullanır; küçük tüketimler de aynı şekilde cüzdan/kredi üzerinden işlenir.
 
 ### 5.8 Araç Sistemi: Üç Kaynak Katmanı, Tek Yetki Modeli
@@ -1004,13 +1004,13 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  T["Toolkit<br/>本会话工具袋"] --> P["平台工具 21 个<br/>ToolRegistry.SPECS"]
-  T --> S["业务 SPI 工具<br/>ProviderToolRegistry"]
-  T --> M["外部 MCP 工具<br/>McpPilotService"]
-  P --> R["PermissionContext<br/>ALLOW / ASK 规则"]
+  T["Toolkit<br/>Oturum araç çantası"] --> P["21 Platform Aracı<br/>ToolRegistry.SPECS"]
+  T --> S["İş SPI Araçları<br/>ProviderToolRegistry"]
+  T --> M["Harici MCP Araçları<br/>McpPilotService"]
+  P --> R["PermissionContext<br/>ALLOW / ASK kuralları"]
   S --> R
   M --> R
-  R --> E["ReActAgent 执行"]
+  R --> E["ReActAgent yürütmesi"]
 ```
 
 | Katman | Sağlayan | Sayı | Örnekler |
@@ -1037,10 +1037,10 @@ Ayrıca `load_skill_through_path`, **çerçeve beceri ara katmanı** tarafından
 
 ```java
 public interface BizToolProvider {
-    String namespace();                       // 命名空间，如 "mission"
-    List<BizToolSpec> tools();                // 工具清单
-    BizToolResult execute(BizToolCall call);  // 执行
-    default void revoke(...) { }              // 可选：撤回
+    String namespace();                       // Ad alanı, örn. "mission"
+    List<BizToolSpec> tools();                // Araç listesi
+    BizToolResult execute(BizToolCall call);  // Yürütme
+    default void revoke(...) { }              // İsteğe bağlı: geri alma
 }
 ```
 
@@ -1062,18 +1062,18 @@ public interface BizToolProvider {
 
 ```mermaid
 flowchart LR
-  A["classpath /skills<br/>（内置）"] --> M["合并视图<br/>同名后层覆盖"]
-  B["config/skills/技能名/SKILL.md<br/>（部署期覆写）"] --> M
-  C["数据库 assistant_skill<br/>（租户在线层，最高优先）"] --> M
-  M --> G{"可见性闸<br/>停用遮罩 → minRole → skill:技能名 矩阵"}
-  G -- 可见 --> V["模型技能目录 / 当轮注入 / view_skill"]
-  G -- 不可见 --> X["剔除"]
+  A["classpath /skills<br/>(yerleşik)"] --> M["Birleştirilmiş Görünüm<br/>Aynı adda üst katman ezer"]
+  B["config/skills/{name}/SKILL.md<br/>(dağıtım geçersiz kılması)"] --> M
+  C["Veritabanı assistant_skill<br/>(kiracı çevrimiçi katmanı, en yüksek öncelik)"] --> M
+  M --> G{"Görünürlük Kapısı<br/>Devre dışı maskesi → minRole → skill:{name} matrisi"}
+  G -- Görünür --> V["Model beceri kataloğu / tur içi enjeksiyon / view_skill"]
+  G -- Gizli --> X["Çıkarılır"]
 ```
 
 | Katman | Kaynak | Öncelik | Devreye Girme Şekli |
 |---|---|---:|---|
-| classpath | `resources/skills/<名>/SKILL.md` | En düşük | Paketle birlikte yayınlanır |
-| Dağıtım dizini | `config/skills/<名>/SKILL.md` | Orta | Dosya değişikliğinden sonra yeniden başlatma |
+| classpath | `resources/skills/<ad>/SKILL.md` | En düşük | Paketle birlikte yayınlanır |
+| Dağıtım dizini | `config/skills/<ad>/SKILL.md` | Orta | Dosya değişikliğinden sonra yeniden başlatma |
 | Veritabanı | `assistant_skill` | En yüksek | Yetenek Merkezi'nde kayıttan sonra Redis yayınıyla anında geçersiz kılma + 30 saniyelik yedek mekanizma |
 
 Tek bir beceri gövdesi en fazla **20000 karakter** olabilir; bu sınır aşılırsa kaydetme doğrudan reddedilir. Yerleşik 30 beceri bulunur: 10 yerleşik iş becerisi (`create-mission`, `create-template`, `data-analysis`, `data-reading`, `draft-notice`, `feedback-summary`, `meeting-minutes`, `ppt-outline`, `urge-wording`, `weekly-report`) + 4 belge becerisi (`docx`, `pdf`, `pptx`, `xlsx`) + 16 genel beceri (`brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `writing-skills`, `grill-me`, `grilling`, `grill-with-docs`, `codebase-design`, `first-principles`, `thinking-pre-mortem`, `thinking-second-order`, `thinking-socratic`). Uzman paketleri bildirimsel olarak içe aktarılır; paket içindeki betikler / hooks hiçbir zaman çalıştırılmaz.
@@ -1083,8 +1083,8 @@ Tek bir beceri gövdesi en fazla **20000 karakter** olabilir; bu sınır aşıl�
 `AssistantSkillGateMiddleware.filterVisible` (L55) → `filterVisibleImpl` (L74):
 
 ```text
-可见 = 未被停用遮罩
-      且 roleLevel >= max(技能 frontmatter minRole, 工具闸 skill:<name> 档位)
+görünür = devre dışı maskesinde değil
+      ve roleLevel >= max(beceri frontmatter minRole, araç kapısı skill:<name> kademesi)
 ```
 
 - `disabledIds` ile eşleşen beceriler **tüm roller** için tamamen maskelenir; süper yönetici bile göremez.
@@ -1116,12 +1116,12 @@ Her üç yol da aynı `visibleTo` (L116) kapısından geçer. Beceri kullanım i
 
 ```mermaid
 stateDiagram-v2
-  [*] --> RUNNING: resolver 登记 run + 落 user 消息
-  RUNNING --> COMPLETED: 正常结束（条件 UPDATE）
-  RUNNING --> FAILED: 模型/工具错误（原因码落 run_issue）
-  RUNNING --> INTERRUPTED: 用户停止 / 断连 / 卡死被收割
-  note right of RUNNING: 等人工确认（HITL）仍是 RUNNING，仅收割豁免
-  note right of INTERRUPTED: 卡死=收割产生（60秒零事件/10分钟停滞）
+  [*] --> RUNNING: resolver run kaydı açar + user mesajını yazar
+  RUNNING --> COMPLETED: normal bitiş (koşullu UPDATE)
+  RUNNING --> FAILED: model/araç hatası (neden kodu run_issue tablosuna yazılır)
+  RUNNING --> INTERRUPTED: kullanıcı durdurdu / bağlantı koptu / takılı kalıp toplandı
+  note right of RUNNING: İnsan onayı (HITL) beklenirken RUNNING kalır, yalnızca toplanmadan muaftır
+  note right of INTERRUPTED: Takılı kalma = toplayıcı tarafından kesildi (60 sn sıfır olay / 10 dk durgunluk)
 ```
 
 > Gerçekte yalnızca dört durum vardır: `RUNNING / COMPLETED / FAILED / INTERRUPTED` (`assistant_run.status`, enum değil String). İnsan onayı beklemek bir WAITING durumu değildir — run hala RUNNING durumundadır, yalnızca temizleme muafiyeti uygulanır; "takılı kalma" da ayrı bir durum değildir — temizleyici duraksamış run'ları doğrudan INTERRUPTED durumuna geçirir.
@@ -1154,6 +1154,7 @@ Temel sınıflar:
 ### 5.11 Kartlar ve Sinyaller: HITL / Plan / Karşı Soru / TODO / Ek / Sıkıştırma / Kalp Atışı
 
 Bu bölüm, "ön yüz o kartları neden görebiliyor?" sorusunun yanıtıdır.
+
 | Yetenek | Tetikleyici | Çekirdek Sınıf | Ön Ucun Aldığı Çerçeve/Olay |
 |---|---|---|---|
 | HITL onayı | Araç izni `ASK` | Framework interrupt + `AssistantPendingInterruptCache` | `RUN_FINISHED`, `interrupt` ile birlikte; CUSTOM değil |
@@ -1174,21 +1175,21 @@ Bu bölüm, "ön yüz o kartları neden görebiliyor?" sorusunun yanıtıdır.
 ```mermaid
 sequenceDiagram
   autonumber
-  participant M as 模型
-  participant E as AgentScope 引擎
+  participant M as Model
+  participant E as AgentScope Motoru
   participant R as AssistantRunRecorder
   participant C as PendingInterruptCache
-  participant F as 前端
-  participant U as 用户
-  participant A as /agui/run（下一次）
-  M->>E: 调写类工具（权限 ASK）
-  E-->>R: RUN_FINISHED + interrupt 载荷
-  R->>C: 按 thread 存悬挂卡
-  E-->>F: SSE 终态（interrupt）
-  F->>F: HitlDock 渲染确认卡
-  U->>F: 点「确认」/「取消」
-  F->>A: 新 run，resume 数组覆盖全部 interruptId
-  A->>E: 恢复原 thread 继续跑
+  participant F as Ön Yüz
+  participant U as Kullanıcı
+  participant A as /agui/run (sonraki)
+  M->>E: Yazma aracını çağır (yetki ASK)
+  E-->>R: RUN_FINISHED + interrupt yükü
+  R->>C: Asılı kartı thread bazında sakla
+  E-->>F: SSE bitiş olayı (interrupt)
+  F->>F: HitlDock onay kartını çizer
+  U->>F: Onayla / İptal tıkla
+  F->>A: Yeni run, resume dizisi tüm interruptId'leri kapsar
+  A->>E: Orijinal thread'i sürdür ve devam et
 ```
 
 Önemli noktalar:
@@ -1211,7 +1212,7 @@ Kullanıcı "Doğrudan Çalıştır / Planı Değiştir / İptal" seçeneğine t
 `AssistantCompactionPolicy.deriveTriggerTokens` (L61):
 
 ```text
-触发线 = max(4000, 上下文窗口 − min(最大输出, 21000) − 13000)
+tetiklemeEşiği = max(4000, bağlamPenceresi − min(azamiÇıktı, 21000) − 13000)
 ```
 
 Örnek: 128K pencere / maksimum çıktı ≥ 21K → `128000 − 21000 − 13000 = 94000`; 200K → 166000.
@@ -1260,20 +1261,20 @@ sequenceDiagram
   participant S as AiBillingService
   participant L as AssistantCostLedger
   participant E as AssistantEventEnricher
-  participant FE as 前端
-  F->>B: 装配最外层装饰器（含 creditService/keyPool/issueRecorder）
-  B->>B: 每次模型调用：估算成本 → 钱包/积分前置闸
-  B->>B: 透传流；聚合 usage；缺失按字符估算（标 est）
+  participant FE as Ön Yüz
+  F->>B: En dış dekoratörü kurgula (creditService / keyPool / issueRecorder ile)
+  B->>B: Her model çağrısında — maliyeti tahmin et → cüzdan/kredi ön kontrol kapısı
+  B->>B: Akışı geçir; usage topla; eksikse karakterden tahmin et (est işaretiyle)
   B->>S: recordTransactional / recordTransactionalCredits
-  S-->>B: 落 usage + 扣钱包/积分
+  S-->>B: usage kaydet + cüzdan/kredi düş
   B->>L: accumulate(runId, tokens, yuan)
-  E->>L: RUN_FINISHED 前 take(runId)
-  E-->>FE: cost_meta CUSTOM 帧
+  E->>L: RUN_FINISHED öncesi take(runId)
+  E-->>FE: cost_meta CUSTOM çerçevesi
 ```
 
 Ayrıntılar için bkz. 4.5. Agent tarafında yalnızca iki ek unsur vardır:
 
-1. **Ön kontrol kapısı**: Yalnızca cüzdan modunda bakiye ≥ `max(0.01, 门槛, 本回合估算)` olmalıdır; ön ödemeli katmanda yeterli kredi bulunmalıdır, eksik kısım ise bakiye yedekleme anahtarı açık olduğunda kullanılabilir cüzdan bakiyesine göre değerlendirilir (iki katmanlı defter mutabakatından sonra cüzdandan gerçekten kesinti yapılabilir).
+1. **Ön kontrol kapısı**: Yalnızca cüzdan modunda bakiye ≥ `max(0.01, eşik, turTahmini)` olmalıdır; ön ödemeli katmanda yeterli kredi bulunmalıdır, eksik kısım ise bakiye yedekleme anahtarı açık olduğunda kullanılabilir cüzdan bakiyesine göre değerlendirilir (iki katmanlı defter mutabakatından sonra cüzdandan gerçekten kesinti yapılabilir).
 2. **Maliyet rozeti**: `AssistantCostLedger` runId bazında biriktirilir, `cost_meta` yalnızca gösterim amaçlıdır; ön uç kendi başına fiyat hesaplamaz.
 
 ### 5.14 Otomasyon: AGUI Dışından Geçen Yan Yol
@@ -1282,7 +1283,7 @@ Ayrıntılar için bkz. 4.5. Agent tarafında yalnızca iki ek unsur vardır:
 
 ```text
 AutomationRunner.run
-  → agentFactory.createReadOnly(user, threadId, 勾选的只读 MCP)
+  → agentFactory.createReadOnly(user, threadId, seçili salt okunur MCP'ler)
   → agent.call(prompt, ctx).block(RUN_TIMEOUT)
 ```
 
@@ -1376,11 +1377,11 @@ Yönetim sayfasında özel bir tanılama uç noktası bulunur: `GET /assistant/c
 **Durum makinesi** (`support/ExpertStateMachine.java`, saf fonksiyon; geçersiz geçişlerin tamamı 409 döndürür ve hata metni Çince durum adlarını içerir):
 
 ```
-draft ──提交──▶ pending ──通过──▶ shared ──停用──▶ disabled
-  ▲                │ │                              │
-  │                │ └─驳回（必填原因）─▶ rejected    └─启用─▶ shared（快照不变，不重审）
-  └──────撤回───────┘                 rejected ──重新提交──▶ pending
-shared / disabled ──编辑保存──▶ pending（已发布快照不动）
+draft ──gönder──▶ pending ──onayla──▶ shared ──devre dışı──▶ disabled
+  ▲                 │ │                                         │
+  │                 │ └─reddet (gerekçe zorunlu)─▶ rejected     └─etkinleştir─▶ shared (anlık görüntü değişmez, yeniden inceleme yok)
+  └───geri çek──────┘                     rejected ──yeniden gönder──▶ pending
+shared / disabled ──düzenle ve kaydet──▶ pending (yayınlanan anlık görüntü değişmez)
 ```
 
 Silme işlemi yalnızca `draft` / `rejected` için geçerlidir (yumuşak silme).
@@ -1476,7 +1477,7 @@ Silme işlemi yalnızca `draft` / `rejected` için geçerlidir (yumuşak silme).
 | Oturum durumu | Sa-Token, JWT simple modu |
 | Token iletimi | `Authorization: Bearer <token>` |
 | Oturum ID biçimi | `userType:userId` (örn. `"00:1"`), `LoginHelper.getUserId()` ile ayrıştırılır |
-| Yetki dizgesi | **Üç parçalı** `域:资源:动作`; iki parçalı dizgeler süper yönetici `*:*:*` tanımıyla eşleşmez |
+| Yetki dizgesi | **Üç parçalı** `alan:kaynak:eylem`; iki parçalı dizgeler süper yönetici `*:*:*` tanımıyla eşleşmez |
 | Yetki kaynağı | Rol yetkileri + menü yetkileri, `SysPermissionServiceImpl` tarafından birleştirilir |
 | Önyüz yönergesi | `v-hasPermi="['a:b:c']"`; yetki yoksa DOM öğesini doğrudan kaldırır |
 
@@ -1570,7 +1571,7 @@ Temel çizgi dosyası: `ruoyi-admin/src/test/resources/arch-baseline.json`. **Ka
 
 | # | Sorun | Neden Doğrulanmadı | Nasıl Doğrulanır |
 |---:|---|---|---|
-| 5 | Süper yönetici kiracı değiştirdiğinde resolver'ın dinamik kiracı anahtarı ile fabrikanın anlık görüntü kiracı anahtarı ayrışabilir | Gerçek ortamda süper yönetici kiracı geçişi + kademe değişimi + günlük incelemesi gerektirir | `[AgentRebuild] 权限规则装回旧会话 state 失败` kaydının oluşup oluşmadığını gözlemleyin |
+| 5 | Süper yönetici kiracı değiştirdiğinde resolver'ın dinamik kiracı anahtarı ile fabrikanın anlık görüntü kiracı anahtarı ayrışabilir | Gerçek ortamda süper yönetici kiracı geçişi + kademe değişimi + günlük incelemesi gerektirir | `[AgentRebuild] 权限规则装回旧会话 state 失败` (yetki kurallarını eski oturum state'ine geri yükleme başarısız) kaydının oluşup oluşmadığını gözlemleyin |
 | 6 | `ProfileRiskReviewService.ensurePending` için canlı ortam çağrı noktası olup olmadığı | Tüm depoda yalnızca birim testi çağrıları bulundu | Çağrı noktalarını genel olarak arayın; gerçekten yoksa ayrılmış bir arayüz olup olmadığını doğrulayın |
 | 7 | `AiGateway` için iş tüketicisi olup olmadığı | Yalnızca billing içi ve birim testi referansları bulundu | Önyüz/arka uç çağrılarını arayın; 2. fazda etkinleştirilip etkinleştirilmeyeceğini doğrulayın |
 | 8 | `RiskCaptchaController` uç noktasına anonim erişim olup olmadığı | Sınıf üzerinde yetki anotasyonu yok, genel oturum açma kesicisine dayanıyor | Oturum açılmamış istekle test edin + `security.excludes` yapılandırmasını inceleyin |
@@ -1617,6 +1618,7 @@ Temel çizgi dosyası: `ruoyi-admin/src/test/resources/arch-baseline.json`. **Ka
 | `AnalyticsController` | `/analytics` | 25 |
 | `AnalyticsHealthController` | `/analytics/health` | 1 |
 | `AnalyticsReplayController` | `/analytics/replay` | 5 |
+
 ### A.3 Veri Toplama Demosu: mission (7 adet)
 
 | Controller | Temel Yol | Metot Sayısı |
@@ -1786,7 +1788,7 @@ Temel çizgi dosyası: `ruoyi-admin/src/test/resources/arch-baseline.json`. **Ka
 | 1 | `docs/agent-engine.md` L24: `app.agui.default-agent-id` | Güncel değil | Yapılandırma anahtarı: `agentscope.agui.default-agent-id` |
 | 2 | `docs/agent-engine.md` L32-75: Bağlama kesiti | Güncel değil | Dekoratör/araç/ara katman imzalarının tamamı değişti; `AssistantAgentFactory.java:158-400` esas alınmalıdır |
 | 3 | `docs/agent-engine.md` L112-113: 4 yerleşik beceri | Güncel değil | Şu anda 30 adet mevcut (bkz. 5.9) |
-| 4 | `docs/agent-engine.md` L129: Sıkıştırma eşiği 60000 / 1/10 koruma | Güncel değil | Tetikleme eşiği = `max(4000, 窗口 − min(输出,21000) − 13000)`; son pencere son 1 turu korur |
+| 4 | `docs/agent-engine.md` L129: Sıkıştırma eşiği 60000 / 1/10 koruma | Güncel değil | Tetikleme eşiği = `max(4000, bağlamPenceresi − min(azamiÇıktı, 21000) − 13000)`; son pencere son 1 turu korur |
 | 5 | `docs/agent-engine.md` L130: Sıkıştırma manuel olarak tetiklenebilir | Güncel değil | Manuel tetikleme uç noktası bulunamadı; yönetim sayfası yalnızca sıkıştırma fatura kayıtlarını gösterir |
 | 6 | `docs/agent-engine.md` L140: AgentScope 2.0.3 | Güncel değil | Gerçekte `io.agentscope:agentscope-bom:2.1.0-beta2` (28 olay türü değişmedi) |
 | 7 | `docs/agent-engine.md` L152-159: 3 CUSTOM çerçeve türü | Güncel değil | Gerçekte 9 tür + kalp atışı + kaldığı yerden devam kırpması (bkz. 5.12.2) |

@@ -12,11 +12,11 @@ Thank you for your interest in SmartDock. This document is intended for external
 
 ## Development Workflow
 
-1. Fork this repository, create a branch from the latest `master`, and name it `<type>/<简短主题>`:
+1. Fork this repository, create a branch from the latest `master`, and name it `<type>/<short-topic>`:
    - type can be `feat`, `fix`, `docs`, `chore`, `test`, `refactor`, `perf`, `ci`
    - Examples: `fix/analytics-funnel-empty`, `docs/deploy-redis-prefix`
 2. Only modify files relevant to your task; do not refactor unrelated code along the way, and do not bundle multiple unrelated changes into a single PR.
-3. Use Conventional Commits for commit messages: `<type>(<scope>): <人话主题>`.
+3. Use Conventional Commits for commit messages: `<type>(<scope>): <clear-subject>`.
 4. Verify locally (at minimum, run checks relevant to your changes):
    - Backend unit tests: `cd backend && mvn test -DskipTests=false -P local`
    - Frontend unit tests and build: `cd frontend && npm test && npm run build:prod`

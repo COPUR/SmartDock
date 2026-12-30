@@ -27,7 +27,7 @@ The built-in demo module `ruoyi-mission` (multi-task forwarding collection demo)
 1. Add a line with your module name to the module list in `backend/ruoyi-modules/pom.xml`;
 2. Copy your module's POM dependencies from `ruoyi-mission/pom.xml`—it **already includes** the `org.dromara:ruoyi-profile-engine` line (versions are centrally managed by the parent project), so do not declare it twice when creating your own POM;
 3. Add your module dependency to `backend/ruoyi-admin/pom.xml`. **Without this line, the module will not be bundled into the installation package, and no error will be reported**;
-4. **Hard rule on package naming**: Your code must reside under the `com.smartdock.你的模块名` package. Both startup component scanning and database mapping scanning are hardcoded to this prefix—putting code in the wrong package causes features to fail silently;
+4. **Hard rule on package naming**: Your code must reside under the `com.smartdock.<your_module>` package. Both startup component scanning and database mapping scanning are hardcoded to this prefix—putting code in the wrong package causes features to fail silently;
 5. Inject `ProfileEventPublisher` into your Service (a standard Spring interface, via constructor injection) and publish events as shown in Section 3.
 
 ## 3. Publish Your First Event (Full Class Ready to Paste and Compile; Imports Omitted—lombok and profile-engine Dependencies Are Already in the Same Project)
@@ -38,26 +38,25 @@ The built-in demo module `ruoyi-mission` (multi-task forwarding collection demo)
 @Service
 public class BizEventReporter {
 
-    private final ProfileEventPublisher eventPublisher;  // 唯一入口
+    private final ProfileEventPublisher eventPublisher;  // Single entry point
 
-    /** 核心动作发生时，业务代码里调一行：reporter.onOrderPaid(orderNo, userId, amountFen, "wxpay") */
+    /** Call one line in business code when a core action happens: reporter.onOrderPaid(orderNo, userId, amountFen, "wxpay") */
     public void onOrderPaid(String orderNo, Long userId, int amountFen, String channel) {
         ProfileEventBo e = new ProfileEventBo();
-        e.setSource("myapp");            // 可不传：单源口径下引擎统一收口，传什么都归入内置源
-        e.setEventName("order.paid");    // 点分小写：实体.动作
-        e.setEventUid(ProfileUids.uid("myapp.order", "paid", orderNo)); // 编号第一段带模块名（第 5 节）
-        e.setSubjectType("member");      // 主体类型（见第 6 节）；内部员工场景用 user（不填默认 user）
+        e.setSource("myapp");            // Optional: under single-source mode the engine routes all sources into the built-in source
+        e.setEventName("order.paid");    // Dot-separated lowercase: entity.action
+        e.setEventUid(ProfileUids.uid("myapp.order", "paid", orderNo)); // First segment carries module name (Section 5)
+        e.setSubjectType("member");      // Subject type (see Section 6); internal staff uses "user" (default)
         e.setSubjectId(String.valueOf(userId));
-        e.setOccurredTime(new Date());   // 可不填，默认=现在
-        e.getProps().put("amountFen", amountFen);  // 数值必须放数字类型，不能放字符串
+        e.setOccurredTime(new Date());   // Optional, defaults to now
+        e.getProps().put("amountFen", amountFen);  // Numbers must use numeric types, never strings
         e.getProps().put("payChannel", channel);
         try {
-            eventPublisher.publish(e);   // 返回 false = 编号重复被幂等跳过，不算错误；
-                                         // 在 @Transactional 方法里调用时，true = 已受理——
-                                         // 事件等外层提交成功后才落账，重复也在提交后才判；
-                                         // 需要逐条对账(新写入/重复/失败)请走 publishBatchDetailed
+            eventPublisher.publish(e);   // false = duplicate UID skipped idempotently, not an error;
+                                         // inside @Transactional, true = accepted (persisted and deduped after outer commit);
+                                         // use publishBatchDetailed for per-item reconciliation (written/duplicate/failed)
         } catch (Exception ex) {
-            log.warn("[MyApp] 画像事件发送失败 {}: {}", e.getEventUid(), ex.getMessage()); // 失败不阻断业务
+            log.warn("[MyApp] Failed to publish profile event {}: {}", e.getEventUid(), ex.getMessage()); // Never block business flow
         }
     }
 }
@@ -68,7 +67,7 @@ public class BizEventReporter {
 | Field | Required | Max Length | Description |
 |---|---|---|---|
 | `source` | No | — | Retained for compatibility: unified by the engine; any value passed is routed to the built-in source |
-| `eventName` | Yes (either this or eventType) | 64 chars | Dot-separated lowercase `实体.动作`; **populate only this field**—`eventType` is the legacy name, do not use it |
+| `eventName` | Yes (either this or eventType) | 64 chars | Dot-separated lowercase `entity.action`; **populate only this field**—`eventType` is the legacy name, do not use it |
 | `eventUid` | Yes | 128 chars | Idempotent event ID, see Section 5 |
 | `subjectId` | Yes | 64 chars | Subject ID (string) |
 | `subjectType` | No (default: user) | 32 chars | Lowercase without spaces: user/member/order/operator… |
@@ -122,9 +121,9 @@ The event ID is the guarantee that "the same event is recorded only once." Follo
 
 | Pitfall | Wrong Approach | Consequence | Correct Approach |
 |---|---|---|---|
-| Publishing events in background jobs | Calling publish directly in scheduled tasks / message listeners | Entire event is rejected (missing tenant marker), leaving only a single log line | Wrap with `TenantHelper.dynamic(租户号, () -> ...)` before publishing (refer to `RiskBehaviorSinkAdapter`) |
+| Publishing events in background jobs | Calling publish directly in scheduled tasks / message listeners | Entire event is rejected (missing tenant marker), leaving only a single log line | Wrap with `TenantHelper.dynamic(tenantId, () -> ...)` before publishing (refer to `RiskBehaviorSinkAdapter`) |
 | Event ID collision | Two modules both use `order:paid:1` | The later event is silently dropped | Include the module name in the first segment of the ID |
-| Writing numbers as strings | `props.put("amount","99.9元")` | Skipped during score calculation without errors | Store numbers; convert unit-bearing values yourself |
+| Writing numbers as strings | `props.put("amount","99.9 USD")` | Skipped during score calculation without errors | Store numbers; convert unit-bearing values yourself |
 | Mixed casing/spaces in subject type | Mixing "Member" and " member " | The same person splits into multiple subjects | Use lowercase without spaces consistently; define constants |
 | Dual-writing new and legacy fields | Populating different values in eventName and eventType | Three subsystems each read one of them, causing intermittent data loss | Populate only eventName |
 | Duplicate CSV import | Importing the same file twice without an ID column | Generates a new ID each time, double-counting data | Include an eventUid column in the CSV, or import only once |

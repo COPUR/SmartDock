@@ -33,21 +33,21 @@ SmartDock backend — a multi-tenant platform based on RuoYi-Vue-Plus 5.6.1, pos
 ## Module Architecture
 
 ```
-ruoyi-admin/          # Spring Boot 入口（DromaraApplication），组装全部模块
-ruoyi-common/         # 24 个基础设施子模块（core/mybatis/redis/satoken/security/tenant/web/
+ruoyi-admin/          # Spring Boot entry point (DromaraApplication), assembles all modules
+ruoyi-common/         # 24 infrastructure submodules (core/mybatis/redis/satoken/security/tenant/web/
                       #   encrypt/sensitive/translation/excel/oss/sms/mail/social/idempotent/
-                      #   ratelimiter/job/log/sse/websocket/json/doc/bom）
-ruoyi-modules/        # 业务模块：
-  ruoyi-system          # 系统管理（用户/角色/菜单/租户/字典…）
-  ruoyi-profile-engine  # ★ 画像引擎 + 行为分析中心（com.smartdock.profile + com.smartdock.analytics）
-  ruoyi-assistant       # AI 助手（AgentScope 管主链；Spring AI 只管后台任务）
-  ruoyi-assistant-spi   # 助手扩展接口
-  (采集demo模块)             # 多任务采集 demo（任务/待办/审计最小闭环）；模块目录名含内部代号，按文件名搜索定位
-  ruoyi-ai-billing      # AI 计量计费
-  ruoyi-file-security   # 文件审查
-  ruoyi-risk            # 风险行为
-  ruoyi-job             # SnailJob 定时任务
-script/sql/           # baseline/（全量基线）+ migration/（增量，按文件名日期序）
+                      #   ratelimiter/job/log/sse/websocket/json/doc/bom)
+ruoyi-modules/        # Business modules:
+  ruoyi-system          # System management (users/roles/menus/tenants/dictionaries...)
+  ruoyi-profile-engine  # ★ Profile Engine + Behavioral Analytics Center (com.smartdock.profile + com.smartdock.analytics)
+  ruoyi-assistant       # AI Assistant (AgentScope owns main chain; Spring AI handles background jobs only)
+  ruoyi-assistant-spi   # Assistant extension interfaces
+  (collection-demo-mod) # Multi-task collection demo (task/todo/audit minimal loop); module dir name contains internal codename, locate by filename search
+  ruoyi-ai-billing      # AI metering & billing
+  ruoyi-file-security   # File security review
+  ruoyi-risk            # Risk behavior
+  ruoyi-job             # SnailJob scheduled jobs
+script/sql/           # baseline/ (full baseline) + migration/ (incremental, ordered by date prefix)
 ```
 
 ## Key Architecture Patterns
@@ -117,19 +117,19 @@ The frontend lives at `../frontend` (Vue 3 + Vite + Element Plus + TS). Whenever
 Filtered empirically rule-by-rule from 56 p3c rules and the manual; formatting and naming rules are excluded across the board (already governed by the 2026-11-13 naming decision).
 
 - **Always write `@Transactional` as `rollbackFor = Exception.class`**: By default it rolls back only on `RuntimeException`, so checked exceptions will **commit partial data**. All 112 existing occurrences include it (verified 2026-11-22: 109 imported + 3 package-qualified); do not make exceptions in new code.
-- **Forbid `Executors.new*`** (except `newScheduledThreadPool` / `newSingleThreadScheduledExecutor`): Thread pools must use `ThreadPoolExecutor` with explicit parameters + a **named ThreadFactory**; under task backlog, unbounded queues enqueue indefinitely instead of rejecting, filling thread dumps with `pool-1-thread-N`. Currently 0 violations exist (Batch 11, 2026-11-22: the single former `AssistantAttachmentService.PARSE_EXECUTOR` was rewritten equivalently to `ThreadPoolExecutor(1, 1, 0L, MILLISECONDS, LinkedBlockingQueue, 工厂)` with unchanged behavior; 4 additional usages belong to the two exempted scheduled factories). JDK 21 virtual thread factories `newVirtualThreadPerTaskExecutor` / `newThreadPerTaskExecutor` are likewise forbidden — amend this rule first if you need them.
+- **Forbid `Executors.new*`** (except `newScheduledThreadPool` / `newSingleThreadScheduledExecutor`): Thread pools must use `ThreadPoolExecutor` with explicit parameters + a **named ThreadFactory**; under task backlog, unbounded queues enqueue indefinitely instead of rejecting, filling thread dumps with `pool-1-thread-N`. Currently 0 violations exist (Batch 11, 2026-11-22: the single former `AssistantAttachmentService.PARSE_EXECUTOR` was rewritten equivalently to `ThreadPoolExecutor(1, 1, 0L, MILLISECONDS, LinkedBlockingQueue, threadFactory)` with unchanged behavior; 4 additional usages belong to the two exempted scheduled factories). JDK 21 virtual thread factories `newVirtualThreadPerTaskExecutor` / `newThreadPerTaskExecutor` are likewise forbidden — amend this rule first if you need them.
 - **Forbid `new BigDecimal(double)`**: Binary floating-point representation errors can throw off financial reconciliation by a cent; use `new BigDecimal(String)` or `BigDecimal.valueOf`.
 - **Do not mutate the iterated collection inside a foreach loop**: Use `removeIf` to remove elements, or copy via `new ArrayList<>(src)` before modifying; otherwise a runtime CME will occur.
-- **Do not call `变量.equals("字面量")` on nullable variables**: Invert it as `"字面量".equals(变量)`. **This rule is not enforced as an automated gate** (Batch 11 decision Q3=1, 2026-11-22): the initial report of "3 existing occurrences to clean up" was a false positive — `TenantHelper:200` is preceded by a `isNotBlank` guard, `AiBillingService:283` comes from `substring`, and `SvgXssScanner:68` is the return value of `toLowerCase`, none of which can be null; since text scanning cannot distinguish "potentially null" from "guaranteed non-null", this remains a code-review guideline.
+- **Do not call `variable.equals("literal")` on nullable variables**: Invert it as `"literal".equals(variable)`. **This rule is not enforced as an automated gate** (Batch 11 decision Q3=1, 2026-11-22): the initial report of "3 existing occurrences to clean up" was a false positive — `TenantHelper:200` is preceded by a `isNotBlank` guard, `AiBillingService:283` comes from `substring`, and `SvgXssScanner:68` is the return value of `toLowerCase`, none of which can be null; since text scanning cannot distinguish "potentially null" from "guaranteed non-null", this remains a code-review guideline.
 - **Never use `SimpleDateFormat` as a shared static field**: Its internal Calendar is not thread-safe and corrupts dates across concurrent threads; prefer `DateTimeFormatter` in new code (currently 0 static fields and 8 local new instances, kept as-is: 3 imported usages in `DateUtils:133/146`, `AiUsageController:166`, and 5 fully-qualified `java.text.` usages in `AiCreditController:219`, `AssistantActionService:222`, `AnalyticsService:1513/1952/1955`).
 
-Of the 6 rules above, **rules 1 / 2 / 3 / 4 / 6 are enforced as failing tests starting from Batch 11 (2026-11-22)**: `org.dromara.test.arch.CodeRedlineTest` (`@Tag("local")`, run alongside the full local group), with zero tolerance, no allowlist, and no baseline — violations fail immediately and report to `文件:行`. The scan scope covers only `src/main/java` (creating temporary thread pools in test code is valid). **False negatives covered by code review**: `new BigDecimal(变量)` (text scanning cannot tell when a variable is a double), mutating a collection inside a `for (x : 服务.取列表())` body (receiver cannot be traced), and thread pool constructor arguments (the gate only checks whether shortcut factory methods were used — `new ThreadPoolExecutor(1, 1, 0L, MS, 队列)` without a named factory still passes, falling short of the "explicit parameters + named ThreadFactory" requirement above). **Known false positives**: mutating a collection inside a lambda or async task within a foreach body (actually executed later), or a local variable shadowing the iterated collection's name — if the gate triggers, check for these two cases first; the gate has no suppression comment, so rewrite the code if matched. The matcher includes a permanent self-test (invalid samples must fail, valid samples must pass), so breaking a regex immediately turns the build red.
+Of the 6 rules above, **rules 1 / 2 / 3 / 4 / 6 are enforced as failing tests starting from Batch 11 (2026-11-22)**: `org.dromara.test.arch.CodeRedlineTest` (`@Tag("local")`, run alongside the full local group), with zero tolerance, no allowlist, and no baseline — violations fail immediately and report to `file:line`. The scan scope covers only `src/main/java` (creating temporary thread pools in test code is valid). **False negatives covered by code review**: `new BigDecimal(variable)` (text scanning cannot tell when a variable is a double), mutating a collection inside a `for (x : service.getList())` body (receiver cannot be traced), and thread pool constructor arguments (the gate only checks whether shortcut factory methods were used — `new ThreadPoolExecutor(1, 1, 0L, MS, queue)` without a named factory still passes, falling short of the "explicit parameters + named ThreadFactory" requirement above). **Known false positives**: mutating a collection inside a lambda or async task within a foreach body (actually executed later), or a local variable shadowing the iterated collection's name — if the gate triggers, check for these two cases first; the gate has no suppression comment, so rewrite the code if matched. The matcher includes a permanent self-test (invalid samples must fail, valid samples must pass), so breaking a regex immediately turns the build red.
 
 ## Package Hygiene & Layering Gates (Enforced Since 2026-11-17)
 
 Six rules run inside unit tests of `ruoyi-admin` (`org.dromara.test.arch.*`, `@Tag("local")`; `PackageMigrationGuardTest` defaults to `@Tag("dev")`, add `-Dsurefire.groups=local,dev` to run all gates), **with the red line of "decrease only, never increase"**:
 
-1. **New code goes exclusively into `com.smartdock.<域>.<层>`**; `com.smartdock.assistant.legacy` is legacy (renamed wholesale from the old root in Batch 2 on 2026-11-19; the old root is cleared — see git log for rename history), **modifications only, no new files allowed** (**Batch 9 cleared the entire tree to 0 files, and revival is forbidden** — the historical baseline section `legacyOrgAssistantFiles` was removed upon clearance; regression is prevented by the `PackageMigrationGuardTest.batch9LegacyTreeMustBeAbsentFromClasspath` whole-tree absence guard + `PackageHygieneTest` dual-tree 0-file assertion).
+1. **New code goes exclusively into `com.smartdock.<domain>.<layer>`**; `com.smartdock.assistant.legacy` is legacy (renamed wholesale from the old root in Batch 2 on 2026-11-19; the old root is cleared — see git log for rename history), **modifications only, no new files allowed** (**Batch 9 cleared the entire tree to 0 files, and revival is forbidden** — the historical baseline section `legacyOrgAssistantFiles` was removed upon clearance; regression is prevented by the `PackageMigrationGuardTest.batch9LegacyTreeMustBeAbsentFromClasspath` whole-tree absence guard + `PackageHygieneTest` dual-tree 0-file assertion).
 2. **No inline fully-qualified class names**: Source lines must not contain full package prefixes `org.dromara.` / `com.smartdock.` / `java.util.` (imports, comments, and string literals are excluded). Switch to imports; when no alternative exists, append `// arch-ignore-fqn` at the end of the line with an explanation.
 3. **Controllers handle only permissions / parameters / tenant / response wrapping**: Extract to a Service once a method exceeds 40 lines; Controllers must not directly inject `*Mapper`, nor borrow `*Service` from outside the assistant module (ArchUnit checks bytecode — fields, return types, parameters, and calls all count).
 4. **Endpoint outputs must not return `R<Map<String, Object>>`** (including wrapped in a List): Define strongly-typed `*Vo` classes; contracts are frozen, and field changes count as breaking changes.
@@ -139,11 +139,11 @@ Six rules run inside unit tests of `ruoyi-admin` (`org.dromara.test.arch.*`, `@T
 Existing violations are frozen in `backend/ruoyi-admin/src/test/resources/arch-baseline.json`. **Delete a line whenever you fix a violation** (stale entries fail the build to prevent list rot); adding new lines to the list is forbidden.
 
 ```bash
-# 跑门禁（五个测试类：写码红线 + 包卫生 + 分层 + 权限串 + 改名守卫；最后一个是 dev 标签，groups 要带上）
+# Run gates (five test classes: coding redlines + package hygiene + layering + permission segments + rename guard; the last carries the dev tag, so include both groups)
 mvn -P local -DskipTests=false -pl ruoyi-admin -am test \
   -Dtest=CodeRedlineTest,PackageHygieneTest,LayeringTest,PermSegmentGuardTest,PackageMigrationGuardTest \
   -Dsurefire.groups=local,dev -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false
-# 搬迁/大清理后整份刷新基线（会把当前违规全部冻结，谨慎）
+# Refresh the entire baseline after a migration/cleanup (freezes all current violations — use with caution)
 ARCH_BASELINE_UPDATE=1 mvn -P local -DskipTests=false -pl ruoyi-admin -am test -Dtest=PackageHygieneTest,LayeringTest
 ```
 
@@ -210,7 +210,7 @@ The `sys_menu` navigation structure has only three node types: `M` directory (ex
 - **G5**: Hidden pages (with `visible='1'` on `C`) must specify their entry point `入口菜单=<menu_id>` in `remark`, and that entry menu must exist, be `C`/`M`, be visible, be normal, and not be itself; genuinely UI-less hidden pages must be registered in test constant `TRUE_HIDDEN_PAGES` with their direct URL and TODO recorded in `remark` — blank remarks are not permitted.
 
 **Order ranges under System (1)**: Direct pages occupy `1..9`; "Back-Office Management" is `L=10`, with pages under it in `11..19`; "Operations Monitoring" is `L=20`, with pages in `21..28`; "Support & Feedback" is `L=30`, with pages in `31..33`. Moving pages across groups must be reviewed together with role grants.
-**Hidden page entry comment format**: in `remark`, write `入口菜单=<menu_id>` (optionally with a plain-language description, e.g., `入口菜单=101（角色管理→分配用户）`); when modifying menus, synchronize `baseline/02_reference.sql` (within the Q3_Q9_MENU_START marker block) with the corresponding section in the new/existing `migration/*.sql` — the DML on both sides must match, as `SysMenuStructureTest` splits the baseline into its pre-migration state, applies the migrations, and compares field by field.
+**Hidden page entry comment format**: in `remark`, write `入口菜单=<menu_id>` (literal token matched by `SysMenuStructureTest`, meaning "entry menu"; optionally with a plain-language description, e.g., `入口菜单=101 (Role Management → Assign Users)`); when modifying menus, synchronize `baseline/02_reference.sql` (within the Q3_Q9_MENU_START marker block) with the corresponding section in the new/existing `migration/*.sql` — the DML on both sides must match, as `SysMenuStructureTest` splits the baseline into its pre-migration state, applies the migrations, and compares field by field.
 
 ## API Design
 

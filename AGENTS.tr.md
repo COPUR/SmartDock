@@ -20,19 +20,19 @@ Bu belge, yaygın yapay zeka kodlama hatalarını azaltmak amacıyla AI kodlama 
 ## Çalışma Alanı Dizin Yapısı
 
 ```
-D:\Git\git-gitee\smart-dock\   # 单仓：前端 + 后端（gitee 开源）
-├── backend/                  # 后端 (Spring Boot 3.5 + Java 21 + PostgreSQL 17, RuoYi-Vue-Plus 5.6.1 底座)
-│   └── AGENTS.md             # 后端详细规则 ← 改后端前必读
-├── frontend/                 # 前端 (Vue 3 + Vite + Element Plus + TypeScript, Node>=20.19)
-│   └── AGENTS.md             # 前端详细规则 ← 改前端前必读
-├── .workshop/                # 施工会话专属工作区（整体 gitignore，内部资料永不进 git）
-│   ├── plans/                #   计划 HTML/MD、拍板页、验收提示词、设计文档
-│   ├── logs/                 #   人话施工日志（做了什么/为什么/怎么验证的）
-│   ├── tmp/                  #   临时脚本/工程/命令日志——删此目录即全净
-│   ├── scripts/              #   常驻运维脚本（启停/打包/重置）
-│   ├── evidence/  shots/     #   证据截图 / 演示数据种子
-│   └── BLUEPRINT.md / BOOT_PROMPT.md / HANDOFF_PROMPT.md ...  # 历史施工资料
-├── docs/                     # 对外文档（README 体系、架构/使用/部署）
+D:\Git\git-gitee\smart-dock\   # Tek depo: ön uç + arka uç (açık kaynak)
+├── backend/                  # Arka uç (Spring Boot 3.5 + Java 21 + PostgreSQL 17, RuoYi-Vue-Plus 5.6.1 tabanı)
+│   └── AGENTS.md             # Ayrıntılı arka uç kuralları <- arka uç değiştirmeden önce okuyun
+├── frontend/                 # Ön uç (Vue 3 + Vite + Element Plus + TypeScript, Node>=20.19)
+│   └── AGENTS.md             # Ayrıntılı ön uç kuralları <- ön uç değiştirmeden önce okuyun
+├── .workshop/                # Oturum çalışma alanı (tamamen gitignored; dahili belgeler asla git'e girmez)
+│   ├── plans/                #   Plan HTML/MD, karar panoları, kabul istemleri, tasarım belgeleri
+│   ├── logs/                 #   Okunabilir çalışma günlükleri (ne/neden/nasıl doğrulandı)
+│   ├── tmp/                  #   Geçici betikler/projeler/günlükler — temizlemek için bu dizini silin
+│   ├── scripts/              #   Kalıcı işletim betikleri (başlat/durdur/paketle/sıfırla)
+│   ├── evidence/  shots/     #   Kanıt ekran görüntüleri / demo veri çekirdekleri
+│   └── BLUEPRINT.md / BOOT_PROMPT.md / HANDOFF_PROMPT.md ...  # Geçmiş atölye belgeleri
+├── docs/                     # Herkese açık belgeler (README seti, mimari/kullanım/dağıtım)
 └── README.md
 ```
 
@@ -177,7 +177,7 @@ Aşağıdaki durumlardan herhangi biri söz konusu olduğunda **frontend ve back
 
 ## Kod Yerleşimi ve Yapısal Kapılar (2026-11-17 İtibarıyla)
 
-- Yeni kodlar yalnızca `com.smartdock.<域>.<层>` içine girer; `com.smartdock.assistant.legacy` legacy kapsamındadır (2026-11-19 Parti 2'de eski kökten topluca yeniden adlandırılmıştır, kayıtlar için bkz. git log), yalnızca düzenlemeye izin verilir, yeni dosya eklemek yasaktır
+- Yeni kodlar yalnızca `com.smartdock.<alan>.<katman>` içine girer; `com.smartdock.assistant.legacy` legacy kapsamındadır (2026-11-19 Parti 2'de eski kökten topluca yeniden adlandırılmıştır, kayıtlar için bkz. git log), yalnızca düzenlemeye izin verilir, yeni dosya eklemek yasaktır
 - Tek cümlede dört katman: controller yalnızca kapı bekçiliği yapar / service orkestrasyonu yürütür / domain varlıkları (entity) ve arayüzleri barındırır / infrastructure gerçeklemeleri (implementation) barındırır
 - gateway yalnızca üç sınır türünde oluşturulur: modüller arası geçiş, akışlı uzun süreli bağlantılar ve dış servisler; modülün kendi tek tablolu CRUD işlemleri için oluşturulmaz
 - Yapıyı değiştirmeden önce `backend/AGENTS.md` içindeki "Paket Hijyeni ve Katmanlama Kapıları" bölümünü okuyun; kapanışta `PackageHygieneTest` + `LayeringTest` çalıştırın
@@ -186,7 +186,7 @@ Aşağıdaki durumlardan herhangi biri söz konusu olduğunda **frontend ve back
   - **JS sınıf adı seçicileri 11 nokta / 6 dosya**: `querySelector*` 9 nokta (eski sayımda atlanan 3 adet TS jenerik yazımı `querySelectorAll<HTMLElement>(` dahil) — `AssistantDrawer.vue:1129`, `AssistantWorkspace.vue:762`, `MsgFlow.vue:266/288/962`, `StatPanel.vue:442/461`, `TurnBlock.vue:943`, `util.ts:27`; `closest` 2 nokta — `ConfirmCard.vue:449`, `MsgFlow.vue:948`. **Ayrıca 1 adet öznitelik (attribute) seçicisi vardır** (`TurnBlock.vue:1735` içindeki `[data-dcs-link]`) — öznitelik adları ile sınıf adları iki ayrı mekanizmadır, sınıf yeniden adlandırmasından etkilenmez; ancak `data-dcs-*` da birlikte temizlenecekse aynı partide ele alınmalıdır.
   - **Sınıf adına göre dizge eşleştirmesi yapan frontend testi yalnızca 1 dosyadır**: `components/Assistant/md.test.ts:153/207` (`class="dcs-link"` / `class="dcs-chart"` doğrulaması yapar). **Bu gürültülü bir hatadır, sessiz bir mayın değildir** — yeniden adlandırmada unutulursa mutlaka kırmızı yanar (Parti 10 gerçek testi: `md.ts` içindeki `dcs-link` değerini `sd-link` yapmak → ilgili dosyada 1 kırmızı 40 yeşil verir).
   - **Hem `vite build` hem de `vitest` tarafında hata vermeyen kısım yalnızca JS seçicileri yarısıdır** (Parti 10 gerçek testi: `HitlDock.vue` sınıf adı değiştirilip `util.ts:27` seçicisine dokunulmadığında → build EXIT=0, vitest 278/278 tamamen yeşil çıkar, ancak onay bekleyen kenetlenme alanı sessizce işlevini yitirir).
-  - **`tokens.test.ts` belirteç adlarını asla kontrol etmez** (Parti 10 çoklu inceleme testi eski iddiayı çürüttü): kontrol ettiği kural `if (/^\d/.test(v) && !FONT_OK.has(v))` şeklindedir — `var(--任何名字)` rakamla başlamadığı için her zaman geçer. `--dcs-` kullanımını gerçekten sabitleyen şey, `tokens-baseline.json` içindeki allow anahtarıdır ve o da **`.scss` dosya yollarıdır** (örn. `src/assets/styles/dcs-ui-kit.scss|radius|0`): **`.scss` dosya adını değiştirmek kırmızı yakar, belirteç değişken adını değiştirmek kırmızı yakmaz**.
+  - **`tokens.test.ts` belirteç adlarını asla kontrol etmez** (Parti 10 çoklu inceleme testi eski iddiayı çürüttü): kontrol ettiği kural `if (/^\d/.test(v) && !FONT_OK.has(v))` şeklindedir — `var(--herhangi-bir-ad)` rakamla başlamadığı için her zaman geçer. `--dcs-` kullanımını gerçekten sabitleyen şey, `tokens-baseline.json` içindeki allow anahtarıdır ve o da **`.scss` dosya yollarıdır** (örn. `src/assets/styles/dcs-ui-kit.scss|radius|0`): **`.scss` dosya adını değiştirmek kırmızı yakar, belirteç değişken adını değiştirmek kırmızı yakmaz**.
   
   Görsel partide yeniden adlandırma yapılırken zorunlu adımlar: ① Önce **"`.dcs-*` tamamen temizlendi" kapısı (değişiklik öncesi kırmızı → yeniden adlandırma sonrası yeşil)** ve buna ek olarak "değiştirilen her sınıf adının seçicisi de aynı partide değiştirilmelidir" şeklinde bire bir eşleştirme doğrulaması eklenmelidir — **bunu "değişiklik öncesi de sonrası da yeşil" şeklinde yazmayın**, bu tür doğrulamaların "gözden kaçanları" yakalama kapasitesi sıfırdır; ② JS seçicilerini ve ekran görüntüsü betiklerini aynı partide güncelleyin; ③ "Stil değişikliklerinde görsel kabul zorunludur" sürecinin tamamını uygulayın (DOM doğrulamaları + ekran görüntüsü + doğrudan görsel okuma + ≥2 veri ölçeği). **O zamana kadar yeni kodlarda `.dcs-*` ve `--dcs-*` kullanımına devam edilmesine izin verilir** (dikkat: bu istisnanın arkasında koruyucu bir kapı yoktur ve yeniden adlandırma yüzeyi giderek büyüyecektir; görsel parti başlamadan önce ① maddesini tamamlayın).
 
@@ -236,8 +236,8 @@ Aşağıdaki durumlardan herhangi biri söz konusu olduğunda **frontend ve back
 
 1. `master` her zaman yayınlanabilir durumda kalmalıdır; yeni bir oturum başladığında doğrulamak için önce `git branch --show-current` çalıştırın.
 2. **AI ajanı, kullanıcının açık yetkisi olmadan push edemez ve birleştirme (merge) yapamaz**; "düzenlemeyi bitir", "devam et", "bir bak" gibi ifadeler yetki sayılmaz.
-3. Dallar en güncel `origin/master` üzerinden açılır ve `<type>/<简短主题>` biçiminde adlandırılır (burada type, Conventional Commits türlerinden biridir); **birleştirildiği anda silinir, uzun süreli tutulmaz**.
-4. **Worktree**: Her görev için bir dal kullanılır; commit öncesinde `git switch -c <type>/<主题>` çalıştırılır (detached HEAD durumunda doğrudan commit atılamaz); worktree içinde `master` checkout yapılamaz; birleştirme sonrasında hem dal hem worktree silinir.
+3. Dallar en güncel `origin/master` üzerinden açılır ve `<type>/<kisa-konu>` biçiminde adlandırılır (burada type, Conventional Commits türlerinden biridir); **birleştirildiği anda silinir, uzun süreli tutulmaz**.
+4. **Worktree**: Her görev için bir dal kullanılır; commit öncesinde `git switch -c <type>/<konu>` çalıştırılır (detached HEAD durumunda doğrudan commit atılamaz); worktree içinde `master` checkout yapılamaz; birleştirme sonrasında hem dal hem worktree silinir.
 5. Commit mesajlarında **Conventional Commits** (`feat|fix|docs|chore|test|refactor|perf|ci`) kullanılır, iş paketlerine göre bölünür ve anlaşılır, sade bir dilde başlık (subject) yazılır.
 6. **Çok pencereli paralel çalışma disiplini**: Yalnızca kendi değiştirdiğiniz dosyalar için `git add` çalıştırın; `git add -A` / `git add .` yasaktır; push öncesinde `git diff --cached` ile yalnızca mevcut paketteki dosyaların dahil olduğunu kontrol edin; başkalarının üzerinde çalıştığı dosyalara (ör. ön yüz kabuğu index.html / layout / changelog / AI asistan bileşenleri / vite yapılandırması) dokunmayın.
 7. `force push` kullanımına ve push edilmiş geçmişin yeniden yazılmasına izin verilmez; çalışan arka uç (backend) jar dosyasını kilitleyeceğinden **paketlemeden önce süreci durdurun**.
@@ -254,7 +254,7 @@ Yalnızca mevcut sorunu çözmek için gereken en az kodu yazın, varsayıma day
 Yalnızca değiştirilmesi zorunlu olan yerlere dokunun ve yalnızca kendi yol açtığınız sorunları temizleyin. Hazır eliniz değmişken yanındaki kodu, yorumları veya biçimlendirmeyi "optimize" etmeyin; bozuk olmayan kısımları yeniden yapılandırmayın (refactor etmeyin); projenin mevcut stiline uyum sağlayın. İlgisiz ölü kod fark ederseniz kısaca belirtebilirsiniz ancak doğrudan silmeyin. Kontrol ölçütü: Değiştirilen her satır doğrudan bu taleple ilişkilendirilebilmelidir.
 
 ### 4. Hedef Odaklı Yürütme
-Görevleri doğrulanabilir hedeflere dönüştürün ve doğrulama tamamlanana kadar döngüyü sürdürün. "Doğrulama ekle" → "Önce geçersiz girdi testini yaz, sonra testi geçir"; "Hata düzelt" → "Önce hatayı yeniden üreten testi yaz, sonra test geçene kadar düzelt"; çok adımlı görevlerde önce kısa bir plan yazın: `步骤 → 验证方式`. **Hata düzeltmeleri kırmızı-yeşil kapalı döngüsünü eksiksiz tamamlamalıdır: düzeltme öncesi tutarlı şekilde kırmızı (aynı test arka arkaya 2 kez başarısız olur) → düzeltme sonrası aynı koşullarda yeşil → düzeltme geri alındığında tekrar kırmızı (yalnızca kanıt toplamak amacıyla değiştirilen dosyayı çalışma alanında geçici olarak eski haline getirin, çalıştırdıktan hemen sonra düzeltmeyi geri yükleyin, commit'e dahil etmeyin)** — bu adım atlanırsa "gerçekten düzeltildi" ile "bu test zaten bunu ölçmüyordu" birbirinden ayırt edilemez. Salt görsel olan veya testi yazılamayan düzeltmelerde, §5'teki DOM assertion'larını veya canlı ortam assertion'larını eşdeğer "kırmızı" olarak kullanın (düzeltme öncesinde çalıştırıldığında mutlaka başarısız olmalıdır) ve "Ön Yüz Düzeltme Tam Süreci" uyarınca karşılaştırma sayfasına ekleyin.
+Görevleri doğrulanabilir hedeflere dönüştürün ve doğrulama tamamlanana kadar döngüyü sürdürün. "Doğrulama ekle" → "Önce geçersiz girdi testini yaz, sonra testi geçir"; "Hata düzelt" → "Önce hatayı yeniden üreten testi yaz, sonra test geçene kadar düzelt"; çok adımlı görevlerde önce kısa bir plan yazın: `adım -> doğrulama`. **Hata düzeltmeleri kırmızı-yeşil kapalı döngüsünü eksiksiz tamamlamalıdır: düzeltme öncesi tutarlı şekilde kırmızı (aynı test arka arkaya 2 kez başarısız olur) → düzeltme sonrası aynı koşullarda yeşil → düzeltme geri alındığında tekrar kırmızı (yalnızca kanıt toplamak amacıyla değiştirilen dosyayı çalışma alanında geçici olarak eski haline getirin, çalıştırdıktan hemen sonra düzeltmeyi geri yükleyin, commit'e dahil etmeyin)** — bu adım atlanırsa "gerçekten düzeltildi" ile "bu test zaten bunu ölçmüyordu" birbirinden ayırt edilemez. Salt görsel olan veya testi yazılamayan düzeltmelerde, §5'teki DOM assertion'larını veya canlı ortam assertion'larını eşdeğer "kırmızı" olarak kullanın (düzeltme öncesinde çalıştırıldığında mutlaka başarısız olmalıdır) ve "Ön Yüz Düzeltme Tam Süreci" uyarınca karşılaştırma sayfasına ekleyin.
 
 ### 5. Kalite Kapıları (her iş paketini kapatırken geçilmesi zorunludur; ayrıntılı sürüm ana depodaki QUALITY_GATES.md dosyasından uyarlanmıştır)
 
@@ -299,7 +299,7 @@ Görevleri doğrulanabilir hedeflere dönüştürün ve doğrulama tamamlanana k
 4. **Ön yüzle ilgili sorular mutlaka "Düzeltme Öncesi ve Sonrası Temsili Arayüz" karşılaştırması içermelidir** (elle yazılmış HTML/CSS mock yeterlidir; "Temsili görsel; uygulama sonrasında gerçek ekran görüntüsüyle değiştirilecektir" notu düşülmelidir).
 5. Sayfa sonuna revizyon geçmişi yazın (ne zaman, neyin, neden eklendiği/değiştirildiği).
 6. **Zorunlu sayfa yapısı (2026-10-27 kullanıcı ek kuralı)**: ① **Yürütme Akışı bölümü** (bu paketteki işlerin hangi sırayla yapılacağı ve her adımın nasıl doğrulanacağı); ② **Tıklanabilir Soru Kontrol Listesi** (bağlantı navigasyonu ile listedeki soru numarasından ilgili alt bölüme doğrudan geçiş ve yanıtladıktan sonra geri dönüp bakabilme); ③ Soru numarası / sonuç / düzeltildi durumunun metin rozetleriyle ilk bakışta anlaşılır olması.
-7. **Seçenek numaralandırmasında her zaman 1 / 2 / 3 şeklinde Arap rakamları kullanın (2026-11-10 kullanıcı kural değişikliği)**: Geleneksel harf veya sıra etiketleri (A/B/C vb.) kullanmayın — rakamlar sohbette kolayca telaffuz edilir ve karar yanıtında net yazılır (`Q1-3`, `Q2 改成 2`). Kararlaştırıldı / Kullanımdan Kaldırıldı gibi durumlar numara işgal etmeden metin rozetleriyle (`已拍 · 专家`, `弃`) gösterilir.
+7. **Seçenek numaralandırmasında her zaman 1 / 2 / 3 şeklinde Arap rakamları kullanın (2026-11-10 kullanıcı kural değişikliği)**: Geleneksel harf veya sıra etiketleri (A/B/C vb.) kullanmayın — rakamlar sohbette kolayca telaffuz edilir ve karar yanıtında net yazılır (`Q1-3`, `Q2 -> 2`). Kararlaştırıldı / Kullanımdan Kaldırıldı gibi durumlar numara işgal etmeden metin rozetleriyle (`Karar verildi · Uzman`, `Vazgeçildi`) gösterilir.
 8. **Her seçeneğin kendine ait gerçekçi bir arayüz görseli olmalıdır (2026-11-10 kullanıcı kural değişikliği)**: Yalnızca önerilen seçeneğe görsel çizip diğer seçenekleri metinle geçiştirmek yasaktır. Aynı sorunun tüm seçeneklerinde aynı veri seti ve aynı boyut (1440×900) kullanılarak yan yana bakıldığında "hangisinin daha rahat göründüğü" kıyaslanabilmelidir; farkın hangi satırlarda/alanlarda olduğunu okuyucuya aratmak yerine metin içinde açıkça yazın. En az bir "Mevcut Durum / Olduğu Gibi" kontrol seçeneği bulunduğunda açıkça "Önerilmez" olarak işaretleyin.
 9. **Oturum içi açılır katman (popover/overlay) çözümlerinde veri adedinin yeterli olduğu kanıtlanmalıdır**: Liste türündeki giriş noktalarına yalnızca 3-4 göstermelik kayıt koymayın — gerçek veri hacmine göre doldurun (bu deponun demo temel çizgisi: 8 uzman + Genel), arama/gruplama ekleyin ve ekran görüntüsünde kayıt sayısı sayılabilir olsun.
 10. **Karar sayfası HTML iskeletini `docs/agents/board-skeleton.md` şablonuna göre yazın** (header / 01 Öncesi-Sonrası Karşılaştırma / … / 10 Revizyon Geçmişi / footer yanıt dizgesi; tüm görseller tıklandığında orijinal boyutta açılabilir olmalıdır); diyagramları gerçek grafik kütüphanesiyle çizin (Kural 12) ve kalite kapısından mutlaka geçirin (Kural 11).
@@ -321,12 +321,12 @@ Soru "yapmaya değer mi / önce hangi parçadan başlanmalı" türündeyse sayfa
 Üç kapının çıktılarını aşağıdaki şablona göre doldurun (her satıra bir öğe; eksik öğe varsa yapılmamış sayılır):
 
 ```
-出板时，板头写：
-现在：〈指标〉 = 〈现值〉 ｜ 目标：上线后 〈N〉 天到 〈X〉 ｜ 量法：〈哪张表 / 哪个页面 / 哪条 SQL〉
-★ 案补三句：
-最可能垮的假设：〈一句〉 ｜ 最便宜的验法：〈半天内能做的一件具体事〉 ｜ 放弃标准：〈出现什么就不再推它〉
-发板前挑刺，逐项打勾：
-□ 板内前后打架　□ 该写没写（权限/租户/并发/花费/清理/roadmap 对账）　□ 与代码事实或 git log 打架
+Karar panosu yayınlarken başa şunu yazın:
+Şimdi: <metrik> = <mevcut> | Hedef: yayından <N> gün sonra <X> | Ölçüm: <hangi tablo / sayfa / SQL>
+Önerilen seçenek için üç satır ekleyin:
+Çökme olasılığı en yüksek varsayım: <tek cümle> | En ucuz doğrulama: <yarım günde yapılabilecek somut bir test> | Vazgeçme ölçütü: <ne olursa ilerlemekten vazgeçilir>
+Yayın öncesi kontrol listesi (her kutuyu işaretleyin):
+[ ] Pano içi çelişkiler  [ ] Eksik maddeler (yetki/kiracı/eşzamanlılık/maliyet/temizlik/roadmap uyumu)  [ ] Kod gerçekleri veya git log ile çelişki
 ```
 
 ### Arayüz Karar Sayfası, Temsili Karşılaştırma ve Yeniden İşlemeyi Önleme Katı Kuralları
@@ -456,12 +456,12 @@ Soru "yapmaya değer mi / önce hangi parçadan başlanmalı" türündeyse sayfa
 
 ### Paket Adları ve Dizinler: Alan Öncelikli
 
-- **Arka uç** (Q1=1, Q2=1): Yeni kodlar yalnızca `com.smartdock.<域>.<层>` içine yazılır.
+- **Arka uç** (Q1=1, Q2=1): Yeni kodlar yalnızca `com.smartdock.<alan>.<katman>` içine yazılır.
   - Alanlar: `profile` / `analytics` / `aibilling` / `filesecurity` / `assistant` / `shared`
   - Katmanlar: `controller` / `service` / `mapper` / `domain/bo` / `domain/vo` / `config` / `query` / `protocol` / `engine` / `tools` / `support`
   - **Yeni katman öncelikli paket açmak yasaktır**: `com.smartdock.controller.*`, `com.smartdock.service.*`, `com.smartdock.mapper.*` ve `com.smartdock.domain.*`, ai-billing / file-security modüllerinin geçmişteki biçimleridir ve **dondurulmuştur**—içlerine yeni dosya eklenmez, başka alanlar buraya taşınmaz.
 - **İki kök paketin yalıtımı** (Q2=1): `org.dromara.*` temel altyapı ve asistan ana hattıdır; **eskiler taşınmaz, yalnızca gerekli yerlerde değiştirilir**; yeni alan kodları `com.smartdock.*` içine girer. Sırf "tekdüzelik" uğruna 600 dosyalık büyük bir taşıma yapmayın.
-- **Önyüz**: `views/<域>/<页>.vue`, `api/<域>/<资源>.ts`; sayfalar arası yeniden kullanılan bileşenler `components/` içine girer, alana özgü bileşenler kendi alan dizininde kalır.
+- **Önyüz**: `views/<alan>/<sayfa>.vue`, `api/<alan>/<kaynak>.ts`; sayfalar arası yeniden kullanılan bileşenler `components/` içine girer, alana özgü bileşenler kendi alan dizininde kalır.
 
 ### Giriş / Çıkış Parametresi Sonekleri: Dörtlü Set
 
@@ -473,7 +473,7 @@ Artık yeni `*Request` / `*Response` / `*Command` eklenmez; mevcut dosya adları
 (Q4=1) Kurallar üç dosyada yer alır ve üçü de zorunludur:
 
 - Tanımlar: `frontend/src/assets/styles/dcs-tokens.scss` (yazı boyutları 12/13/14/15/20/26; köşe yuvarlaklıkları 2/4/8/12, kapsül 999px)
-- **Kapı kontrolü**: `frontend/src/assets/styles/tokens.test.ts` — `src/**/*.vue` içindeki `<style>` ve `*.scss` bildirimlerini tarar; kademe dışı **sabit (literal) px** yakaladığında başarısız olur ve `文件:行` raporlar (`var(--dcs-*)` token yazımına izin verilir)
+- **Kapı kontrolü**: `frontend/src/assets/styles/tokens.test.ts` — `src/**/*.vue` içindeki `<style>` ve `*.scss` bildirimlerini tarar; kademe dışı **sabit (literal) px** yakaladığında başarısız olur ve `dosya:satır` raporlar (`var(--dcs-*)` token yazımına izin verilir)
 - Mevcut kod muafiyetleri: `frontend/src/assets/styles/tokens-baseline.json`, **yalnızca azalır, artmaz**—bir yer düzeltildiğinde ilgili satır silinir (artık satırlar ikinci test senaryosu tarafından yakalanır); **yeni kodların buraya eklenmesi yasaktır**
 
 ### Görsel Uygulama Kapsamı (Q6=1)

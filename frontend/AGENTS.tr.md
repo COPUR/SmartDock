@@ -18,7 +18,7 @@ Node >= 20.19.0 gereklidir.
 - **Üretim derlemesi**: `npm run build:prod` (teslimattan önce mutlaka başarılı olmalıdır)
 - **Lint**: `npm run lint:eslint` / `lint:eslint:fix`; **Biçimlendirme**: `npm run prettier`
 - **Birim testleri**: `npm run test` (Vitest, `vitest.config.ts`) — mevcut testler asistan API istemcisi (`api/**/assistant/aguiClient.test.ts`) ve AI asistanı bileşeni (`components/*Assistant*/*.test.ts`) üzerinde yoğunlaşmıştır; yeni saf fonksiyon mantığı eklerken öncelikle Vitest testi ekleyin
-- **Bileşen çözümleme koruyucusu**: `SHOTS_PASS=<演示账号口令> npm run check:components` — giriş yaptıktan sonra tüm rotaları dolaşır ve konsolda "Failed to resolve component" görülürse başarısız sayar (pozitif kontrol içerir; hem ön ucun hem arka ucun çalışıyor olması gerekir). **Kabuk katmanı (shell) / şablon etiketleri değiştirildiğinde veya toplu yeniden adlandırma yapıldığında mutlaka çalıştırılmalıdır**: bu tür hataları ne `build:prod` ne de birim testleri yakalar, yalnızca sayfada bir bölüm eksik kalır — 9. parti yeniden adlandırmadan sonra kabuktaki `layout/index.vue` içindeki `<smartdock-assistant />`, `Assistant` değişkeniyle eşleşmediği için asistan yüzen butonu 6 gün boyunca sessizce kayboldu. Parametreli detay sayfaları bu taramanın kapsamı dışındadır
+- **Bileşen çözümleme koruyucusu**: `SHOTS_PASS=<demo-hesap-parolasi> npm run check:components` — giriş yaptıktan sonra tüm rotaları dolaşır ve konsolda "Failed to resolve component" görülürse başarısız sayar (pozitif kontrol içerir; hem ön ucun hem arka ucun çalışıyor olması gerekir). **Kabuk katmanı (shell) / şablon etiketleri değiştirildiğinde veya toplu yeniden adlandırma yapıldığında mutlaka çalıştırılmalıdır**: bu tür hataları ne `build:prod` ne de birim testleri yakalar, yalnızca sayfada bir bölüm eksik kalır — 9. parti yeniden adlandırmadan sonra kabuktaki `layout/index.vue` içindeki `<smartdock-assistant />`, `Assistant` değişkeniyle eşleşmediği için asistan yüzen butonu 6 gün boyunca sessizce kayboldu. Parametreli detay sayfaları bu taramanın kapsamı dışındadır
 
 ## Otomatik İçe Aktarma Davranışı
 
@@ -100,9 +100,9 @@ API dosyaları `src/api/**` altındadır (core/assistant/…, alt dizinler `inde
 2. **SVG stillerinde her zaman `:style` CSS nesnesi kullanın**; SVG sunum niteliklerini (presentation attribute) `:stroke`/`:opacity` gibi Vue nitelikleriyle bağlamak yasaktır (tarayıcı sayısal değerleri hatalı ölçeklendirerek öğenin görünmez olmasına yol açar):
 
 ```vue
-<!-- ❌ 禁止 -->
+<!-- ❌ Yasak -->
 <line :stroke="color" :opacity="0.65" />
-<!-- ✅ 正确 -->
+<!-- ✅ Doğru -->
 <line :style="{ stroke: color, strokeOpacity: '0.65' }" />
 ```
 

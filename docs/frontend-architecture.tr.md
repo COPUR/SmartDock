@@ -24,27 +24,27 @@ Genel görünüm şeması:
 
 ```mermaid
 flowchart TB
-  subgraph BOOT["启动"]
-    M["main.ts<br/>样式/插件/指令/路由"]
+  subgraph BOOT["Başlatma"]
+    M["main.ts<br/>Stiller / Eklentiler / Yönergeler / Yönlendirici"]
     A["App.vue<br/>el-config-provider + router-view"]
-    P["permission.ts<br/>全局路由守卫"]
+    P["permission.ts<br/>Genel yönlendirme koruyucusu"]
   end
-  subgraph SHELL["壳层"]
-    L["layout/index.vue<br/>侧栏/顶栏/主区/设置"]
+  subgraph SHELL["Kabuk"]
+    L["layout/index.vue<br/>Kenar çubuğu / Üst çubuk / Ana alan / Ayarlar"]
     S["Sidebar + Navbar + AppMain"]
   end
-  subgraph PAGES["页面"]
-    MISSION["views/smartdock/*<br/>画像/分析/任务/计费/风控…"]
-    AGENT["views/smartdock/agent<br/>智能体工作台"]
-    ADMIN["views/smartdock/assistant<br/>会话/记忆/运营台"]
+  subgraph PAGES["Sayfalar"]
+    MISSION["views/smartdock/*<br/>Profil / Analiz / Görev / Faturalandırma / Risk..."]
+    AGENT["views/smartdock/agent<br/>Ajan çalışma alanı"]
+    ADMIN["views/smartdock/assistant<br/>Oturum / Bellek / Operasyon konsolu"]
   end
-  subgraph DATA["数据与通信"]
-    API["api/smartdock/**<br/>契约层"]
-    REQ["utils/request.ts<br/>Axios 拦截器"]
+  subgraph DATA["Veri ve İletişim"]
+    API["api/smartdock/**<br/>Sözleşme katmanı"]
+    REQ["utils/request.ts<br/>Axios yakalayıcıları"]
     AGUI["api/smartdock/assistant/aguiClient.ts<br/>AGUI SSE"]
     STORE["store/modules/*<br/>Pinia"]
   end
-  B["后端 8090"]
+  B["Backend 8090"]
   M --> A --> P --> L --> S
   S --> MISSION
   S --> AGENT
@@ -92,30 +92,30 @@ sequenceDiagram
   participant G as permission.ts
   participant U as userStore
   participant P as permissionStore
-  participant B as 后端
+  participant B as Backend
 
-  H->>M: 加载入口脚本
-  M->>M: 全局 CSS / UnoCSS / Element Plus 暗色变量
-  M->>M: applyInitialSkin()（先定皮肤，防首帧闪）
+  H->>M: Giriş betiğini yükle
+  M->>M: Genel CSS / UnoCSS / Element Plus koyu tema değişkenleri
+  M->>M: applyInitialSkin() (önce görünümü belirle, ilk kare sıçramasını önle)
   M->>M: createApp(App) + Pinia + Router + i18n + VXETable
-  M->>M: 注册全局插件（$tab/$modal/$cache/$download/$auth…）
-  M->>M: 注册指令（copyText/hasPermi/hasRoles）
-  M->>G: import './permission'（副作用注册守卫）
+  M->>M: Genel eklentileri kaydet ($tab/$modal/$cache/$download/$auth...)
+  M->>M: Yönergeleri kaydet (copyText/hasPermi/hasRoles)
+  M->>G: import './permission' (yan etkiyle koruyucu kaydı)
   M->>R: app.use(router) + mount('#app')
   R->>G: beforeEach(to)
-  alt 有 token 且 roles 为空
+  alt Token var ve roles boş
     G->>U: getInfo()
     U->>B: GET /system/user/getInfo
     G->>U: restoreDynamicTenant(userId, tenantId)
     G->>P: generateRoutes()
     P->>B: GET /system/menu/getRouters
-    P->>P: filterAsyncRouter → 组件映射
-    G->>R: router.addRoute(每条)
-    G->>R: replace 重放当前导航
-  else 有 token 且 roles 已就绪
-    G->>R: 直接放行（404 通配 → /403）
-  else 无 token
-    G->>R: 白名单放行，否则 /login?redirect=...
+    P->>P: filterAsyncRouter → bileşen eşleme
+    G->>R: router.addRoute(her biri)
+    G->>R: Mevcut gezinmeyi replace ile yeniden oynat
+  else Token var ve roles hazır
+    G->>R: Doğrudan izin ver (404 genel eşleşme → /403)
+  else Token yok
+    G->>R: Beyaz listedekilere izin ver, aksi halde /login?redirect=...
   end
 ```
 
@@ -223,7 +223,7 @@ Dosya: `frontend/src/main.ts`
 | Rota | Açıklama |
 |---|---|
 | `/agent` | Ajan çalışma alanı, `views/smartdock/agent/index.vue`, `hidden: true`, **iş Layout kabuğuna sarılmaz** (bağımsız tam ekran) |
-| `/agent/modules` / `/agent/market` / `/agent/review-inbox` | Çalışma alanı ana bölge alt rotaları (`hidden: true`); eklenti mağazasına sol sütundan girilir, dağıtım biçimi sayfası `/agent/deployment` bağımsız alt rota olarak kalır, iş modülleri girişi kurumsal yönetim panelindedir, onay bekleyenler gelen kutusu yalnızca derin bağlantı olarak korunur; kurumsal yönetim panelindeki "Sistem Ayarları", `SettingsGateway` üzerinden `/agent/deployment` adresine aktarılır; eski `/agent/caps?s=skills\|tools\|mcp`, `/agent/settings?s=<分节>` adresine yönlendirilir (eksik/bilinmeyen değerler engellenmez), `s=automation` ise `/agent/automation` adresine yönlendirilir (`router/settingsRedirects.ts`) |
+| `/agent/modules` / `/agent/market` / `/agent/review-inbox` | Çalışma alanı ana bölge alt rotaları (`hidden: true`); eklenti mağazasına sol sütundan girilir, dağıtım biçimi sayfası `/agent/deployment` bağımsız alt rota olarak kalır, iş modülleri girişi kurumsal yönetim panelindedir, onay bekleyenler gelen kutusu yalnızca derin bağlantı olarak korunur; kurumsal yönetim panelindeki "Sistem Ayarları", `SettingsGateway` üzerinden `/agent/deployment` adresine aktarılır; eski `/agent/caps?s=skills\|tools\|mcp`, `/agent/settings?s=<bölüm>` adresine yönlendirilir (eksik/bilinmeyen değerler engellenmez), `s=automation` ise `/agent/automation` adresine yönlendirilir (`router/settingsRedirects.ts`) |
 | `/agent/settings` | Çalışma alanı ayarları, üst düzey tam ekran rota |
 | `/agent/experts` | Uzman Merkezi (Uzman Merkezi / Uzmanlarım adlı iki sekme, oluşturma ve düzenleme, inceleme, detay penceresi), `views/smartdock/agent/experts/index.vue`, `hidden: true`, çalışma alanı ana bölge alt rotası; giriş noktası sol sütunun ilk satırındaki "Uzmanlar" öğesidir (`agentNav.ts` içindeki `canSeeExperts`: `smartdock:assistant:use` varsa gösterilir); normal üyeler yalnızca paylaşılan uzmanları görür, yeni oluşturma / toplu işlem / durum filtresi / "Uzmanlarım" gösterilmez |
 | `/bootstrap` | İlk çalıştırmada owner oluşturma, oturum açmadan erişilebilir; veritabanı boşken ve henüz hesap yokken giriş sayfası tarafından buraya yönlendirilir |
@@ -243,23 +243,23 @@ Dosya: `frontend/src/permission.ts`
 
 ```mermaid
 flowchart TB
-  A["访问任意路由"] --> B{"有 token?"}
-  B -- 否 --> C{"在白名单?"}
-  C -- 是 --> Z["放行"]
-  C -- 否 --> D["跳 /login?redirect=当前地址"]
-  B -- 是 --> E{"访问 /login?"}
-  E -- 是 --> F["重定向 /"]
-  E -- 否 --> G{"userStore.roles 为空?"}
-  G -- 否 --> H{"最后匹配是 404 通配?"}
-  H -- 是 --> I["改道 /403"]
-  H -- 否 --> Z
-  G -- 是 --> J["userStore.getInfo()"]
-  J -- 失败 --> K["logout + 提示 + 回 /"]
-  J -- 成功 --> L["restoreDynamicTenant(userId, tenantId)"]
+  A["Herhangi bir rotaya eriş"] --> B{"Token var mı?"}
+  B -- Hayır --> C{"Beyaz listede mi?"}
+  C -- Evet --> Z["İzin ver"]
+  C -- Hayır --> D["/login?redirect=mevcutAdres adresine git"]
+  B -- Evet --> E{"/login adresine mi gidiliyor?"}
+  E -- Evet --> F["/ adresine yönlendir"]
+  E -- Hayır --> G{"userStore.roles boş mu?"}
+  G -- Hayır --> H{"Son eşleşme 404 genel eşleşme mi?"}
+  H -- Evet --> I["/403 rotasına yönlendir"]
+  H -- Hayır --> Z
+  G -- Evet --> J["userStore.getInfo()"]
+  J -- Başarısız --> K["logout + uyarı + / adresine dön"]
+  J -- Başarılı --> L["restoreDynamicTenant(userId, tenantId)"]
   L --> M["permissionStore.generateRoutes()"]
-  M --> N["逐条 router.addRoute(route)"]
-  N --> O["消费 sessionStorage 的登录重定向归属"]
-  O --> P["replace 重放当前导航"]
+  M --> N["Her biri için router.addRoute(route)"]
+  N --> O["sessionStorage üzerindeki giriş yönlendirme sahipliğini tüket"]
+  O --> P["Mevcut gezinmeyi replace ile yeniden oynat"]
   P --> Z
 ```
 
@@ -280,16 +280,16 @@ sequenceDiagram
   participant API as GET /system/menu/getRouters
   participant P as permissionStore
   participant R as router
-  participant UI as 侧栏/顶栏
-  DB->>B: 菜单行（目录/菜单/按钮）
-  B->>B: selectMenuTreeByUserId（超管全量；普通用户按角色+套餐）
-  B->>B: buildMenus → RouterVo（path/component/meta/children）
-  B->>API: 返回树
+  participant UI as Kenar çubuğu / Üst çubuk
+  DB->>B: Menü satırları (dizin / menü / düğme)
+  B->>B: selectMenuTreeByUserId (süper yönetici için tümü, normal kullanıcı için rol + paket)
+  B->>B: buildMenus → RouterVo (path/component/meta/children)
+  B->>API: Ağacı döndür
   API->>P: generateRoutes()
-  P->>P: filterAsyncRouter：component 字符串 → 真实组件
-  P->>P: 三套路由（sidebar/topbar/default）+ 去重检查
-  P->>R: permission.ts 逐条 addRoute
-  R->>UI: sidebarRouters / topbarRouters 渲染
+  P->>P: filterAsyncRouter: component dizgesi → gerçek bileşen
+  P->>P: Üç rota kümesi (sidebar/topbar/default) + tekilleştirme kontrolü
+  P->>R: permission.ts her biri için addRoute çağırır
+  R->>UI: sidebarRouters / topbarRouters işlenir
 ```
 
 `filterAsyncRouter` bileşen eşleme kuralları:
@@ -309,7 +309,7 @@ Dosya: `frontend/src/directive/permission/index.ts`
 mounted(el, binding) {
   const { permissions } = useUserStore();
   const has = permissions.some(p => p === '*:*:*' || binding.value.includes(p));
-  if (!has) el.parentNode?.removeChild(el);   // 不是 display:none
+  if (!has) el.parentNode?.removeChild(el);   // display:none değil
 }
 ```
 
@@ -329,24 +329,24 @@ Ayrıca mantıksal kontroller için `utils/permission.ts` içindeki `checkPermi(
 ```mermaid
 sequenceDiagram
   autonumber
-  participant P as 页面
-  participant A as api/smartdock/** 函数
+  participant P as Sayfa
+  participant A as api/smartdock/** fonksiyonu
   participant R as utils/request.ts
-  participant V as Vite 代理 /dev-api
+  participant V as Vite proxy /dev-api
   participant C as Spring Controller
   participant DB as PostgreSQL
 
-  P->>A: 调业务函数（如 pageTasks(params)）
+  P->>A: İş fonksiyonunu çağır (örn. pageTasks(params))
   A->>R: service({ url, method, params/data })
-  R->>R: 请求拦截器：Content-Language / token / clientid / 防重 / 加密
+  R->>R: İstek yakalayıcısı: Content-Language / token / clientid / mükerrer koruma / şifreleme
   R->>V: baseURL = /dev-api
-  V->>C: 转发到 8090
+  V->>C: 8090 portuna yönlendir
   C->>DB: Service/Mapper
-  DB-->>C: 行
-  C-->>R: R<T> 或 TableDataInfo
-  R->>R: 响应拦截器：解密 / 401 / 500 / 601 / 其他
-  R-->>A: 返回整个响应体（不自动解 data）
-  A-->>P: r<T>() 取 data / table<T>() 取完整分页体
+  DB-->>C: Satırlar
+  C-->>R: R<T> veya TableDataInfo
+  R->>R: Yanıt yakalayıcısı: şifre çözme / 401 / 500 / 601 / diğer
+  R-->>A: Tüm yanıt gövdesini döndür (data alanını otomatik açmaz)
+  A-->>P: r<T>() data alır / table<T>() tam sayfalı yanıtı döndürür
 ```
 
 ### 5.2 Axios Örneği ve Yakalayıcılar (Interceptors)
@@ -482,15 +482,15 @@ Asistan "tek bir sayfa" değil, **tek bir durum kümesi + üç giriş noktası**
 
 ```mermaid
 flowchart LR
-  subgraph HOST["三个宿主"]
-    H1["layout/index.vue<br/>异步挂 Assistant/index.vue<br/>（全局悬浮球 + 抽屉）"]
-    H2["views/smartdock/agent/index.vue<br/>/agent 全屏工作台"]
-    H3["views/smartdock/assistant/session/index.vue<br/>会话管理页（动态菜单挂载）"]
+  subgraph HOST["Üç Barındırıcı"]
+    H1["layout/index.vue<br/>Assistant/index.vue asenkron bağlanır<br/>(Genel yüzen küre + çekmece)"]
+    H2["views/smartdock/agent/index.vue<br/>/agent tam ekran çalışma alanı"]
+    H3["views/smartdock/assistant/session/index.vue<br/>Oturum yönetimi sayfası (dinamik menü)"]
   end
-  subgraph CORE["共享核心"]
-    U["useAssistant.ts<br/>getAssistant(userId) 单例"]
+  subgraph CORE["Paylaşılan Çekirdek"]
+    U["useAssistant.ts<br/>getAssistant(userId) tekil örnek"]
     C["aguiClient.ts<br/>startTurn / attach"]
-    S["assistantCtx.ts<br/>注入当前用户与宿主"]
+    S["assistantCtx.ts<br/>Mevcut kullanıcı ve barındırıcıyı enjekte et"]
   end
   H1 --> U
   H2 --> U
@@ -543,33 +543,33 @@ Bileşen dışı modüller (tamamı "mantık/durum", UI değil):
 ```mermaid
 sequenceDiagram
   autonumber
-  participant U as 用户
+  participant U as Kullanıcı
   participant C as Composer.vue
   participant UA as useAssistant.runTurn
   participant AC as aguiClient.startTurn
-  participant B as 后端 /agui/run/smartdock-assistant
+  participant B as Backend /agui/run/smartdock-assistant
   participant P as parseSseFrames
   participant D as dispatch
-  participant T as 回合状态
+  participant T as Tur durumu
   participant V as TurnBlock/MsgFlow
 
-  U->>C: 输入文字 + 点发送
+  U->>C: Metin gir + Gönder tıkla
   C->>UA: runTurn(text, opts)
-  UA->>UA: 建本地用户消息 + 助手占位回合
-  UA->>UA: 组装 forwardedProps（思考档/模型/技能/联网/自主权/计划决策；新任务首条消息另带选中的专家 expertId）
+  UA->>UA: Yerel kullanıcı mesajı + asistan yer tutucu turu oluştur
+  UA->>UA: forwardedProps oluştur (düşünme seviyesi/model/beceri/web/özerklik/plan kararı, yeni görevin ilk mesajında seçili expertId dahil)
   UA->>AC: startTurn(threadId, message, props, handlers)
   AC->>B: POST /agui/run/smartdock-assistant<br/>Authorization + clientid + X-Thread-Id
-  B-->>AC: text/event-stream 帧
-  loop 每个 SSE 帧
+  B-->>AC: text/event-stream çerçeveleri
+  loop Her SSE çerçevesi
     AC->>P: parseSseFrames(buffer)
     P->>D: parseEventFrame → {type, payload}
-    D->>T: 按事件类型改回合状态
-    T->>V: 响应式渲染（打字机切片/工具卡/计划卡）
+    D->>T: Olay türüne göre tur durumunu güncelle
+    T->>V: Reaktif işleme (daktilo dilimleri / araç kartı / plan kartı)
   end
-  B-->>AC: RUN_FINISHED（可带 interrupt）
+  B-->>AC: RUN_FINISHED (interrupt içerebilir)
   AC->>UA: onFinish / onError
-  UA->>T: 收尾（费用、状态、HITL 待办）
-  T->>V: 出确认坞 / 结束态
+  UA->>T: Kapanış (maliyet, durum, bekleyen HITL öğeleri)
+  T->>V: Onay bölmesini / bitiş durumunu göster
 ```
 
 `runTurn` (`useAssistant.ts:1572`) bileşeninin sorumluluk sınırı net olmalıdır: **HTTP isteklerini oluşturmaktan sorumlu değildir**, yalnızca dört iş yapar:
@@ -641,22 +641,22 @@ Bu nedenle "belirli bir olaya tepki verilmemesi" sorununu incelerken önce arka 
 ```mermaid
 sequenceDiagram
   autonumber
-  participant M as 模型
-  participant B as 后端运行时
-  participant F as 前端 useAssistant
+  participant M as Model
+  participant B as Backend çalışma zamanı
+  participant F as Ön uç useAssistant
   participant D as HitlDock
-  participant U as 用户
+  participant U as Kullanıcı
 
-  M->>B: 调一个 ASK 类工具
-  B->>B: 拦截 → 挂起 → 生成 interrupt
-  B-->>F: RUN_FINISHED（带 interrupt 列表）
+  M->>B: Bir ASK sınıfı araç çağır
+  B->>B: Yakala → askıya al → interrupt üret
+  B-->>F: RUN_FINISHED (interrupt listesi ile)
   F->>F: turn.hitl = { pendingIds, items }
-  F->>D: 渲染待确认项（工具名/参数/风险）
-  U->>D: 点"允许"或"拒绝"（可改参数）
+  F->>D: Onay bekleyen öğeleri çiz (araç adı / parametreler / risk)
+  U->>D: "İzin Ver" veya "Reddet" tıkla (parametreler düzenlenebilir)
   D->>F: resolveHitl(decision)
-  F->>B: 新 POST /agui/run/smartdock-assistant<br/>resume 覆盖本轮全部 interrupt id
-  B->>M: 工具按决定执行/跳过，继续跑
-  M-->>F: 后续事件 / RUN_FINISHED
+  F->>B: Yeni POST /agui/run/smartdock-assistant<br/>resume bu turdaki tüm interrupt id değerlerini kapsar
+  B->>M: Karara göre aracı yürüt/atla ve devam et
+  M-->>F: Sonraki olaylar / RUN_FINISHED
 ```
 
 Temel gerçekler:
@@ -708,12 +708,12 @@ Temel gerçekler:
 ```mermaid
 flowchart TB
   L["layout/index.vue"]
-  L --> SB["Sidebar/<br/>Logo + 菜单 + 折叠"]
-  L --> NB["Navbar/<br/>面包屑 + 通知 + 用户菜单"]
+  L --> SB["Sidebar/<br/>Logo + Menü + Daraltma"]
+  L --> NB["Navbar/<br/>İçerik haritası + Bildirimler + Kullanıcı menüsü"]
   L --> AM["AppMain/<br/>router-view + keep-alive"]
-  L --> ST["Settings/<br/>主题/皮肤/布局"]
-  L --> DA["Assistant/index.vue<br/>悬浮球 + 抽屉"]
-  L --> CP["CommandPalette<br/>Ctrl+K 命令面板"]
+  L --> ST["Settings/<br/>Tema / Görünüm / Yerleşim"]
+  L --> DA["Assistant/index.vue<br/>Yüzen küre + Çekmece"]
+  L --> CP["CommandPalette<br/>Ctrl+K komut paleti"]
   SB --> MISSION["views/smartdock/**"]
   AM --> MISSION
 ```
@@ -739,7 +739,7 @@ flowchart TB
 | `assets/styles/theme-palettes.scss` | Ajan Çalışma Alanı için sabit ZCode açık/koyu token'ları, yalnızca `html[data-palette='zcode']` altında geçerlidir |
 | `assets/styles/dcs-ui-kit.scss` | İş bileşenleri için ortak sınıflar (kartlar, araç çubukları, boş durumlar) |
 | `assets/styles/dcs-responsive.scss` | Kırılma noktaları ve mobil kuralları |
-| `assets/styles/tokens.test.ts` | **Kontrol kapısı**: `src/**/*.vue` içindeki `<style>` ve `*.scss` değerlerini tarar; kademe dışı sabit px değeri görürse başarısız olur ve `文件:行` raporlar |
+| `assets/styles/tokens.test.ts` | **Kontrol kapısı**: `src/**/*.vue` içindeki `<style>` ve `*.scss` değerlerini tarar; kademe dışı sabit px değeri görürse başarısız olur ve `dosya:satır` raporlar |
 | `assets/styles/tokens-baseline.json` | Mevcut muafiyet listesi, **yalnızca azaltılabilir, ekleme yapılamaz**; artakalan satırlar ikinci test senaryosu tarafından yakalanır |
 
 Uyulması zorunlu üç kural:

@@ -35,7 +35,7 @@
   .pill.g{background:var(--ok-bg);color:#529b2e;border-color:var(--ok-line)}
   .pill.gr{background:#f4f4f5;color:#909399;border-color:#e9e9eb}
   .pill.r{background:var(--red-bg);color:#c45656;border-color:var(--red-line)}
-  /* 前后对比 */
+  /* Before vs after comparison */
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
   figure.shot{margin:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff;position:relative}
   figure.shot img{display:block;width:100%;height:auto}
@@ -45,19 +45,19 @@
   .stamp.after{background:var(--brand);color:#fff}
   .stamp.alt{background:var(--org);color:#fff}
   .vsline{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-size:12.5px;color:var(--faint)}
-  /* 选项 */
+  /* Options */
   .opt{border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:10px 0;position:relative}
   .opt .oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .opt .oh b{font-size:14.5px}
   .opt .why{font-size:13px;color:var(--sub);margin-top:5px}
   .opt .why b{color:var(--ink)}
   .opt.rec{border-color:#b3d8ff;background:#fafcff}
-  .opt.rec::before{content:"★ 推荐";position:absolute;top:-11px;right:14px;background:var(--brand);color:#fff;font-size:12px;border-radius:999px;padding:1px 10px}
+  .opt.rec::before{content:"★ Recommended";position:absolute;top:-11px;right:14px;background:var(--brand);color:#fff;font-size:12px;border-radius:999px;padding:1px 10px}
   table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 4px}
   th{background:#f8fafc;color:var(--sub);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);font-size:12px;white-space:nowrap}
   td{padding:8px 10px;border-bottom:1px solid var(--rule2);vertical-align:top}
   tr:last-child td{border-bottom:none}
-  /* 附录折叠 */
+  /* Collapsible appendix */
   details.app{border:1px solid var(--rule);border-radius:10px;margin:10px 0;background:#fff}
   details.app summary{cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px}
   details.app summary::before{content:"▸";color:var(--brand);font-size:13px;transition:transform .15s}
@@ -69,7 +69,7 @@
   .idea p{color:var(--sub);line-height:1.6}
   .idea.k{opacity:.8;background:#fbfbfc}
   .idea.k .ih b{text-decoration:line-through;text-decoration-color:#f56c6c66}
-  /* 手绘示意（附录用，小图） */
+  /* Sketch diagram (appendix thumbnail) */
   .mini{border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin:10px 0;font-size:12.5px;color:var(--sub)}
   .foot{color:var(--faint);font-size:12px;line-height:1.9}
   code{background:var(--rule2);border-radius:4px;padding:0 5px;word-break:break-all}
@@ -111,7 +111,7 @@
     </div>
   </div>
 
-  <!-- ═══════════ §1 前后对比 ═══════════ -->
+  <!-- ═══════════ §1 Before vs After ═══════════ -->
   <div class="sec" id="s1">
     <h2>§1 Before → After (Recommended Plan · Live Screenshots)</h2>
     <p class="lead">Left: <b>Before</b> = the current page; Right: <b>After</b> = how the live page looks with the recommended plan injected. Real frontend + real backend + real data (10 active capabilities, 1 disabled, and the health-check bar are all live API responses); refreshing resets the injected state, with zero lines of product code modified.</p>
@@ -142,7 +142,7 @@
     </div>
   </div>
 
-  <!-- ═══════════ §2 三个小选择 ═══════════ -->
+  <!-- ═══════════ §2 Three Small Choices ═══════════ -->
   <div class="sec" id="s2">
     <h2>§2 Three Small Choices (Each Has a Recommendation; No Answer = Follow Recommendation)</h2>
 
@@ -170,7 +170,7 @@
     </div>
   </div>
 
-  <!-- ═══════════ §3 怎么回 ═══════════ -->
+  <!-- ═══════════ §3 How to Reply ═══════════ -->
   <div class="sec" id="s3">
     <h2>§3 How to Reply (Reply in Chat; Clicks on This Board Aren't Recorded)</h2>
     <table>
@@ -182,7 +182,7 @@
     <div class="note">Relationship to the previous five-question board: choosing <b>Option B</b> executes Q1 (moving the Behavior Charter) from the previous board as planned and absorbs Q2–Q5 into this rewrite; choosing <b>Option A</b> executes all five questions from the previous board per their ★ recommendations. The two boards do not conflict.</div>
   </div>
 
-  <!-- ═══════════ 附录 ═══════════ -->
+  <!-- ═══════════ Appendix ═══════════ -->
   <div class="sec" id="apps">
     <h2>Appendices (Click to Expand: Why, How We Arrived Here, and Implementation Plan)</h2>
 

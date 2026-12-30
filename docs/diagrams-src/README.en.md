@@ -30,7 +30,7 @@ Requires Node ≥ 20.19 and a local Chrome installation.
 ```bash
 cd docs/diagrams-src
 npm install
-cp puppeteer.json.example puppeteer.json   # 把 executablePath 改成你本机 Chrome
+cp puppeteer.json.example puppeteer.json   # Set executablePath to your local Chrome binary
 node build.mjs
 ```
 
@@ -45,7 +45,7 @@ if anyone later overwrites them with raw Mermaid exports, this check will fail i
 
 ## Adding a New Diagram
 
-1. Add `xxx.mmd` in this directory (Mermaid flowchart; use `["文字<br/>第二行"]` for labels).
+1. Add `xxx.mmd` in this directory (Mermaid flowchart; use `["Label<br/>Second line"]` for labels).
 2. Run `node build.mjs`, which generates `docs/images/xxx.svg` and `xxx-dark.svg`.
 3. Reference it in the README using `<picture>` + `<source media="(prefers-color-scheme: dark)" srcset="...-dark.svg">`;
    add a card to `docs/diagrams.html` (set `data-w` / `data-h` to the rounded viewBox width and height from the exported SVG).
@@ -78,9 +78,9 @@ Each diagram under `formal/` is a manually laid-out HTML file (sharing `formal/p
 
 ```bash
 cd docs/diagrams-src
-# puppeteer.json 复用 build.mjs 的那份；也可用环境变量指定：
+# Reuses the same puppeteer.json as build.mjs; can also be overridden via env var:
 PUPPETEER_CONFIG=./puppeteer.json node build-formal.mjs
-# 只重渲染一张：
+# Re-render a single diagram:
 node build-formal.mjs request-flow
 ```
 

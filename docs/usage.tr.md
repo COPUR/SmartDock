@@ -6,7 +6,7 @@
 
 ## 0. Giriş
 
-**İlk Üretim Kurulumu**: Veritabanında hiçbir hesap yoktur. Tarayıcıda `http://<地址>/bootstrap` adresini açın ve dağıtım sırasında yapılandırılan
+**İlk Üretim Kurulumu**: Veritabanında hiçbir hesap yoktur. Tarayıcıda `http://<adres>/bootstrap` adresini açın ve dağıtım sırasında yapılandırılan
 `SMARTDOCK_BOOTSTRAP_TOKEN` ile ilk sorumluyu (owner) oluşturun; ilk girişte şifre değişikliği zorunlu tutulur.
 
 İlk girişte veya yönetici şifre sıfırladıktan sonra önce şifre değiştirilmelidir (şifre değiştirme ekranında kapatma düğmesi yoktur); şifre başarıyla değiştirildiğinde sunucu bu hesabın tüm oturumlarını sonlandırır
@@ -248,7 +248,7 @@ node ≥ 18 gerektirir ve STDIO aktarımı kullanır (alt sürecin standart gird
 **Kayıt Adımları** (AI Asistanı → Yetenek Merkezi → MCP):
 
 - STDIO örneği: aktarım türü olarak STDIO seçin, komut `node`, betik yolu
-  `["<仓根>/backend/mcp-demo/weather-server.mjs"]` (JSON dizisi; betik allowed-dirs içinde olmalıdır);
+  `["<depo-koku>/backend/mcp-demo/weather-server.mjs"]` (JSON dizisi; betik allowed-dirs içinde olmalıdır);
 - HTTP örneği: aktarım türü olarak STREAMABLE_HTTP seçin, hizmet adresi `http://127.0.0.1:3000/mcp`
   (host beyaz listede olmalıdır); kimlik doğrulama başlıklarını "İstek Başlıkları" JSON nesnesine girin (değerler şifreli saklanır, listede yalnızca anahtar adları görünür);
 - Kaydettikten sonra "Hemen Etkinleştir" seçeneğini açın; aynı adlı araç çakışmasında hizmetin tamamı reddedilir.
@@ -258,7 +258,7 @@ altında CALL_OK görünür; `ask_weather` aracında şehir eksik olduğunda "Ka
 sohbeti kesintiye uğratmadan çalışmaya devam eder; süre dolana kadar yanıtlanmazsa otomatik kapanır ve ELICIT_TIMEOUT kaydedilir.
 
 **Devre Dışı Bırakma Tatbikatı**: "Yetenek Merkezi → MCP" ekranında ilgili hizmetin "Etkin" anahtarını kapatmak (veya doğrudan server sürecini durdurmak) = bir sonraki yeni oturumlarda
-artık bağlanmaması anlamına gelir, devam eden sohbetler etkilenmez; araç anahtar matrisinde `mcp:<服务名>` satırını off olarak ayarlamak aracı yalnızca mevcut kiracı için kapatır.
+artık bağlanmaması anlamına gelir, devam eden sohbetler etkilenmez; araç anahtar matrisinde `mcp:<servis-adi>` satırını off olarak ayarlamak aracı yalnızca mevcut kiracı için kapatır.
 
 **Güvenlik Sınırları**: STDIO yalnızca node + dizin beyaz listesine izin verir; HTTP host beyaz listesi uygulanır; istek başlığı değerleri veritabanına AES ile şifrelenerek yazılır,
 geri gösterimde yalnızca anahtar adları döndürülür ve yönetim günlüklerine istek gövdesi kaydedilmez; pilot aşamada yalnızca salt okunur hizmetler kabul edilir (read_only her zaman 1'dir), yazma türü araç ek açıklamaları

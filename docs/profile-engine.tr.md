@@ -86,19 +86,19 @@ Java tarafındaki entegrasyon yalnızca tek bir cephe (facade) Bean'ine bağıml
 @Service
 public class OrderEventReporter {
 
-    private final ProfileEventPublisher eventPublisher;   // 引擎门面, 幂等追加
+    private final ProfileEventPublisher eventPublisher;   // Motor cephesi, eşgüçlü (idempotent) ekleme
 
     public void onOrderPaid(Order order) {
         ProfileEventBo event = new ProfileEventBo();
-        event.setSource("order");                          // 与协议登记的 source 一致
+        event.setSource("order");                          // Protokolde kayıtlı source ile eşleşir
         event.setEventName("order.paid");
-        event.setEventUid("order:paid:" + order.getOrderNo()); // 幂等键: 重放/重试只写一次
+        event.setEventUid("order:paid:" + order.getOrderNo()); // Eşgüçlülük anahtarı: yeniden oynatma/denemede yalnızca bir kez yazar
         event.setSubjectType("order");
         event.setSubjectId(order.getOrderNo());
         event.setOccurredTime(order.getPaidAt());
         event.getProps().put("amount", order.getAmount());
         event.getProps().put("channel", order.getChannel());
-        eventPublisher.publish(event);                     // 返回 false = eventUid 重复, 已幂等跳过
+        eventPublisher.publish(event);                     // false dönmesi = yinelemeli eventUid, eşgüçlü olarak atlandı
     }
 }
 ```
@@ -145,15 +145,15 @@ Analiz Merkezi ve analitik profilleme, ek izleme kodu gerektirmeden aynı olay d
 
 ```text
 profile_event
-  └─ 会话重建（analytics_session）
-       ├─ 显式 sessionId 优先
-       └─ 否则按访问者 + 30 分钟无操作切分
-            └─ 日汇总（analytics_daily）→ 趋势 / 终端类型 / 浏览器 / 使用采用度
-                 ├─ 漏斗（analytics_funnel）：按用户顺序匹配步骤，窗口限制相邻间隔
-                 ├─ 留存：按首次使用日分组，统计第 N 天回访
-                 ├─ 页面与搜索：page_view / keyword 下钻
-                 ├─ 自定义分析：维度 × 指标（页面使用次数 / 活跃用户数 / 会话 / 事件数）
-                 └─ 使用明细：会话 + 事件时间线
+  └─ Oturum yeniden oluşturma (analytics_session)
+       ├─ Açık sessionId önceliklidir
+       └─ Aksi halde ziyaretçi + 30 dakika hareketsizlikle bölünür
+            └─ Günlük özet (analytics_daily) → Eğilimler / Cihaz türü / Tarayıcı / Kullanım benimsenmesi
+                 ├─ Huniler (analytics_funnel): kullanıcı sırasına göre adım eşleştirme, komşu adımlar arasında pencere sınırı
+                 ├─ Elde tutma: ilk aktif güne göre gruplama, N. gün geri dönüş oranı
+                 ├─ Sayfalar ve arama: page_view / keyword detayına inme
+                 ├─ Özel analiz: boyutlar × metrikler (sayfa görüntüleme / aktif kullanıcı / oturum / olay sayısı)
+                 └─ Kullanım ayrıntıları: oturumlar + olay zaman çizelgesi
 ```
 
 Metrik tanımları sabittir ve açıklanabilir (2026-10-28 tek kaynaklı yeniden yapılandırmasından itibaren Analiz Merkezi yalnızca sistemin kendi kullanımını izler):
@@ -213,9 +213,9 @@ Tek satır kod yazmadan doğrudan arayüz üzerinden yapılandırın:
 - **Ağırlık = sürümlü formül**. Ağırlık değişiklikleri taslak akışıyla ilerler: Kaydet → Doğrula (tüm etkin boyutları kapsamalı ve toplamı 1 olmalıdır) →
   Etki Değerlendirmesi (kaç öznenin puanının değişeceği) → Yayınla. Yayınlama işlemi geçmiş verileri kendiliğinden yeniden hesaplamaz; yeni ağırlıklar ancak yeniden hesaplama tetiklendikten sonra anlık görüntülere yansır.
 - **Segment koşul alanı beyaz listesi**: `totalScore` / `eventCount` / `lastEventDays` /
-  `dimension.<维度码>` / `property.<属性键>` / `tag.<码>.<键>`; eşittir/büyüktür/içerir gibi karşılaştırma operatörleri desteklenir,
+  `dimension.<boyutKodu>` / `property.<ozellikAnahtari>` / `tag.<kod>.<anahtar>`; eşittir/büyüktür/içerir gibi karşılaştırma operatörleri desteklenir,
   keyfi SQL desteklenmez—kurallar yalnızca uygulama katmanında aday kümesi üzerinde değerlendirilir ve doğal olarak SQL enjeksiyonuna karşı korumalıdır.
-  **Not**: `dimension.<维度码>`, iş alanındaki ham değeri değil, ilgili boyutun **0~100 arası normalize edilmiş puanını** alır—
+  **Not**: `dimension.<boyutKodu>`, iş alanındaki ham değeri değil, ilgili boyutun **0~100 arası normalize edilmiş puanını** alır—
   "ortalama sepet tutarı ≥ 300 CNY" koşuluna göre kitle seçmek istiyorsanız, 300 CNY değerini ilgili boyutun puanlama aralığına göre puan eşiğine dönüştürerek girmelisiniz.
 
 ### 2. Katman: Şablon JSON'ı (İçe/Dışa Aktarma ve Paylaşım)
@@ -236,13 +236,13 @@ tüm boyutları kapsamalı ve toplamı ≈1 olmalı, huni en az 2 adım içermel
 ```json
 {
   "code": "my_retail",
-  "name": "我的零售模板",
-  "scenario": "零售商城",
-  "description": "买得多、买得贵、退款少的顾客分高。事件名请换成你商城的真实事件名。",
+  "name": "Perakende Şablonum",
+  "scenario": "Perakende Mağazası",
+  "description": "Sık alışveriş yapan, daha yüksek sepet tutarına sahip ve daha az iade eden müşteriler yüksek puan alır. Olay adlarını mağazanızın gerçek olaylarıyla değiştirin.",
   "dimensions": [
     {
       "dimCode": "purchase_frequency",
-      "dimName": "购买频次",
+      "dimName": "Satın Alma Sıklığı",
       "calcMode": "EVENT_AGG",
       "calcConfig": {
         "score": { "type": "linear", "lo": 0, "hi": 20, "direction": "higher" },
@@ -255,7 +255,7 @@ tüm boyutları kapsamalı ve toplamı ≈1 olmalı, huni en az 2 adım içermel
     },
     {
       "dimCode": "my_avg_order",
-      "dimName": "客单价",
+      "dimName": "Ortalama Sepet Tutarı",
       "calcMode": "EVENT_AGG",
       "calcConfig": {
         "score": { "type": "linear", "lo": 50, "hi": 500, "direction": "higher" },
@@ -271,8 +271,8 @@ tüm boyutları kapsamalı ve toplamı ≈1 olmalı, huni en az 2 adım içermel
   "segments": [
     {
       "segmentCode": "high_value",
-      "segmentName": "高价值顾客",
-      "description": "客单价维度分≥56, 约对应客单价 300 元(dimension.字段取 0~100 分数)",
+      "segmentName": "Yüksek Değerli Müşteriler",
+      "description": "Sepet tutarı boyut puanı >= 56, yaklaşık >= 300 para birimine karşılık gelir (dimension.* 0~100 puanını değerlendirir)",
       "ruleConfig": {
         "match": "ALL",
         "conditions": [{ "field": "dimension.my_avg_order", "op": "GTE", "value": 56 }]
@@ -282,11 +282,11 @@ tüm boyutları kapsamalı ve toplamı ≈1 olmalı, huni en az 2 adım içermel
   "funnels": [
     {
       "funnelCode": "mall_conversion",
-      "funnelName": "逛购下单",
+      "funnelName": "Gezinme ve Sipariş",
       "steps": [
-        { "eventName": "page_view", "name": "看商品" },
-        { "eventName": "cart.add", "name": "加入购物车" },
-        { "eventName": "order.paid", "name": "支付下单" }
+        { "eventName": "page_view", "name": "Ürünü Görüntüle" },
+        { "eventName": "cart.add", "name": "Sepete Ekle" },
+        { "eventName": "order.paid", "name": "Siparişi Öde" }
       ],
       "windowDays": 7
     }
@@ -327,11 +327,11 @@ public class LoyaltyDimension implements DimensionStrategy {
 
     @Override
     public DimensionResult calc(DimensionContext ctx) {
-        // 只读: ctx 提供该主体的事件查询; 禁止写表
-        // 抛异常由引擎捕获并按维度的 missing 策略处理, 不中断其他维度
+        // Salt okunur: ctx bu özne için olay sorgularını sağlar; tablo yazımı yasaktır
+        // İstisnalar motor tarafından yakalanır ve diğer boyutları kesmeden boyutun missing politikasına göre işlenir
         DimensionResult result = new DimensionResult();
         result.setScore(java.math.BigDecimal.valueOf(80));
-        result.getTags().put("basis", "近 90 天持续活跃");
+        result.getTags().put("basis", "Son 90 günde kesintisiz aktif");
         return result;
     }
 }

@@ -106,10 +106,10 @@ cp opensandbox/config.toml.example opensandbox/config.toml
 [server]
 host = "0.0.0.0"
 port = 8080
-api_key = "<上面生成的随机钥匙>"
+api_key = "<yukarida-uretilen-rastgele-anahtar>"
 max_sandbox_timeout_seconds = 14400
-# 原生后端在 Windows 上通过 127.0.0.1 访问 server 的宿主端口；
-# 不设这一行，server 会把 endpoint 报成 172.17.0.1，Windows 宿主机够不到。
+# Windows üzerindeki yerel arka uç, sunucunun ana makine portuna 127.0.0.1 üzerinden erişir;
+# bu satır ayarlanmazsa sunucu 172.17.0.1 adresini bildirir ve Windows ana makinesi buna ulaşamaz.
 eip = "127.0.0.1"
 
 [runtime]
@@ -118,12 +118,12 @@ execd_image = "sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/execd
 
 [docker]
 network_mode = "bridge"
-# 沙箱里的 execd 回连 server 用；以 `docker network inspect bridge` 的 Gateway 为准，
-# Docker Desktop 默认是 172.17.0.1。
+# Sandbox içindeki execd'nin sunucuya geri bağlanması için kullanılır;
+# `docker network inspect bridge` çıktısındaki Gateway değerini kullanın (Docker Desktop varsayılanı 172.17.0.1).
 host_ip = "172.17.0.1"
 
 [storage]
-# TOML 里反斜杠要写两个；解析后是 E:\smartdock-sandbox
+# TOML içinde ters eğik çizgileri çift yazın; ayrıştırılan yol E:\smartdock-sandbox olur
 allowed_host_paths = ["E:\\smartdock-sandbox"]
 ```
 
@@ -153,7 +153,7 @@ Doğrulama:
 curl http://127.0.0.1:8080/health
 # {"status":"healthy"}
 
-# 从 bridge 里的小容器回连，模拟沙箱 execd
+# Sandbox execd geri bağlantısını benzetmek için bridge ağı içindeki küçük bir konteynerden test edin
 docker run --rm --entrypoint sh opensandbox/server:release-1.1.0 -c \
   "python -c \"import urllib.request; print(urllib.request.urlopen('http://172.17.0.1:8080/health', timeout=3).read().decode())\""
 # {"status":"healthy"}
@@ -172,7 +172,7 @@ New-NetFirewallRule -DisplayName 'SmartDock OpenSandbox 8080 (block LAN)' `
 Doğrulama:
 
 - Yerel makinede `curl http://127.0.0.1:8080/health` hâlâ 200 döndürmeli;
-- Aynı yerel ağdaki başka bir makineden `curl http://<你的局域网IP>:8080/health` zaman aşımına uğramalı / reddedilmeli;
+- Aynı yerel ağdaki başka bir makineden `curl http://<yerel-ag-ip-adresiniz>:8080/health` zaman aşımına uğramalı / reddedilmeli;
 - Docker bridge içinden geri bağlantı hâlâ 200 döndürmeli (bkz. §2.3).
 
 > `LocalSubnet` yalnızca aynı alt ağı engeller. Bu makine aynı zamanda genel ağlara / güvenilmeyen Wi-Fi ağlarına bağlanacaksa kuralı
@@ -187,8 +187,8 @@ Arka ucu başlatmadan önce şunları ayarlayın (kaynak koduna yazmayın):
 
 ```bash
 SMARTDOCK_RUNTIME_SANDBOX_URL=http://127.0.0.1:8080
-SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<和 config.toml 的 api_key 一样>
-SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<本机 docker image inspect 的输出>
+SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<config.toml-icindeki-api_key-ile-ayni>
+SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<yerel-docker-image-inspect-ciktisi>
 SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=E:\smartdock-sandbox
 ASSISTANT_COMPACTION_WORKSPACE_DIR=E:\smartdock-sandbox
 ```
@@ -242,7 +242,7 @@ Bu, yerel geliştirme biçiminin bilinen bir farkıdır; üretim ortamında arka
 | `curl 127.0.0.1:8080/health` erişilemiyor | Server başlamamış / port çakışması | `docker ps`, `docker logs smartdock-opensandbox` kontrol edin; `docker compose ... down` sonrası yeniden başlatın |
 | Adım 1 geçiyor, Adım 2'de "Sandbox health check timed out" | Native arka uç, server'ın bildirdiği uç noktaya ulaşamıyor | `[server] eip = "127.0.0.1"` ayarını doğrulayın; `host_ip` değerinin `docker network inspect bridge` için Gateway olduğunu doğrulayın |
 | Adım 2'de "Araç imajı sunucuda değil" | `SMARTDOCK_RUNTIME_SANDBOX_IMAGE` yerel makinedeki gerçek ID değil | Yeniden `docker image inspect --format '{{.Id}}' smartdock-tools:1.0` çalıştırıp çıktısını girin |
-| Adım 2'de "Digest ile sabitlenmemiş" | Tag girilmiş | Mutlaka `sha256:<64 位>` veya `repo@sha256:<64 位>` olmalıdır |
+| Adım 2'de "Digest ile sabitlenmemiş" | Tag girilmiş | Mutlaka `sha256:<64-onaltılık-karakter>` veya `repo@sha256:<64-onaltılık-karakter>` olmalıdır |
 | Adım 3'te "Dosya olduğu gibi geri dönmedi" | Üç yerdeki dizin birbiriyle uyuşmuyor | `workspace-dir`, `HOST_WORKSPACE` ve `allowed_host_paths` yollarını eşitleyin |
 | Yerel ağdan 8080 portuna erişilebiliyor | Güvenlik duvarı kuralı devreye girmemiş | Yönetici PowerShell ile §2.4'teki kuralı yeniden ekleyin; başka makineden tekrar test edin |
 | 8080 portu kullanımda | Eski konteyner / eski işlem | `docker ps -a` ve `netstat -ano` (8080 satırını bulun) ile önce eski örnekleri temizleyin |
@@ -268,12 +268,12 @@ Test makinesinde doğrulanan yapı şöyledir:
 ```bash
 cd deploy
 cp opensandbox/config.toml.example opensandbox/config.toml
-# 改 api_key / allowed_host_paths；host_ip 用 docker network inspect bridge 的 Gateway；
-# 后端在容器里时不要设 eip（让它报 172.17.0.1）
+# api_key ve allowed_host_paths alanlarını güncelleyin; host_ip için `docker network inspect bridge` Gateway değerini kullanın;
+# arka uç konteyner içinde çalışıyorsa eip ayarlamayın (172.17.0.1 bildirmesine izin verin)
 ```
 
 ```bash
-# 三件镜像
+# Gerekli üç imaj
 docker pull opensandbox/server:release-1.1.0
 docker pull sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/execd:release-1.3.0
 docker compose --profile tools build tools
@@ -281,7 +281,7 @@ docker image inspect --format '{{.Id}}' smartdock-tools:1.0
 ```
 
 ```bash
-# 起 server（bridge + 8080）
+# Sunucuyu başlat (bridge ağı + 8080 portu)
 docker compose --profile tools -f docker-compose.yml -f docker-compose.local-sandbox.yml up -d opensandbox
 ```
 
@@ -289,8 +289,8 @@ docker compose --profile tools -f docker-compose.yml -f docker-compose.local-san
 
 ```bash
 SMARTDOCK_RUNTIME_SANDBOX_URL=http://172.17.0.1:8080
-SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<和 config.toml 一样>
-SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<工具镜像 ID>
+SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<config.toml-ile-ayni>
+SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<arac-imaji-id>
 SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/srv/smartdock/assistant-workspace
 ASSISTANT_COMPACTION_WORKSPACE_DIR=/srv/smartdock/assistant-workspace
 ```
@@ -313,14 +313,14 @@ Ardından `docker compose up -d backend` çalıştırın, "Yönetim → Çalış
 
    ```bash
    chcon -Rt container_file_t /srv/smartdock/assistant-workspace
-   # 或在 compose 的 volume 末尾加 :z
+   # Veya compose içindeki volume tanımının sonuna :z ekleyin
    ```
 
 3. **Güvenlik duvarı**: 8080 portuna yalnızca yerel makinenin, Docker bridge ağının (`172.17.0.0/16`) ve arka ucun erişmesine izin verin; genel internete açmayın.
    `ufw` örneği:
 
    ```bash
-   # 默认入站拒绝；只加允许规则。以前放行过 8080 的先删：ufw delete allow 8080/tcp
+   # UYARI (GÜVENLİK DUVARI): Gelen trafiği varsayılan olarak reddedin ve yalnızca gerekli kurallara izin verin. 8080 daha önce açıldıysa önce kaldırın: ufw delete allow 8080/tcp
    ufw allow from 172.17.0.0/16 to any port 8080 proto tcp
    ufw allow from 127.0.0.1 to any port 8080 proto tcp
    ```
@@ -345,7 +345,7 @@ Ardından `docker compose up -d backend` çalıştırın, "Yönetim → Çalış
 ```bash
 cd deploy
 docker compose --profile tools -f docker-compose.yml -f docker-compose.local-sandbox.yml down
-# 不加 -v：保留数据卷；确认不要数据后再 down -v
+# Veri birimlerini korumak için -v eklemeyin; veriye artık ihtiyacınız olmadığını doğrulamadan `down -v` çalıştırmayın
 docker rmi smartdock-tools:1.0 opensandbox/server:release-1.1.0 \
   sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/execd:release-1.3.0
 ```
@@ -378,7 +378,7 @@ Aşağıdakiler OpenSandbox'ta bulunan ancak bu deponun şu anda **yapmadığı*
 |---|---|---|
 | Server ayakta | `curl http://127.0.0.1:8080/health` | `{"status":"healthy"}` |
 | Sandbox tarafı geri bağlantısı | Bridge konteynerinden `http://172.17.0.1:8080/health` erişimi | 200 |
-| Yerel ağ engelli | Başka bir makineden `http://<你的IP>:8080/health` erişimi | Zaman aşımı / reddedildi |
+| Yerel ağ engelli | Başka bir makineden `http://<ip-adresiniz>:8080/health` erişimi | Zaman aşımı / reddedildi |
 | İmaj sabitlenmiş | Çalışma Ortamı sayfası "Sabitlenmiş İmaj" | `sha256:...` |
 | Ana makine dizini | Çalışma Ortamı sayfası "Ana Makine Dizini" | `HOST_WORKSPACE` ile aynı |
 | Üç adımlı sağlık kontrolü | Çalışma Ortamı sayfası "Yeniden Denetle" | Üç adım da yeşil, durum "Kullanılabilir" |

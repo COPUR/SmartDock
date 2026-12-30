@@ -7,7 +7,7 @@
 <meta name="description" content="Collection of SmartDock architecture and flow diagrams: five formal diagrams—system architecture, capability landscape, request flow, project structure, and script sandbox scenario—plus SVG diagrams covering product panorama, technical architecture, write operation confirmation, deployment topology, profiling pipeline, demo state machine, and more. Each diagram comes with a one-line reading guide; click any diagram to enlarge and inspect details.">
 <link rel="icon" href="images/brand-mark.svg" type="image/svg+xml">
 <style>
-/* 架构图册页 — 复用开发手册的设计令牌（纸白底、墨色字、单一业务蓝、1px 静边框） */
+/* Architecture Atlas — reuses development manual design tokens (paper white background, ink text, single brand blue, 1px quiet borders) */
 :root{
   --paper:#fbfbfa; --surface:#fff; --surface-2:#f5f7fa;
   --ink:#1e2a38; --ink-2:#334155; --muted:#64748b; --faint:#94a3b8;
@@ -26,25 +26,24 @@ code{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--
 
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 
-/* 页头 */
+/* Header */
 .top{padding:40px 0 26px;border-bottom:1px solid var(--line);margin-bottom:28px}
 .top .kick{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
 .top h1{font-size:27px;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em}
 .top p{margin:0;color:var(--muted);max-width:72ch}
 .top .back{margin-top:14px;font-size:13px}
 
-/* 卡片网格 */
+/* Card grid */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 32px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}
 .card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 14px rgba(30,42,56,.07)}
-/* 键盘 Tab 聚焦时才亮圈；鼠标点过不留「选中」错觉（:has(:focus-visible) 只在真键盘焦点时成立） */
+/* Highlight ring only on keyboard Tab focus; clicking with mouse does not leave a false "selected" ring */
 .card:has(:focus-visible){border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-/* 从 Markdown 深链过来时，落点卡片亮一下边框，省得在九张图里找 */
+/* When arriving from a deep link in Markdown, highlight the target card border */
 .card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .thumb{display:block;width:100%;height:224px;background:var(--surface-2);border:0;border-bottom:1px solid var(--line);padding:0;margin:0;cursor:zoom-in;position:relative;overflow:hidden}
 .thumb img{display:block;width:100%;height:100%;object-fit:contain;padding:10px}
-/* 点过之后浏览器会留一圈黑 outline（UA 默认），看着像「已选中」而不是「刚点过」；
-   键盘 Tab 过来时仍要有可见焦点，所以只接管鼠标态 */
+/* Suppress default UA outline on mouse click while keeping visible focus for keyboard Tab navigation */
 .thumb:focus{outline:none}
 .thumb:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .meta .open:focus{outline:none}
@@ -58,12 +57,12 @@ code{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--
 .meta .open{display:inline-block;margin-top:9px;font-size:12.5px;font-weight:600;color:var(--accent-ink);background:none;border:0;padding:0;cursor:zoom-in;font-family:inherit}
 .meta .open:hover{text-decoration:underline;text-underline-offset:3px}
 
-/* 页脚 */
+/* Footer */
 .foot{border-top:1px solid var(--line);padding:18px 0 48px;font-size:12.5px;color:var(--faint)}
 .foot p{margin:0 0 6px}
 .foot code{font-size:11.5px}
 
-/* 放大层 */
+/* Zoom lightbox */
 .zoom{position:fixed;inset:0;z-index:100;display:none;background:rgba(16,21,28,.96);padding:20px;flex-direction:column}
 .zoom.open{display:flex}
 .zoom-stage{flex:1;overflow:auto;background:var(--surface);border-radius:var(--radius);display:flex;align-items:flex-start;justify-content:center;padding:16px}
@@ -78,7 +77,7 @@ code{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--
 .zoom-cap{margin:0;padding:0 0 6px;text-align:center;font-size:12px;color:#94a3b8;font-family:var(--mono)}
 body.lb-open{overflow:hidden}
 
-/* 手机档 */
+/* Mobile layout */
 @media (max-width:760px){
   .top h1{font-size:22px}
   .grid{grid-template-columns:1fr;gap:14px}
@@ -87,14 +86,14 @@ body.lb-open{overflow:hidden}
   .zoom-stage{padding:8px}
 }
 
-/* 打印：放大层隐藏、缩略图全显 */
+/* Print: hide lightbox, show all thumbnails */
 @media print{
   .zoom{display:none!important}
   .card:hover{transform:none;box-shadow:none}
   .thumb{cursor:default}
 }
 
-/* 减少动效偏好 */
+/* Reduced-motion preference */
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
@@ -120,7 +119,7 @@ body.lb-open{overflow:hidden}
       <h2>01 · System Architecture (Formal Diagram)</h2>
       <p class="dim">2880 × 2248 · PNG 2x</p>
       <p class="look"><b>What to look for:</b> One primary path from browser to data plane; the three bottom panels provide port details, a connection-type legend, and component notes—covering both deployment and code boundaries in a single view.</p>
-      <a class="back" href="../README.md#架构与关键流程">Back to section →</a>
+      <a class="back" href="../README.en.md#architecture">Back to section →</a>
       <button class="open" type="button" data-src="images/architecture-system.png" data-w="2880" data-h="2248" data-name="System Architecture (Formal Diagram)">Enlarge →</button>
     </div>
   </article>
@@ -133,7 +132,7 @@ body.lb-open{overflow:hidden}
       <h2>02 · Capability Landscape & Technical Ecosystem</h2>
       <p class="dim">2880 × 1914 · PNG 2x</p>
       <p class="look"><b>What to look for:</b> Left and right columns show entry points and the external ecosystem, while the two center blocks break down the layered capabilities of the AI Assistant Engine and User Profiling Engine; compare the two engine columns first, then check the four integration methods at the bottom.</p>
-      <a class="back" href="../README.md#架构与关键流程">Back to section →</a>
+      <a class="back" href="../README.en.md#architecture">Back to section →</a>
       <button class="open" type="button" data-src="images/capability-map.png" data-w="2880" data-h="1914" data-name="Capability Landscape & Technical Ecosystem">Enlarge →</button>
     </div>
   </article>
@@ -146,7 +145,7 @@ body.lb-open{overflow:hidden}
       <h2>03 · Agent Request Flow (Formal Diagram)</h2>
       <p class="dim">2880 × 3336 · PNG 2x</p>
       <p class="look"><b>What to look for:</b> Follow the four stages top-down from 01–04; in stage 03, the left side shows the six-layer decorator chain (outer → inner), and the right side shows tool routing and the write confirmation card.</p>
-      <a class="back" href="../README.md#架构与关键流程">Back to section →</a>
+      <a class="back" href="../README.en.md#architecture">Back to section →</a>
       <button class="open" type="button" data-src="images/request-flow.png" data-w="2880" data-h="3336" data-name="Agent Request Flow (Formal Diagram)">Enlarge →</button>
     </div>
   </article>
@@ -159,7 +158,7 @@ body.lb-open{overflow:hidden}
       <h2>04 · Project Structure</h2>
       <p class="dim">2880 × 2286 · PNG 2x</p>
       <p class="look"><b>What to look for:</b> Start with the module list under backend/ruoyi-modules, then read the brief responsibility notes on the right of each line and the strict dependency rules at the bottom.</p>
-      <a class="back" href="../README.md#架构与关键流程">Back to section →</a>
+      <a class="back" href="../README.en.md#architecture">Back to section →</a>
       <button class="open" type="button" data-src="images/project-tree.png" data-w="2880" data-h="2248" data-name="Project Structure">Enlarge →</button>
     </div>
   </article>
@@ -172,7 +171,7 @@ body.lb-open{overflow:hidden}
       <h2>05 · Product Panorama</h2>
       <p class="dim">1280 × 520 · Light & dark versions</p>
       <p class="look"><b>What to look for:</b> Three entry points, two engines, and one foundation: trace the coral-colored Tool SPI line first, then see where business events connect the profiling engine.</p>
-      <a class="back" href="../README.md#架构与关键流程">Back to section →</a>
+      <a class="back" href="../README.en.md#architecture">Back to section →</a>
       <button class="open" type="button" data-src="images/panorama.svg" data-w="1280" data-h="520" data-name="Product Panorama">Enlarge →</button>
     </div>
   </article>
@@ -198,7 +197,7 @@ body.lb-open{overflow:hidden}
       <h2>07 · Technical Architecture (Simplified)</h2>
       <p class="dim">866 × 1098 · Light & dark versions</p>
       <p class="look"><b>What to look for:</b> Three engine columns side by side: profiling, built-in demo, and agent; the foundation and data plane sit in the two layers below.</p>
-      <a class="back" href="../README.md#架构与关键流程">Back to section →</a>
+      <a class="back" href="../README.en.md#architecture">Back to section →</a>
       <button class="open" type="button" data-src="images/architecture-overview.svg" data-w="866" data-h="1098" data-name="Technical Architecture (Simplified)">Enlarge →</button>
     </div>
   </article>
@@ -289,7 +288,7 @@ body.lb-open{overflow:hidden}
 
 </div>
 
-<!-- 放大层：<object> 而非内联 clone —— file:// 下 <object> 能加载本地 SVG，内联 clone 需要 fetch 会被 CORS 拦 -->
+<!-- Lightbox: use <object> instead of inline clone so local SVGs load under file:// without CORS errors -->
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Enlarge architecture diagram">
   <button class="zoom-close" type="button" id="zoomClose" aria-label="Close">×</button>
   <div class="zoom-stage" id="zoomStage"></div>
@@ -318,21 +317,19 @@ body.lb-open{overflow:hidden}
     btns.forEach(function (b) {
       b.classList.toggle("on", Math.abs(b.__scale - scale) < 0.001);
     });
-    /* 窄屏上最小档也可能比可视区宽（1240px 的图放进 370px 要缩到 30%，字就糊了），
-       这时横向得靠拖动——明说出来，别让人以为图被切了 */
+    /* On narrow viewports even the smallest zoom level may exceed viewport width; tell the user they can drag/scroll */
     var overflow =
       cur.obj.offsetWidth > stage.clientWidth - 32 ||
       cur.obj.offsetHeight > stage.clientHeight - 32;
     cap.textContent =
-      cur.name + " · 原始尺寸 " + Math.round(cur.w) + " × " + Math.round(cur.h) +
-      " px · 当前 " + Math.round(scale * 100) + "% · " +
-      (overflow ? "可拖动查看全图 · " : "") + "按 Esc 关闭";
+      cur.name + " · Original size " + Math.round(cur.w) + " × " + Math.round(cur.h) +
+      " px · Current " + Math.round(scale * 100) + "% · " +
+      (overflow ? "Drag to pan · " : "") + "Press Esc to close";
   }
 
-  /* 打开时挑一个「能看全」的默认档：图高 940 在 1440×900 上按 100% 会切掉底部两排，
-     用户第一眼就得先滚一下才知道下面还有内容。所以按可视区反算，取不超框的最大档。 */
+  /* Pick the largest zoom level that fits completely within the viewport on open */
   function bestScale() {
-    var avail = stage.clientHeight - 32; /* 减去 .zoom-stage 的上下 padding */
+    var avail = stage.clientHeight - 32; /* subtract .zoom-stage vertical padding */
     var availW = stage.clientWidth - 32;
     if (avail <= 0 || availW <= 0) return 1;
     var fit = Math.min(avail / cur.h, availW / cur.w);
@@ -344,7 +341,7 @@ body.lb-open{overflow:hidden}
   function openZoom(src, w, h, name, opener) {
     cur.w = w || 1240;
     cur.h = h || 800;
-    cur.name = name || "架构图";
+    cur.name = name || "Architecture diagram";
     cur.opener = opener || null;
     stage.innerHTML = "";
     var obj = document.createElement("object");

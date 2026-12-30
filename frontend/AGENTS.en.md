@@ -18,7 +18,7 @@ Node >= 20.19.0 required.
 - **Production build**: `npm run build:prod` (must pass before delivery)
 - **Lint**: `npm run lint:eslint` / `lint:eslint:fix`; **Format**: `npm run prettier`
 - **Unit tests**: `npm run test` (Vitest, `vitest.config.ts`) — existing tests focus on the assistant API client (`api/**/assistant/aguiClient.test.ts`) and the AI assistant component (`components/*Assistant*/*.test.ts`); prioritize adding Vitest coverage for new pure-function logic
-- **Component resolution guard**: `SHOTS_PASS=<演示账号口令> npm run check:components` — logs in and sweeps through all routes, failing if "Failed to resolve component" appears in the console (includes a positive control; requires both frontend and backend to be running). **Must be run after modifying the shell, template tags, or performing batch renames**: neither `build:prod` nor unit tests catch these errors, and a section of the page simply disappears — after the Batch 9 rename, shell `layout/index.vue`'s `<smartdock-assistant />` no longer matched variable `Assistant`, and the assistant floating ball silently vanished for 6 days. Parameterized detail pages are excluded from this sweep
+- **Component resolution guard**: `SHOTS_PASS=<demo-account-password> npm run check:components` — logs in and sweeps through all routes, failing if "Failed to resolve component" appears in the console (includes a positive control; requires both frontend and backend to be running). **Must be run after modifying the shell, template tags, or performing batch renames**: neither `build:prod` nor unit tests catch these errors, and a section of the page simply disappears — after the Batch 9 rename, shell `layout/index.vue`'s `<smartdock-assistant />` no longer matched variable `Assistant`, and the assistant floating ball silently vanished for 6 days. Parameterized detail pages are excluded from this sweep
 
 ## Auto-Import Behavior
 
@@ -100,9 +100,9 @@ API files live in `src/api/**` (core/assistant/…, with subdirectories containi
 2. **Always use `:style` CSS objects for SVG styling**; never bind SVG presentation attributes via Vue attributes such as `:stroke`/`:opacity` (browsers scale the numeric values incorrectly, making elements visually invisible):
 
 ```vue
-<!-- ❌ 禁止 -->
+<!-- ❌ Forbidden -->
 <line :stroke="color" :opacity="0.65" />
-<!-- ✅ 正确 -->
+<!-- ✅ Correct -->
 <line :style="{ stroke: color, strokeOpacity: '0.65' }" />
 ```
 

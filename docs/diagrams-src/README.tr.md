@@ -30,7 +30,7 @@ Node ≥ 20.19 ve yerel Chrome kurulumu gerektirir.
 ```bash
 cd docs/diagrams-src
 npm install
-cp puppeteer.json.example puppeteer.json   # 把 executablePath 改成你本机 Chrome
+cp puppeteer.json.example puppeteer.json   # executablePath değerini yerel Chrome ikilinizle değiştirin
 node build.mjs
 ```
 
@@ -45,7 +45,7 @@ ileride birisi ham Mermaid çıktısını doğrudan üzerine yazarsa bu kontrol 
 
 ## Yeni Bir Diyagram Ekleme
 
-1. Bu dizine `xxx.mmd` ekleyin (Mermaid flowchart; etiketler için `["文字<br/>第二行"]` kullanın).
+1. Bu dizine `xxx.mmd` ekleyin (Mermaid flowchart; etiketler için `["Etiket<br/>İkinci satır"]` kullanın).
 2. `node build.mjs` komutunu çalıştırın; bu işlem `docs/images/xxx.svg` ve `xxx-dark.svg` çıktısını üretir.
 3. README içinde `<picture>` + `<source media="(prefers-color-scheme: dark)" srcset="...-dark.svg">` kullanarak referans verin;
    `docs/diagrams.html` içine bir kart ekleyin (`data-w` / `data-h` alanlarına dışa aktarılan viewBox genişlik ve yüksekliğini tam sayıya yuvarlayarak girin).
@@ -78,9 +78,9 @@ ileride birisi ham Mermaid çıktısını doğrudan üzerine yazarsa bu kontrol 
 
 ```bash
 cd docs/diagrams-src
-# puppeteer.json 复用 build.mjs 的那份；也可用环境变量指定：
+# build.mjs ile aynı puppeteer.json dosyasını kullanır; ortam değişkeniyle de belirtilebilir:
 PUPPETEER_CONFIG=./puppeteer.json node build-formal.mjs
-# 只重渲染一张：
+# Yalnızca tek bir diyagramı yeniden üret:
 node build-formal.mjs request-flow
 ```
 

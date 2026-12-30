@@ -14,14 +14,14 @@ this service is only responsible for spinning up sandboxes on request, running c
 ```bash
 cd deploy
 cp opensandbox/config.toml.example opensandbox/config.toml
-# 改三处：api_key / allowed_host_paths / （一般不用动）max_sandbox_timeout_seconds
-# 在 .env 里填同一把钥匙、固定镜像的 digest、宿主目录：
+# Edit three fields: api_key / allowed_host_paths / (usually keep default) max_sandbox_timeout_seconds
+# In .env, set the same key, pinned image digest, and host workspace directory:
 #   SMARTDOCK_RUNTIME_SANDBOX_URL=http://172.17.0.1:8080
-#   SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<和 config.toml 的 api_key 一样>
-#   SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<64 位十六进制>
-#   SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/绝对路径/assistant-workspace
+#   SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<same value as api_key in config.toml>
+#   SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<64-hex-chars>
+#   SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/absolute-path/assistant-workspace
 docker compose --profile tools build tools
-docker image inspect --format '{{.Id}}' smartdock-tools:1.0   # 这个值就是 digest
+docker image inspect --format '{{.Id}}' smartdock-tools:1.0   # Use this output as the digest
 docker compose --profile tools -f docker-compose.yml -f docker-compose.local-sandbox.yml up -d opensandbox
 ```
 
@@ -35,7 +35,7 @@ for a native Windows backend, `eip`, firewall rules, and full troubleshooting, s
 
 Non-root execution (`USER 65534`) and zeroed capabilities (`CapEff=0`) are properties of **the image itself** (defined in the tool image's Dockerfile),
 not applied by the server. If you only specify a name like `smartdock-tools:1.0`, the next build or pull could swap in a different image,
-causing these two safeguards to fail silently. The backend only accepts the two formats `sha256:<64 位>` or `仓库名@sha256:<64 位>`;
+causing these two safeguards to fail silently. The backend only accepts the two formats `sha256:<64-hex-chars>` or `<repo>@sha256:<64-hex-chars>`;
 if misconfigured, Step 2 of the health check fails immediately and explains how to fix it.
 
 ## What to Check When the Health Check Fails

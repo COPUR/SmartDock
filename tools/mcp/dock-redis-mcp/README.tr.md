@@ -35,9 +35,9 @@ Depo kök dizinindeki `.zcode/config.json` dosyasına (dock-pg ile aynı `mcp.se
 "dock-redis": {
   "type": "stdio",
   "command": "node",
-  "args": ["<仓库绝对路径>\\tools\\mcp\\dock-redis-mcp\\dist\\index.js"],
+  "args": ["<depo-mutlak-yolu>\\tools\\mcp\\dock-redis-mcp\\dist\\index.js"],
   "env": {
-    "REDIS_HOST": "<你的 Redis 地址>",
+    "REDIS_HOST": "<redis-sunucu-adresiniz>",
     "REDIS_PORT": "6379",
     "REDIS_DB": "0"
   }

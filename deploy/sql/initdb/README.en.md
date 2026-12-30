@@ -25,7 +25,7 @@ Regenerate it following the three rules below, and **do not manually edit anythi
 
 - 01..07 = verbatim copies of the same-named files in `backend/script/sql/baseline/`;
 - 08 = the existing file header (kept as is) + `backend/script/sql/migration/*.sql` in filename order, each preceded by a single line
-  `-- ===================== 文件名 =====================` followed by its verbatim content; not a single extra character after the first separator line—
+  `-- ===================== <filename> =====================` followed by its verbatim content; not a single extra character after the first separator line—
   inserting a handwritten block between two migrations or appending one at the end will also fail the test;
 - Expected table list in `../verify-schema.sql` = all tables created in baseline 01 + 07.
 
@@ -40,9 +40,9 @@ git history for the original text) to ensure self-consistent replay of "new base
 ## Self-Check
 
 ```bash
-# 容器已起
+# Container already running
 ../scripts/verify-schema.sh
-# 或手动
+# Or manually
 docker compose exec -T postgres psql -U postgres -d smartdock -f - < ../sql/verify-schema.sql
 ```
 
@@ -80,8 +80,8 @@ initdb aborts on error and **will not run again** (since the data directory is n
 
 ```bash
 docker compose down
-rm -rf ../data/postgres          # 只清刚初始化的空库，别在已有数据的机器上做
-# 打开 08_migrations.sql，把报错的那条语句注释掉（-- 开头）后重试
+rm -rf ../data/postgres          # WARNING (DATA LOSS): ONLY wipe a freshly initialized empty database; NEVER run on a host with existing data
+# Open 08_migrations.sql, comment out the failing statement (prefix with --), and retry
 ./scripts/deploy.sh
 ```
 

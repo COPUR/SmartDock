@@ -11,11 +11,11 @@
 ## 2. Derleme Çıktıları
 
 ```bash
-# 后端：产出 backend/ruoyi-admin/target/ruoyi-admin.jar
+# Arka uç: backend/ruoyi-admin/target/ruoyi-admin.jar üretir
 cd backend
 mvn clean package -DskipTests
 
-# 前端：产出 frontend/dist/
+# Ön uç: frontend/dist/ üretir
 cd frontend
 npm install && npm run build:prod
 ```
@@ -25,7 +25,7 @@ arka plan servisi kurulmaz). Bu adım `docker compose build backend` sırasında
 
 - Derleme makinesinin dış ağ erişimi yoksa, Sandbox Servisi (OpenSandbox) rotası izleniyorsa veya betik çalıştırmaya gerek yoksa: `INSTALL_DOCKER_CLI=false docker compose up -d --build backend`
   (`deploy/.env` içine de yazılabilir). Bu şekilde üretilen imaj eski rotayı kullanamaz: eski rota seçildiğinde yönetim konsolundaki ilgili sayfanın ilk adımında docker komutunun bulunamadığı gösterilir.
-- Kendi paket deponuz varsa: `DOCKER_CE_MIRRORS="地址1 地址2"` (birden fazla adresi tırnak içine alın), derleme sırasında sırayla denenir.
+- Kendi paket deponuz varsa: `DOCKER_CE_MIRRORS="adres1 adres2"` (birden fazla adresi tırnak içine alın), derleme sırasında sırayla denenir.
   Varsayılan olarak önce Çin'deki iki yansı sitesi denenir, son çare olarak resmi depoya başvurulur.
 
 Paket deposunun imzalama anahtarı parmak izine göre sabitlenmiştir: alınan anahtar Docker'ın resmi anahtarı değilse işlem derhal durur ve imzasız paketler kurulamaz.
@@ -42,7 +42,7 @@ Orkestrasyon içeriği:
 
 | Servis | İmaj | Açıklama |
 |---|---|---|
-| postgres | postgres:17-alpine | Veri dizini boşken ilk başlatmada initdb içine bağlanan temel şemayı otomatik çalıştırır: 00 eklentiler + 01..04 (orijinal temel şema) + 06/07 + 08 (tüm artımlı taşıma betikleri birleştirilmiş). **05 demo verisi varsayılan olarak çalıştırılmaz** (demo gerektiğinde manuel olarak `psql -f` çalıştırın, bkz. `deploy/README.md`). Ayağa kalktıktan sonra bir kez `./scripts/verify-schema.sh` çalıştırın; tabloların eksiksiz olup olmadığı konusunda esas alınan budur |
+| postgres | postgres:17-alpine | Veri dizini boşken ilk başlatmada initdb içine bağlanan temel şemayı otomatik çalıştırır: 00 eklentiler + 01..04 (orijinal temel şema) + 06/07 + 08 (tüm artımlı taşıma betikleri birleştirilmiş). **05 demo verisi varsayılan olarak çalıştırılmaz** (demo gerektiğinde manuel olarak `psql -f` çalıştırın, bkz. `deploy/README.tr.md`). Ayağa kalktıktan sonra bir kez `./scripts/verify-schema.sh` çalıştırın; tabloların eksiksiz olup olmadığı konusunda esas alınan budur |
 | redis | redis:7-alpine | Oturum / eşgüçlülük (idempotency) / hız sınırlama, AOF açık (AOF: Redis'in eklemeli kalıcılık dosyası; yeniden başlatmada yazılmış veriler kaybolmaz) |
 | minio | pgsty/minio (digest ile sabitlenmiş) | Ek dosya nesne depolaması; 9000 API / 9001 yönetim konsolu yalnızca 127.0.0.1 adresine bağlıdır; tarayıcı ekleri nginx `/oss/` salt okunur vekili üzerinden sunulur (9000 portu dışarı açılmaz) |
 | backend | Özel derleme (JDK 21) | 8080; veri kaynağı / Redis / şifreleme anahtarları / JWT tamamı ortam değişkenleriyle enjekte edilir |
@@ -59,7 +59,7 @@ SMARTDOCK_MCP_HEADERS_KEY=$(openssl rand -base64 24) \
 SMARTDOCK_KB_CREDENTIAL_KEY=$(openssl rand -base64 24) \
 SMARTDOCK_JWT_SECRET=$(openssl rand -hex 32) \
 SMARTDOCK_CONVERTER_TOKEN=$(openssl rand -base64 24) \
-SMARTDOCK_BOOTSTRAP_TOKEN=<请自行生成随机值，至少 16 位；不要提交真实值> \
+SMARTDOCK_BOOTSTRAP_TOKEN=<en-az-16-karakter-rastgele-deger-uretin-depoya-gondermeyin> \
 docker compose up -d
 ```
 
@@ -85,7 +85,7 @@ docker compose up -d
    Yeni kurulumda beş iş modülünün tamamı varsayılan olarak kapalıdır ve yalnızca çekirdek açık kalır; Kurumsal Yönetim Panelinde "Platform Operasyonları → Platform Ayarları → İş Modülleri" altından ihtiyaca göre açılabilir, anahtarlar anında etkili olur;
    mevcut veritabanı yükseltmelerinde mevcut yetkilere göre otomatik doldurulur; Kurumsal Yönetim Paneli ana sayfasındaki "Başlarken" kontrol listesi de yetkiye göre İş Modülleri, AI Modelleri ve Anahtarlar, Üye Davet Et veya Yönet ve Dağıtım Kipi olmak üzere dört adımlı giriş bağlantılarını sunar;
 3. Kurumsal Yönetim Panelinde "Platform Operasyonları → Platform Ayarları → AI Modelleri ve Anahtarlar" sayfasından sağlayıcı API anahtarlarını girin (temel şema bilinçli olarak hiçbir anahtar içermez);
-4. Ek dosya erişimi: `scripts/install.sh` ile ilk kurulumda MinIO kovası (bucket) `smartdock` otomatik oluşturulur, anonim salt okunur indirme ayarlanır ve `sys_oss_config` içine şu değerler geri yazılır: `endpoint=minio:9000`, `domain=http://<公网基址>/oss`, `access_policy=1`, `status=0`; tarayıcılar 9000 portunu doğrudan genel ağa açmadan nginx `/oss/` salt okunur vekili üzerinden erişir. Manuel yapılandırmada da aynı kuralı izleyin (`endpoint` içinde `http://` bulunmamalıdır; `domain` içinde `/oss` olmazsa ekler 404 döndürür);
+4. Ek dosya erişimi: `scripts/install.sh` ile ilk kurulumda MinIO kovası (bucket) `smartdock` otomatik oluşturulur, anonim salt okunur indirme ayarlanır ve `sys_oss_config` içine şu değerler geri yazılır: `endpoint=minio:9000`, `domain=http://<genel-taban-adres>/oss`, `access_policy=1`, `status=0`; tarayıcılar 9000 portunu doğrudan genel ağa açmadan nginx `/oss/` salt okunur vekili üzerinden erişir. Manuel yapılandırmada da aynı kuralı izleyin (`endpoint` içinde `http://` bulunmamalıdır; `domain` içinde `/oss` olmazsa ekler 404 döndürür);
 5. Üretime geçmeden önce üç parolayı ve varsayılan anahtarları doğrulayın: `POSTGRES_PASSWORD` / `REDIS_PASSWORD` / `MINIO_PASSWORD` ve `SMARTDOCK_JWT_SECRET` değerlerinin tamamına `.env` tarafından rastgele değerler enjekte edilmiş olmalıdır (`scripts/verify.sh`, kalan varsayılan değer sayısının 0 olduğunu tarayarak doğrular). `api-decrypt` içindeki RSA API şifreleme anahtar çifti ön uç ve arka uçta eşleşik olarak sabit kodlanmıştır; bu sürümde henüz değiştirilmemiştir ve canlıya geçiş öncesi teyit edilecekler listesindedir;
 6. (İsteğe bağlı) JVM belleğini düşürme: compose dosyasındaki `JAVA_OPTS` ayarını düzenleyin.
 
@@ -123,7 +123,7 @@ Etkinleştirme adımları:
    ```bash
    cd deploy
    cp opensandbox/config.toml.example opensandbox/config.toml
-   openssl rand -hex 16          # 这把钥匙两边共用
+   openssl rand -hex 16          # İki tarafın paylaştığı ortak anahtar
    ```
 
    `opensandbox/config.toml` içinde iki yeri değiştirin: `api_key` alanına yukarıda üretilen değeri yazın; `allowed_host_paths` alanına oturum klasörünün
@@ -131,8 +131,8 @@ Etkinleştirme adımları:
 
    ```bash
    SMARTDOCK_RUNTIME_SANDBOX_URL=http://172.17.0.1:8080
-   SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<上面生成的值>
-   SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/绝对路径/assistant-workspace
+   SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<yukarida-uretilen-deger>
+   SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/mutlak-yol/assistant-workspace
    ```
 
    `172.17.0.1` varsayılan bridge ağının ağ geçididir; `docker network inspect bridge` çıktısındaki `Gateway` değerini esas alın.
@@ -242,7 +242,7 @@ Etkinleştirme adımları:
 
    ```bash
    export SMARTDOCK_CONVERTER_TOKEN=$(openssl rand -base64 24)
-   # 写进 deploy/.env（已 gitignore）：SMARTDOCK_CONVERTER_TOKEN=...
+   # deploy/.env (gitignore kapsamında) içine yazın: SMARTDOCK_CONVERTER_TOKEN=...
    #                          SMARTDOCK_CONVERSION_ENABLED=true
    ```
 
@@ -314,7 +314,7 @@ biri bile eksik olursa "onay kartı A'da, yanıt B'ye düşüyor" veya "durdurma
 1. **Tüm kümede aynı paylaşımlı durum modu**: Tüm düğümlerde `SMARTDOCK_ASSISTANT_SHARED_STATE_MODE=redis` ayarlayın;
    bir kısmını `local`, bir kısmını `redis` yapmayın (`local` düğümü diğer makinelerdeki aktif çalışmaları ölü sayıp sonlandırır).
 2. **Her örnek (instance) kimliğinin benzersiz olması**: `SMARTDOCK_ASSISTANT_INSTANCE_ID=backend-a` / `backend-b` ayarlayın (veya varsayılan
-   `hostname:pid:随机码` değerini kullanın). Aynı kimlikle iki süreç başlatılması başlangıç doğrulaması tarafından reddedilir—aksi halde her iki taraf da
+   `hostname:pid:rastgele-kod` değerini kullanın). Aynı kimlikle iki süreç başlatılması başlangıç doğrulaması tarafından reddedilir—aksi halde her iki taraf da
    "owner benim" diyerek birbirinin aktif çalışmasını sonlandırır.
 3. **Girişte oturum yapışkanlı yönlendirme**: nginx, `X-Thread-Id` değerine göre tutarlı karma (aynı oturumu her zaman aynı makineye düşüren yönlendirme algoritması) uygulamalı ve
    `SMARTDOCK_ASSISTANT_STICKY_REQUIRE_HEADER=true` ayarını açık tutmalıdır (başlık eksikse doğrudan 400 döndürerek isteğin sessizce yanlış makineye düşmesini önler):
@@ -356,9 +356,9 @@ biri bile eksik olursa "onay kartı A'da, yanıt B'ye düşüyor" veya "durdurma
      -jar ruoyi-admin.jar \
      --server.port=8090 \
      --spring.datasource.dynamic.datasource.master.url=jdbc:postgresql://127.0.0.1:5432/smartdock \
-     --spring.datasource.dynamic.datasource.master.password=<你的库口令> \
+     --spring.datasource.dynamic.datasource.master.password=<veritabani-parolaniz> \
      --spring.data.redis.host=127.0.0.1 --spring.data.redis.port=6379 --spring.data.redis.database=0 \
-     --spring.data.redis.password=<你的Redis口令>
+     --spring.data.redis.password=<redis-parolaniz>
    ```
 4. Ön uç: `npm run build:prod` işleminden sonra `dist/` çıktısını herhangi bir statik sunucuya verin ve `/prod-api` yolunu 8090 portuna ters vekil (reverse proxy) ile yönlendirin
    (bkz. `deploy/frontend/nginx.conf`; SSE arabelleğe almayı kapatma yapılandırmasını korumaya dikkat edin).
@@ -369,10 +369,10 @@ Resmi teslimat paketi kendi betikleriyle birlikte gelir (`deploy/` altında, sun
 
 ```bash
 bash scripts/upgrade.sh deploy/update/smartdock-<tag>.tar.gz
-bash scripts/upgrade.sh --rollback <时间标签|latest>
+bash scripts/upgrade.sh --rollback <zaman-etiketi|latest>
 ```
 
-`upgrade.sh`; `manifest.json` / `MANIFEST.md5` doğrulamasını yapar, veritabanını ve eski jar/dist/migrasyon dizinlerini `update/bak/<时间>/` konumuna yedekler, `state/applied-migrations.txt` üzerinden yeni migrasyonları hesaplayıp tek bir işlem (transaction) içinde çalıştırır, ardından jar/dist dosyalarını değiştirir, servisleri yeniden oluşturup başlatır ve `verify.sh` adımını çalıştırır; hata durumunda anlık görüntüyü korur ve geri alma komutunu yazdırır. Ayrıntılar için bkz. `deploy/README.md`.
+`upgrade.sh`; `manifest.json` / `MANIFEST.md5` doğrulamasını yapar, veritabanını ve eski jar/dist/migrasyon dizinlerini `update/bak/<zaman>/` konumuna yedekler, `state/applied-migrations.txt` üzerinden yeni migrasyonları hesaplayıp tek bir işlem (transaction) içinde çalıştırır, ardından jar/dist dosyalarını değiştirir, servisleri yeniden oluşturup başlatır ve `verify.sh` adımını çalıştırır; hata durumunda anlık görüntüyü korur ve geri alma komutunu yazdırır. Ayrıntılar için bkz. `deploy/README.tr.md`.
 
 Manuel adımlar (betik olmadığında):
 
@@ -380,20 +380,20 @@ Manuel adımlar (betik olmadığında):
 - Ön uç: Yeniden `npm run build:prod` çalıştırdıktan sonra `docker compose up -d --build frontend` uygulayın (`dist/` imajın içine gömülüdür, bkz. `deploy/frontend/Dockerfile`);
 - Veritabanı: Bu temel sürümden sonraki tüm şema değişiklikleri yeni `NNN_*.sql` artımlı betikleri olarak eklenmeli ve sırayla çalıştırılmalıdır;
 - Mevcut veritabanını yükseltme (hesaplar zaten varsa): `/bootstrap` adımını atlayın, `SMARTDOCK_BOOTSTRAP_TOKEN` yapılandırmanıza da gerek yoktur; modül anahtarları ve dağıtım modu, `2026-12-14_platform_pivot_module_gate.sql` tarafından mevcut yetkilendirme ve hesaplara göre geriye dönük doldurulur (owner olarak ilk etkin süper yönetici, yoksa en küçük user_id alınır). Yükseltme sonrasında Kurumsal Yönetim Paneli'nde "Platform Operasyonları → Platform Ayarları → İş Modülleri" ile Çalışma Alanı Ayarları → Dağıtım Modu bölümlerini bir kez kontrol edin;
-- Demo verisi: `05_demo_data.optional.sql` hem yeni hem mevcut veritabanlarında varsayılan olarak otomatik yüklenmez; demo gerektiğinde manuel olarak `psql -f` çalıştırın (komut için bkz. `deploy/README.md`);
+- Demo verisi: `05_demo_data.optional.sql` hem yeni hem mevcut veritabanlarında varsayılan olarak otomatik yüklenmez; demo gerektiğinde manuel olarak `psql -f` çalıştırın (komut için bkz. `deploy/README.tr.md`);
 - Geri alma: Sabitlenmiş imaj sürümleri + kalıcı veri birimleri sayesinde `docker compose down` (`-v` eklemeden) ile güvenle geri dönülebilir; `scripts/upgrade.sh --rollback` eski jar/dist dosyalarını geri yükler ve veritabanına `restore-db.sh --yes --recreate` uygular.
 
 **Ön uç statik dosyalarında "bağlama noktası (bind mount)" kullanırken karşılaşılan iki tuzak** (bind mount: ana makinedeki `dist/` dizininin doğrudan nginx konteynerine bağlanması ve konteynerin dosyaları doğrudan ana makineden okumasıdır. Tek komutla yığın başlatma bu yöntemi kullanmaz; yukarıdaki talimatları esas alın):
 
 1. **Bağlama salt okunur olduğunda `docker cp` kesinlikle başarısız olur**—konteyner içine dosya kopyalama reddedilir. Dosyaları değiştirmek için ana makinedeki dizini güncelleyin.
 2. **Yeni ve eski dizinleri `mv` ile yer değiştirdikten sonra konteyner hâlâ eski dosyaları okur**—bağlama işlemi konteyner başlatılırken o anki dizine kilitlenir, yer değiştirme sonrasında da eski dizini göstermeye devam eder;
-   `nginx -s reload` işe yaramaz (yalnızca yapılandırmayı yeniden okur, yeniden bağlama yapmaz), mutlaka `docker restart <前端容器>` çalıştırılmalıdır.
+   `nginx -s reload` işe yaramaz (yalnızca yapılandırmayı yeniden okur, yeniden bağlama yapmaz), mutlaka `docker restart <on-uc-konteyneri>` çalıştırılmalıdır.
 
 Doğrulama (sayfaya bakmaktan daha hızlıdır ve "değişmemiş" durumunu doğrudan yakalar): giriş JS dosyasının adını hem ana makinede hem de konteyner içinde kontrol edin; ikisi birebir aynı olmalıdır.
 
 ```bash
-grep -o 'index-[A-Za-z0-9_-]*\.js' <宿主 dist 目录>/index.html
-docker exec <前端容器> grep -o 'index-[A-Za-z0-9_-]*\.js' /usr/share/nginx/html/index.html
+grep -o 'index-[A-Za-z0-9_-]*\.js' <ana-makine-dist-dizini>/index.html
+docker exec <on-uc-konteyneri> grep -o 'index-[A-Za-z0-9_-]*\.js' /usr/share/nginx/html/index.html
 ```
 
 ## 8. Sağlık Kontrolü
@@ -407,6 +407,6 @@ cd /opt/smartdock/deploy && bash scripts/verify.sh
 Bu betik; varsayılan gizli anahtar değerlerini, konteyner sağlığını, PostgreSQL tablo listesini/saat dilimini, Redis PING kontrolünü, MinIO kovalarını (bucket) ve `/oss/` vekilini (proxy), arka uç API'sini, konteyner içi JWT enjeksiyonunu, dinlenen portları (5432/6379/9000/9001/8080 portlarının dışarıya açılması yasaktır), günlük döndürme/yedekleme cron görevlerini ve OpenSandbox yapılandırması ile digest değerini kapsar. Hata ayıklama/izleme uç noktaları nginx üzerinden her zaman 404 döndürür (güvenlik uyumluluğu gereği, bkz. nginx.conf); sağlık durumunu konteyner katmanından kontrol edin:
 
 ```bash
-docker compose ps                    # 各服务 healthcheck 状态
-docker logs -f smartdock-backend --tail 200   # 后端无独立探针, 看启动日志与 GC（垃圾回收）/异常
+docker compose ps                    # Her servisin healthcheck durumu
+docker logs -f smartdock-backend --tail 200   # Arka ucun ayrı sağlık yoklaması yoktur; başlangıç günlüklerini, GC ve istisnaları izleyin
 ```

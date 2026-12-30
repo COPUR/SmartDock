@@ -12,11 +12,11 @@ SmartDock'a gösterdiğiniz ilgi için teşekkür ederiz. Bu belge dış katkıd
 
 ## Geliştirme Süreci
 
-1. Bu depoyu forklayın, en güncel `master` dalından yeni bir dal oluşturun ve `<type>/<简短主题>` biçiminde adlandırın:
+1. Bu depoyu forklayın, en güncel `master` dalından yeni bir dal oluşturun ve `<type>/<kısa-konu>` biçiminde adlandırın:
    - type değeri `feat`, `fix`, `docs`, `chore`, `test`, `refactor`, `perf`, `ci` olabilir
    - Örnek: `fix/analytics-funnel-empty`, `docs/deploy-redis-prefix`
 2. Yalnızca ilgili görev kapsamındaki dosyaları değiştirin; ilgisiz kodları yeniden yapılandırmayın ve birbiriyle ilgisiz birden fazla değişikliği tek bir PR'da birleştirmeyin.
-3. Commit mesajlarında Conventional Commits biçimini kullanın: `<type>(<scope>): <人话主题>`.
+3. Commit mesajlarında Conventional Commits biçimini kullanın: `<type>(<scope>): <açık-başlık>`.
 4. Yerelde doğrulayın (en azından değişikliklerinizle ilgili olanları çalıştırın):
    - Arka uç birim testleri: `cd backend && mvn test -DskipTests=false -P local`
    - Ön uç birim testleri ve derleme: `cd frontend && npm test && npm run build:prod`

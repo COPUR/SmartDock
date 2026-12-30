@@ -34,10 +34,10 @@ Depo kök dizinindeki `.zcode/config.json` içinde, `mcp.servers` altında `clou
     "command": "node",
     "args": ["D:\\Git\\git-gitee\\smart-dock\\tools\\mcp\\dock-ssh-mcp\\dist\\index.js"],
     "env": {
-      "CLOUD_SSH_HOST": "<云服务器公网 IP 或域名>",
+      "CLOUD_SSH_HOST": "<bulut-sunucu-genel-ip-veya-alan-adi>",
       "CLOUD_SSH_PORT": "22",
       "CLOUD_SSH_USER": "root",
-      "CLOUD_SSH_PASSWORD": "<SSH 密码>",
+      "CLOUD_SSH_PASSWORD": "<ssh-parolasi>",
       "CLOUD_SSH_KEY_PATH": "",
       "CLOUD_SSH_KEY_PASSPHRASE": "",
       "CLOUD_SSH_HOST_FINGERPRINT": ""

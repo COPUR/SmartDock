@@ -26,30 +26,30 @@ The image is only responsible for "whether the tools are present and work well."
 ## How to Build
 
 ```sh
-# 推荐（随 compose 一起，默认不起、只在 --profile tools 时构建/启动）
+# Recommended (via compose: stays off by default; built/started only with --profile tools)
 cd deploy && docker compose --profile tools build tools
 
-# 或直接构建
+# Or build directly
 docker build -t smartdock-tools:1.0 ./tools
 
-# 内网 / 官方源拉不动时换源
+# Override mirrors when official registries are slow or unreachable
 docker build -t smartdock-tools:1.0 \
-  --build-arg BASE_IMAGE=<镜像源>/library/python:3.12-slim \
-  --build-arg APT_MIRROR=<Debian镜像源，如 mirrors.aliyun.com/debian> \
-  --build-arg PIP_INDEX_URL=<PyPI镜像> ./tools
+  --build-arg BASE_IMAGE=<registry-mirror>/library/python:3.12-slim \
+  --build-arg APT_MIRROR=<debian-mirror, e.g. mirrors.aliyun.com/debian> \
+  --build-arg PIP_INDEX_URL=<pypi-mirror> ./tools
 ```
 
 ## Self-Check
 
 ```sh
-docker run --rm smartdock-tools:1.0            # 不带命令 → 默认打自检
-# 管理台体检第 3 步也会对镜像跑一次 python3 /opt/smartdock/check_tools.py（结果进缺件卡）
+docker run --rm smartdock-tools:1.0            # No args -> runs built-in self-check by default
+# Admin health-check step 3 also runs python3 /opt/smartdock/check_tools.py inside the image (results appear in the missing-components card)
 ```
 
 Outputs a single line of JSON: `{"ok":true,"items":[{"key","label","present","version","impact"},...]}`.
 13 items: python / pandas / openpyxl / python-docx / python-pptx / libreoffice /
 cjk-fonts / pandoc / poppler / jq / git / zip / unzip. **Plus**: every command in `whitelist.txt`
-is also checked one by one (reporting one `cmd-<名字>` entry for each missing command)—when the allowlist and the image are out of sync, the missing-components card on the page calls them out by name.
+is also checked one by one (reporting one `cmd-<name>` entry for each missing command)—when the allowlist and the image are out of sync, the missing-components card on the page calls them out by name.
 
 ## How to Run the Seven Golden Scenarios
 
@@ -74,20 +74,20 @@ Each scenario has its own directory (`scenarios/s0X_*/`) with three standardized
 Three ways to run:
 
 ```sh
-# 1) 镜像里直接跑（/work 可写；GOLDEN_ROOT 默认 /work/golden）
+# 1) Run directly inside the image (/work is writable; GOLDEN_ROOT defaults to /work/golden)
 docker run --rm -v "$PWD/evidence:/work" smartdock-tools:1.0 \
   python3 /opt/smartdock/scenarios/run_golden.py
 
-# 2) 服务器上一条命令（用最严的一套加固参数起一次性容器；推荐）
+# 2) One command on the server (starts a one-off container with the strictest hardening flags; recommended)
 ./run-on-host.sh smartdock-tools:1.0 /tmp/golden-evidence
 
-# 3) 本机开发（装了 pandas 等四个库就能跑大部分；s05 要 LibreOffice 只能在服务器跑）
+# 3) Local development (installing pandas and the other 3 libraries covers most scenarios; s05 needs LibreOffice and runs on the server)
 GOLDEN_ROOT=/tmp/golden python scenarios/run_golden.py
 ```
 
 The post-run report is a single line of JSON: `{"total":7,"passed":n,"failed":m,"items":[...]}`—
-row counts and elapsed times come from actual execution; artifacts remain in `GOLDEN_ROOT/out/<场景>/`; the working files of failed items are preserved in
-`GOLDEN_ROOT/work/<场景>/` for troubleshooting.
+row counts and elapsed times come from actual execution; artifacts remain in `GOLDEN_ROOT/out/<scenario>/`; the working files of failed items are preserved in
+`GOLDEN_ROOT/work/<scenario>/` for troubleshooting.
 
 ## Division of Responsibilities with Backend Unit Tests (Where Items 1–3 Are Verified)
 

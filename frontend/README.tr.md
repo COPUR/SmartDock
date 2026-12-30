@@ -9,9 +9,9 @@ bire bir eşleşen tek sayfalık uygulama (sözleşme katmanı [src/api/smartdoc
 
 ```bash
 npm i
-npm run dev        # http://localhost:5188，代理到 localhost:8090
-npm test           # vitest（200 用例）
-npm run build:prod # 产物 dist/
+npm run dev        # http://localhost:5188, localhost:8090 adresine yönlendirilir
+npm test           # vitest (200 test)
+npm run build:prod # Çıktı: dist/
 ```
 
 Giriş hesapları için depo kök dizinindeki [README.md](../README.tr.md) dosyasına bakın. Bu ön uç,

@@ -52,10 +52,10 @@ header.top .meta{color:var(--sub);font-size:13px}
 .xtab th,.xtab td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
 .xtab th{background:#f6f8fa;color:var(--sub);font-weight:600}
 .xtab td:first-child{color:var(--sub);white-space:nowrap}
-/* ---- 1:1 mock 部件 ---- */
+/* ---- 1:1 taslak bileşenler ---- */
 .m-card{background:#fff;border:1px solid var(--line);border-radius:8px;font-size:13px;overflow:hidden;cursor:zoom-in;position:relative}
 .m-card:hover{border-color:var(--acc)}
-.m-card::after{content:"点击放大";position:absolute;right:8px;top:6px;font-size:11px;color:var(--sub);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:0 7px;opacity:.82;transition:opacity .15s;pointer-events:none}
+.m-card::after{content:"Büyütmek için tıklayın";position:absolute;right:8px;top:6px;font-size:11px;color:var(--sub);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:0 7px;opacity:.82;transition:opacity .15s;pointer-events:none}
 .m-card:hover::after{opacity:1;color:var(--acc);border-color:var(--acc)}
 .line-sample{display:block;width:100%;height:7px;border-radius:3px;border:1px solid rgba(31,42,56,.12);margin-top:5px;flex-basis:100%}
 #lightbox{position:fixed;inset:0;background:rgba(20,28,38,.72);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:28px}
@@ -825,7 +825,7 @@ footer.rev{margin-top:30px;font-size:12px;color:var(--faint);border-top:1px soli
 <script>
 (function(){
   var lb=document.createElement('div');lb.id='lightbox';
-  lb.innerHTML='<div class="stage"></div><div class="hint">样张已放大 1.9 倍 · 点击任意处或按 Esc 关闭</div>';
+  lb.innerHTML='<div class="stage"></div><div class="hint">Önizleme 1,9× büyütüldü · Kapatmak için herhangi bir yere tıklayın veya Esc tuşuna basın</div>';
   document.body.appendChild(lb);
   lb.addEventListener('click',function(){lb.classList.remove('on')});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});

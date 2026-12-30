@@ -21,7 +21,7 @@ An agent is not a hardcoded singleton, but a factory in a registry. The starter 
 public AguiAgentRegistryCustomizer assistantAgentRegistryCustomizer() {
     return registry -> registry.registerFactory(
         AssistantAgentFactory.AGENT_ID,      // "smartdock-assistant"
-        agentFactory::createFromLogin);      // 按登录租户惰性创建
+        agentFactory::createFromLogin);      // Lazily created per logged-in tenant
 }
 ```
 
@@ -100,16 +100,16 @@ the billing decorator sits at the outermost layer, preferring the usage returned
 never persisting full conversation text.
 
 **Why skill injection sits inside memory**: A skill body is a temporary system instruction for the current turn and sits inside the memory decorator;
-decorators always append to the end of the message list, resulting in an actual message order of `[原文…, 记忆段, 日期段, 技能段]`. The skill segment is never written into session memory—once deselected, it is gone.
+decorators always append to the end of the message list, resulting in an actual message order of `[original..., memory-segment, date-segment, skill-segment]`. The skill segment is never written into session memory—once deselected, it is gone.
 
 ## 4. Skill and Prompt Assets
 
 **Skill Library (progressive disclosure: exposes only a one-sentence summary upfront, and the model fetches the full text only when deemed relevant; loaded via the official framework starting from Batch B)**:
 
-- Skill assets use the official **SKILL.md format**: `resources/skills/<技能名>/SKILL.md`, consisting of YAML frontmatter (the YAML metadata section at the top of the file: `name/description/version/displayName/minRole`) + body text; **the one-sentence summary (description) in frontmatter is the sole basis for the model to decide when to use a skill** (the legacy triggers keyword mechanism was removed on 2026-10-28 and is ignored even if specified);
-- Loading goes through the official **layered AgentSkillRepository** (`AssistantSkillSource`): classpath `/skills` (built-in) → `config/skills/<技能名>/SKILL.md` (deployment-time override/add/remove, where later layers win on name collisions) → **online database layer** (edited directly in Capability Center `/ai/assistant-caps?s=skills`, highest priority; active since 2026-10-28, moved from the Admin Console into the Capability Center on 2026-12-11); the legacy flat override path `config/prompts/skills/*.md` is deprecated;
+- Skill assets use the official **SKILL.md format**: `resources/skills/<skill-name>/SKILL.md`, consisting of YAML frontmatter (the YAML metadata section at the top of the file: `name/description/version/displayName/minRole`) + body text; **the one-sentence summary (description) in frontmatter is the sole basis for the model to decide when to use a skill** (the legacy triggers keyword mechanism was removed on 2026-10-28 and is ignored even if specified);
+- Loading goes through the official **layered AgentSkillRepository** (`AssistantSkillSource`): classpath `/skills` (built-in) → `config/skills/<skill-name>/SKILL.md` (deployment-time override/add/remove, where later layers win on name collisions) → **online database layer** (edited directly in Capability Center `/ai/assistant-caps?s=skills`, highest priority; active since 2026-10-28, moved from the Admin Console into the Capability Center on 2026-12-11); the legacy flat override path `config/prompts/skills/*.md` is deprecated;
 - The skill catalog section of the system prompt is dynamically reassembled on each call by the official **DynamicSkillMiddleware** (our subclass `AssistantSkillGateMiddleware` enforces visibility);
-- All three paths through which a skill body enters context pass through the same gate (frontmatter `minRole` + the `skill:<技能名>` rows in the tenant tool toggle matrix, where off = excluded and member/admin = can only raise, never lower the required role; **disabled skills are completely masked for all roles and invisible even to super admins**): model self-fetch via official `load_skill_through_path`, per-turn user-selected injection (`SkillInjectModelDecorator`), and fallback self-fetch via the `view_skill` tool;
+- All three paths through which a skill body enters context pass through the same gate (frontmatter `minRole` + the `skill:<skill-name>` rows in the tenant tool toggle matrix, where off = excluded and member/admin = can only raise, never lower the required role; **disabled skills are completely masked for all roles and invisible even to super admins**): model self-fetch via official `load_skill_through_path`, per-turn user-selected injection (`SkillInjectModelDecorator`), and fallback self-fetch via the `view_skill` tool;
 - Changes to the toggle matrix invalidate cached sessions via the assembly-surface fingerprint and **take effect in the next new session**, without cutting off ongoing conversations mid-stream;
 - A single skill body is capped at **20000 characters**; saving beyond this limit is rejected;
 - Tiered activation timing: **changes in the online database layer take effect within seconds of saving** (instant invalidation via Redis broadcast, with a 30-second fallback TTL); changes in the `config/skills` deployment directory layer still require a restart; container deployments must mount `config/skills` explicitly;

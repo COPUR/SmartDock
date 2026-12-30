@@ -14,14 +14,14 @@ bu servis yalnızca isteğe göre sandbox başlatmaktan, komut çalıştırmakta
 ```bash
 cd deploy
 cp opensandbox/config.toml.example opensandbox/config.toml
-# 改三处：api_key / allowed_host_paths / （一般不用动）max_sandbox_timeout_seconds
-# 在 .env 里填同一把钥匙、固定镜像的 digest、宿主目录：
+# Üç alanı düzenleyin: api_key / allowed_host_paths / (genellikle varsayılan bırakılır) max_sandbox_timeout_seconds
+# .env içine aynı anahtarı, sabit imaj özetini (digest) ve ana makine çalışma dizinini girin:
 #   SMARTDOCK_RUNTIME_SANDBOX_URL=http://172.17.0.1:8080
-#   SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<和 config.toml 的 api_key 一样>
-#   SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<64 位十六进制>
-#   SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/绝对路径/assistant-workspace
+#   SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<config.toml içindeki api_key ile aynı değer>
+#   SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<64-onaltılık-karakter>
+#   SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/mutlak-yol/assistant-workspace
 docker compose --profile tools build tools
-docker image inspect --format '{{.Id}}' smartdock-tools:1.0   # 这个值就是 digest
+docker image inspect --format '{{.Id}}' smartdock-tools:1.0   # Bu çıktıyı digest olarak kullanın
 docker compose --profile tools -f docker-compose.yml -f docker-compose.local-sandbox.yml up -d opensandbox
 ```
 
@@ -35,7 +35,7 @@ yerel Windows arka ucu, `eip`, güvenlik duvarı ve kapsamlı sorun giderme içi
 
 Root olmama (`USER 65534`) ve yeteneklerin sıfırlanması (`CapEff=0`), server tarafından verilen değil, **imajın kendisine** ait özelliklerdir (araç imajının Dockerfile dosyasında tanımlanır).
 Yalnızca `smartdock-tools:1.0` gibi bir ad yazılırsa bir sonraki derleme / çekme işleminde imaj bir başkasıyla değişebilir
-ve bu iki koruma katmanı sessizce devre dışı kalır. Arka uç yalnızca `sha256:<64 位>` veya `仓库名@sha256:<64 位>` biçimlerini kabul eder;
+ve bu iki koruma katmanı sessizce devre dışı kalır. Arka uç yalnızca `sha256:<64-onaltılık-karakter>` veya `<depo>@sha256:<64-onaltılık-karakter>` biçimlerini kabul eder;
 yanlış yapılandırılırsa sağlık kontrolünün 2. adımı doğrudan başarısız olur ve nasıl düzeltileceğini belirtir.
 
 ## Sağlık Kontrolü Başarısız Olduğunda Nereye Bakılmalı

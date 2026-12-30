@@ -19,8 +19,8 @@ Java 21 · Spring Boot 3.5 · Sa-Token · MyBatis-Plus · Redisson · PostgreSQL
 ## Build and Test
 
 ```bash
-mvn package -DskipTests      # 产物 ruoyi-admin/target/ruoyi-admin.jar
-mvn test -DskipTests=false   # 全量单测
+mvn package -DskipTests      # Artifact: ruoyi-admin/target/ruoyi-admin.jar
+mvn test -DskipTests=false   # Full unit test suite
 ```
 
 For database initialization, see [script/sql/baseline/README.md](script/sql/baseline/README.en.md);

@@ -34,10 +34,10 @@ Under `mcp.servers` in `.zcode/config.json` at the repository root, the `cloud-s
     "command": "node",
     "args": ["D:\\Git\\git-gitee\\smart-dock\\tools\\mcp\\dock-ssh-mcp\\dist\\index.js"],
     "env": {
-      "CLOUD_SSH_HOST": "<云服务器公网 IP 或域名>",
+      "CLOUD_SSH_HOST": "<cloud-server-public-ip-or-domain>",
       "CLOUD_SSH_PORT": "22",
       "CLOUD_SSH_USER": "root",
-      "CLOUD_SSH_PASSWORD": "<SSH 密码>",
+      "CLOUD_SSH_PASSWORD": "<ssh-password>",
       "CLOUD_SSH_KEY_PATH": "",
       "CLOUD_SSH_KEY_PASSPHRASE": "",
       "CLOUD_SSH_HOST_FINGERPRINT": ""

@@ -9,9 +9,9 @@ one-to-one with the backend microkernel contracts (contract layer in [src/api/sm
 
 ```bash
 npm i
-npm run dev        # http://localhost:5188，代理到 localhost:8090
-npm test           # vitest（200 用例）
-npm run build:prod # 产物 dist/
+npm run dev        # http://localhost:5188, proxied to localhost:8090
+npm test           # vitest (200 cases)
+npm run build:prod # Output: dist/
 ```
 
 For login credentials, see [README.md](../README.en.md) in the repository root. This frontend is

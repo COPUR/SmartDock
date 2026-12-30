@@ -21,18 +21,18 @@ Aşağıda aynı katmanlı yapının depodaki yerleşimi gösterilmektedir:
 
 ```
 ┌─ frontend (Vue3 + Element Plus)
-│    views/smartdock/{mission,todo,audit,notice,dashboard,profile}   ← 微核心页面族
-│    api/smartdock/core/*                                            ← 契约层（与后端端点一一对应）
-├─ ruoyi-admin（组合根）
-│    web/adapter/*    ← 跨模块端口适配（通知桥/审核探针），依赖方向在此收口
-│    com.smartdock.shared.bootstrap  ← 首启建 owner（空库第一个账号，口令走环境变量）
+│    views/smartdock/{mission,todo,audit,notice,dashboard,profile}   ← mikro çekirdek sayfa ailesi
+│    api/smartdock/core/*                                            ← sözleşme katmanı (arka uç uç noktalarıyla bire bir)
+├─ ruoyi-admin (bileşim kökü)
+│    web/adapter/*    ← modüller arası port bağdaştırıcıları (bildirim köprüsü / denetim sondası); bağımlılık yönleri burada birleşir
+│    com.smartdock.shared.bootstrap  ← ilk başlatmada owner oluşturma (boş DB'de ilk hesap; belirteç ortam değişkeninden)
 ├─ ruoyi-modules
-│    ruoyi-mission            微核心（不依赖任何业务模块）
-│    ruoyi-profile-engine 画像引擎（只依赖公共件）
-│    ruoyi-file-security  文件安全（依赖 ruoyi-system 的端口接口与 ruoyi-risk 上报，不依赖实现）
+│    ruoyi-mission            mikro çekirdek (hiçbir iş modülüne bağımlı değil)
+│    ruoyi-profile-engine     profil motoru (yalnızca ortak modüllere bağımlı)
+│    ruoyi-file-security      dosya güvenliği (ruoyi-system port arayüzlerine ve ruoyi-risk bildirimine bağımlı; gerçeklemelere değil)
 │    ruoyi-risk / ruoyi-ai-billing / ruoyi-assistant
-│    ruoyi-system          平台基座 + 平台转向共享件（模块闸 / 部署形态 / 强制改密）+ 扩展市场
-└─ ruoyi-common/*     RuoYi 框架公共件（mybatis/satoken/redis/oss/...）
+│    ruoyi-system             platform temeli + paylaşılan yönlendirme bileşenleri (modül kapıları / dağıtım kipi / zorunlu parola değişimi) + eklenti pazarı
+└─ ruoyi-common/*     RuoYi çatı ortak modülleri (mybatis/satoken/redis/oss/...)
 ```
 
 **Temel Bağımlılık Kuralı**: Mikro çekirdek hiçbir kardeş modülü import etmez; modüller arası iş birliği her zaman
@@ -60,9 +60,9 @@ Aşağıda aynı katmanlı yapının depodaki yerleşimi gösterilmektedir:
 Aşağıda aynı durum makinesinin metin sürümü yer almaktadır (kesin geçiş koşulları için kodu esas alın):
 
 ```
-任务: DRAFT ──publish──▶ COLLECTING ──close(需在途提交审毕)──▶ CLOSED
-提交: (无) ──submit──▶ PENDING_AUDIT ──approve──▶ APPROVED
-                                └──reject──▶ REJECTED ──重提(新版本)──▶ PENDING_AUDIT
+Görev:   DRAFT ──publish──▶ COLLECTING ──close(devam eden teslimlerin denetlenmesi gerekir)──▶ CLOSED
+Teslim:  (yok) ──submit──▶ PENDING_AUDIT ──approve──▶ APPROVED
+                                  └──reject──▶ REJECTED ──yeniden-gönder(yeni sürüm)──▶ PENDING_AUDIT
 ```
 
 - Üyeler yalnızca `COLLECTING` aşamasındayken gönderim yapabilir; mevcut bir PENDING_AUDIT/APPROVED kaydı varken mükerrer gönderim yapılamaz.
@@ -110,12 +110,12 @@ her iki yol da idempotensi ve Schema doğrulamasından geçer (harici web sitesi
 OSS yükleme olayı → `OssUploadedEventListener` kayıt oluşturma, değerlendirme sırası (sıra değiştirilemez):
 
 ```
-⓪ 守卫硬拦（宏/伪装/敏感词命中 → REJECTED）
-⓪.5 反馈/助手类目豁免（EXEMPT）
-① 总开关
-② 管理员豁免
-③ 类目需审配置
-④ 其余 → PENDING（人工队列）
+⓪ Koruyucu sert engelleme (makro / sahte uzantı / hassas sözcük eşleşmesi → REJECTED)
+⓪.5 Geri bildirim / asistan kategori muafiyeti (EXEMPT)
+① Genel ana anahtar
+② Yönetici muafiyeti
+③ Kategori inceleme gereksinimi yapılandırması
+④ Diğerleri → PENDING (manuel inceleme kuyruğu)
 ```
 
 İnceleme kararları `FILE_REVIEW_REJECT` bildirimleri üretir (admin içindeki FileReviewNoticeAdapter aracılığıyla mikro çekirdek bildirim tablosuna köprülenir).
@@ -128,7 +128,7 @@ OSS yükleme olayı → `OssUploadedEventListener` kayıt oluşturma, değerlend
 - Oturum durumu `agentscope` şemasına kaydedilir (JDBC state store, bağımsız şema izolasyonu);
 - Faturalandırma: ai-billing içinde cüzdan/puan çift hatlı yapısı (`tenant_wallet`, `ai_credit_ledger`);
   idempotensi anahtarı yalnızca aynı abonelik içindeki yinelenen çerçeveleri kapsar, abonelikler arası veya agent yeniden oluşturulduktan sonraki yeniden oynatmalar yine de mükerrer ücretlendirmeye yol açabilir (bu sınır `BillingModelDecorator` yorumlarında kabul edilmiştir);
-- Paket yapısı: yeni kod yalnızca `com.smartdock.assistant.<层>` içine yazılır, dört katmanın her birinin rolü şöyledir—
+- Paket yapısı: yeni kod yalnızca `com.smartdock.assistant.<katman>` içine yazılır, dört katmanın her birinin rolü şöyledir—
   controller yalnızca kapı bekçiliği yapar (yetki/parametre/yanıt sarmalama), service kullanım senaryolarını orkestre eder,
   domain varlıkları (`model/`) ve katmanlar arası arayüzleri (`gateway/`) barındırır, infrastructure ise gateway uygulamalarını içerir;
   `com.smartdock.assistant.legacy` ağacının tamamı Parti 9'da (2026-11-21) sıfırlanarak kaldırılmıştır ve dizin artık mevcut değildir; yeniden legacy dizini oluşturmayın (ayrıntılar için `backend/AGENTS.md` içindeki kalite kapısı bölümüne bakın).

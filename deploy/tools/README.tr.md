@@ -26,30 +26,30 @@ root dışı çalıştırma, yetki düşürme, bellek sınırı ve süreç sayı
 ## Nasıl Oluşturulur
 
 ```sh
-# 推荐（随 compose 一起，默认不起、只在 --profile tools 时构建/启动）
+# Önerilen (compose ile birlikte: varsayılan olarak kapalıdır; yalnızca --profile tools ile derlenir/başlatılır)
 cd deploy && docker compose --profile tools build tools
 
-# 或直接构建
+# Veya doğrudan derleyin
 docker build -t smartdock-tools:1.0 ./tools
 
-# 内网 / 官方源拉不动时换源
+# Resmi kayıt depoları yavaş veya erişilemezse yansı adreslerini belirtin
 docker build -t smartdock-tools:1.0 \
-  --build-arg BASE_IMAGE=<镜像源>/library/python:3.12-slim \
-  --build-arg APT_MIRROR=<Debian镜像源，如 mirrors.aliyun.com/debian> \
-  --build-arg PIP_INDEX_URL=<PyPI镜像> ./tools
+  --build-arg BASE_IMAGE=<imaj-yansisi>/library/python:3.12-slim \
+  --build-arg APT_MIRROR=<debian-yansisi, örn. mirrors.aliyun.com/debian> \
+  --build-arg PIP_INDEX_URL=<pypi-yansisi> ./tools
 ```
 
 ## Öz Denetim
 
 ```sh
-docker run --rm smartdock-tools:1.0            # 不带命令 → 默认打自检
-# 管理台体检第 3 步也会对镜像跑一次 python3 /opt/smartdock/check_tools.py（结果进缺件卡）
+docker run --rm smartdock-tools:1.0            # Komut verilmezse varsayılan öz denetimi çalıştırır
+# Yönetim paneli 3. sağlık kontrolü adımı da imaj içinde python3 /opt/smartdock/check_tools.py çalıştırır (sonuçlar eksik bileşen kartına düşer)
 ```
 
 Tek satırlık JSON çıktısı verir: `{"ok":true,"items":[{"key","label","present","version","impact"},...]}`.
 13 öğe: python / pandas / openpyxl / python-docx / python-pptx / libreoffice /
 cjk-fonts / pandoc / poppler / jq / git / zip / unzip. **Buna ek olarak**: `whitelist.txt` içindeki her bir
-komut da tek tek kontrol edilir (eksik olan her biri için bir `cmd-<名字>` kaydı raporlanır) — izin listesi ile imaj uyuşmadığında sayfadaki eksik bileşen kartı bunları doğrudan ismen belirtir.
+komut da tek tek kontrol edilir (eksik olan her biri için bir `cmd-<ad>` kaydı raporlanır) — izin listesi ile imaj uyuşmadığında sayfadaki eksik bileşen kartı bunları doğrudan ismen belirtir.
 
 ## Yedi Altın Senaryo Nasıl Çalıştırılır
 
@@ -74,20 +74,20 @@ Her senaryo için tek bir dizin (`scenarios/s0X_*/`) ve standart üç giriş nok
 Üç çalıştırma yönteminden biri:
 
 ```sh
-# 1) 镜像里直接跑（/work 可写；GOLDEN_ROOT 默认 /work/golden）
+# 1) Doğrudan imaj içinde çalıştırın (/work yazılabilirdir; GOLDEN_ROOT varsayılanı /work/golden)
 docker run --rm -v "$PWD/evidence:/work" smartdock-tools:1.0 \
   python3 /opt/smartdock/scenarios/run_golden.py
 
-# 2) 服务器上一条命令（用最严的一套加固参数起一次性容器；推荐）
+# 2) Sunucuda tek komutla çalıştırın (en sıkı sertleştirme bayraklarıyla tek kullanımlık konteyner başlatır; önerilir)
 ./run-on-host.sh smartdock-tools:1.0 /tmp/golden-evidence
 
-# 3) 本机开发（装了 pandas 等四个库就能跑大部分；s05 要 LibreOffice 只能在服务器跑）
+# 3) Yerel geliştirme (pandas ve diğer üç kütüphane kuruluysa çoğu senaryo çalışır; s05 LibreOffice gerektirir ve yalnızca sunucuda çalışır)
 GOLDEN_ROOT=/tmp/golden python scenarios/run_golden.py
 ```
 
 Çalıştırma sonundaki rapor tek satırlık bir JSON'dur: `{"total":7,"passed":n,"failed":m,"items":[...]}` —
-satır sayısı ve süre gerçek çalıştırmadan elde edilir; çıktılar `GOLDEN_ROOT/out/<场景>/` içinde kalır; başarısız öğelerin çalışma dosyaları sorun giderme için
-`GOLDEN_ROOT/work/<场景>/` altında korunur.
+satır sayısı ve süre gerçek çalıştırmadan elde edilir; çıktılar `GOLDEN_ROOT/out/<senaryo>/` içinde kalır; başarısız öğelerin çalışma dosyaları sorun giderme için
+`GOLDEN_ROOT/work/<senaryo>/` altında korunur.
 
 ## Arka Uç Birim Testleriyle İş Bölümü (1–3. Maddeler Nerede Doğrulanır)
 

@@ -6,7 +6,7 @@ Walks through every feature entry point by following a full day across three rol
 
 ## 0. Login
 
-**Fresh Production Install**: There are no accounts in the database. Open `http://<地址>/bootstrap` in a browser and use the
+**Fresh Production Install**: There are no accounts in the database. Open `http://<host>/bootstrap` in a browser and use the
 `SMARTDOCK_BOOTSTRAP_TOKEN` configured during deployment to create the first owner; a password change is enforced on first login.
 
 Upon first login or after an administrator resets a password, you must change the password first (the password-change gate has no close button); once updated, the server revokes all sessions for that account
@@ -248,7 +248,7 @@ requires node ≥ 18, using STDIO transport (communicating over child-process st
 **Registration Steps** (AI Assistant → Capability Center → MCP):
 
 - STDIO example: select transport type STDIO, command `node`, script path
-  `["<仓根>/backend/mcp-demo/weather-server.mjs"]` (JSON array; script must reside within allowed-dirs);
+  `["<repo-root>/backend/mcp-demo/weather-server.mjs"]` (JSON array; script must reside within allowed-dirs);
 - HTTP example: select transport type STREAMABLE_HTTP, service URL `http://127.0.0.1:3000/mcp`
   (host must be on the allowlist); enter authentication headers in the "Request Headers" JSON object (values are stored encrypted; list view shows key names only);
 - After saving, turn on "Enable Immediately"; tool-name collisions reject the entire service.
@@ -258,7 +258,7 @@ shows CALL_OK; when the `ask_weather` tool is missing a city, it pops up an "Eli
 resumes execution without interrupting the conversation; if unanswered before timeout, it closes automatically and logs ELICIT_TIMEOUT.
 
 **Offboarding Drill**: Turning off the service's "Enabled" switch under "Capability Center → MCP" (or stopping the server process directly) = subsequent new sessions
-will no longer mount it, while ongoing conversations remain unaffected; setting the `mcp:<服务名>` row to off in the tool toggle matrix disables it for the current tenant only.
+will no longer mount it, while ongoing conversations remain unaffected; setting the `mcp:<service-name>` row to off in the tool toggle matrix disables it for the current tenant only.
 
 **Security Boundaries**: STDIO permits only node + directory allowlist; HTTP host allowlist; request header values are persisted with AES encryption,
 echoed back as key names only, and admin logs omit request bodies; the pilot accepts only read-only services (read_only is always 1), write-tool annotations

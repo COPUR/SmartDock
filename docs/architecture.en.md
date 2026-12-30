@@ -21,18 +21,18 @@ Below is where the same layering lands in the repository:
 
 ```
 ┌─ frontend (Vue3 + Element Plus)
-│    views/smartdock/{mission,todo,audit,notice,dashboard,profile}   ← 微核心页面族
-│    api/smartdock/core/*                                            ← 契约层（与后端端点一一对应）
-├─ ruoyi-admin（组合根）
-│    web/adapter/*    ← 跨模块端口适配（通知桥/审核探针），依赖方向在此收口
-│    com.smartdock.shared.bootstrap  ← 首启建 owner（空库第一个账号，口令走环境变量）
+│    views/smartdock/{mission,todo,audit,notice,dashboard,profile}   ← microkernel page family
+│    api/smartdock/core/*                                            ← contract layer (1-to-1 with backend endpoints)
+├─ ruoyi-admin (composition root)
+│    web/adapter/*    ← cross-module port adapters (notification bridge / audit probe); dependency arrows converge here
+│    com.smartdock.shared.bootstrap  ← first-boot owner creation (first account on empty DB; token from env)
 ├─ ruoyi-modules
-│    ruoyi-mission            微核心（不依赖任何业务模块）
-│    ruoyi-profile-engine 画像引擎（只依赖公共件）
-│    ruoyi-file-security  文件安全（依赖 ruoyi-system 的端口接口与 ruoyi-risk 上报，不依赖实现）
+│    ruoyi-mission            microkernel (zero dependency on any business module)
+│    ruoyi-profile-engine     profile engine (depends only on common modules)
+│    ruoyi-file-security      file security (depends on ruoyi-system port interfaces & ruoyi-risk reporting, never implementations)
 │    ruoyi-risk / ruoyi-ai-billing / ruoyi-assistant
-│    ruoyi-system          平台基座 + 平台转向共享件（模块闸 / 部署形态 / 强制改密）+ 扩展市场
-└─ ruoyi-common/*     RuoYi 框架公共件（mybatis/satoken/redis/oss/...）
+│    ruoyi-system             platform base + platform steering shared pieces (module gates / deploy mode / forced password change) + extension market
+└─ ruoyi-common/*     RuoYi framework common modules (mybatis/satoken/redis/oss/...)
 ```
 
 **Iron Rule of Dependencies**: The micro-kernel never imports any sibling module; all cross-module collaboration converges on a
@@ -60,9 +60,9 @@ unidirectional dependency where "port interfaces are defined on the consumer sid
 Below is the text version of the same state machine (refer to the code for exact transition conditions):
 
 ```
-任务: DRAFT ──publish──▶ COLLECTING ──close(需在途提交审毕)──▶ CLOSED
-提交: (无) ──submit──▶ PENDING_AUDIT ──approve──▶ APPROVED
-                                └──reject──▶ REJECTED ──重提(新版本)──▶ PENDING_AUDIT
+Task:       DRAFT ──publish──▶ COLLECTING ──close(requires in-flight submissions audited)──▶ CLOSED
+Submission: (none) ──submit──▶ PENDING_AUDIT ──approve──▶ APPROVED
+                                      └──reject──▶ REJECTED ──resubmit(new version)──▶ PENDING_AUDIT
 ```
 
 - Members can submit only during the `COLLECTING` phase; duplicate submissions are blocked when PENDING_AUDIT/APPROVED already exists.
@@ -110,12 +110,12 @@ both paths pass through idempotency and Schema validation (the external website 
 OSS upload event → `OssUploadedEventListener` ticket creation, evaluation order (order cannot be swapped):
 
 ```
-⓪ 守卫硬拦（宏/伪装/敏感词命中 → REJECTED）
-⓪.5 反馈/助手类目豁免（EXEMPT）
-① 总开关
-② 管理员豁免
-③ 类目需审配置
-④ 其余 → PENDING（人工队列）
+⓪ Guard hard block (macro / spoofed extension / sensitive-word hit → REJECTED)
+⓪.5 Feedback / assistant category exemption (EXEMPT)
+① Global master switch
+② Admin exemption
+③ Category review-required config
+④ All others → PENDING (manual review queue)
 ```
 
 Review decisions generate `FILE_REVIEW_REJECT` notifications (bridged to the micro-kernel notification table via admin's FileReviewNoticeAdapter).
@@ -128,7 +128,7 @@ Review decisions generate `FILE_REVIEW_REJECT` notifications (bridged to the mic
 - Session state is persisted in the `agentscope` schema (JDBC state store, isolated in a dedicated schema);
 - Billing: dual-track wallet/credits in ai-billing (`tenant_wallet`, `ai_credit_ledger`);
   the idempotency key covers duplicate frames only within the same subscription—replays across subscriptions or after agent reconstruction may still incur duplicate billing (this boundary is acknowledged in the `BillingModelDecorator` comments);
-- Package structure: new code goes only into `com.smartdock.assistant.<层>`, with each of the four layers having a distinct role—
+- Package structure: new code goes only into `com.smartdock.assistant.<layer>`, with each of the four layers having a distinct role—
   controller acts solely as a gatekeeper (permissions/parameters/response wrapping), service orchestrates use cases,
   domain holds entities (`model/`) and cross-layer interfaces (`gateway/`), and infrastructure holds gateway implementations;
   the entire `com.smartdock.assistant.legacy` tree was eliminated in Batch 9 (2026-11-21) and the directory no longer exists—do not recreate a legacy directory (see the guardrails section in `backend/AGENTS.md` for details).

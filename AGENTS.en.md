@@ -20,19 +20,19 @@ Trade-off note: These rules favor caution and verifiability over raw speed. For 
 ## Workspace Directory Structure
 
 ```
-D:\Git\git-gitee\smart-dock\   # 单仓：前端 + 后端（gitee 开源）
-├── backend/                  # 后端 (Spring Boot 3.5 + Java 21 + PostgreSQL 17, RuoYi-Vue-Plus 5.6.1 底座)
-│   └── AGENTS.md             # 后端详细规则 ← 改后端前必读
-├── frontend/                 # 前端 (Vue 3 + Vite + Element Plus + TypeScript, Node>=20.19)
-│   └── AGENTS.md             # 前端详细规则 ← 改前端前必读
-├── .workshop/                # 施工会话专属工作区（整体 gitignore，内部资料永不进 git）
-│   ├── plans/                #   计划 HTML/MD、拍板页、验收提示词、设计文档
-│   ├── logs/                 #   人话施工日志（做了什么/为什么/怎么验证的）
-│   ├── tmp/                  #   临时脚本/工程/命令日志——删此目录即全净
-│   ├── scripts/              #   常驻运维脚本（启停/打包/重置）
-│   ├── evidence/  shots/     #   证据截图 / 演示数据种子
-│   └── BLUEPRINT.md / BOOT_PROMPT.md / HANDOFF_PROMPT.md ...  # 历史施工资料
-├── docs/                     # 对外文档（README 体系、架构/使用/部署）
+D:\Git\git-gitee\smart-dock\   # Monorepo: frontend + backend (open source)
+├── backend/                  # Backend (Spring Boot 3.5 + Java 21 + PostgreSQL 17, RuoYi-Vue-Plus 5.6.1 base)
+│   └── AGENTS.md             # Detailed backend rules <- must read before changing backend
+├── frontend/                 # Frontend (Vue 3 + Vite + Element Plus + TypeScript, Node>=20.19)
+│   └── AGENTS.md             # Detailed frontend rules <- must read before changing frontend
+├── .workshop/                # Session workspace (fully gitignored; internal materials never enter git)
+│   ├── plans/                #   Plan HTML/MD, decision boards, acceptance prompts, design docs
+│   ├── logs/                 #   Human-readable work logs (what/why/how verified)
+│   ├── tmp/                  #   Temporary scripts/projects/logs — delete this directory to clean all
+│   ├── scripts/              #   Persistent ops scripts (start/stop/package/reset)
+│   ├── evidence/  shots/     #   Evidence screenshots / demo data seeds
+│   └── BLUEPRINT.md / BOOT_PROMPT.md / HANDOFF_PROMPT.md ...  # Historical workshop docs
+├── docs/                     # Public documentation (README suite, architecture/usage/deploy)
 └── README.md
 ```
 
@@ -177,7 +177,7 @@ Whenever any of the following apply, **both frontend and backend must be updated
 
 ## Code Placement and Structural Gates (Effective 2026-11-17)
 
-- New code goes exclusively into `com.smartdock.<域>.<层>`; `com.smartdock.assistant.legacy` is legacy (renamed wholesale from the old root in Batch 2 on 2026-11-19; see git log for rename history)—modifications are permitted, adding new files is prohibited
+- New code goes exclusively into `com.smartdock.<domain>.<layer>`; `com.smartdock.assistant.legacy` is legacy (renamed wholesale from the old root in Batch 2 on 2026-11-19; see git log for rename history)—modifications are permitted, adding new files is prohibited
 - Four layers in one line: controller acts solely as gatekeeper / service orchestrates / domain holds entities and interfaces / infrastructure holds implementations
 - Create a gateway only at three types of boundaries: cross-module calls, streaming long-lived connections, and external services; do not create one for internal single-table CRUD
 - Read "Package Hygiene and Layering Gates" in `backend/AGENTS.md` before changing structure; run `PackageHygieneTest` + `LayeringTest` at closeout
@@ -186,7 +186,7 @@ Whenever any of the following apply, **both frontend and backend must be updated
   - **JS class selectors: 11 occurrences across 6 files**: 9 via `querySelector*` (including 3 TS generic usages `querySelectorAll<HTMLElement>(` omitted in previous counts) — `AssistantDrawer.vue:1129`, `AssistantWorkspace.vue:762`, `MsgFlow.vue:266/288/962`, `StatPanel.vue:442/461`, `TurnBlock.vue:943`, `util.ts:27`; 2 via `closest` — `ConfirmCard.vue:449`, `MsgFlow.vue:948`. **Plus 1 attribute selector** (in `TurnBlock.vue:1735`, `[data-dcs-link]`)—attribute names and class names are separate mechanisms so class renames do not affect it, though if `data-dcs-*` is cleaned up together it must be handled in the same batch.
   - **Only 1 frontend test file performs string matching on class names**: `components/Assistant/md.test.ts:153/207` (asserts `class="dcs-link"` / `class="dcs-chart"`). **It fails loudly and is not a silent landmine**—missing it during a rename guarantees a red test (Batch 10 empirical test: in `md.ts`, changing `dcs-link` to `sd-link` → 1 red, 40 green in that file).
   - **Only the JS selector half fails silently in both `vite build` and `vitest`** (Batch 10 empirical test: renaming the `HitlDock.vue` class while leaving the `util.ts:27` selector untouched → build EXIT=0, vitest 278/278 all green, yet the pending-confirmation dock area silently breaks).
-  - **`tokens.test.ts` never inspects token names** (Batch 10 multi-review empirical test disproved the old claim): its check is `if (/^\d/.test(v) && !FONT_OK.has(v))`—since `var(--任何名字)` does not start with a digit, it always passes. What actually pins `--dcs-` is the allow key in `tokens-baseline.json`, which matches **`.scss` file paths** (such as `src/assets/styles/dcs-ui-kit.scss|radius|0`): **renaming a `.scss` file turns red, whereas renaming token variable names does not**.
+  - **`tokens.test.ts` never inspects token names** (Batch 10 multi-review empirical test disproved the old claim): its check is `if (/^\d/.test(v) && !FONT_OK.has(v))`—since `var(--any-name)` does not start with a digit, it always passes. What actually pins `--dcs-` is the allow key in `tokens-baseline.json`, which matches **`.scss` file paths** (such as `src/assets/styles/dcs-ui-kit.scss|radius|0`): **renaming a `.scss` file turns red, whereas renaming token variable names does not**.
   
   When renaming in the visual batch, you must: ① first add a **"`.dcs-*` eliminated" gate (red before rename → green after rename)**, plus a 1-to-1 pairing assertion requiring that "every renamed class has its selectors updated in the same batch"—**do not write an assertion that is "green both before and after,"** as that has zero detection capability for missed renames; ② update JS selectors and screenshot scripts in the same batch; ③ execute the full "style changes require visual acceptance" suite (DOM assertions + screenshots + native image inspection + ≥2 data scales). **Until then, new code may continue using `.dcs-*` and `--dcs-*`** (note: this exemption has no automated gate backing it, so the rename surface will only grow; implement ① first before kicking off the visual batch).
 
@@ -236,8 +236,8 @@ Whenever any of the following apply, **both frontend and backend must be updated
 
 1. `master` must always remain releasable; run `git branch --show-current` first to verify when starting a new session.
 2. **AI agents must never push or merge without explicit user authorization**; remarks like "finish editing", "continue", or "take a look" do not count as authorization.
-3. Cut branches from the latest `origin/master` using the naming pattern `<type>/<简短主题>` (where type is a Conventional Commits type); **delete immediately upon merging—do not keep long-lived branches**.
-4. **Worktree**: One branch per task; run `git switch -c <type>/<主题>` before committing (cannot commit directly on a detached HEAD); never check out `master` inside a worktree; delete both the branch and the worktree after merging.
+3. Cut branches from the latest `origin/master` using the naming pattern `<type>/<short-topic>` (where type is a Conventional Commits type); **delete immediately upon merging—do not keep long-lived branches**.
+4. **Worktree**: One branch per task; run `git switch -c <type>/<topic>` before committing (cannot commit directly on a detached HEAD); never check out `master` inside a worktree; delete both the branch and the worktree after merging.
 5. Format commit messages with **Conventional Commits** (`feat|fix|docs|chore|test|refactor|perf|ci`), split commits by logical business batch, and write a clear plain-language subject.
 6. **Multi-window parallel discipline**: Only `git add` files you modified yourself; `git add -A` / `git add .` are forbidden; before pushing, self-check with `git diff --cached` that only files from the current batch are included; do not touch files currently being modified by others (such as the frontend shell index.html / layout / changelog / AI assistant components / vite config).
 7. Never use `force push` and never rewrite pushed history; the jar file is locked while the backend is running, so **stop the process before packaging**.
@@ -254,7 +254,7 @@ Write only the minimum code needed to solve the current problem, without specula
 Touch only what must be modified, and clean up only issues you introduced yourself. Do not opportunistically "optimize" adjacent code, comments, or formatting; do not refactor unbroken parts; match the project's existing style. If you notice unrelated dead code, you may mention it, but do not delete it directly. Check standard: Every changed line must trace directly back to this request.
 
 ### 4. Goal-Driven Execution
-Turn tasks into verifiable goals, then iterate until verification passes. "Add validation" → "Write invalid-input tests first, then make them pass"; "Fix a bug" → "Write a test reproducing the bug first, then fix it until the test passes"; for multi-step tasks, write a brief plan first: `步骤 → 验证方式`. **Bug fixes must complete the red-green closed loop: reliably red before the fix (the same test fails 2 times in a row) → green under the exact same conditions after the fix → red again when reverting the fix (temporarily restore the modified file in the working tree solely to capture evidence, restore the fix immediately after running, and never include the revert in a commit)**—without this step, you cannot tell "actually fixed" apart from "this test was never testing it in the first place." For purely visual fixes or fixes where a test cannot be written, use the DOM assertions or live assertions in §5 as an equivalent "red" (running once before the fix must fail), and add them to the comparison page per the "Frontend Fix Full Workflow".
+Turn tasks into verifiable goals, then iterate until verification passes. "Add validation" → "Write invalid-input tests first, then make them pass"; "Fix a bug" → "Write a test reproducing the bug first, then fix it until the test passes"; for multi-step tasks, write a brief plan first: `step -> verification`. **Bug fixes must complete the red-green closed loop: reliably red before the fix (the same test fails 2 times in a row) → green under the exact same conditions after the fix → red again when reverting the fix (temporarily restore the modified file in the working tree solely to capture evidence, restore the fix immediately after running, and never include the revert in a commit)**—without this step, you cannot tell "actually fixed" apart from "this test was never testing it in the first place." For purely visual fixes or fixes where a test cannot be written, use the DOM assertions or live assertions in §5 as an equivalent "red" (running once before the fix must fail), and add them to the comparison page per the "Frontend Fix Full Workflow".
 
 ### 5. Quality Gates (mandatory before closing every batch; full version ported from parent repo QUALITY_GATES.md)
 
@@ -299,7 +299,7 @@ Turn tasks into verifiable goals, then iterate until verification passes. "Add v
 4. **Frontend-related questions must include a "Before vs. After Mock UI" comparison** (hand-coded HTML/CSS mocks are acceptable; label them "Mockup illustration; replace with live screenshots after implementation").
 5. Include a revision log at the bottom of the page (when additions/changes were made and why).
 6. **Mandatory page structure (added by user on 2026-10-27)**: ① **Execution Workflow section** (in what order this batch will be done and how each step is verified); ② **Clickable Question Checklist** (anchor navigation jumping directly from a question number in the list to its section, with easy return after answering); ③ Text badges making question numbers, conclusions, and fixed statuses clear at a glance.
-7. **Always number options with Arabic numerals 1 / 2 / 3 (updated by user on 2026-11-10)**: Do not use traditional ordinal stems or letter labels (like A/B/C)—numerals are easy to read aloud in conversation and unambiguous in decision replies (`Q1-3`, `Q2 改成 2`). Use text badges for states like Decided or Deprecated (`已拍 · 专家`, `弃`) without consuming option numbers.
+7. **Always number options with Arabic numerals 1 / 2 / 3 (updated by user on 2026-11-10)**: Do not use traditional ordinal stems or letter labels (like A/B/C)—numerals are easy to read aloud in conversation and unambiguous in decision replies (`Q1-3`, `change Q2 to 2`). Use text badges for states like Decided or Deprecated (`Decided · Expert`, `Dropped`) without consuming option numbers.
 8. **Every option must have its own realistic UI visual (updated by user on 2026-11-10)**: Never draw visuals only for the recommended option while describing other options in text alone. Use the same dataset and dimensions (1440×900) across all options of the same question so readers can compare side by side which feels better; state clearly in the body text which lines differ instead of making the reader hunt. When including at least one "Current / As-Is" baseline option, explicitly label it "Not Recommended".
 9. **In-session popover/overlay proposals must prove volume adequacy**: List-style entry points must not display just 3–4 demo items—populate them to realistic data volume (this repo's demo baseline is 8 experts + General) with search/grouping, so item counts can be counted directly in the screenshot.
 10. **Follow `docs/agents/board-skeleton.md` for the decision page HTML skeleton** (header / 01 Before & After Comparison / … / 10 Revision History / footer reply string, with all images clickable to open the full-size original); draw diagrams with a real graphing library (Rule 12), and pass all gates (Rule 11).
@@ -321,12 +321,12 @@ When a question asks "is it worth doing / which piece to build first," add two m
 Fill in the outputs of the three gates using this template (one item per line; missing any item counts as undone):
 
 ```
-出板时，板头写：
-现在：〈指标〉 = 〈现值〉 ｜ 目标：上线后 〈N〉 天到 〈X〉 ｜ 量法：〈哪张表 / 哪个页面 / 哪条 SQL〉
-★ 案补三句：
-最可能垮的假设：〈一句〉 ｜ 最便宜的验法：〈半天内能做的一件具体事〉 ｜ 放弃标准：〈出现什么就不再推它〉
-发板前挑刺，逐项打勾：
-□ 板内前后打架　□ 该写没写（权限/租户/并发/花费/清理/roadmap 对账）　□ 与代码事实或 git log 打架
+When publishing a decision board, put at the top:
+Now: <metric> = <current> | Target: <X> within <N> days after launch | Measurement: <which table / page / SQL>
+Add three lines for the recommended option:
+Most likely assumption to fail: <one sentence> | Cheapest check: <one concrete half-day test> | Stop criterion: <when to stop pushing it>
+Pre-publish checklist (check every box):
+[ ] Internal contradictions  [ ] Missing items (auth/tenant/concurrency/cost/cleanup/roadmap sync)  [ ] Conflicts with code facts or git log
 ```
 
 ### Hard Rules for UI Decision Pages, Mock Comparisons, and Rework Prevention
@@ -456,12 +456,12 @@ Fill in the outputs of the three gates using this template (one item per line; m
 
 ### Package Names and Directories: Domain-First
 
-- **Backend** (Q1=1, Q2=1): New code goes exclusively into `com.smartdock.<域>.<层>`.
+- **Backend** (Q1=1, Q2=1): New code goes exclusively into `com.smartdock.<domain>.<layer>`.
   - Domains: `profile` / `analytics` / `aibilling` / `filesecurity` / `assistant` / `shared`
   - Layers: `controller` / `service` / `mapper` / `domain/bo` / `domain/vo` / `config` / `query` / `protocol` / `engine` / `tools` / `support`
   - **No new layer-first packages**: `com.smartdock.controller.*`, `com.smartdock.service.*`, `com.smartdock.mapper.*`, and `com.smartdock.domain.*` are historical artifacts of ai-billing / file-security and are **frozen**—do not add new files or move other domains into them.
 - **Isolation of the two root packages** (Q2=1): `org.dromara.*` houses the core platform and assistant mainline—**do not relocate legacy code; modify it only where necessary**; new domain code goes into `com.smartdock.*`. Do not perform a massive 600-file migration just for the sake of "unification."
-- **Frontend**: `views/<域>/<页>.vue`, `api/<域>/<资源>.ts`; cross-page reusable components go into `components/`, while domain-specific components stay inside their domain directory.
+- **Frontend**: `views/<domain>/<page>.vue`, `api/<domain>/<resource>.ts`; cross-page reusable components go into `components/`, while domain-specific components stay inside their domain directory.
 
 ### Input / Output Suffixes: The Four-Piece Set
 
@@ -473,7 +473,7 @@ Do not introduce any new `*Request` / `*Response` / `*Command` classes; leave ex
 (Q4=1) The rules live across three files, all mandatory:
 
 - Definitions: `frontend/src/assets/styles/dcs-tokens.scss` (font sizes 12/13/14/15/20/26; border radii 2/4/8/12, pill 999px)
-- **Gate**: `frontend/src/assets/styles/tokens.test.ts` — scans `src/**/*.vue` for `<style>` and `*.scss`, failing and reporting `文件:行` on any off-tier **literal px** match (`var(--dcs-*)` token syntax is allowed)
+- **Gate**: `frontend/src/assets/styles/tokens.test.ts` — scans `src/**/*.vue` for `<style>` and `*.scss`, failing and reporting `file:line` on any off-tier **literal px** match (`var(--dcs-*)` token syntax is allowed)
 - Legacy exemptions: `frontend/src/assets/styles/tokens-baseline.json`, **shrink-only**—remove a line each time an occurrence is fixed (stale lines are caught by the second test case); **new code must never be added here**
 
 ### Visual Rollout Scope (Q6=1)

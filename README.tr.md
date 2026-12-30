@@ -1,7 +1,7 @@
 <p align="right"><a href="README.md">中文</a> | <a href="README.en.md">English</a> | <b>Türkçe</b></p>
 
 <h1 align="center">
-  <img src="docs/images/hero-r7.png" alt="SmartDock：把 AI 助手，接进你的业务系统。开源智能体工作台，能查真实数据、能走真实流程；右侧是当前版本的真实工作台界面" width="100%">
+  <img src="docs/images/hero-r7.png" alt="SmartDock: yapay zekâ asistanınızı mevcut iş sistemlerinize bağlayın. Gerçek veri sorgulama, gerçek iş akışları ve yazma öncesi onay sunan açık kaynaklı ajan çalışma alanı" width="100%">
 </h1>
 
 <p align="center">
@@ -28,7 +28,7 @@
 Yerel bir klasör seçip kopyasını yükleyerek bir proje oluşturun: sağdaki dosya paneli proje dosyalarını listeler; sohbette asistandan bunları işlemesini (özetleme, dosya düzenleme, çıktı üretme) istersiniz ve sonuçlar bu projenin oturum klasörüne geri yazılarak sağdaki dosya panelinden önizlenir veya indirilir. Orijinal klasörünüz değiştirilmez.
 
 <p align="center">
-  <img src="docs/images/screenshots/01-workspace-files.gif" width="760" alt="处理文件真实操作：选择本地文件夹上传副本建项目，在对话里让助手处理文件，结果写回会话文件夹并在右侧文件面板里预览或下载">
+  <img src="docs/images/screenshots/01-workspace-files.gif" width="760" alt="Gerçek dosya işleme akışı: yerel klasör seçip kopyasını yükleyerek proje oluşturma, sohbette asistana dosyaları işletme ve sonuçları oturum klasörüne yazıp sağ dosya panelinde önizleme veya indirme">
   <br><sub>Ekranda gerçekleşen akış: Proje seçimi → Sohbette asistana işleme talimatı → Sonuçların oturum klasörüne dönmesi → Sağdaki dosya panelinde önizleme / indirme; orijinal klasöre dokunulmaz.</sub>
 </p>
 
@@ -39,7 +39,7 @@ Projeler ve dosya paneli açıklamaları için bkz. [Kullanım Kılavuzu](docs/u
 "Görevler" modülünü açtıktan sonra "Bekleyen işlerim neler?" diye sorduğunuzda model, iş sorgulama aracını çağırır ve yanıtı akış halinde (streaming) verir; araç adımları, geçen süre ve kredi tüketimi baştan sona görünür.
 
 <p align="center">
-  <img src="docs/images/screenshots/02-workspace-ask.gif" width="760" alt="工作台真实问答：输入「我有哪些待办？」，助手调待办查询工具后回答当前没有待办，并显示工具步骤与积分消耗">
+  <img src="docs/images/screenshots/02-workspace-ask.gif" width="760" alt="Gerçek çalışma alanı soru-cevap kaydı: 'Bekleyen işlerim neler?' sorusu sorulduğunda asistan beklemedeki işler aracını çağırır, şu anda bekleyen iş olmadığını yanıtlar ve araç adımları ile kredi tüketimini gösterir">
   <br><sub>Ekranda gerçekleşen akış (demo veritabanı kaydı): Soru sorma → Bekleyen iş sorgulama aracını çağırma → Şu anda bekleyen iş olmadığını yanıtlama → Araç adımlarını genişletme.</sub>
 </p>
 
@@ -50,7 +50,7 @@ Gerçekleme ve entegrasyon yöntemi için bkz. [Ajan Motoru](docs/agent-engine.t
 Bir beceri, bir `SKILL.md` dosyasıdır: `description` katalogda yerleşik tutulur, gövde metni ise yalnızca ihtiyaç duyulduğunda okunur; Yetenek Merkezi'nde düzenlediğinizde bir sonraki sohbet turunda doğrudan devreye girer.
 
 <p align="center">
-  <img src="docs/images/screenshots/03-workspace-skill.gif" width="760" alt="技能卡真实操作：点击「写周报」卡片后，输入框自动填好该技能的问法，但不会替用户发送">
+  <img src="docs/images/screenshots/03-workspace-skill.gif" width="760" alt="Gerçek beceri kartı kullanımı: 'Haftalık Rapor Yaz' kartına tıklandığında giriş kutusu beceri istemiyle otomatik doldurulur ancak kullanıcı adına gönderilmez">
   <br><sub>Ekranda gerçekleşen akış: "Haftalık Rapor Yaz" beceri kartına tıklama → Giriş kutusuna tam istemin otomatik doldurulması; gönderme tuşu yine kullanıcıya bırakılır.</sub>
 </p>
 
@@ -61,7 +61,7 @@ Beceri biçimi, üç katmanlı yükleme ve rol/kiracı çift geçiş kontrolü i
 Varsayılan "Önce Sor" modunda yazma araçları, veritabanına kalıcı kayıt yapmadan önce durarak bu adımın neyi değiştireceğini belirten bir onay kartı çıkarır; iptal edildiğinde değişiklik oluşmaz, onaylandığında ise işlem yürütülür ve denetim kaydı bırakılır. Örnekteki görev oluşturma işlemi için önce "Görevler" modülünün açılması gerekir.
 
 <p align="center">
-  <img src="docs/images/screenshots/04-workspace-hitl.png" width="100%" alt="写操作确认卡：创建任务草稿时先停下来等待确认，卡片写明确认后会修改真实数据，提供取消与确认执行按钮">
+  <img src="docs/images/screenshots/04-workspace-hitl.png" width="100%" alt="Yazma işlemi onay kartı: görev taslağı oluşturulurken onay beklemek için durur, onaylandığında gerçek verinin değişeceğini belirtir ve İptal ile Yürütmeyi Onayla düğmelerini sunar">
   <br><sub>Ekranda gerçekleşen akış: Görev taslağı oluşturma isteği → Onay bekleme → İptal / Yürütmeyi Onayla düğmeleriyle birlikte "Bu işlemi yürütmek istediğinizden emin misiniz?" kartının belirmesi.</sub>
 </p>
 
@@ -72,7 +72,7 @@ Varsayılan "Önce Sor" modunda yazma araçları, veritabanına kalıcı kayıt 
 Görevi tek cümleyle açıklayın ve bir zaman seçin; zamanı geldiğinde yalnızca salt okunur araçlarla tek bir tur çalışır, sonuçlar bildirimlere ve oturuma düşer. Yazma işlemleri yürütülmez, hata durumunda nedeni sayfada görülebilir ve üst üste 3 başarısız çalışmada görev otomatik olarak devre dışı bırakılır.
 
 <p align="center">
-  <img src="docs/images/screenshots/05-workspace-automation.gif" width="760" alt="自动化真实操作：从「写周报」模板新建自动化，表单自动填好任务说明与每周五 17:00 的定时计划">
+  <img src="docs/images/screenshots/05-workspace-automation.gif" width="760" alt="Gerçek otomasyon akışı: 'Haftalık Rapor Yaz' şablonundan yeni otomasyon oluşturulduğunda form görev açıklamasını ve her Cuma 17:00 zamanlamasını otomatik doldurur">
   <br><sub>Ekranda gerçekleşen akış: Otomasyon sayfası → "Haftalık Rapor Yaz" şablonuna tıklama → Yeni oluşturma formunda açıklama, çalışma saati ve sonraki beş çalışma tarihinin otomatik doldurulması.</sub>
 </p>
 
@@ -83,7 +83,7 @@ Giriş noktası ve kullanım için bkz. [Kullanım Kılavuzu](docs/usage.tr.md).
 Dosyaları oturum klasörüne koyup asistana "bunu betikle çalıştır" deyin: varsayılan "Önce Sor" modunda önce betiğin kaynak kodunu gösteren bir onay kartı çıkar, onayınızdan sonra betik tek kullanımlık bir konteyner içinde yürütülür; yeni üretilen dosyalar oturum klasörüne geri aktarılır, yüklenen orijinal dosyalar değişmez, geri aktarılmayan her şey konteynerle birlikte imha edilir.
 
 <p align="center">
-  <a href="docs/images/sandbox-scenario.png"><img src="docs/images/sandbox-scenario.png" width="100%" alt="SmartDock 跑脚本沙箱场景：会话文件夹 → 确认卡 → 一次性容器 → 结果回写；本机 Docker 路线断网/只读根/非 root/去能力/禁提权；OpenSandbox 服务路线非 root/系统权限清零与资源限额但没有断网和只读根"></a>
+  <a href="docs/images/sandbox-scenario.png"><img src="docs/images/sandbox-scenario.png" width="100%" alt="SmartDock betik sandbox senaryosu: oturum klasörü → onay kartı → tek kullanımlık konteyner → sonuçların geri yazılması; yerel Docker rotasında ağ kapalı, salt okunur kök, root dışı kullanıcı, yetenekler kaldırılmış ve yetki yükseltme engelli; OpenSandbox rotasında root dışı kullanıcı, sıfırlanmış yetkiler ve kaynak sınırları vardır ancak ağ yalıtımı ve salt okunur kök yoktur"></a>
   <br><sub>Betik çalıştırma senaryosu (tam boy görmek için tıklayın): Dosya girişi → Onay kartı → Tek kullanımlık konteyner → Sonuçların geri yazılması; iki dağıtım rotasının yalıtım sınırları birbirinden farklıdır ve özellik varsayılan olarak kapalıdır.</sub>
 </p>
 
@@ -106,7 +106,7 @@ Dosyaları oturum klasörüne koyup asistana "bunu betikle çalıştır" deyin: 
 "Profilleme" modülü açıldığında iş aksiyonları olaya dönüşür; oturum yeniden oluşturma, sayfa ve yol analizi, huni (funnel), elde tutma (retention), aktiflik ve özel analizler yapılabilir. Profilleme tarafında ise yapılandırılan boyutlara göre puanlama, segmentasyon ve düşük puan incelemesi hesaplanır; her hesaplamada anlık görüntü (snapshot) saklanır.
 
 <p align="center">
-  <img src="docs/images/screenshots/06-profile-analytics.png" width="100%" alt="数据分析中心真实界面：近 30 天区间，顶部六张指标卡与使用趋势折线图，左侧为画像与分析导航">
+  <img src="docs/images/screenshots/06-profile-analytics.png" width="100%" alt="Veri Analizi Merkezi gerçek arayüzü: son 30 gün aralığında üstte altı metrik kartı ve kullanım eğilimi çizgi grafiği, solda profilleme ve analiz gezinme menüsü">
   <br><sub>Ekranda gerçekleşen akış: Veri Analizi Merkezi "Kullanım Özeti" sayfası; haftalık aktif kullanıcıları, aktif kullanıcı sayısını, tek sayfadan hemen çıkma oranını, ortalama kalma süresini ve kullanım eğilimlerini gösterir (demo verisi).</sub>
 </p>
 
@@ -208,7 +208,7 @@ Windows (PowerShell):
 ```powershell
 $env:PGCLIENTENCODING = "UTF8"
 createdb -U postgres -E UTF8 smartdock
-if ($LASTEXITCODE -ne 0) { throw "建库失败：检查 PostgreSQL 服务、角色口令或 PGPASSWORD" }
+if ($LASTEXITCODE -ne 0) { throw "Veritabanı oluşturma başarısız: PostgreSQL servisini, rol parolasını veya PGPASSWORD değişkenini kontrol edin" }
 $sqlFiles = @(
   'deploy/sql/initdb/00_extensions.sql',
   'deploy/sql/initdb/01_schema.sql',
@@ -222,7 +222,7 @@ $sqlFiles = @(
 foreach ($f in $sqlFiles) {
   Write-Host "→ $f"
   psql -v ON_ERROR_STOP=1 -U postgres -d smartdock -f $f
-  if ($LASTEXITCODE -ne 0) { throw "SQL 执行失败：$f" }
+  if ($LASTEXITCODE -ne 0) { throw "SQL yürütme başarısız: $f" }
 }
 ```
 
@@ -231,13 +231,13 @@ Linux / macOS / WSL2 (bash):
 ```bash
 export PGCLIENTENCODING=UTF8
 if ! createdb -U postgres -E UTF8 smartdock; then
-  echo "建库失败：检查 PostgreSQL 服务、角色口令或 PGPASSWORD"
+  echo "Veritabanı oluşturma başarısız: PostgreSQL servisini, rol parolasını veya PGPASSWORD değişkenini kontrol edin"
 else
   for f in deploy/sql/initdb/00_extensions.sql deploy/sql/initdb/01_schema.sql deploy/sql/initdb/02_reference.sql \
            deploy/sql/initdb/03_identity.sql deploy/sql/initdb/04_role_menu.sql deploy/sql/initdb/06_profile_protocol.sql \
            deploy/sql/initdb/07_analytics.sql deploy/sql/initdb/08_migrations.sql; do
     echo "→ $f"
-    psql -v ON_ERROR_STOP=1 -U postgres -d smartdock -f "$f" || { echo "SQL 执行失败：$f"; break; }
+    psql -v ON_ERROR_STOP=1 -U postgres -d smartdock -f "$f" || { echo "SQL yürütme başarısız: $f"; break; }
   done
 fi
 ```
@@ -296,16 +296,16 @@ Linux / macOS / WSL2 (bash):
 
 ```bash
 ./script/bin/start-backend.sh \
-  --spring.datasource.dynamic.datasource.master.password='你的库口令' \
-  --spring.data.redis.password='你的Redis口令'
+  --spring.datasource.dynamic.datasource.master.password='veritabani-parolaniz' \
+  --spring.data.redis.password='redis-parolaniz'
 ```
 
 Windows (PowerShell, tek satırda çalıştırın):
 
 ```powershell
 ./script/bin/start-backend.ps1 `
-  --spring.datasource.dynamic.datasource.master.password='你的库口令' `
-  --spring.data.redis.password='你的Redis口令'
+  --spring.datasource.dynamic.datasource.master.password='veritabani-parolaniz' `
+  --spring.data.redis.password='redis-parolaniz'
 ```
 
 Uzak Redis için ayrıca adres, port ve veritabanı numarasını ekleyin (örneğin veritabanı 0):
@@ -315,7 +315,7 @@ Uzak Redis için ayrıca adres, port ve veritabanı numarasını ekleyin (örne�
   --spring.data.redis.host=192.0.2.10 \
   --spring.data.redis.port=6379 \
   --spring.data.redis.database=0 \
-  --spring.data.redis.password='你的Redis口令'
+  --spring.data.redis.password='redis-parolaniz'
 ```
 
 Veritabanı yerel makinede değilse başlatma komutuna ihtiyaca göre aşağıdaki iki parametreyi de ekleyin:
@@ -356,7 +356,7 @@ npm run dev
 Bu bölümde 4 resmi genel bakış şeması yer alır (sistem mimarisi, yetenek panoraması, istek zinciri, proje yapısı; tam boy görmek için tıklayın); yakınlaştırılabilir diğer özel şemalar [Mimari Atlası](docs/diagrams.tr.html) içindedir.
 
 <p align="center">
-  <a href="docs/images/architecture-system.png"><img src="docs/images/architecture-system.png" width="100%" alt="SmartDock 系统架构：浏览器经 Web 前端节点接入后端 ruoyi-admin 组合根；同进程运行 AI 助手引擎、用户画像引擎、内置采集 demo 与平台基线；右侧连接 PostgreSQL、Redis、MinIO、模型供应商、第三方 MCP 与可选 Docker 组件；底部为端口、连接类型与组件说明"></a>
+  <a href="docs/images/architecture-system.png"><img src="docs/images/architecture-system.png" width="100%" alt="SmartDock sistem mimarisi: tarayıcılar Web ön uç düğümü üzerinden ruoyi-admin bileşim köküne ulaşır; AI asistan motoru, kullanıcı profilleme motoru, yerleşik görev demosu ve platform temeli aynı süreçte çalışır; sağda PostgreSQL, Redis, MinIO, model sağlayıcıları, üçüncü taraf MCP ve isteğe bağlı Docker bileşenleri yer alır; altta portlar, bağlantı türleri ve bileşen açıklamaları bulunur"></a>
   <br><sub>Sistem Mimarisi (tam boy görmek için tıklayın): Tarayıcı → Web Ön Ucu → Arka Uç Bileşim Kökü (AI Asistan Motoru / Kullanıcı Profilleme Motoru / Dahili Demo / Platform Temeli) → Veri ve Dış Servisler; portlar, bağlantı türleri ve bileşen açıklamalarını içerir.</sub>
 </p>
 
@@ -367,17 +367,17 @@ Bu bölümde 4 resmi genel bakış şeması yer alır (sistem mimarisi, yetenek 
 - **Sandbox yürütme (varsayılan kapalı)**: Betikler tek kullanımlık konteynerlerde çalışır; açılmadan önce üç adımlı kontrolden geçer ve yalnızca süper yönetici tarafından etkinleştirilebilir. Yerel Docker rotasında ağ kesintisi, salt okunur kök dizin, root olmayan kullanıcı, kaldırılmış yetenekler ve yetki yükseltme engeli bulunur; OpenSandbox servis rotasında root olmayan kullanıcı, sıfırlanmış sistem yetkileri + kaynak kotaları uygulanır, **ağ kesintisi ve salt okunur kök dizin yoktur**; farklar için [Sandbox Belgeleri](docs/sandbox.tr.md) esas alınmalıdır.
 
 <p align="center">
-  <a href="docs/images/capability-map.png"><img src="docs/images/capability-map.png" width="100%" alt="SmartDock 能力全景与技术生态：左侧交互入口、接入协议与部署形态；中间双引擎运行时包含 AI 助手交互会话、六层模型调用链、技能记忆文件与工具生态，画像引擎包含事件身份、评分运营、分群复核与行为分析，以及平台基线和内置 demo；右侧模型供应商、工具扩展与 Docker 可选能力；底部数据存储、安全治理与生态接入方式"></a>
+  <a href="docs/images/capability-map.png"><img src="docs/images/capability-map.png" width="100%" alt="SmartDock yetenek panoraması ve teknoloji ekosistemi: solda etkileşim kanalları, protokoller ve dağıtım kipleri; ortada çift motorlu çalışma zamanı (AI asistan etkileşimi, altı katmanlı model zinciri, beceriler, bellek, dosyalar ve araç ekosistemi ile profilleme olayları, kimlik, puanlama, segmentasyon, inceleme ve davranış analizi), platform temeli ve yerleşik demo; sağda model sağlayıcıları, araç eklentileri ve isteğe bağlı Docker yetenekleri; altta veri depolama, güvenlik yönetişimi ve entegrasyon yolları"></a>
   <br><sub>Yetenek Panoraması ve Teknoloji Ekosistemi (tam boy görmek için tıklayın): Çift motorlu katmanlı yetenekler, platform temeli, veri depolama ve güvenlik sınırları ile model / araç / eklenti pazarı gibi değiştirilebilir ekosistemler.</sub>
 </p>
 
 <p align="center">
-  <a href="docs/images/request-flow.png"><img src="docs/images/request-flow.png" width="100%" alt="SmartDock 智能体请求链路：前端输入经统一请求层与 aguiClient 发起 POST /agui/run/{agentId}；后端完成鉴权、AGUI 协议编排与 AssistantAgentFactory 装配；ReAct 循环内六层模型装饰器链由外到内为 Billing、PII、Memory、Date、Skill、Thinking，只读工具直接执行，写操作经三层门控停在确认卡；结果经 AGUI 事件、SSE 回前端，并落会话状态、审计、计费账本与会话工作区"></a>
+  <a href="docs/images/request-flow.png"><img src="docs/images/request-flow.png" width="100%" alt="SmartDock ajan istek zinciri: ön uç girdisi birleşik istek katmanı ve aguiClient üzerinden POST /agui/run/{agentId} isteği gönderir; arka uç kimlik doğrulama, AGUI protokol orkestrasyonu ve AssistantAgentFactory kurulumunu tamamlar; ReAct döngüsünde altı katmanlı model dekoratör zinciri dıştan içe Billing, PII, Memory, Date, Skill, Thinking sırasıyla uygulanır; salt okunur araçlar doğrudan çalışır, yazma işlemleri üç katmanlı geçitten sonra onay kartında durur; sonuçlar AGUI olayları ve SSE ile ön uca döner ve oturum durumu, denetim, faturalandırma defteri ile oturum çalışma alanına kaydedilir"></a>
   <br><sub>Ajan İstek Zinciri (tam boy görmek için tıklayın): Girdi → Kimlik doğrulama ve Ajan kurulumu → Altı katmanlı model dekoratörü → ReAct araç döngüsü ve yazma onay kartı → AGUI/SSE yanıt akışı, kalıcılık ve faturalandırma.</sub>
 </p>
 
 <p align="center">
-  <a href="docs/images/project-tree.png"><img src="docs/images/project-tree.png" width="100%" alt="SmartDock 项目结构：backend 包含 ruoyi-admin 组合根、ruoyi-modules 业务模块（mission、profile-engine、assistant、assistant-spi、ai-billing、file-security、system 等）、ruoyi-common 与扩展；frontend 为 Vue 3 单页应用；另有 deploy、docs、tools、scripts 与 .workshop 目录"></a>
+  <a href="docs/images/project-tree.png"><img src="docs/images/project-tree.png" width="100%" alt="SmartDock proje yapısı: backend altında ruoyi-admin bileşim kökü, ruoyi-modules iş modülleri (mission, profile-engine, assistant, assistant-spi, ai-billing, file-security, system vb.), ruoyi-common ve eklentiler; frontend bir Vue 3 tek sayfa uygulamasıdır; ayrıca deploy, docs, tools, scripts ve .workshop dizinleri yer alır"></a>
   <br><sub>Proje Yapısı (tam boy görmek için tıklayın): Arka uç çok modüllü Maven yapısı, ön uç Vue 3 tek sayfa uygulaması (SPA), dağıtım ve belge dizinleri; modül bağımlılıkları tek yönlüdür, modüller arası iş birliği port arayüzleri ve admin bileşim kökü üzerinden yürür.</sub>
 </p>
 

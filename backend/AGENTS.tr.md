@@ -33,21 +33,21 @@ SmartDock backend — RuoYi-Vue-Plus 5.6.1 tabanlı, **Kullanıcı Profilleme + 
 ## Modül Mimarisi
 
 ```
-ruoyi-admin/          # Spring Boot 入口（DromaraApplication），组装全部模块
-ruoyi-common/         # 24 个基础设施子模块（core/mybatis/redis/satoken/security/tenant/web/
+ruoyi-admin/          # Spring Boot giriş noktası (DromaraApplication), tüm modülleri bir araya getirir
+ruoyi-common/         # 24 altyapı alt modülü (core/mybatis/redis/satoken/security/tenant/web/
                       #   encrypt/sensitive/translation/excel/oss/sms/mail/social/idempotent/
-                      #   ratelimiter/job/log/sse/websocket/json/doc/bom）
-ruoyi-modules/        # 业务模块：
-  ruoyi-system          # 系统管理（用户/角色/菜单/租户/字典…）
-  ruoyi-profile-engine  # ★ 画像引擎 + 行为分析中心（com.smartdock.profile + com.smartdock.analytics）
-  ruoyi-assistant       # AI 助手（AgentScope 管主链；Spring AI 只管后台任务）
-  ruoyi-assistant-spi   # 助手扩展接口
-  (采集demo模块)             # 多任务采集 demo（任务/待办/审计最小闭环）；模块目录名含内部代号，按文件名搜索定位
-  ruoyi-ai-billing      # AI 计量计费
-  ruoyi-file-security   # 文件审查
-  ruoyi-risk            # 风险行为
-  ruoyi-job             # SnailJob 定时任务
-script/sql/           # baseline/（全量基线）+ migration/（增量，按文件名日期序）
+                      #   ratelimiter/job/log/sse/websocket/json/doc/bom)
+ruoyi-modules/        # İş modülleri:
+  ruoyi-system          # Sistem yönetimi (kullanıcı/rol/menü/kiracı/sözlük…)
+  ruoyi-profile-engine  # ★ Profil Motoru + Davranış Analitiği Merkezi (com.smartdock.profile + com.smartdock.analytics)
+  ruoyi-assistant       # Yapay Zeka Asistanı (ana zinciri AgentScope yönetir; Spring AI yalnızca arka plan işleri)
+  ruoyi-assistant-spi   # Asistan genişletme arayüzleri
+  (toplama-demo-modülü) # Çok görevli toplama demosu (görev/yapılacak/denetim asgari döngüsü); modül dizini dahili kod adı içerir, dosya adıyla arayın
+  ruoyi-ai-billing      # Yapay zeka ölçüm ve faturalandırma
+  ruoyi-file-security   # Dosya güvenlik incelemesi
+  ruoyi-risk            # Risk davranışları
+  ruoyi-job             # SnailJob zamanlanmış görevler
+script/sql/           # baseline/ (tam temel şema) + migration/ (artımlı, dosya adı tarih sırasıyla)
 ```
 
 ## Temel Mimari Kalıplar
@@ -117,19 +117,19 @@ Frontend projesi `../frontend` dizinindedir (Vue 3 + Vite + Element Plus + TS). 
 p3c'deki 56 kural ve kılavuzun tek tek gerçek testlerle elenmesinden türetilmiştir; biçimlendirme ve adlandırma kuralları kapsam dışıdır (2026-11-13 adlandırma kararıyla zaten yönetilmektedir).
 
 - **`@Transactional` her zaman `rollbackFor = Exception.class` olarak yazılmalıdır**: Varsayılan olarak yalnızca `RuntimeException` durumunda geri alma (rollback) yapar; checked exception'lar **verinin yarım commit edilmesine** neden olur. Mevcut 112 kullanımın tamamında bu ifade yer alır (2026-11-22 ölçümü: 109 import yazımı + 3 paket adlı yazım); yeni kodda istisna yapmayın.
-- **`Executors.new*` yasaktır** (`newScheduledThreadPool` / `newSingleThreadScheduledExecutor` hariç): İş parçacığı havuzları (thread pool) açık parametrelerle `ThreadPoolExecutor` + **adlandırılmış ThreadFactory** kullanmalıdır; sınırsız kuyruklar görev biriktiğinde reddetmek yerine sınırsızca kuyruğa alır ve thread dump tamamen `pool-1-thread-N` ile dolar. Yasaklı kullanım şu an 0 adettir (Parti 11, 2026-11-22: önceki 1 adet `AssistantAttachmentService.PARSE_EXECUTOR` davranışı değişmeden eşdeğer `ThreadPoolExecutor(1, 1, 0L, MILLISECONDS, LinkedBlockingQueue, 工厂)` biçimine dönüştürüldü; muaf tutulan iki zamanlayıcı fabrikanın ayrıca 4 kullanımı vardır). JDK 21 sanal iş parçacığı fabrikaları `newVirtualThreadPerTaskExecutor` / `newThreadPerTaskExecutor` de yasaklı listesindedir — kullanmak için önce bu kural değiştirilmelidir.
+- **`Executors.new*` yasaktır** (`newScheduledThreadPool` / `newSingleThreadScheduledExecutor` hariç): İş parçacığı havuzları (thread pool) açık parametrelerle `ThreadPoolExecutor` + **adlandırılmış ThreadFactory** kullanmalıdır; sınırsız kuyruklar görev biriktiğinde reddetmek yerine sınırsızca kuyruğa alır ve thread dump tamamen `pool-1-thread-N` ile dolar. Yasaklı kullanım şu an 0 adettir (Parti 11, 2026-11-22: önceki 1 adet `AssistantAttachmentService.PARSE_EXECUTOR` davranışı değişmeden eşdeğer `ThreadPoolExecutor(1, 1, 0L, MILLISECONDS, LinkedBlockingQueue, threadFactory)` biçimine dönüştürüldü; muaf tutulan iki zamanlayıcı fabrikanın ayrıca 4 kullanımı vardır). JDK 21 sanal iş parçacığı fabrikaları `newVirtualThreadPerTaskExecutor` / `newThreadPerTaskExecutor` de yasaklı listesindedir — kullanmak için önce bu kural değiştirilmelidir.
 - **`new BigDecimal(double)` yasaktır**: İkili (binary) yuvarlama hatası tutar mutabakatında bir kuruşluk farka yol açar; `new BigDecimal(String)` veya `BigDecimal.valueOf` kullanın.
 - **foreach içinde üzerinde dönülen koleksiyonu değiştirmeyin**: Silmek için `removeIf` kullanın, değiştirmek için önce `new ArrayList<>(src)` ile kopyalayın; aksi halde çalışma zamanında CME oluşur.
-- **Null olabilecek değişkenlerde `变量.equals("字面量")` yazmayın**: Ters çevirerek `"字面量".equals(变量)` yazın. **Bu kural otomatik kapı (gate) yapılmamıştır** (Parti 11 kararı Q3=1, 2026-11-22): ilk bildirilen "temizlenecek 3 mevcut kullanım" yanlış pozitifti — `TenantHelper:200` öncesinde `isNotBlank` koruması vardır, `AiBillingService:283` değeri `substring` kaynağından gelir, `SvgXssScanner:68` değeri ise `toLowerCase` dönüş değeridir; üçü de null olamaz. Metin taraması "null olabilir" ile "kesinlikle null değil" ayrımını yapamadığından kod inceleme (review) kriteri olarak bırakılmıştır.
+- **Null olabilecek değişkenlerde `degisken.equals("sabit")` yazmayın**: Ters çevirerek `"sabit".equals(degisken)` yazın. **Bu kural otomatik kapı (gate) yapılmamıştır** (Parti 11 kararı Q3=1, 2026-11-22): ilk bildirilen "temizlenecek 3 mevcut kullanım" yanlış pozitifti — `TenantHelper:200` öncesinde `isNotBlank` koruması vardır, `AiBillingService:283` değeri `substring` kaynağından gelir, `SvgXssScanner:68` değeri ise `toLowerCase` dönüş değeridir; üçü de null olamaz. Metin taraması "null olabilir" ile "kesinlikle null değil" ayrımını yapamadığından kod inceleme (review) kriteri olarak bırakılmıştır.
 - **`SimpleDateFormat` paylaşılan statik alan yapılmaz**: Dahili Calendar iş parçacığı güvenli (thread-safe) değildir, eşzamanlılık altında tarihler birbirine karışır; yeni kodda `DateTimeFormatter` tercih edin (mevcut durumda 0 statik, 8 yerel new kullanımı var ve olduğu gibi korunuyor: 3 adet import yazımı `DateUtils:133/146`, `AiUsageController:166`; 5 adet `java.text.` tam nitelikli ad yazımı `AiCreditController:219`, `AssistantActionService:222`, `AnalyticsService:1513/1952/1955`).
 
-Yukarıdaki 6 kuraldan **1 / 2 / 3 / 4 / 6 numaralı olanlar Parti 11'den (2026-11-22) itibaren hata veren testlerdir**: `org.dromara.test.arch.CodeRedlineTest` (`@Tag("local")`, tüm local grubuyla birlikte çalışır), sıfır toleranslıdır, beyaz listesi veya temel çizgisi yoktur; ihlal anında kırmızıya döner ve `文件:行` düzeyinde raporlanır. Tarama kapsamı yalnızca `src/main/java` dizinidir (test kodunda geçici thread pool oluşturmak geçerlidir). **Kod incelemesiyle tamamlanan kaçırma alanları (false negative)**: `new BigDecimal(变量)` (değişken double olduğunda metin taraması anlayamaz), `for (x : 服务.取列表())` gövdesi içinde koleksiyon değiştirme (alıcı nesne izlenemez), thread pool yapıcı parametreleri (kapı yalnızca "kısayol fabrika metodu kullanılmış mı" diye bakar — `new ThreadPoolExecutor(1, 1, 0L, MS, 队列)` adlandırılmış fabrika verilmeden de geçebilir, ancak yukarıdaki "açık parametreler + adlandırılmış ThreadFactory" şartını karşılamaz). **Bilinen yanlış pozitif alanları**: foreach döngü gövdesindeki lambda / asenkron görev içinde koleksiyon değiştirme (aslında daha sonra çalışır), yerel değişkenin üzerinde dönülen koleksiyonla aynı adı taşıması — kapı uyarı verdiğinde önce bu iki durumdan biri mi diye bakın; kapıda muafiyet yorumu yoktur, öyleyse yazım şeklini değiştirin. Kural kontrolcüsü yerleşik öz-denetim içerir (yakalanması gereken örnekler yakalanmalı, geçerli olanlar geçmelidir); regex bozulursa anında kırmızı verir.
+Yukarıdaki 6 kuraldan **1 / 2 / 3 / 4 / 6 numaralı olanlar Parti 11'den (2026-11-22) itibaren hata veren testlerdir**: `org.dromara.test.arch.CodeRedlineTest` (`@Tag("local")`, tüm local grubuyla birlikte çalışır), sıfır toleranslıdır, beyaz listesi veya temel çizgisi yoktur; ihlal anında kırmızıya döner ve `dosya:satir` düzeyinde raporlanır. Tarama kapsamı yalnızca `src/main/java` dizinidir (test kodunda geçici thread pool oluşturmak geçerlidir). **Kod incelemesiyle tamamlanan kaçırma alanları (false negative)**: `new BigDecimal(degisken)` (değişken double olduğunda metin taraması anlayamaz), `for (x : servis.listeAl())` gövdesi içinde koleksiyon değiştirme (alıcı nesne izlenemez), thread pool yapıcı parametreleri (kapı yalnızca "kısayol fabrika metodu kullanılmış mı" diye bakar — `new ThreadPoolExecutor(1, 1, 0L, MS, kuyruk)` adlandırılmış fabrika verilmeden de geçebilir, ancak yukarıdaki "açık parametreler + adlandırılmış ThreadFactory" şartını karşılamaz). **Bilinen yanlış pozitif alanları**: foreach döngü gövdesindeki lambda / asenkron görev içinde koleksiyon değiştirme (aslında daha sonra çalışır), yerel değişkenin üzerinde dönülen koleksiyonla aynı adı taşıması — kapı uyarı verdiğinde önce bu iki durumdan biri mi diye bakın; kapıda muafiyet yorumu yoktur, öyleyse yazım şeklini değiştirin. Kural kontrolcüsü yerleşik öz-denetim içerir (yakalanması gereken örnekler yakalanmalı, geçerli olanlar geçmelidir); regex bozulursa anında kırmızı verir.
 
 ## Paket Hijyeni ve Katmanlama Kapıları (2026-11-17'den İtibaren Zorunlu)
 
 Altı kural `ruoyi-admin` birim testlerinde çalışır (`org.dromara.test.arch.*`, `@Tag("local")`; `PackageMigrationGuardTest` varsayılan olarak `@Tag("dev")` değerindedir, tüm kapıları çalıştırmak için `-Dsurefire.groups=local,dev` ekleyin), **kırmızı çizgi "yalnızca azalır, asla artmaz" ilkesidir**:
 
-1. **Yeni kod yalnızca `com.smartdock.<域>.<层>` içine girer**; `com.smartdock.assistant.legacy` legacy'dir (2026-11-19 Parti 2'de eski kökten tüm ağaç olarak yeniden adlandırılmıştır, eski kök sıfırlanmıştır, yeniden adlandırma kaydı için git log'a bakın), **yalnızca düzenlemeye izin verilir, yeni dosya eklenemez** (**Parti 9'da tüm ağaç 0 dosyaya indirilerek sıfırlanmıştır, yeniden canlandırılması yasaktır** — geçmiş temel çizgi bölümü `legacyOrgAssistantFiles` sıfırlamayla birlikte silinmiştir; geri dönüş `PackageMigrationGuardTest.batch9LegacyTreeMustBeAbsentFromClasspath` tam ağaç yokluk bekçisi + `PackageHygieneTest` çift ağaç 0 dosya doğrulaması ile engellenir).
+1. **Yeni kod yalnızca `com.smartdock.<alan>.<katman>` içine girer**; `com.smartdock.assistant.legacy` legacy'dir (2026-11-19 Parti 2'de eski kökten tüm ağaç olarak yeniden adlandırılmıştır, eski kök sıfırlanmıştır, yeniden adlandırma kaydı için git log'a bakın), **yalnızca düzenlemeye izin verilir, yeni dosya eklenemez** (**Parti 9'da tüm ağaç 0 dosyaya indirilerek sıfırlanmıştır, yeniden canlandırılması yasaktır** — geçmiş temel çizgi bölümü `legacyOrgAssistantFiles` sıfırlamayla birlikte silinmiştir; geri dönüş `PackageMigrationGuardTest.batch9LegacyTreeMustBeAbsentFromClasspath` tam ağaç yokluk bekçisi + `PackageHygieneTest` çift ağaç 0 dosya doğrulaması ile engellenir).
 2. **Satır içi tam nitelikli sınıf adları yasaktır**: Kaynak kodu satırlarında `org.dromara.` / `com.smartdock.` / `java.util.` tam paket adları geçemez (import'lar, yorumlar ve string sabitleri hariçtir). Import kullanımına geçin; gerçekten alternatif bir yazım yoksa satır sonuna `// arch-ignore-fqn` ekleyip nedenini açıklayın.
 3. **Controller yalnızca yetki / parametre / kiracı / yanıt sarmalama işlerini yapar**: Metot 40 satırı aşarsa Service katmanına taşıyın; Controller doğrudan `*Mapper` enjekte edemez ve asistan modülü dışındaki `*Service` sınıflarını ödünç alamaz (ArchUnit bayt kodu düzeyinde denetler; alanlar, dönüş değerleri, parametreler ve çağrıların tümü sayılır).
 4. **Uç nokta çıktılarında `R<Map<String, Object>>` kullanılamaz** (List içine sarılmış hali dahil): Güçlü tipli `*Vo` tanımlayın; sözleşme dondurulmuştur, alan değiştirmek kırıcı değişiklik (breaking change) sayılır.
@@ -139,11 +139,11 @@ Altı kural `ruoyi-admin` birim testlerinde çalışır (`org.dromara.test.arch.
 Mevcut ihlaller `backend/ruoyi-admin/src/test/resources/arch-baseline.json` içinde dondurulmuştur. **Bir ihlali düzelttiğinizde ilgili satırı silin** (artık satır kalırsa liste çürümesini önlemek için test kırmızı verir); listeye yeni satır eklemek yasaktır.
 
 ```bash
-# 跑门禁（五个测试类：写码红线 + 包卫生 + 分层 + 权限串 + 改名守卫；最后一个是 dev 标签，groups 要带上）
+# Kapıları çalıştır (beş test sınıfı: kodlama kırmızı çizgileri + paket hijyeni + katmanlama + yetki parçası + ad değişikliği bekçisi; sonuncusu dev etiketlidir, groups parametresini ekleyin)
 mvn -P local -DskipTests=false -pl ruoyi-admin -am test \
   -Dtest=CodeRedlineTest,PackageHygieneTest,LayeringTest,PermSegmentGuardTest,PackageMigrationGuardTest \
   -Dsurefire.groups=local,dev -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false
-# 搬迁/大清理后整份刷新基线（会把当前违规全部冻结，谨慎）
+# Taşıma/büyük temizlik sonrası tüm temel çizgiyi yenile (mevcut tüm ihlalleri dondurur, dikkatli kullanın)
 ARCH_BASELINE_UPDATE=1 mvn -P local -DskipTests=false -pl ruoyi-admin -am test -Dtest=PackageHygieneTest,LayeringTest
 ```
 
@@ -210,7 +210,7 @@ Yapısal referans depoları `D:\Git\git-github\java-study` altındadır (yerelde
 - **G5**: Gizli sayfalar (`visible='1'` olan `C`) `remark` alanında giriş noktasını `入口菜单=<menu_id>` olarak belirtmelidir ve bu giriş menüsü mevcut, `C`/`M` tipinde, görünür, normal durumda ve kendisi dışında bir düğüm olmalıdır; gerçekten arayüz girişi olmayan gizli sayfalar `TRUE_HIDDEN_PAGES` test sabitinde kayıtlı olmalı ve `remark` alanında doğrudan bağlantısı ile yapılacak işi (TODO) yazılmalıdır, boş açıklamayla geçiştirilemez.
 
 **Sistem (1) altında order aralıkları**: Doğrudan sayfalar `1..9` aralığını alır; "Arka Ofis Yönetimi" `L=10`, altındaki sayfalar `11..19`; "Çalışma İzleme" `L=20`, sayfaları `21..28`; "Destek ve Geri Bildirim" `L=30`, sayfaları `31..33`. Gruplar arası sayfa taşımalarında rol yetkileri de birlikte gözden geçirilmelidir.
-**Gizli sayfa girişi yorum formatı**: `remark` içine `入口菜单=<menu_id>` yazın (sade bir açıklama içerebilir, ör. `入口菜单=101（角色管理→分配用户）`); menüleri değiştirirken `baseline/02_reference.sql` (Q3_Q9_MENU_START işaret bloğu içinde) ile yeni/mevcut `migration/*.sql` içindeki karşılık gelen bölümü senkronize edin; her iki taraftaki DML tutarlı olmalıdır, çünkü `SysMenuStructureTest` temel çizgiyi migrasyon öncesi duruma ayırır ve migrasyonları uyguladıktan sonra alan bazında karşılaştırır.
+**Gizli sayfa girişi yorum formatı**: `remark` içine `入口菜单=<menu_id>` yazın (`SysMenuStructureTest` tarafından eşleştirilen "giriş menüsü" belirteci; sade bir açıklama içerebilir, ör. `入口菜单=101 (Rol Yönetimi → Kullanıcı Ata)`); menüleri değiştirirken `baseline/02_reference.sql` (Q3_Q9_MENU_START işaret bloğu içinde) ile yeni/mevcut `migration/*.sql` içindeki karşılık gelen bölümü senkronize edin; her iki taraftaki DML tutarlı olmalıdır, çünkü `SysMenuStructureTest` temel çizgiyi migrasyon öncesi duruma ayırır ve migrasyonları uyguladıktan sonra alan bazında karşılaştırır.
 
 ## API Tasarımı
 

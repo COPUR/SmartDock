@@ -19,41 +19,41 @@
 Start by remembering three sentences:
 
 1. **This is a monolith, not microservices.** A single `ruoyi-admin` process loads all 9 business modules and 24 common components into the same JVM; modules invoke one another through Maven dependencies and Spring Beans rather than HTTP calls.
-2. **Business code is partitioned by "domain" and organized into "four layers" inside each domain.** Profiling, analytics, collection demo, risk control, billing, file security, system management, and AI assistant each occupy a module; inside every domain, code follows the fixed `controller → service → domain → infrastructure/mapper` structure, and new code goes exclusively into `com.smartdock.<域>.<层>`.
+2. **Business code is partitioned by "domain" and organized into "four layers" inside each domain.** Profiling, analytics, collection demo, risk control, billing, file security, system management, and AI assistant each occupy a module; inside every domain, code follows the fixed `controller → service → domain → infrastructure/mapper` structure, and new code goes exclusively into `com.smartdock.<domain>.<layer>`.
 3. **The Agent entry point lives in a framework JAR, not in this repository.** The `/agui/run/{agentId}` HTTP endpoint is provided by AgentScope's `agentscope-agui-spring-boot-starter`; this repository is responsible for three things: **gatekeeping** (`AssistantRuntimeContextResolver` handles login, permissions, quotas, and persistence), **assembly** (`AssistantAgentFactory` wires models, tools, and middleware into a `ReActAgent`), and **framing** (`AssistantEventEnricher` translates engine events into AGUI events and custom cards understood by the frontend).
 
 A panoramic view (each subsequent section unpacks one part of it):
 
 ```mermaid
 flowchart TB
-  subgraph L1["接入层"]
-    FE["前端 Vue 3<br/>页面 / AGUI 客户端"]
+  subgraph L1["Access Layer"]
+    FE["Frontend Vue 3<br/>Pages / AGUI Client"]
   end
-  subgraph L2["ruoyi-admin 单体进程（默认 8090）"]
+  subgraph L2["ruoyi-admin Monolith Process (default 8090)"]
     direction TB
-    SEC["Filter 链 + Sa-Token<br/>登录 / 权限 / 租户"]
-    subgraph L3["业务域"]
-      MISSION["ruoyi-mission<br/>采集 demo"]
-      PROFILE["ruoyi-profile-engine<br/>画像 + 分析"]
-      ASSIST["ruoyi-assistant<br/>AI 助手"]
-      BILL["ruoyi-ai-billing<br/>模型与计费"]
-      RISK["ruoyi-risk<br/>风控"]
-      FILE["ruoyi-file-security<br/>文件安全"]
-      SYS["ruoyi-system<br/>用户/角色/菜单/租户"]
+    SEC["Filter Chain + Sa-Token<br/>Auth / Permissions / Tenant"]
+    subgraph L3["Business Domains"]
+      MISSION["ruoyi-mission<br/>Collection Demo"]
+      PROFILE["ruoyi-profile-engine<br/>Profiling + Analytics"]
+      ASSIST["ruoyi-assistant<br/>AI Assistant"]
+      BILL["ruoyi-ai-billing<br/>Models & Billing"]
+      RISK["ruoyi-risk<br/>Risk Control"]
+      FILE["ruoyi-file-security<br/>File Security"]
+      SYS["ruoyi-system<br/>Users / Roles / Menus / Tenants"]
     end
-    COMMON["ruoyi-common/*<br/>24 个公共件"]
+    COMMON["ruoyi-common/*<br/>24 Shared Modules"]
   end
-  subgraph L4["数据与外部"]
-    PG[("PostgreSQL 17<br/>业务表 + agentscope schema")]
-    REDIS[("Redis / Redisson<br/>缓存 / 锁 / 会话")]
-    OSS["对象存储 MinIO"]
-    LLM["模型供应商<br/>OpenAI 兼容接口"]
+  subgraph L4["Data & External Services"]
+    PG[("PostgreSQL 17<br/>Business Tables + agentscope schema")]
+    REDIS[("Redis / Redisson<br/>Cache / Locks / Sessions")]
+    OSS["Object Storage MinIO"]
+    LLM["Model Providers<br/>OpenAI-Compatible API"]
   end
   FE -->|HTTP / SSE| SEC
-  SEC --> 业务域
-  业务域 --> COMMON
-  业务域 --> PG
-  业务域 --> REDIS
+  SEC --> L3
+  L3 --> COMMON
+  L3 --> PG
+  L3 --> REDIS
   FILE --> OSS
   ASSIST --> LLM
   BILL --> PG
@@ -95,18 +95,18 @@ flowchart TB
 The root `backend/pom.xml` aggregates only 4 items:
 
 ```text
-ruoyi-vue-plus（根 pom，packaging=pom）
-├── ruoyi-admin          ← 唯一可启动的 Web 服务（启动类 org.dromara.DromaraApplication）
-├── ruoyi-common         ← 24 个公共件（pom 聚合）
-├── ruoyi-extend         ← 2 个独立服务（监控端、SnailJob 调度端）
-└── ruoyi-modules        ← 9 个业务模块（pom 聚合）
+ruoyi-vue-plus (root pom, packaging=pom)
+├── ruoyi-admin          ← Sole runnable web service (entry class org.dromara.DromaraApplication)
+├── ruoyi-common         ← 24 shared modules (pom aggregation)
+├── ruoyi-extend         ← 2 standalone services (Monitor server, SnailJob scheduler server)
+└── ruoyi-modules        ← 9 business modules (pom aggregation)
 ```
 
 Startup class of `ruoyi-admin`:
 
 - Path: `backend/ruoyi-admin/src/main/java/org/dromara/DromaraApplication.java`
 - Key annotations: `@SpringBootApplication(scanBasePackages = {"org.dromara", "com.smartdock"})`
-- There are historical reasons for the two scan roots: `org.dromara.*` covers the RuoYi foundation and the main assistant codebase, while `com.smartdock.*` holds new domain code. **New code must only go into `com.smartdock.<域>.<层>`—do not add new business classes under `org.dromara`** (see the package hygiene gate in `backend/AGENTS.md` for details).
+- There are historical reasons for the two scan roots: `org.dromara.*` covers the RuoYi foundation and the main assistant codebase, while `com.smartdock.*` holds new domain code. **New code must only go into `com.smartdock.<domain>.<layer>`—do not add new business classes under `org.dromara`** (see the package hygiene gate in `backend/AGENTS.md` for details).
 
 ### 2.2 Business Modules at a Glance (with Codebase Size)
 
@@ -129,17 +129,17 @@ Startup class of `ruoyi-admin`:
 
 ```mermaid
 flowchart TB
-  ADMIN["ruoyi-admin<br/>启动 + 组合根"]
-  MISSION["ruoyi-mission<br/>采集 demo"]
-  PROFILE["ruoyi-profile-engine<br/>画像 + 分析"]
-  ASSIST["ruoyi-assistant<br/>AI 助手"]
-  SPI["ruoyi-assistant-spi<br/>业务工具插座"]
-  BILL["ruoyi-ai-billing<br/>模型与计费"]
-  RISK["ruoyi-risk<br/>风控"]
-  FILE["ruoyi-file-security<br/>文件安全"]
-  SYS["ruoyi-system<br/>系统管理"]
-  JOB["ruoyi-job<br/>SnailJob 示例"]
-  COMMON["ruoyi-common/*<br/>24 个公共件"]
+  ADMIN["ruoyi-admin<br/>Bootstrap + Composition Root"]
+  MISSION["ruoyi-mission<br/>Collection Demo"]
+  PROFILE["ruoyi-profile-engine<br/>Profiling + Analytics"]
+  ASSIST["ruoyi-assistant<br/>AI Assistant"]
+  SPI["ruoyi-assistant-spi<br/>Business Tool Socket"]
+  BILL["ruoyi-ai-billing<br/>Models & Billing"]
+  RISK["ruoyi-risk<br/>Risk Control"]
+  FILE["ruoyi-file-security<br/>File Security"]
+  SYS["ruoyi-system<br/>System Management"]
+  JOB["ruoyi-job<br/>SnailJob Sample"]
+  COMMON["ruoyi-common/*<br/>24 Shared Modules"]
 
   ADMIN --> MISSION
   ADMIN --> PROFILE
@@ -180,10 +180,10 @@ flowchart TB
 Package names for new code have only one valid shape:
 
 ```text
-com.smartdock.<域>.<层>
-  域：profile / analytics / mission / risk / aibilling / filesecurity / assistant / shared
-  层：controller / service / mapper / domain/bo / domain/vo / domain/model
-      / domain/gateway / infrastructure / query / protocol / engine / tools / support / config
+com.smartdock.<domain>.<layer>
+  domain: profile / analytics / mission / risk / aibilling / filesecurity / assistant / shared
+  layer:  controller / service / mapper / domain/bo / domain/vo / domain/model
+          / domain/gateway / infrastructure / query / protocol / engine / tools / support / config
 ```
 
 What goes into each layer (one-line version):
@@ -199,17 +199,17 @@ What goes into each layer (one-line version):
 Packages added during the platform pivot (2026-12-14) also follow this exact layout without introducing new Maven modules:
 
 ```text
-com.smartdock.shared.module      → ruoyi-system   业务模块闸、开关、审计与恢复点
-com.smartdock.shared.deployment  → ruoyi-system   部署形态（solo / shared / org）与 owner
-com.smartdock.shared.security    → ruoyi-system   强制改密标记与硬闸
-com.smartdock.market             → ruoyi-system   扩展市场目录 / 安装 / 来源管理
-com.smartdock.shared.bootstrap   → ruoyi-admin    首启建 owner（/auth/bootstrap）
-com.smartdock.assistant.market   → ruoyi-assistant 技能包 / 连接器两类市场处理器
+com.smartdock.shared.module      → ruoyi-system    Business module gates, toggles, audit, and restore points
+com.smartdock.shared.deployment  → ruoyi-system    Deployment modes (solo / shared / org) and owner
+com.smartdock.shared.security    → ruoyi-system    Forced password-change flag and hard gate
+com.smartdock.market             → ruoyi-system    Extension marketplace catalog / install / source management
+com.smartdock.shared.bootstrap   → ruoyi-admin     First-boot owner creation (/auth/bootstrap)
+com.smartdock.assistant.market   → ruoyi-assistant Two marketplace handlers: skill packages / connectors
 ```
 
 > For the responsibilities and key classes of each package, see §5.1 of [Architecture Overview](architecture.en.md).
 
-**What `legacy` looks like now**: The entire `com.smartdock.assistant.legacy` tree was eliminated in Batch 9 (2026-11-21), and the directory no longer exists; the rule remains unchanged: new features go exclusively into `com.smartdock.assistant.<层>`—never recreate a legacy directory. Currently, there are 335 main Java files under the `assistant` root (counted on 2026-12-15).
+**What `legacy` looks like now**: The entire `com.smartdock.assistant.legacy` tree was eliminated in Batch 9 (2026-11-21), and the directory no longer exists; the rule remains unchanged: new features go exclusively into `com.smartdock.assistant.<layer>`—never recreate a legacy directory. Currently, there are 335 main Java files under the `assistant` root (counted on 2026-12-15).
 
 ### 2.5 Quick Reference: Commands and Entry Points
 
@@ -234,30 +234,30 @@ Let's start with a standard business request without an Agent. Once you understa
 ```mermaid
 sequenceDiagram
   autonumber
-  participant B as 浏览器
-  participant P as Vite 代理 /dev-api
-  participant F as Servlet Filter 链
-  participant S as Sa-Token 拦截器
+  participant B as Browser
+  participant P as Vite Proxy /dev-api
+  participant F as Servlet Filter Chain
+  participant S as Sa-Token Interceptor
   participant C as Controller
   participant V as Service
   participant M as MyBatis-Plus
   participant DB as PostgreSQL / Redis
 
   B->>P: HTTP + Authorization: Bearer xxx
-  P->>F: 转发到 8090
-  F->>F: TraceId → XSS → 可重复读 body
-  F->>S: 进入 Spring MVC
-  S->>S: 登录态 + clientId 一致性 + @SaCheckPermission
-  S->>C: 放行
-  C->>C: BO 参数校验（@Validated）
-  C->>V: 调 Service 用例
+  P->>F: Forward to 8090
+  F->>F: TraceId → XSS → Repeatable-read body
+  F->>S: Enter Spring MVC
+  S->>S: Auth state + clientId consistency + @SaCheckPermission
+  S->>C: Allow
+  C->>C: BO parameter validation (@Validated)
+  C->>V: Call Service use case
   V->>M: Mapper / LambdaQuery
-  M->>M: 租户插件 → 数据权限 → 分页 → 乐观锁
+  M->>M: Tenant plugin → Data scope → Pagination → Optimistic lock
   M->>DB: SQL
-  DB-->>M: 行
-  M-->>V: 实体
-  V-->>C: VO / 业务结果
-  C-->>B: R<T> 或 TableDataInfo
+  DB-->>M: Rows
+  M-->>V: Entity
+  V-->>C: VO / Business result
+  C-->>B: R<T> or TableDataInfo
 ```
 
 ### 3.1 Seven Cross-Cutting Checkpoints and What Each Controls
@@ -287,7 +287,7 @@ public R<Void> publish(@PathVariable Long taskId) {
 }
 ```
 
-1. **Permissions**: `@SaCheckPermission` must use the three-segment format (`域:资源:动作`); two-segment strings fail to match the super-admin wildcard `*:*:*`.
+1. **Permissions**: `@SaCheckPermission` must use the three-segment format (`domain:resource:action`); two-segment strings fail to match the super-admin wildcard `*:*:*`.
 2. **Parameters**: Validation annotations such as `@NotNull`/`@Size` on BOs; failures are uniformly converted into HTTP 400 responses by `GlobalExceptionHandler`.
 3. **Return value**: `R.ok(data)` or `TableDataInfo`, which frontend interceptors unwrap according to the envelope contract.
 
@@ -346,18 +346,18 @@ This section walks through each business domain in order: **what the domain does
 
 ```mermaid
 flowchart LR
-  A["业务动作<br/>（发布任务/提交/登录/风控）"] --> B["ProfileEventPublisher<br/>publish / publishQuiet"]
-  B --> C["prepare：租户/长度/Schema 校验<br/>+ 身份归并 resolveAndLink"]
-  C --> D["事务提交后 afterCommit"]
-  D --> E["ProfileEventMapper.insertIgnore<br/>profile_event（幂等）"]
+  A["Business Action<br/>(publish task / submit / login / risk)"] --> B["ProfileEventPublisher<br/>publish / publishQuiet"]
+  B --> C["prepare: tenant / length / schema validation<br/>+ identity resolution resolveAndLink"]
+  C --> D["After transaction commit (afterCommit)"]
+  D --> E["ProfileEventMapper.insertIgnore<br/>profile_event (idempotent)"]
   E --> F["upsert profile_subject<br/>+ analytics_visitor_first_seen"]
-  D --> G["ProfileRecalcTrigger<br/>@Async 去抖"]
-  D --> H["AnalyticsRollupTrigger<br/>@Async 2 秒去抖"]
+  D --> G["ProfileRecalcTrigger<br/>@Async debounce"]
+  D --> H["AnalyticsRollupTrigger<br/>@Async 2s debounce"]
   G --> I["ProfileScoreEngine.recalcSubject"]
-  I --> J["profile_score_snapshot<br/>prev_snapshot_id 串链"]
-  I --> K["ProfileReviewService<br/>低分复核"]
+  I --> J["profile_score_snapshot<br/>prev_snapshot_id chain"]
+  I --> K["ProfileReviewService<br/>Low-score review"]
   H --> L["AnalyticsService.rebuildRecent"]
-  L --> M["AnalyticsSessionizer<br/>会话重建"]
+  L --> M["AnalyticsSessionizer<br/>Session rebuild"]
   M --> N["analytics_session"]
   L --> O["analytics_daily"]
 ```
@@ -402,7 +402,7 @@ flowchart LR
 | Scenario | Rule |
 |---|---|
 | Explicit `sessionId` present | Uses it directly to generate session key `s:{sessionId}`; one sessionId maps to one session |
-| No explicit sessionId | Splits after 30 minutes of inactivity; implicit key `v:{visitor}:{分钟桶}` **is anchored to the first event** (does not switch buckets on every subsequent event) |
+| No explicit sessionId | Splits after 30 minutes of inactivity; implicit key `v:{visitor}:{minuteBucket}` **is anchored to the first event** (does not switch buckets on every subsequent event) |
 | New visitor | The very first session under a given `source` |
 | Bounce | Single-page session; sessions with search activity are not counted as bounces; `page_leave` does not count as "continuation" |
 | Late-arriving events | Rebuild window expands backward by up to 7 days so late events do not lose their sessions |
@@ -411,18 +411,18 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  A["profile_event 新事件"] --> B["AnalyticsRollupTrigger.onEvent<br/>@Async + JVM 2 秒去抖"]
-  B --> C["AnalyticsService.rebuildRecent<br/>Redisson 重建锁 + 读取水位"]
-  C --> D["AnalyticsSessionizer.rebuild<br/>删窗口旧会话 → 拉事件 → build"]
-  D --> E{"有 sessionId?"}
-  E -- 是 --> F["s:{sessionId}"]
-  E -- 否 --> G["30 分钟切分<br/>隐式键锚定首事件"]
+  A["New profile_event"] --> B["AnalyticsRollupTrigger.onEvent<br/>@Async + JVM 2s debounce"]
+  B --> C["AnalyticsService.rebuildRecent<br/>Redisson rebuild lock + read watermark"]
+  C --> D["AnalyticsSessionizer.rebuild<br/>Delete old window sessions → pull events → build"]
+  D --> E{"Has sessionId?"}
+  E -- Yes --> F["s:{sessionId}"]
+  E -- No --> G["30-min inactivity split<br/>Implicit key anchored to first event"]
   F --> H["analytics_session"]
   G --> H
   H --> I["AnalyticsService.rollup<br/>deleteRange + upsert"]
   I --> J["analytics_daily"]
-  J --> K["趋势 / 漏斗 / 留存 / 路径 / 自定义"]
-  L["每日 00:20<br/>AnalyticsDailyBackfillJob"] --> I
+  J --> K["Trends / Funnels / Retention / Paths / Custom"]
+  L["Daily 00:20<br/>AnalyticsDailyBackfillJob"] --> I
 ```
 
 **Core Classes**:
@@ -463,14 +463,14 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  subgraph S1["任务"]
-    D["DRAFT 草稿"] -->|publish| C["COLLECTING 采集中"]
-    C -->|close（在途提交审毕）| X["CLOSED 已关闭"]
+  subgraph S1["Task"]
+    D["DRAFT"] -->|publish| C["COLLECTING"]
+    C -->|"close (in-flight submissions reviewed)"| X["CLOSED"]
   end
-  subgraph S2["提交"]
-    P["PENDING_AUDIT 待审"] -->|approve| A["APPROVED 通过"]
-    P -->|reject| R["REJECTED 退回"]
-    R -->|重提（新版本号）| P
+  subgraph S2["Submission"]
+    P["PENDING_AUDIT"] -->|approve| A["APPROVED"]
+    P -->|reject| R["REJECTED"]
+    R -->|"resubmit (new version)"| P
   end
 ```
 
@@ -487,24 +487,24 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   autonumber
-  participant P as 发布人
+  participant P as Publisher
   participant T as TaskService
   participant S as SubmissionService
   participant A as AuditService
   participant E as ProfileEventPublisher
   participant N as NoticeService
   P->>T: publish(taskId)
-  T->>T: 校验字段/成员/审核人 + CAS 状态迁移
-  T->>E: task.published（publishQuiet）
-  T->>N: 逐个成员通知
+  T->>T: Validate fields / members / reviewers + CAS state transition
+  T->>E: task.published (publishQuiet)
+  T->>N: Notify each member
   P->>S: submit(taskId, data)
-  S->>S: 任务状态/成员校验 + 字段校验 + 新版本行
-  S->>E: data.submitted（带 responseHours）
-  S->>N: 通知审核人
+  S->>S: Task status / member check + field validation + new version row
+  S->>E: data.submitted (with responseHours)
+  S->>N: Notify reviewer
   P->>A: decide(submissionId, PASS/REJECT)
-  A->>A: 归属校验 + CAS 审核状态
+  A->>A: Ownership check + CAS audit status
   A->>E: data.audit_passed / data.audit_rejected
-  A->>N: 通知提交人
+  A->>N: Notify submitter
 ```
 
 **Core Classes**:
@@ -540,16 +540,16 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  A["业务动作<br/>登录/提交/文件驳回"] --> B["RiskEventCollector.record<br/>@Async"]
-  B --> C{"白名单/幂等键命中?"}
-  C -- 是 --> X["跳过"]
-  C -- 否 --> D["risk_event"]
-  D --> E["RiskScoreService.assess<br/>事件分 + 全局分取更严"]
+  A["Business Action<br/>login / submit / file rejection"] --> B["RiskEventCollector.record<br/>@Async"]
+  B --> C{"Whitelist / idempotency key hit?"}
+  C -- Yes --> X["Skip"]
+  C -- No --> D["risk_event"]
+  D --> E["RiskScoreService.assess<br/>Stricter of event score and global score"]
   E --> F{"L0–L4"}
-  F -- L3/L4 --> G["RiskActionService<br/>临时冻结等处置"]
-  F -- L1–L4 --> H["CaptchaService<br/>验证码难度"]
-  D --> I["RiskBehaviorSink<br/>→ 画像 RISK 事件"]
-  J["内容机审<br/>ContentModerationService"] --> B
+  F -- L3/L4 --> G["RiskActionService<br/>Temp freeze and other actions"]
+  F -- L1–L4 --> H["CaptchaService<br/>CAPTCHA difficulty"]
+  D --> I["RiskBehaviorSink<br/>→ Profile RISK event"]
+  J["Content Moderation<br/>ContentModerationService"] --> B
 ```
 
 **Core Classes**:
@@ -595,24 +595,24 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   autonumber
-  participant M as 模型调用（BillingModelDecorator）
+  participant M as Model Call (BillingModelDecorator)
   participant S as AiBillingService
   participant W as TenantWalletService
-  participant C as 积分服务
-  participant DB as 账本表
+  participant C as Credit Service
+  participant DB as Ledger Tables
 
-  M->>M: 前置余额闸 / 积分闸
-  M->>M: 透传模型流，聚合 usage
-  M->>S: recordTransactional(...) 或 recordTransactionalUnified(...)
-  S->>S: 幂等键回查 + findEffectivePrice + 算价
-  alt 纯钱包（无预付层）
+  M->>M: Pre-check balance gate / credit gate
+  M->>M: Pass through model stream, aggregate usage
+  M->>S: recordTransactional(...) or recordTransactionalUnified(...)
+  S->>S: Idempotency key lookup + findEffectivePrice + calculate price
+  alt Wallet-only (no prepaid layer)
     S->>W: deductForAiUsageJoinTx
     W->>DB: tenant_wallet + tenant_wallet_ledger
-  else 预付层优先（两层并存）
+  else Prepaid-first (two-layer coexistence)
     S->>C: deductTwoLayer
-    C->>DB: ai_credit_ledger（+ tenant_wallet_ledger 兜底缺口，仅开关开时）
+    C->>DB: ai_credit_ledger (+ tenant_wallet_ledger fallback for shortfall, only when toggle enabled)
   end
-  S->>DB: ai_usage（一条用量单据）
+  S->>DB: ai_usage (single usage record)
 ```
 
 **Core Classes**:
@@ -647,18 +647,18 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  U["上传文件"] --> G{"FileGuardChecker<br/>扩展名 → 魔数 → 宏/PDF JS/SVG XSS"}
-  G -- 拒绝 --> R["抛错，文件不落 OSS"]
-  G -- 通过/待审 --> O["上传 OSS + 插 sys_oss"]
-  O --> E["OssFileUploadedEvent（同事务）"]
-  E --> Q{"判定序"}
-  Q --> Q1["guard 命中 → PENDING"]
-  Q --> Q2["反馈/助手类目 → EXEMPT 留痕"]
-  Q --> Q3["开关关/管理员/类目未启用 → SKIPPED"]
-  Q --> Q4["其余 → PENDING"]
-  Q4 --> V["人工审核"]
-  V -- 通过 --> A["CAS approved；头像回写"]
-  V -- 驳回 --> J["CAS rejected + 通知 + 风控事件"]
+  U["Upload File"] --> G{"FileGuardChecker<br/>Extension → Magic bytes → Macro / PDF JS / SVG XSS"}
+  G -- Reject --> R["Throw error, file not saved to OSS"]
+  G -->|"Pass / Pending"| O["Upload to OSS + insert sys_oss"]
+  O --> E["OssFileUploadedEvent (same transaction)"]
+  E --> Q{"Evaluation Order"}
+  Q --> Q1["Guard hit → PENDING"]
+  Q --> Q2["Feedback / assistant category → EXEMPT (logged)"]
+  Q --> Q3["Toggle off / admin / category disabled → SKIPPED"]
+  Q --> Q4["All others → PENDING"]
+  Q4 --> V["Manual Review"]
+  V -- Approve --> A["CAS approved; write back avatar"]
+  V -- Reject --> J["CAS rejected + notification + risk event"]
 ```
 
 **Core Classes**:
@@ -699,24 +699,24 @@ flowchart TB
 **Dynamic Menus** (source of frontend routes):
 
 ```text
-sys_menu 表
+sys_menu table
   → SysMenuServiceImpl.selectMenuTreeByUserId(userId)
-     超管：全部菜单；普通用户：角色 + 租户套餐关联的菜单
-  → buildMenus() 转 RouterVo（path/component/meta/hidden/children）
+     Super admin: all menus; Regular user: menus linked to roles + tenant package
+  → buildMenus() converts to RouterVo (path/component/meta/hidden/children)
   → GET /system/menu/getRouters
-  → 前端 permissionStore.generateRoutes() + router.addRoute()
+  → Frontend permissionStore.generateRoutes() + router.addRoute()
 ```
 
 **Tenant Initialization**:
 
 ```text
 SysTenantServiceImpl.insertByBo
-  → 创建租户 + 套餐/菜单/角色/字典初始化
+  → Create tenant + initialize package / menus / roles / dictionaries
   → TenantCoreProvisioners.runAll(tenantId)
-      → ModuleTenantProvisioningHandler（order=0）补五个模块开关行（默认全关）
-      → AssistantCoreProvisioner 补助手默认配置行
-      → BillingCoreProvisioner / FileReviewConfigProvisioner 补计费 / 文件审核默认行
-      （风控的 RiskTenantProvisioningHandler 仍走模块自有 provisioning 钩子，按需补规则）
+      → ModuleTenantProvisioningHandler (order=0) inserts 5 module toggle rows (all off by default)
+      → AssistantCoreProvisioner inserts default assistant config row
+      → BillingCoreProvisioner / FileReviewConfigProvisioner insert default billing / file-review rows
+      (Risk's RiskTenantProvisioningHandler still uses the module's own provisioning hook to seed rules on demand)
 ```
 
 **Core Classes**:
@@ -809,7 +809,7 @@ In this repository, `application.yml` configures only three related keys:
 ```yaml
 agentscope:
   agui:
-    server-side-memory: true      # 打开服务端会话缓存
+    server-side-memory: true      # Enable server-side session cache
     default-agent-id: smartdock-assistant
 ```
 
@@ -819,24 +819,24 @@ No path prefix is configured, so the actual endpoint is simply `/agui/run/{agent
 
 ```mermaid
 flowchart TB
-  U["前端 aguiClient<br/>POST /agui/run/smartdock-assistant"] --> F1["AguiAuthStatusFilter<br/>未登录 → 真 401"]
-  F1 --> F2["AssistantResumeUnlockFilter<br/>悬挂确认卡 → 注入 resume=cancelled"]
-  F2 --> C1["框架 AguiRestController<br/>（starter jar 内）"]
-  C1 --> C2["框架 AguiMvcController<br/>建 SseEmitter + worker 线程"]
-  C2 --> C3["框架 AguiRequestProcessor<br/>解析 threadId/runId/agentId"]
-  C3 --> R["AssistantRuntimeContextResolver<br/>登录/权限/体积/开关/配额/预算/准入/落库"]
-  R --> H["AssistantIdentityHolder<br/>同线程身份桥"]
-  R --> A["agentId 解析<br/>path > header > forwardedProps > 默认"]
-  A --> S["ThreadSessionManager<br/>(user, thread) 缓存"]
-  S -- 未命中 --> F["AssistantAgentFactory.createFromLogin"]
+  U["Frontend aguiClient<br/>POST /agui/run/smartdock-assistant"] --> F1["AguiAuthStatusFilter<br/>Unauthenticated → true 401"]
+  F1 --> F2["AssistantResumeUnlockFilter<br/>Dangling confirmation card → inject resume=cancelled"]
+  F2 --> C1["Framework AguiRestController<br/>(inside starter jar)"]
+  C1 --> C2["Framework AguiMvcController<br/>Create SseEmitter + worker thread"]
+  C2 --> C3["Framework AguiRequestProcessor<br/>Parse threadId / runId / agentId"]
+  C3 --> R["AssistantRuntimeContextResolver<br/>Auth / perms / payload / toggle / quota / budget / admission / persist"]
+  R --> H["AssistantIdentityHolder<br/>Same-thread identity bridge"]
+  R --> A["agentId resolution<br/>path > header > forwardedProps > default"]
+  A --> S["ThreadSessionManager<br/>(user, thread) cache"]
+  S -- Miss --> F["AssistantAgentFactory.createFromLogin"]
   F --> AG["ReActAgent"]
-  AG --> D["模型装饰器链<br/>Billing → PII → Memory → Date → Skill → Thinking"]
-  AG --> T["工具 + 权限上下文<br/>平台 21 个 + SPI + MCP"]
-  AG --> MW["中间件链<br/>PlanGate / SkillGate / SkillUsage / Heartbeat / Eviction / Compaction"]
+  AG --> D["Model Decorator Chain<br/>Billing → PII → Memory → Date → Skill → Thinking"]
+  AG --> T["Tools + Permission Context<br/>21 Platform + SPI + MCP"]
+  AG --> MW["Middleware Chain<br/>PlanGate / SkillGate / SkillUsage / Heartbeat / Eviction / Compaction"]
   AG --> ST["agentscope schema<br/>JdbcAgentStateStore"]
-  AG --> EN["AssistantEventEnricher<br/>标准事件 + CUSTOM 帧 + 落库"]
-  EN --> HUB["AssistantRunStreamHub<br/>回放汇"]
-  HUB --> SSE["SSE 帧 → 前端"]
+  AG --> EN["AssistantEventEnricher<br/>Standard events + CUSTOM frames + persistence"]
+  EN --> HUB["AssistantRunStreamHub<br/>Replay hub"]
+  HUB --> SSE["SSE frames → Frontend"]
 ```
 
 **How to read the diagram**: Follow the main trunk from top-left to bottom-right first (incoming request → gatekeeper → select agent → run agent → emit frames), then look back at this repo's classes next to each node. Below we break down the pipeline stage by stage in this exact order.
@@ -905,7 +905,7 @@ After passing the gates, the resolver performs six more tasks:
 3. **Bind expert** (Expert Mode Phase 1; actually occurs inside Gate 10 `persistUserSide` before the identity bridge, grouped here by topic): When the first message carries `forwardedProps.expertId`, it is strictly resolved (`ExpertIdParser`; if present but unresolvable, it returns 400 immediately rather than running as a regular session), then enters `RunLedgerService.persistUserRound(…, expertId)` along with the user message and is written to `expert_id` on the session row within the same transaction; every subsequent turn assembles the expert from the session row (see 5.17).
 4. **Process plan card decision**: `planDecision=confirm/cancel/adjust` → `planSignal.decide`. If confirm fails to claim the card (stale card / second click), it conditionally finalizes the run, refunds the turn, and throws 409 "This plan card has already been processed; please refresh and try again."
 5. **Manual skill usage tracking**: Selecting a skill from a pill also counts as "usage" via `skillUsageService.record`; it is not double-counted when a HITL resume carries `resume`.
-6. **Cache invalidation check**: Any change in model selection, custom scope, autonomy, or tenant assembly fingerprint (explicit web-access disablement via the legacy API also counts) → `ThreadSessionManager.removeSession("t:租户:用户", threadId)`, rebuilding the agent on the next request; changes to the permission surface additionally mark `markRuleInstallPending` so the factory loads the new rules back into the existing session state.
+6. **Cache invalidation check**: Any change in model selection, custom scope, autonomy, or tenant assembly fingerprint (explicit web-access disablement via the legacy API also counts) → `ThreadSessionManager.removeSession("t:<tenant>:<user>", threadId)`, rebuilding the agent on the next request; changes to the permission surface additionally mark `markRuleInstallPending` so the factory loads the new rules back into the existing session state.
 
 #### 5.4.3 An Easily Overlooked Tenant Scope Distinction
 
@@ -917,8 +917,8 @@ The `RuntimeContext.userId` returned by the resolver is `"t:" + tenantId + ":" +
 flowchart LR
   P["AguiRequestProcessor"] --> D["DefaultAgentResolver"]
   D -->|server-side-memory=true| T["ThreadSessionManager"]
-  T -->|命中| A["复用已有 ReActAgent"]
-  T -->|未命中| R["AguiAgentRegistry.getAgent('smartdock-assistant')"]
+  T -->|Hit| A["Reuse existing ReActAgent"]
+  T -->|Miss| R["AguiAgentRegistry.getAgent('smartdock-assistant')"]
   R --> F["AssistantAgentFactory.createFromLogin()"]
   F --> A
 ```
@@ -951,7 +951,7 @@ Main flow of private `create(...)` (L158):
 | 3 | `assistantConfigService.effective(tenantId)` reads memory/toolGate/compaction all at once to avoid half-stale data across three separate queries | L182-186 |
 | 4 | `ToolIdentity.from(user)` identity snapshot (role tier, tenant, user) | L197 |
 | 5 | Constructs the model decorator chain from inside out (see 5.7) | L198-227 |
-| 6 | `new Toolkit()`, `PermissionContextState.Builder`, session workspace `s/<租户>/<用户>/<thread>` | L228-234 |
+| 6 | `new Toolkit()`, `PermissionContextState.Builder`, session workspace `s/<tenant>/<user>/<thread>` | L228-234 |
 | 7 | `autoAllow` predicate + `AuditScope` + `AssistantActionLedgerHook` (write-operation audit) | L239-244 |
 | 8 | `ToolRegistry.registerAll(...)`: registers 21 platform tools and generates ALLOW/ASK rules **in the same loop** | L245-260 |
 | 9 | `ProviderToolRegistry.registerProviders(...)`: registers the three SPI providers (mission/profile/analytics) | L265-266 |
@@ -973,12 +973,12 @@ Main flow of private `create(...)` (L158):
 
 ```mermaid
 flowchart LR
-  B["BillingModelDecorator<br/>最外层：计费/余额闸"] --> P["AssistantPiiModelDecorator<br/>脱敏"]
-  P --> M["MemoryInjectModelDecorator<br/>长期记忆（租户开关）"]
-  M --> D["DateInjectModelDecorator<br/>今天日期"]
-  D --> S["SkillInjectModelDecorator<br/>当轮技能正文"]
-  S --> T["ThinkingTierModelDecorator<br/>思考档位"]
-  T --> O["OpenAIChatModel<br/>真正发 HTTP 请求"]
+  B["BillingModelDecorator<br/>Outermost: billing / balance gate"] --> P["AssistantPiiModelDecorator<br/>PII redaction"]
+  P --> M["MemoryInjectModelDecorator<br/>Long-term memory (tenant toggle)"]
+  M --> D["DateInjectModelDecorator<br/>Today's date"]
+  D --> S["SkillInjectModelDecorator<br/>Current-turn skill body"]
+  S --> T["ThinkingTierModelDecorator<br/>Thinking tier"]
+  T --> O["OpenAIChatModel<br/>Actual HTTP request"]
 ```
 
 **How to read this diagram**: The left side is the outermost layer (closest to the request boundary), and the right side is the innermost layer (closest to the model). A model call enters at `Billing.stream()`, delegates layer by layer via `delegate.stream()`, and actually goes out over the network at `OpenAIChatModel`; on return, it unwinds back out layer by layer.
@@ -995,7 +995,7 @@ flowchart LR
 **Three points that are easy to get backward**:
 
 1. **PII is inside the billing layer**: Content actually sent to the model is already masked; billing sits on the outer layer, preferring the usage returned by the model and estimating from outbound character count only when usage is missing.
-2. **Skill is inside the memory layer**: The append order at the tail of messages is `[原文…, 记忆段, 日期段, 技能段]`—memory is appended first (further inward), date second, and skill last (further outward). Thus, "the skill section comes last."
+2. **Skill is inside the memory layer**: The append order at the tail of messages is `[original messages..., memory block, date block, skill block]`—memory is appended first (further inward), date second, and skill last (further outward). Thus, "the skill section comes last."
 3. **Sidecars are also billed**: Title generation and follow-up generation reuse the same `BillingModelDecorator`, so small consumptions also go through wallet/credits.
 
 ### 5.8 Tool System: Three Source Layers, One Permission Model
@@ -1004,13 +1004,13 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  T["Toolkit<br/>本会话工具袋"] --> P["平台工具 21 个<br/>ToolRegistry.SPECS"]
-  T --> S["业务 SPI 工具<br/>ProviderToolRegistry"]
-  T --> M["外部 MCP 工具<br/>McpPilotService"]
-  P --> R["PermissionContext<br/>ALLOW / ASK 规则"]
+  T["Toolkit<br/>Session tool bag"] --> P["21 Platform Tools<br/>ToolRegistry.SPECS"]
+  T --> S["Business SPI Tools<br/>ProviderToolRegistry"]
+  T --> M["External MCP Tools<br/>McpPilotService"]
+  P --> R["PermissionContext<br/>ALLOW / ASK rules"]
   S --> R
   M --> R
-  R --> E["ReActAgent 执行"]
+  R --> E["ReActAgent execution"]
 ```
 
 | Layer | Provided By | Count | Examples |
@@ -1037,10 +1037,10 @@ Additionally, `load_skill_through_path` is registered by the **framework skill m
 
 ```java
 public interface BizToolProvider {
-    String namespace();                       // 命名空间，如 "mission"
-    List<BizToolSpec> tools();                // 工具清单
-    BizToolResult execute(BizToolCall call);  // 执行
-    default void revoke(...) { }              // 可选：撤回
+    String namespace();                       // Namespace, e.g. "mission"
+    List<BizToolSpec> tools();                // Tool specifications
+    BizToolResult execute(BizToolCall call);  // Execution
+    default void revoke(...) { }              // Optional: revocation
 }
 ```
 
@@ -1062,18 +1062,18 @@ Filtering chain of `ProviderToolRegistry.eligibleSpecs` (from L165):
 
 ```mermaid
 flowchart LR
-  A["classpath /skills<br/>（内置）"] --> M["合并视图<br/>同名后层覆盖"]
-  B["config/skills/技能名/SKILL.md<br/>（部署期覆写）"] --> M
-  C["数据库 assistant_skill<br/>（租户在线层，最高优先）"] --> M
-  M --> G{"可见性闸<br/>停用遮罩 → minRole → skill:技能名 矩阵"}
-  G -- 可见 --> V["模型技能目录 / 当轮注入 / view_skill"]
-  G -- 不可见 --> X["剔除"]
+  A["classpath /skills<br/>(built-in)"] --> M["Merged View<br/>Later layer overrides same name"]
+  B["config/skills/{name}/SKILL.md<br/>(deployment override)"] --> M
+  C["Database assistant_skill<br/>(tenant online layer, highest priority)"] --> M
+  M --> G{"Visibility Gate<br/>Disable mask → minRole → skill:{name} matrix"}
+  G -- Visible --> V["Model skill catalog / per-turn injection / view_skill"]
+  G -- Hidden --> X["Filtered out"]
 ```
 
 | Layer | Source | Priority | How Changes Take Effect |
 |---|---|---:|---|
-| classpath | `resources/skills/<名>/SKILL.md` | Lowest | Bundled with release package |
-| Deployment directory | `config/skills/<名>/SKILL.md` | Medium | Restart after modifying files |
+| classpath | `resources/skills/<name>/SKILL.md` | Lowest | Bundled with release package |
+| Deployment directory | `config/skills/<name>/SKILL.md` | Medium | Restart after modifying files |
 | Database | `assistant_skill` | Highest | Immediate invalidation via Redis broadcast after saving in Capability Center + 30-second fallback |
 
 A single skill body is capped at **20,000 characters**; saving beyond that limit is rejected outright. There are 30 built-in skills: 10 embedded business skills (`create-mission`, `create-template`, `data-analysis`, `data-reading`, `draft-notice`, `feedback-summary`, `meeting-minutes`, `ppt-outline`, `urge-wording`, `weekly-report`) + 4 document skills (`docx`, `pdf`, `pptx`, `xlsx`) + 16 general-purpose skills (`brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `writing-skills`, `grill-me`, `grilling`, `grill-with-docs`, `codebase-design`, `first-principles`, `thinking-pre-mortem`, `thinking-second-order`, `thinking-socratic`). Expert packages are imported declaratively; scripts and hooks inside packages are never executed.
@@ -1083,8 +1083,8 @@ A single skill body is capped at **20,000 characters**; saving beyond that limit
 `AssistantSkillGateMiddleware.filterVisible` (L55) → `filterVisibleImpl` (L74):
 
 ```text
-可见 = 未被停用遮罩
-      且 roleLevel >= max(技能 frontmatter minRole, 工具闸 skill:<name> 档位)
+visible = not masked as disabled
+      and roleLevel >= max(skill frontmatter minRole, tool gate skill:<name> tier)
 ```
 
 - Skills matched by `disabledIds` are masked in their entirety for **all roles**—even superadmins cannot see them.
@@ -1116,12 +1116,12 @@ All three paths pass through the same gate `visibleTo` (L116). Skill usage metri
 
 ```mermaid
 stateDiagram-v2
-  [*] --> RUNNING: resolver 登记 run + 落 user 消息
-  RUNNING --> COMPLETED: 正常结束（条件 UPDATE）
-  RUNNING --> FAILED: 模型/工具错误（原因码落 run_issue）
-  RUNNING --> INTERRUPTED: 用户停止 / 断连 / 卡死被收割
-  note right of RUNNING: 等人工确认（HITL）仍是 RUNNING，仅收割豁免
-  note right of INTERRUPTED: 卡死=收割产生（60秒零事件/10分钟停滞）
+  [*] --> RUNNING: resolver registers run + persists user message
+  RUNNING --> COMPLETED: normal finish (conditional UPDATE)
+  RUNNING --> FAILED: model/tool error (reason code persisted to run_issue)
+  RUNNING --> INTERRUPTED: user stop / disconnect / reaped as stuck
+  note right of RUNNING: Waiting for human confirmation (HITL) stays RUNNING, exempt from reaping
+  note right of INTERRUPTED: Stuck = reaped (60s zero events / 10min stall)
 ```
 
 > There are only four actual states: `RUNNING / COMPLETED / FAILED / INTERRUPTED` (`assistant_run.status`, String rather than an enum). Waiting for human confirmation is not a WAITING state—the run remains RUNNING and is only exempted from reaping; "stuck" is not a separate state either—the reaper transitions stalled runs directly to INTERRUPTED.
@@ -1154,6 +1154,7 @@ Key classes:
 ### 5.11 Cards and Signals: HITL / Plan / Clarification / TODO / Attachment / Compaction / Heartbeat
 
 This section answers the question: "Why does the frontend see those cards?"
+
 | Capability | Trigger | Core Class | Frame/Event Received by Frontend |
 |---|---|---|---|
 | HITL confirmation | Tool permission is `ASK` | Framework interrupt + `AssistantPendingInterruptCache` | `RUN_FINISHED` with `interrupt`, not CUSTOM |
@@ -1174,21 +1175,21 @@ This section answers the question: "Why does the frontend see those cards?"
 ```mermaid
 sequenceDiagram
   autonumber
-  participant M as 模型
-  participant E as AgentScope 引擎
+  participant M as Model
+  participant E as AgentScope Engine
   participant R as AssistantRunRecorder
   participant C as PendingInterruptCache
-  participant F as 前端
-  participant U as 用户
-  participant A as /agui/run（下一次）
-  M->>E: 调写类工具（权限 ASK）
-  E-->>R: RUN_FINISHED + interrupt 载荷
-  R->>C: 按 thread 存悬挂卡
-  E-->>F: SSE 终态（interrupt）
-  F->>F: HitlDock 渲染确认卡
-  U->>F: 点「确认」/「取消」
-  F->>A: 新 run，resume 数组覆盖全部 interruptId
-  A->>E: 恢复原 thread 继续跑
+  participant F as Frontend
+  participant U as User
+  participant A as /agui/run (next)
+  M->>E: Invoke write tool (permission ASK)
+  E-->>R: RUN_FINISHED + interrupt payload
+  R->>C: Store dangling card by thread
+  E-->>F: SSE terminal event (interrupt)
+  F->>F: HitlDock renders confirmation card
+  U->>F: Click Confirm / Cancel
+  F->>A: New run, resume array covers all interruptIds
+  A->>E: Resume original thread and continue
 ```
 
 Key points:
@@ -1211,7 +1212,7 @@ When the user clicks "Execute Directly / Modify Plan / Cancel", the frontend pac
 `AssistantCompactionPolicy.deriveTriggerTokens` (L61):
 
 ```text
-触发线 = max(4000, 上下文窗口 − min(最大输出, 21000) − 13000)
+triggerTokens = max(4000, contextWindow − min(maxOutput, 21000) − 13000)
 ```
 
 Example: 128K window / max output ≥ 21K → `128000 − 21000 − 13000 = 94000`; 200K → 166000.
@@ -1260,20 +1261,20 @@ sequenceDiagram
   participant S as AiBillingService
   participant L as AssistantCostLedger
   participant E as AssistantEventEnricher
-  participant FE as 前端
-  F->>B: 装配最外层装饰器（含 creditService/keyPool/issueRecorder）
-  B->>B: 每次模型调用：估算成本 → 钱包/积分前置闸
-  B->>B: 透传流；聚合 usage；缺失按字符估算（标 est）
+  participant FE as Frontend
+  F->>B: Assemble outermost decorator (with creditService / keyPool / issueRecorder)
+  B->>B: Per model call — estimate cost → wallet/credit pre-check gate
+  B->>B: Pass through stream; aggregate usage; estimate by chars if missing (marked est)
   B->>S: recordTransactional / recordTransactionalCredits
-  S-->>B: 落 usage + 扣钱包/积分
+  S-->>B: Persist usage + deduct wallet/credits
   B->>L: accumulate(runId, tokens, yuan)
-  E->>L: RUN_FINISHED 前 take(runId)
-  E-->>FE: cost_meta CUSTOM 帧
+  E->>L: take(runId) before RUN_FINISHED
+  E-->>FE: cost_meta CUSTOM frame
 ```
 
 See 4.5 for details. The Agent side only adds two things:
 
-1. **Pre-check gate**: Wallet-only mode requires balance ≥ `max(0.01, 门槛, 本回合估算)`; the prepaid layer requires sufficient credits, with any shortfall evaluated against the available wallet balance when the balance-fallback switch is enabled (after two-tier ledger settlement, the wallet may actually be debited).
+1. **Pre-check gate**: Wallet-only mode requires balance ≥ `max(0.01, threshold, turnEstimate)`; the prepaid layer requires sufficient credits, with any shortfall evaluated against the available wallet balance when the balance-fallback switch is enabled (after two-tier ledger settlement, the wallet may actually be debited).
 2. **Cost badge**: `AssistantCostLedger` accumulates by runId, and `cost_meta` is for display only; the frontend does not calculate pricing on its own.
 
 ### 5.14 Automation: The Bypass Path Outside AGUI
@@ -1282,7 +1283,7 @@ See 4.5 for details. The Agent side only adds two things:
 
 ```text
 AutomationRunner.run
-  → agentFactory.createReadOnly(user, threadId, 勾选的只读 MCP)
+  → agentFactory.createReadOnly(user, threadId, selected read-only MCPs)
   → agent.call(prompt, ctx).block(RUN_TIMEOUT)
 ```
 
@@ -1376,11 +1377,11 @@ The admin page provides a dedicated diagnostic endpoint: `GET /assistant/capabil
 **State machine** (`support/ExpertStateMachine.java`, pure function; all invalid transitions return 409 with Chinese status labels in the message):
 
 ```
-draft ──提交──▶ pending ──通过──▶ shared ──停用──▶ disabled
-  ▲                │ │                              │
-  │                │ └─驳回（必填原因）─▶ rejected    └─启用─▶ shared（快照不变，不重审）
-  └──────撤回───────┘                 rejected ──重新提交──▶ pending
-shared / disabled ──编辑保存──▶ pending（已发布快照不动）
+draft ──submit──▶ pending ──approve──▶ shared ──disable──▶ disabled
+  ▲                 │ │                                       │
+  │                 │ └─reject (reason required)─▶ rejected   └─enable─▶ shared (snapshot unchanged, no re-review)
+  └───withdraw──────┘                    rejected ──resubmit──▶ pending
+shared / disabled ──edit & save──▶ pending (published snapshot untouched)
 ```
 
 Deletion applies only to `draft` / `rejected` (soft delete).
@@ -1476,7 +1477,7 @@ Deletion applies only to `draft` / `rejected` (soft delete).
 | Login session | Sa-Token, JWT simple mode |
 | Token transport | `Authorization: Bearer <token>` |
 | Login ID format | `userType:userId` (e.g., `"00:1"`), parsed via `LoginHelper.getUserId()` |
-| Permission string | **Three-segment** `域:资源:动作`; two-segment strings fail to match super-admin `*:*:*` |
+| Permission string | **Three-segment** `domain:resource:action`; two-segment strings fail to match super-admin `*:*:*` |
 | Permission sources | Role permissions + menu permissions, aggregated by `SysPermissionServiceImpl` |
 | Frontend directive | `v-hasPermi="['a:b:c']"`; removes the DOM element directly when unauthorized |
 
@@ -1570,7 +1571,7 @@ Baseline file: `ruoyi-admin/src/test/resources/arch-baseline.json`. **Residual l
 
 | # | Issue | Why Unverified | How to Verify |
 |---:|---|---|---|
-| 5 | When a super admin switches tenants, the resolver's dynamic tenant key and the factory's snapshot tenant key may diverge | Requires actually switching tenants as super admin + changing tiers + inspecting logs | Observe whether `[AgentRebuild] 权限规则装回旧会话 state 失败` appears |
+| 5 | When a super admin switches tenants, the resolver's dynamic tenant key and the factory's snapshot tenant key may diverge | Requires actually switching tenants as super admin + changing tiers + inspecting logs | Observe whether `[AgentRebuild] 权限规则装回旧会话 state 失败` (failed to load permission rules back into old session state) appears |
 | 6 | Whether `ProfileRiskReviewService.ensurePending` has any production call sites | Only unit test invocations found across the repository | Search globally for call sites; if none exist, confirm whether it is a reserved API |
 | 7 | Whether `AiGateway` has any business consumers | Only internal billing and unit test references found | Search frontend/backend calls; confirm whether it is planned for Phase 2 |
 | 8 | Whether `RiskCaptchaController` allows anonymous access | No permission annotations on the class; relies on the global login interceptor | Test with an unauthenticated request + inspect `security.excludes` |
@@ -1617,6 +1618,7 @@ Baseline file: `ruoyi-admin/src/test/resources/arch-baseline.json`. **Residual l
 | `AnalyticsController` | `/analytics` | 25 |
 | `AnalyticsHealthController` | `/analytics/health` | 1 |
 | `AnalyticsReplayController` | `/analytics/replay` | 5 |
+
 ### A.3 Data Collection Demo: mission (7)
 
 | Controller | Base Path | Method Count |
@@ -1786,7 +1788,7 @@ Baseline file: `ruoyi-admin/src/test/resources/arch-baseline.json`. **Residual l
 | 1 | `docs/agent-engine.md` L24: `app.agui.default-agent-id` | Outdated | Configuration key is `agentscope.agui.default-agent-id` |
 | 2 | `docs/agent-engine.md` L32-75: Wiring excerpt | Outdated | Decorator/tool/middleware signatures have all changed; refer to `AssistantAgentFactory.java:158-400` |
 | 3 | `docs/agent-engine.md` L112-113: 4 built-in skills | Outdated | Currently 30 (see 5.9) |
-| 4 | `docs/agent-engine.md` L129: Compression threshold 60000 / retain 1/10 | Outdated | Trigger threshold = `max(4000, 窗口 − min(输出,21000) − 13000)`; tail window retains the last 1 turn |
+| 4 | `docs/agent-engine.md` L129: Compression threshold 60000 / retain 1/10 | Outdated | Trigger threshold = `max(4000, contextWindow − min(maxOutput, 21000) − 13000)`; tail window retains the last 1 turn |
 | 5 | `docs/agent-engine.md` L130: Compression can be triggered manually | Outdated | No manual trigger endpoint found; the admin page only displays compression billing records |
 | 6 | `docs/agent-engine.md` L140: AgentScope 2.0.3 | Outdated | Actually `io.agentscope:agentscope-bom:2.1.0-beta2` (28 event types unchanged) |
 | 7 | `docs/agent-engine.md` L152-159: 3 CUSTOM frame types | Outdated | Actually 9 types + heartbeat + resume truncation (see 5.12.2) |

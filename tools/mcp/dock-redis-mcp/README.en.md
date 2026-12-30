@@ -35,9 +35,9 @@ In `.zcode/config.json` at the repository root (inside the same `mcp.servers` ob
 "dock-redis": {
   "type": "stdio",
   "command": "node",
-  "args": ["<仓库绝对路径>\\tools\\mcp\\dock-redis-mcp\\dist\\index.js"],
+  "args": ["<repo-abs-path>\\tools\\mcp\\dock-redis-mcp\\dist\\index.js"],
   "env": {
-    "REDIS_HOST": "<你的 Redis 地址>",
+    "REDIS_HOST": "<your-redis-host>",
     "REDIS_PORT": "6379",
     "REDIS_DB": "0"
   }

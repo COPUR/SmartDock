@@ -86,19 +86,19 @@ Java integration depends on only a single facade Bean (a Spring Boot business pr
 @Service
 public class OrderEventReporter {
 
-    private final ProfileEventPublisher eventPublisher;   // 引擎门面, 幂等追加
+    private final ProfileEventPublisher eventPublisher;   // Engine facade, idempotent append
 
     public void onOrderPaid(Order order) {
         ProfileEventBo event = new ProfileEventBo();
-        event.setSource("order");                          // 与协议登记的 source 一致
+        event.setSource("order");                          // Matches the registered source in the protocol
         event.setEventName("order.paid");
-        event.setEventUid("order:paid:" + order.getOrderNo()); // 幂等键: 重放/重试只写一次
+        event.setEventUid("order:paid:" + order.getOrderNo()); // Idempotency key: replay/retry writes once
         event.setSubjectType("order");
         event.setSubjectId(order.getOrderNo());
         event.setOccurredTime(order.getPaidAt());
         event.getProps().put("amount", order.getAmount());
         event.getProps().put("channel", order.getChannel());
-        eventPublisher.publish(event);                     // 返回 false = eventUid 重复, 已幂等跳过
+        eventPublisher.publish(event);                     // Returns false = duplicate eventUid, skipped idempotently
     }
 }
 ```
@@ -145,15 +145,15 @@ The Analytics Center and User Profiling share the same event ledger with no extr
 
 ```text
 profile_event
-  └─ 会话重建（analytics_session）
-       ├─ 显式 sessionId 优先
-       └─ 否则按访问者 + 30 分钟无操作切分
-            └─ 日汇总（analytics_daily）→ 趋势 / 终端类型 / 浏览器 / 使用采用度
-                 ├─ 漏斗（analytics_funnel）：按用户顺序匹配步骤，窗口限制相邻间隔
-                 ├─ 留存：按首次使用日分组，统计第 N 天回访
-                 ├─ 页面与搜索：page_view / keyword 下钻
-                 ├─ 自定义分析：维度 × 指标（页面使用次数 / 活跃用户数 / 会话 / 事件数）
-                 └─ 使用明细：会话 + 事件时间线
+  └─ Session reconstruction (analytics_session)
+       ├─ Explicit sessionId takes precedence
+       └─ Otherwise split by visitor + 30 min inactivity
+            └─ Daily rollup (analytics_daily) → Trends / Device type / Browser / Adoption
+                 ├─ Funnels (analytics_funnel): ordered per-user step matching with inter-step window limits
+                 ├─ Retention: grouped by first active day, measuring Day-N return rate
+                 ├─ Pages & search: page_view / keyword drill-down
+                 ├─ Custom analytics: dimensions × metrics (page views / active users / sessions / events)
+                 └─ Usage details: sessions + event timeline
 ```
 
 Metric definitions are fixed and explainable (since the single-source refactoring on 2026-10-28, the Analytics Center tracks only the system's own usage):
@@ -213,9 +213,9 @@ Configure everything in the UI without writing a single line of code:
 - **Weights = versioned formula**. Weight updates go through a draft workflow: Save → Validate (must cover all enabled dimensions and sum to 1) →
   Impact Assessment (how many subjects' scores will change) → Publish. Publishing itself does not recalculate historical data; new weights enter snapshots only after a recalculation is triggered.
 - **Segment condition field allowlist**: `totalScore` / `eventCount` / `lastEventDays` /
-  `dimension.<维度码>` / `property.<属性键>` / `tag.<码>.<键>`, with comparison operators such as equals/greater than/contains;
+  `dimension.<dimCode>` / `property.<propKey>` / `tag.<code>.<key>`, with comparison operators such as equals/greater than/contains;
   arbitrary SQL is not supported—rules are evaluated against candidate sets entirely in the application layer, inherently preventing SQL injection.
-  **Note**: `dimension.<维度码>` evaluates that dimension's **0~100 normalized score**, not the raw business value—
+  **Note**: `dimension.<dimCode>` evaluates that dimension's **0~100 normalized score**, not the raw business value—
   to target subjects with "average order value ≥ 300 CNY", convert 300 CNY into a score threshold according to that dimension's scoring range before entering it.
 
 ### Layer 2: Template JSON (Import, Export, and Share)
@@ -236,13 +236,13 @@ cover all dimensions and sum to ≈1, funnels need at least 2 steps, and segment
 ```json
 {
   "code": "my_retail",
-  "name": "我的零售模板",
-  "scenario": "零售商城",
-  "description": "买得多、买得贵、退款少的顾客分高。事件名请换成你商城的真实事件名。",
+  "name": "My Retail Template",
+  "scenario": "Retail Store",
+  "description": "Customers who buy frequently, spend more, and refund less score higher. Replace event names with your store's real events.",
   "dimensions": [
     {
       "dimCode": "purchase_frequency",
-      "dimName": "购买频次",
+      "dimName": "Purchase Frequency",
       "calcMode": "EVENT_AGG",
       "calcConfig": {
         "score": { "type": "linear", "lo": 0, "hi": 20, "direction": "higher" },
@@ -255,7 +255,7 @@ cover all dimensions and sum to ≈1, funnels need at least 2 steps, and segment
     },
     {
       "dimCode": "my_avg_order",
-      "dimName": "客单价",
+      "dimName": "Average Order Value",
       "calcMode": "EVENT_AGG",
       "calcConfig": {
         "score": { "type": "linear", "lo": 50, "hi": 500, "direction": "higher" },
@@ -271,8 +271,8 @@ cover all dimensions and sum to ≈1, funnels need at least 2 steps, and segment
   "segments": [
     {
       "segmentCode": "high_value",
-      "segmentName": "高价值顾客",
-      "description": "客单价维度分≥56, 约对应客单价 300 元(dimension.字段取 0~100 分数)",
+      "segmentName": "High-Value Customers",
+      "description": "AOV dimension score >= 56, roughly >= 300 currency units (dimension.* evaluates 0~100 scores)",
       "ruleConfig": {
         "match": "ALL",
         "conditions": [{ "field": "dimension.my_avg_order", "op": "GTE", "value": 56 }]
@@ -282,11 +282,11 @@ cover all dimensions and sum to ≈1, funnels need at least 2 steps, and segment
   "funnels": [
     {
       "funnelCode": "mall_conversion",
-      "funnelName": "逛购下单",
+      "funnelName": "Browse to Purchase",
       "steps": [
-        { "eventName": "page_view", "name": "看商品" },
-        { "eventName": "cart.add", "name": "加入购物车" },
-        { "eventName": "order.paid", "name": "支付下单" }
+        { "eventName": "page_view", "name": "View Product" },
+        { "eventName": "cart.add", "name": "Add to Cart" },
+        { "eventName": "order.paid", "name": "Pay Order" }
       ],
       "windowDays": 7
     }
@@ -327,11 +327,11 @@ public class LoyaltyDimension implements DimensionStrategy {
 
     @Override
     public DimensionResult calc(DimensionContext ctx) {
-        // 只读: ctx 提供该主体的事件查询; 禁止写表
-        // 抛异常由引擎捕获并按维度的 missing 策略处理, 不中断其他维度
+        // Read-only: ctx provides event queries for this subject; table writes are forbidden
+        // Exceptions are caught by the engine and handled via the dimension's missing policy without interrupting other dimensions
         DimensionResult result = new DimensionResult();
         result.setScore(java.math.BigDecimal.valueOf(80));
-        result.getTags().put("basis", "近 90 天持续活跃");
+        result.getTags().put("basis", "Consistently active over the last 90 days");
         return result;
     }
 }

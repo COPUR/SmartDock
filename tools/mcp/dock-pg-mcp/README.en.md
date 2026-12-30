@@ -39,13 +39,13 @@ Create `.zcode/config.json` in the repository root:
       "dock-pg": {
         "type": "stdio",
         "command": "node",
-        "args": ["<仓库绝对路径>\\tools\\mcp\\dock-pg-mcp\\dist\\index.js"],
+        "args": ["<repo-abs-path>\\tools\\mcp\\dock-pg-mcp\\dist\\index.js"],
         "env": {
-          "PGHOST": "<你的 PG 地址>",
+          "PGHOST": "<your-pg-host>",
           "PGPORT": "5432",
-          "PGDATABASE": "<你的库名>",
-          "PGUSER": "<用户名>",
-          "PGPASSWORD": "<密码>"
+          "PGDATABASE": "<your-db-name>",
+          "PGUSER": "<username>",
+          "PGPASSWORD": "<password>"
         }
       }
     }

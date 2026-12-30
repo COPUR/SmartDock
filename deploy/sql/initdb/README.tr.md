@@ -25,7 +25,7 @@ Aşağıdaki üç kurala göre yeniden üretin ve **bu dizindeki başka hiçbir 
 
 - 01..07 = `backend/script/sql/baseline/` içindeki aynı adlı dosyaların birebir kopyası;
 - 08 = mevcut dosya başlığı (olduğu gibi korunur) + dosya adı sırasına göre `backend/script/sql/migration/*.sql`, her birinin önüne bir satır
-  `-- ===================== 文件名 =====================` eklenerek birebir içeriği; ilk ayırıcı satırdan sonra tek bir fazladan karakter bile olmamalıdır—
+  `-- ===================== <dosya-adı> =====================` eklenerek birebir içeriği; ilk ayırıcı satırdan sonra tek bir fazladan karakter bile olmamalıdır—
   iki migrasyon arasına elle yazılmış bir bölüm sıkıştırmak veya sona ekleme yapmak da testi kırmızıya düşürür;
 - `../verify-schema.sql` içindeki beklenen tablo listesi = 01 + 07 temel dosyalarında oluşturulan tüm tablolar.
 
@@ -40,9 +40,9 @@ git geçmişine bakın) ve böylece "yeni baseline + bu dosya" yeniden çalışt
 ## Öz Kontrol
 
 ```bash
-# 容器已起
+# Konteyner zaten çalışıyorsa
 ../scripts/verify-schema.sh
-# 或手动
+# Veya elle
 docker compose exec -T postgres psql -U postgres -d smartdock -f - < ../sql/verify-schema.sql
 ```
 
@@ -80,8 +80,8 @@ initdb bir hatayla karşılaştığında durur ve **bir daha çalışmaz** (veri
 
 ```bash
 docker compose down
-rm -rf ../data/postgres          # 只清刚初始化的空库，别在已有数据的机器上做
-# 打开 08_migrations.sql，把报错的那条语句注释掉（-- 开头）后重试
+rm -rf ../data/postgres          # UYARI (VERİ KAYBI): YALNIZCA yeni başlatılmış boş veritabanını temizleyin; verisi olan bir sunucuda ASLA çalıştırmayın
+# 08_migrations.sql dosyasını açın, hata veren ifadeyi yorum satırına alın (-- ile başlatın) ve yeniden deneyin
 ./scripts/deploy.sh
 ```
 

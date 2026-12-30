@@ -14,15 +14,15 @@ For a fresh installation, follow the "Quick Start" section in the repository roo
 If you install manually from this directory, execute in the following order:
 
 ```bash
-# 先创建 pg_trgm 扩展（可直接用 deploy/sql/initdb/00_extensions.sql）
+# Create pg_trgm extension first (you can run deploy/sql/initdb/00_extensions.sql directly)
 psql -d smartdock -f ../../../../deploy/sql/initdb/00_extensions.sql
-psql -d smartdock -f 01_schema.sql      # 业务表 + agentscope 独立 schema
-psql -d smartdock -f 02_reference.sql   # 框架与领域参考数据（菜单/字典/模型目录/画像维度/风控规则…）
-psql -d smartdock -f 03_identity.sql    # 合成身份块（租户/部门/用户/角色/OSS/钱包）
-psql -d smartdock -f 04_role_menu.sql   # 角色菜单绑定
-psql -d smartdock -f 06_profile_protocol.sql     # 画像接入协议与内置事件 Schema（可重复执行）
-psql -d smartdock -f 07_analytics.sql            # 分析中心：会话/日汇总/漏斗（可重复执行）
-# 05_demo_data.optional.sql 只在需要演示数据时执行：四个演示账号 + 一条演示任务；生产跳过
+psql -d smartdock -f 01_schema.sql      # Business tables + standalone agentscope schema
+psql -d smartdock -f 02_reference.sql   # Framework and domain reference data (menus/dicts/model catalog/profile dimensions/risk rules...)
+psql -d smartdock -f 03_identity.sql    # Synthetic identity seed (tenant/dept/user/role/OSS/wallet)
+psql -d smartdock -f 04_role_menu.sql   # Role-to-menu bindings
+psql -d smartdock -f 06_profile_protocol.sql     # Profile event protocol & built-in event schemas (idempotent)
+psql -d smartdock -f 07_analytics.sql            # Analytics center: sessions/daily rollups/funnels (idempotent)
+# Run 05_demo_data.optional.sql ONLY when demo data is needed: 4 demo accounts + 1 demo task; skip in production
 psql -v ON_ERROR_STOP=1 -d smartdock -f ../../../../deploy/sql/initdb/08_migrations.sql
 ```
 
@@ -43,7 +43,7 @@ psql -U postgres -d smartdock -f deploy/sql/verify-schema.sql
 **Do not re-run the baseline on a database that already contains data.** After backing up, execute the incremental scripts under `../migration/` added since the last upgrade in **filename date order** (the scripts are idempotent and safe to replay in order):
 
 ```bash
-# 示例：从未执行过任何增量的老库，按文件名顺序执行 migration/ 下全部脚本
+# Example: for an older database that has never run incremental migrations, apply all scripts under migration/ in filename order
 for f in ../migration/*.sql; do
   psql -v ON_ERROR_STOP=1 -d smartdock -f "$f" || break
 done

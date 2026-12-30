@@ -27,7 +27,7 @@ Yerleşik demo modülü `ruoyi-mission` (çoklu görev yönlendirme toplama demo
 1. `backend/ruoyi-modules/pom.xml` içindeki modül listesine modül adınızı içeren bir satır ekleyin;
 2. Modülünüzün POM bağımlılıklarını `ruoyi-mission/pom.xml` ile aynı yapmanız yeterlidir—bu yapı `org.dromara:ruoyi-profile-engine` satırını **zaten içerir** (sürüm üst proje tarafından merkezi olarak yönetilir); kendi POM dosyanızı oluştururken olduğu gibi kopyalayın ve mükerrer bildirim yapmayın;
 3. `backend/ruoyi-admin/pom.xml` içine modülünüzün bağımlılığını ekleyin. **Bu satır eklenmezse modül kurulum paketine dahil edilmez ve herhangi bir hata verilmez**;
-4. **Paket adı kırmızı çizgisi**: Kod mutlaka `com.smartdock.你的模块名` paketi altında yer almalıdır. Başlangıç taraması ve veritabanı eşleme taraması bu öneke göre sabit kodlanmıştır; paket adının yanlış verilmesi işlevlerin sessizce devre dışı kalması demektir;
+4. **Paket adı kırmızı çizgisi**: Kod mutlaka `com.smartdock.<modul_adiniz>` paketi altında yer almalıdır. Başlangıç taraması ve veritabanı eşleme taraması bu öneke göre sabit kodlanmıştır; paket adının yanlış verilmesi işlevlerin sessizce devre dışı kalması demektir;
 5. Service sınıfınıza `ProfileEventPublisher` enjekte edin (standart Spring arayüzü, yapıcı enjeksiyonu ile) ve Bölüm 3'e göre olay gönderin.
 
 ## 3. İlk Olayı Gönderme (Tam Sınıf Yapıştırılıp Derlenebilir; import Bölümü Atlanmıştır—lombok ve profile-engine Bağımlılıkları Aynı Projede Mevcuttur)
@@ -38,26 +38,25 @@ Yerleşik demo modülü `ruoyi-mission` (çoklu görev yönlendirme toplama demo
 @Service
 public class BizEventReporter {
 
-    private final ProfileEventPublisher eventPublisher;  // 唯一入口
+    private final ProfileEventPublisher eventPublisher;  // Tek giriş noktası
 
-    /** 核心动作发生时，业务代码里调一行：reporter.onOrderPaid(orderNo, userId, amountFen, "wxpay") */
+    /** Temel bir iş eylemi gerçekleştiğinde tek satır çağırın: reporter.onOrderPaid(orderNo, userId, amountFen, "wxpay") */
     public void onOrderPaid(String orderNo, Long userId, int amountFen, String channel) {
         ProfileEventBo e = new ProfileEventBo();
-        e.setSource("myapp");            // 可不传：单源口径下引擎统一收口，传什么都归入内置源
-        e.setEventName("order.paid");    // 点分小写：实体.动作
-        e.setEventUid(ProfileUids.uid("myapp.order", "paid", orderNo)); // 编号第一段带模块名（第 5 节）
-        e.setSubjectType("member");      // 主体类型（见第 6 节）；内部员工场景用 user（不填默认 user）
+        e.setSource("myapp");            // İsteğe bağlı: tek kaynak kipinde motor tüm kaynakları yerleşik kaynakta birleştirir
+        e.setEventName("order.paid");    // Nokta ile ayrılmış küçük harf: varlik.eylem
+        e.setEventUid(ProfileUids.uid("myapp.order", "paid", orderNo)); // İlk parça modül adını taşır (Bölüm 5)
+        e.setSubjectType("member");      // Özne türü (bkz. Bölüm 6); iç personel için "user" (varsayılan)
         e.setSubjectId(String.valueOf(userId));
-        e.setOccurredTime(new Date());   // 可不填，默认=现在
-        e.getProps().put("amountFen", amountFen);  // 数值必须放数字类型，不能放字符串
+        e.setOccurredTime(new Date());   // İsteğe bağlı, varsayılan=şimdi
+        e.getProps().put("amountFen", amountFen);  // Sayılar mutlaka sayısal tipte olmalıdır, metin değil
         e.getProps().put("payChannel", channel);
         try {
-            eventPublisher.publish(e);   // 返回 false = 编号重复被幂等跳过，不算错误；
-                                         // 在 @Transactional 方法里调用时，true = 已受理——
-                                         // 事件等外层提交成功后才落账，重复也在提交后才判；
-                                         // 需要逐条对账(新写入/重复/失败)请走 publishBatchDetailed
+            eventPublisher.publish(e);   // false = yinelenen UID eşgüçlü olarak atlandı, hata değildir;
+                                         // @Transactional içinde true = kabul edildi (dış işlem onaylandıktan sonra yazılır/tekilleştirilir);
+                                         // kayıt bazlı mutabakat (yazıldı/yineleme/hata) için publishBatchDetailed kullanın
         } catch (Exception ex) {
-            log.warn("[MyApp] 画像事件发送失败 {}: {}", e.getEventUid(), ex.getMessage()); // 失败不阻断业务
+            log.warn("[MyApp] Profil olayı gönderilemedi {}: {}", e.getEventUid(), ex.getMessage()); // İş akışını engellemez
         }
     }
 }
@@ -68,7 +67,7 @@ public class BizEventReporter {
 | Alan | Zorunlu | Üst Sınır | Açıklama |
 |---|---|---|---|
 | `source` | Hayır | — | Uyumluluk için korunur: motor tek merkezde toplar, gönderilen her değer yerleşik kaynağa yönlendirilir |
-| `eventName` | Evet (eventType ile ikisinden biri) | 64 karakter | Nokta ayrımlı küçük harf `实体.动作`; **yalnızca bunu doldurun**, `eventType` eski addır, kullanmayın |
+| `eventName` | Evet (eventType ile ikisinden biri) | 64 karakter | Nokta ayrımlı küçük harf `varlik.eylem`; **yalnızca bunu doldurun**, `eventType` eski addır, kullanmayın |
 | `eventUid` | Evet | 128 karakter | İdempotent kimlik, Bölüm 5 |
 | `subjectId` | Evet | 64 karakter | Özne kimliği (string) |
 | `subjectType` | Hayır (varsayılan: user) | 32 karakter | Boşluksuz tamamı küçük harf: user/member/order/operator… |
@@ -122,9 +121,9 @@ Kimlik, "aynı olayın yalnızca bir kez kaydedilmesini" sağlayan dayanaktır v
 
 | Tuzak | Yanlış Kullanım | Sonuç | Doğru Yaklaşım |
 |---|---|---|---|
-| Arka plan görevlerinde olay gönderme | Zamanlanmış görevlerde / mesaj dinleyicilerinde doğrudan publish çağırma | Kaydın tamamı reddedilir (kiracı işareti eksik), yalnızca tek satır günlük kaydı kalır | Göndermeden önce `TenantHelper.dynamic(租户号, () -> ...)` ile sarmalayın (bkz. `RiskBehaviorSinkAdapter` kullanımına) |
+| Arka plan görevlerinde olay gönderme | Zamanlanmış görevlerde / mesaj dinleyicilerinde doğrudan publish çağırma | Kaydın tamamı reddedilir (kiracı işareti eksik), yalnızca tek satır günlük kaydı kalır | Göndermeden önce `TenantHelper.dynamic(kiraciNo, () -> ...)` ile sarmalayın (bkz. `RiskBehaviorSinkAdapter` kullanımına) |
 | Kimlik çakışması | İki modülün de `order:paid:1` kullanması | Sonradan gelen sessizce yutulur | Kimliğin ilk bölümüne modül adını ekleyin |
-| Sayısal değeri metin olarak yazma | `props.put("amount","99.9元")` | Puan hesaplanırken hata vermeden atlanır | Sayı gönderin; birimli değerleri kendiniz dönüştürün |
+| Sayısal değeri metin olarak yazma | `props.put("amount","99.9 TRY")` | Puan hesaplanırken hata vermeden atlanır | Sayı gönderin; birimli değerleri kendiniz dönüştürün |
 | Özne türünde büyük/küçük harf karışımı | "Member" / " member " karışık gönderme | Aynı kişi birden fazla özneye bölünür | Standart olarak küçük harf ve boşluksuz yazın; sabit tanımlamanız önerilir |
 | Yeni ve eski alanı birlikte doldurma | eventName ve eventType alanlarına farklı değerler yazma | Üç alt sistemin her biri farklı alanı tanır, veriler bazen görünür bazen kaybolur | Yalnızca eventName alanını doldurun |
 | Tekrarlı CSV içe aktarma | Kimlik sütunu olmayan aynı dosyayı iki kez içe aktarma | Her seferinde yeni kimlik üretilir, veriler çift sayılır | CSV'ye eventUid sütunu ekleyin veya yalnızca bir kez içe aktarın |

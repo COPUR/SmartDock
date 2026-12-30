@@ -106,10 +106,10 @@ Update four places in `opensandbox/config.toml`:
 [server]
 host = "0.0.0.0"
 port = 8080
-api_key = "<上面生成的随机钥匙>"
+api_key = "<random-key-generated-above>"
 max_sandbox_timeout_seconds = 14400
-# 原生后端在 Windows 上通过 127.0.0.1 访问 server 的宿主端口；
-# 不设这一行，server 会把 endpoint 报成 172.17.0.1，Windows 宿主机够不到。
+# Native backend on Windows reaches the server's host port via 127.0.0.1;
+# without this line, the server advertises 172.17.0.1, which the Windows host cannot reach.
 eip = "127.0.0.1"
 
 [runtime]
@@ -118,12 +118,12 @@ execd_image = "sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/execd
 
 [docker]
 network_mode = "bridge"
-# 沙箱里的 execd 回连 server 用；以 `docker network inspect bridge` 的 Gateway 为准，
-# Docker Desktop 默认是 172.17.0.1。
+# Used by execd inside the sandbox container to connect back to the server;
+# match the Gateway from `docker network inspect bridge` (Docker Desktop default is 172.17.0.1).
 host_ip = "172.17.0.1"
 
 [storage]
-# TOML 里反斜杠要写两个；解析后是 E:\smartdock-sandbox
+# Escape backslashes twice in TOML; parsed path is E:\smartdock-sandbox
 allowed_host_paths = ["E:\\smartdock-sandbox"]
 ```
 
@@ -153,7 +153,7 @@ Verify:
 curl http://127.0.0.1:8080/health
 # {"status":"healthy"}
 
-# 从 bridge 里的小容器回连，模拟沙箱 execd
+# Connect back from a small container on bridge to simulate sandbox execd
 docker run --rm --entrypoint sh opensandbox/server:release-1.1.0 -c \
   "python -c \"import urllib.request; print(urllib.request.urlopen('http://172.17.0.1:8080/health', timeout=3).read().decode())\""
 # {"status":"healthy"}
@@ -172,7 +172,7 @@ New-NetFirewallRule -DisplayName 'SmartDock OpenSandbox 8080 (block LAN)' `
 Verify:
 
 - Local `curl http://127.0.0.1:8080/health` still returns 200;
-- From another machine on the same LAN, `curl http://<你的局域网IP>:8080/health` times out or is refused;
+- From another machine on the same LAN, `curl http://<your-lan-ip>:8080/health` times out or is refused;
 - Callback connectivity from inside the Docker bridge still returns 200 (see §2.3).
 
 > `LocalSubnet` only blocks the local subnet. If this machine will also connect to public networks or untrusted Wi-Fi, change the rule to
@@ -187,8 +187,8 @@ Set the following before starting the backend (do not hardcode into source files
 
 ```bash
 SMARTDOCK_RUNTIME_SANDBOX_URL=http://127.0.0.1:8080
-SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<和 config.toml 的 api_key 一样>
-SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<本机 docker image inspect 的输出>
+SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<same-as-api_key-in-config.toml>
+SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<output-of-local-docker-image-inspect>
 SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=E:\smartdock-sandbox
 ASSISTANT_COMPACTION_WORKSPACE_DIR=E:\smartdock-sandbox
 ```
@@ -242,7 +242,7 @@ This is a known difference of the local development topology; for production, we
 | `curl 127.0.0.1:8080/health` is unreachable | Server not running / port conflict | Check `docker ps` and `docker logs smartdock-opensandbox`; run `docker compose ... down` and restart |
 | Step 1 passes, Step 2 fails with "Sandbox health check timed out" | Native backend cannot reach the endpoint reported by the server | Confirm `[server] eip = "127.0.0.1"`; confirm `host_ip` is the Gateway of `docker network inspect bridge` |
 | Step 2 fails with "Tools image is not on the server" | `SMARTDOCK_RUNTIME_SANDBOX_IMAGE` does not match the actual local image ID | Re-run `docker image inspect --format '{{.Id}}' smartdock-tools:1.0` and use its output |
-| Step 2 fails with "Not pinned by digest" | A tag was provided instead of a digest | Must use `sha256:<64 位>` or `repo@sha256:<64 位>` |
+| Step 2 fails with "Not pinned by digest" | A tag was provided instead of a digest | Must use `sha256:<64-hex-chars>` or `repo@sha256:<64-hex-chars>` |
 | Step 3 fails with "File did not return intact" | The three directory settings do not match | Align `workspace-dir`, `HOST_WORKSPACE`, and `allowed_host_paths` |
 | Port 8080 is accessible from the LAN | Firewall rule did not take effect | Re-add the rule from §2.4 in an elevated PowerShell; retest from another machine |
 | Port 8080 is already in use | Stale container / stale process | Run `docker ps -a` and `netstat -ano` (find the line for 8080), and clean up old instances first |
@@ -268,12 +268,12 @@ The topology verified on our test host is:
 ```bash
 cd deploy
 cp opensandbox/config.toml.example opensandbox/config.toml
-# 改 api_key / allowed_host_paths；host_ip 用 docker network inspect bridge 的 Gateway；
-# 后端在容器里时不要设 eip（让它报 172.17.0.1）
+# Update api_key and allowed_host_paths; set host_ip to the Gateway from `docker network inspect bridge`;
+# do NOT set eip when the backend runs inside a container (let it advertise 172.17.0.1)
 ```
 
 ```bash
-# 三件镜像
+# Three required images
 docker pull opensandbox/server:release-1.1.0
 docker pull sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/execd:release-1.3.0
 docker compose --profile tools build tools
@@ -281,7 +281,7 @@ docker image inspect --format '{{.Id}}' smartdock-tools:1.0
 ```
 
 ```bash
-# 起 server（bridge + 8080）
+# Start server (bridge network + port 8080)
 docker compose --profile tools -f docker-compose.yml -f docker-compose.local-sandbox.yml up -d opensandbox
 ```
 
@@ -289,8 +289,8 @@ Add the following to `deploy/.env`:
 
 ```bash
 SMARTDOCK_RUNTIME_SANDBOX_URL=http://172.17.0.1:8080
-SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<和 config.toml 一样>
-SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<工具镜像 ID>
+SMARTDOCK_RUNTIME_SANDBOX_API_KEY=<same-as-config.toml>
+SMARTDOCK_RUNTIME_SANDBOX_IMAGE=sha256:<tool-image-id>
 SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE=/srv/smartdock/assistant-workspace
 ASSISTANT_COMPACTION_WORKSPACE_DIR=/srv/smartdock/assistant-workspace
 ```
@@ -313,14 +313,14 @@ Then run `docker compose up -d backend`, go to "Admin → Runtime & Storage", an
 
    ```bash
    chcon -Rt container_file_t /srv/smartdock/assistant-workspace
-   # 或在 compose 的 volume 末尾加 :z
+   # Or append :z to the volume mount in compose
    ```
 
 3. **Firewall**: Only allow localhost, the Docker bridge (`172.17.0.0/16`), and the backend to access port 8080—do not expose it to the public internet.
    `ufw` example:
 
    ```bash
-   # 默认入站拒绝；只加允许规则。以前放行过 8080 的先删：ufw delete allow 8080/tcp
+   # WARNING (FIREWALL): Deny inbound by default and add only required allow rules. If 8080 was previously opened, remove it first: ufw delete allow 8080/tcp
    ufw allow from 172.17.0.0/16 to any port 8080 proto tcp
    ufw allow from 127.0.0.1 to any port 8080 proto tcp
    ```
@@ -345,7 +345,7 @@ Then run `docker compose up -d backend`, go to "Admin → Runtime & Storage", an
 ```bash
 cd deploy
 docker compose --profile tools -f docker-compose.yml -f docker-compose.local-sandbox.yml down
-# 不加 -v：保留数据卷；确认不要数据后再 down -v
+# Omit -v to preserve data volumes; run `down -v` ONLY after confirming you no longer need the data
 docker rmi smartdock-tools:1.0 opensandbox/server:release-1.1.0 \
   sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/execd:release-1.3.0
 ```
@@ -378,7 +378,7 @@ The following capabilities exist in OpenSandbox, but this repository currently *
 |---|---|---|
 | Server is alive | `curl http://127.0.0.1:8080/health` | `{"status":"healthy"}` |
 | Sandbox callback | Access `http://172.17.0.1:8080/health` from a bridge container | 200 |
-| LAN access blocked | Access `http://<你的IP>:8080/health` from another machine | Timeout / connection refused |
+| LAN access blocked | Access `http://<your-ip>:8080/health` from another machine | Timeout / connection refused |
 | Image pinned | "Pinned Image" on the Runtime Environment page | `sha256:...` |
 | Host directory | "Host Directory" on the Runtime Environment page | Matches `HOST_WORKSPACE` |
 | Three-step health check | "Re-check" on the Runtime Environment page | All three steps green, status "Available" |

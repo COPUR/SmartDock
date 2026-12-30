@@ -24,27 +24,27 @@ Overview diagram:
 
 ```mermaid
 flowchart TB
-  subgraph BOOT["启动"]
-    M["main.ts<br/>样式/插件/指令/路由"]
+  subgraph BOOT["Bootstrap"]
+    M["main.ts<br/>Styles / Plugins / Directives / Router"]
     A["App.vue<br/>el-config-provider + router-view"]
-    P["permission.ts<br/>全局路由守卫"]
+    P["permission.ts<br/>Global route guard"]
   end
-  subgraph SHELL["壳层"]
-    L["layout/index.vue<br/>侧栏/顶栏/主区/设置"]
+  subgraph SHELL["Shell"]
+    L["layout/index.vue<br/>Sidebar / Topbar / Main / Settings"]
     S["Sidebar + Navbar + AppMain"]
   end
-  subgraph PAGES["页面"]
-    MISSION["views/smartdock/*<br/>画像/分析/任务/计费/风控…"]
-    AGENT["views/smartdock/agent<br/>智能体工作台"]
-    ADMIN["views/smartdock/assistant<br/>会话/记忆/运营台"]
+  subgraph PAGES["Pages"]
+    MISSION["views/smartdock/*<br/>Profiles / Analytics / Tasks / Billing / Risk..."]
+    AGENT["views/smartdock/agent<br/>Agent workspace"]
+    ADMIN["views/smartdock/assistant<br/>Sessions / Memory / Ops console"]
   end
-  subgraph DATA["数据与通信"]
-    API["api/smartdock/**<br/>契约层"]
-    REQ["utils/request.ts<br/>Axios 拦截器"]
+  subgraph DATA["Data & Communication"]
+    API["api/smartdock/**<br/>Contract layer"]
+    REQ["utils/request.ts<br/>Axios interceptors"]
     AGUI["api/smartdock/assistant/aguiClient.ts<br/>AGUI SSE"]
     STORE["store/modules/*<br/>Pinia"]
   end
-  B["后端 8090"]
+  B["Backend 8090"]
   M --> A --> P --> L --> S
   S --> MISSION
   S --> AGENT
@@ -92,30 +92,30 @@ sequenceDiagram
   participant G as permission.ts
   participant U as userStore
   participant P as permissionStore
-  participant B as 后端
+  participant B as Backend
 
-  H->>M: 加载入口脚本
-  M->>M: 全局 CSS / UnoCSS / Element Plus 暗色变量
-  M->>M: applyInitialSkin()（先定皮肤，防首帧闪）
+  H->>M: Load entry script
+  M->>M: Global CSS / UnoCSS / Element Plus dark variables
+  M->>M: applyInitialSkin() (set skin first to prevent first-frame flash)
   M->>M: createApp(App) + Pinia + Router + i18n + VXETable
-  M->>M: 注册全局插件（$tab/$modal/$cache/$download/$auth…）
-  M->>M: 注册指令（copyText/hasPermi/hasRoles）
-  M->>G: import './permission'（副作用注册守卫）
+  M->>M: Register global plugins ($tab/$modal/$cache/$download/$auth...)
+  M->>M: Register directives (copyText/hasPermi/hasRoles)
+  M->>G: import './permission' (register guards via side effect)
   M->>R: app.use(router) + mount('#app')
   R->>G: beforeEach(to)
-  alt 有 token 且 roles 为空
+  alt Has token and roles empty
     G->>U: getInfo()
     U->>B: GET /system/user/getInfo
     G->>U: restoreDynamicTenant(userId, tenantId)
     G->>P: generateRoutes()
     P->>B: GET /system/menu/getRouters
-    P->>P: filterAsyncRouter → 组件映射
-    G->>R: router.addRoute(每条)
-    G->>R: replace 重放当前导航
-  else 有 token 且 roles 已就绪
-    G->>R: 直接放行（404 通配 → /403）
-  else 无 token
-    G->>R: 白名单放行，否则 /login?redirect=...
+    P->>P: filterAsyncRouter → component mapping
+    G->>R: router.addRoute(each route)
+    G->>R: Replay current navigation with replace
+  else Has token and roles ready
+    G->>R: Allow through (404 catch-all → /403)
+  else No token
+    G->>R: Allow allowlisted routes, else /login?redirect=...
   end
 ```
 
@@ -223,7 +223,7 @@ Several important constant routes:
 | Route | Description |
 |---|---|
 | `/agent` | Agent workspace, `views/smartdock/agent/index.vue`, `hidden: true`, **not wrapped in business Layout** (standalone fullscreen) |
-| `/agent/modules` / `/agent/market` / `/agent/review-inbox` | Sub-routes of the workspace main area (`hidden: true`); the extension marketplace is entered from the left sidebar, the deployment mode page `/agent/deployment` remains a standalone sub-route, the business modules entry is in the enterprise admin console, and the pending review inbox is kept as a deep link only; "System Settings" in the enterprise admin console is routed via `SettingsGateway` to `/agent/deployment`; legacy `/agent/caps?s=skills\|tools\|mcp` redirects to `/agent/settings?s=<分节>` (omitted/unknown values are not intercepted), and `s=automation` redirects to `/agent/automation` (`router/settingsRedirects.ts`) |
+| `/agent/modules` / `/agent/market` / `/agent/review-inbox` | Sub-routes of the workspace main area (`hidden: true`); the extension marketplace is entered from the left sidebar, the deployment mode page `/agent/deployment` remains a standalone sub-route, the business modules entry is in the enterprise admin console, and the pending review inbox is kept as a deep link only; "System Settings" in the enterprise admin console is routed via `SettingsGateway` to `/agent/deployment`; legacy `/agent/caps?s=skills\|tools\|mcp` redirects to `/agent/settings?s=<section>` (omitted/unknown values are not intercepted), and `s=automation` redirects to `/agent/automation` (`router/settingsRedirects.ts`) |
 | `/agent/settings` | Workspace settings, top-level fullscreen route |
 | `/agent/experts` | Expert Hub (two tabs: Expert Hub / My Experts, create & edit, review, detail modal), `views/smartdock/agent/experts/index.vue`, `hidden: true`, workspace main-area sub-route; entry point is the first row "Experts" in the left sidebar (`canSeeExperts` in `agentNav.ts`: shown whenever `smartdock:assistant:use` is present); regular members only see shared experts, without Create / Batch / Status filter / "My Experts" |
 | `/bootstrap` | First-run owner setup, accessible without login; redirected from the login page when the database is empty and no account exists yet |
@@ -243,23 +243,23 @@ File: `frontend/src/permission.ts`
 
 ```mermaid
 flowchart TB
-  A["访问任意路由"] --> B{"有 token?"}
-  B -- 否 --> C{"在白名单?"}
-  C -- 是 --> Z["放行"]
-  C -- 否 --> D["跳 /login?redirect=当前地址"]
-  B -- 是 --> E{"访问 /login?"}
-  E -- 是 --> F["重定向 /"]
-  E -- 否 --> G{"userStore.roles 为空?"}
-  G -- 否 --> H{"最后匹配是 404 通配?"}
-  H -- 是 --> I["改道 /403"]
-  H -- 否 --> Z
-  G -- 是 --> J["userStore.getInfo()"]
-  J -- 失败 --> K["logout + 提示 + 回 /"]
-  J -- 成功 --> L["restoreDynamicTenant(userId, tenantId)"]
+  A["Navigate to any route"] --> B{"Has token?"}
+  B -- No --> C{"In allowlist?"}
+  C -- Yes --> Z["Allow"]
+  C -- No --> D["Redirect to /login?redirect=currentPath"]
+  B -- Yes --> E{"Visiting /login?"}
+  E -- Yes --> F["Redirect to /"]
+  E -- No --> G{"userStore.roles empty?"}
+  G -- No --> H{"Last match is 404 catch-all?"}
+  H -- Yes --> I["Reroute to /403"]
+  H -- No --> Z
+  G -- Yes --> J["userStore.getInfo()"]
+  J -- Failure --> K["logout + alert + return to /"]
+  J -- Success --> L["restoreDynamicTenant(userId, tenantId)"]
   L --> M["permissionStore.generateRoutes()"]
-  M --> N["逐条 router.addRoute(route)"]
-  N --> O["消费 sessionStorage 的登录重定向归属"]
-  O --> P["replace 重放当前导航"]
+  M --> N["Call router.addRoute(route) for each"]
+  N --> O["Consume login redirect ownership from sessionStorage"]
+  O --> P["Replay current navigation with replace"]
   P --> Z
 ```
 
@@ -280,16 +280,16 @@ sequenceDiagram
   participant API as GET /system/menu/getRouters
   participant P as permissionStore
   participant R as router
-  participant UI as 侧栏/顶栏
-  DB->>B: 菜单行（目录/菜单/按钮）
-  B->>B: selectMenuTreeByUserId（超管全量；普通用户按角色+套餐）
-  B->>B: buildMenus → RouterVo（path/component/meta/children）
-  B->>API: 返回树
+  participant UI as Sidebar / Topbar
+  DB->>B: Menu rows (directory / menu / button)
+  B->>B: selectMenuTreeByUserId (all for super admin, role + plan for regular users)
+  B->>B: buildMenus → RouterVo (path/component/meta/children)
+  B->>API: Return menu tree
   API->>P: generateRoutes()
-  P->>P: filterAsyncRouter：component 字符串 → 真实组件
-  P->>P: 三套路由（sidebar/topbar/default）+ 去重检查
-  P->>R: permission.ts 逐条 addRoute
-  R->>UI: sidebarRouters / topbarRouters 渲染
+  P->>P: filterAsyncRouter: component string → real component
+  P->>P: Three route sets (sidebar/topbar/default) + deduplication check
+  P->>R: permission.ts calls addRoute for each
+  R->>UI: Render sidebarRouters / topbarRouters
 ```
 
 Component mapping rules in `filterAsyncRouter`:
@@ -309,7 +309,7 @@ File: `frontend/src/directive/permission/index.ts`
 mounted(el, binding) {
   const { permissions } = useUserStore();
   const has = permissions.some(p => p === '*:*:*' || binding.value.includes(p));
-  if (!has) el.parentNode?.removeChild(el);   // 不是 display:none
+  if (!has) el.parentNode?.removeChild(el);   // Not display:none
 }
 ```
 
@@ -329,24 +329,24 @@ Additionally, `checkPermi()` / `checkRole()` in `utils/permission.ts` are availa
 ```mermaid
 sequenceDiagram
   autonumber
-  participant P as 页面
-  participant A as api/smartdock/** 函数
+  participant P as Page
+  participant A as api/smartdock/** function
   participant R as utils/request.ts
-  participant V as Vite 代理 /dev-api
+  participant V as Vite proxy /dev-api
   participant C as Spring Controller
   participant DB as PostgreSQL
 
-  P->>A: 调业务函数（如 pageTasks(params)）
+  P->>A: Call domain function (e.g., pageTasks(params))
   A->>R: service({ url, method, params/data })
-  R->>R: 请求拦截器：Content-Language / token / clientid / 防重 / 加密
+  R->>R: Request interceptor: Content-Language / token / clientid / dedup / encrypt
   R->>V: baseURL = /dev-api
-  V->>C: 转发到 8090
+  V->>C: Forward to 8090
   C->>DB: Service/Mapper
-  DB-->>C: 行
-  C-->>R: R<T> 或 TableDataInfo
-  R->>R: 响应拦截器：解密 / 401 / 500 / 601 / 其他
-  R-->>A: 返回整个响应体（不自动解 data）
-  A-->>P: r<T>() 取 data / table<T>() 取完整分页体
+  DB-->>C: Rows
+  C-->>R: R<T> or TableDataInfo
+  R->>R: Response interceptor: decrypt / 401 / 500 / 601 / other
+  R-->>A: Return full response body (does not auto-unwrap data)
+  A-->>P: r<T>() extracts data / table<T>() returns full paginated payload
 ```
 
 ### 5.2 Axios Instance and Interceptors
@@ -482,15 +482,15 @@ The assistant is not "a single page," but rather **one shared state + three entr
 
 ```mermaid
 flowchart LR
-  subgraph HOST["三个宿主"]
-    H1["layout/index.vue<br/>异步挂 Assistant/index.vue<br/>（全局悬浮球 + 抽屉）"]
-    H2["views/smartdock/agent/index.vue<br/>/agent 全屏工作台"]
-    H3["views/smartdock/assistant/session/index.vue<br/>会话管理页（动态菜单挂载）"]
+  subgraph HOST["Three Hosts"]
+    H1["layout/index.vue<br/>Async mounts Assistant/index.vue<br/>(Global floating ball + drawer)"]
+    H2["views/smartdock/agent/index.vue<br/>/agent fullscreen workspace"]
+    H3["views/smartdock/assistant/session/index.vue<br/>Session management page (dynamic menu)"]
   end
-  subgraph CORE["共享核心"]
-    U["useAssistant.ts<br/>getAssistant(userId) 单例"]
+  subgraph CORE["Shared Core"]
+    U["useAssistant.ts<br/>getAssistant(userId) singleton"]
     C["aguiClient.ts<br/>startTurn / attach"]
-    S["assistantCtx.ts<br/>注入当前用户与宿主"]
+    S["assistantCtx.ts<br/>Inject current user & host"]
   end
   H1 --> U
   H2 --> U
@@ -543,33 +543,33 @@ Non-component modules (all "logic/state," no UI):
 ```mermaid
 sequenceDiagram
   autonumber
-  participant U as 用户
+  participant U as User
   participant C as Composer.vue
   participant UA as useAssistant.runTurn
   participant AC as aguiClient.startTurn
-  participant B as 后端 /agui/run/smartdock-assistant
+  participant B as Backend /agui/run/smartdock-assistant
   participant P as parseSseFrames
   participant D as dispatch
-  participant T as 回合状态
+  participant T as Turn state
   participant V as TurnBlock/MsgFlow
 
-  U->>C: 输入文字 + 点发送
+  U->>C: Enter text + click Send
   C->>UA: runTurn(text, opts)
-  UA->>UA: 建本地用户消息 + 助手占位回合
-  UA->>UA: 组装 forwardedProps（思考档/模型/技能/联网/自主权/计划决策；新任务首条消息另带选中的专家 expertId）
+  UA->>UA: Create local user message + assistant placeholder turn
+  UA->>UA: Build forwardedProps (thinkTier/model/skill/web/autonomy/planDecision, plus selected expertId on first message of a new task)
   UA->>AC: startTurn(threadId, message, props, handlers)
   AC->>B: POST /agui/run/smartdock-assistant<br/>Authorization + clientid + X-Thread-Id
-  B-->>AC: text/event-stream 帧
-  loop 每个 SSE 帧
+  B-->>AC: text/event-stream frames
+  loop Each SSE frame
     AC->>P: parseSseFrames(buffer)
     P->>D: parseEventFrame → {type, payload}
-    D->>T: 按事件类型改回合状态
-    T->>V: 响应式渲染（打字机切片/工具卡/计划卡）
+    D->>T: Update turn state by event type
+    T->>V: Reactive render (typewriter slices / tool card / plan card)
   end
-  B-->>AC: RUN_FINISHED（可带 interrupt）
+  B-->>AC: RUN_FINISHED (may include interrupt)
   AC->>UA: onFinish / onError
-  UA->>T: 收尾（费用、状态、HITL 待办）
-  T->>V: 出确认坞 / 结束态
+  UA->>T: Finalize (cost, status, HITL pending items)
+  T->>V: Show approval dock / finished state
 ```
 
 The responsibility boundary of `runTurn` (`useAssistant.ts:1572`) must be clear: **it does not construct HTTP requests**; it only does four things:
@@ -641,22 +641,22 @@ Therefore, when troubleshooting why an event produces no response, first verify 
 ```mermaid
 sequenceDiagram
   autonumber
-  participant M as 模型
-  participant B as 后端运行时
-  participant F as 前端 useAssistant
+  participant M as Model
+  participant B as Backend runtime
+  participant F as Frontend useAssistant
   participant D as HitlDock
-  participant U as 用户
+  participant U as User
 
-  M->>B: 调一个 ASK 类工具
-  B->>B: 拦截 → 挂起 → 生成 interrupt
-  B-->>F: RUN_FINISHED（带 interrupt 列表）
+  M->>B: Invoke an ASK-class tool
+  B->>B: Intercept → suspend → generate interrupt
+  B-->>F: RUN_FINISHED (with interrupt list)
   F->>F: turn.hitl = { pendingIds, items }
-  F->>D: 渲染待确认项（工具名/参数/风险）
-  U->>D: 点"允许"或"拒绝"（可改参数）
+  F->>D: Render pending approvals (tool name / args / risk)
+  U->>D: Click "Allow" or "Deny" (args editable)
   D->>F: resolveHitl(decision)
-  F->>B: 新 POST /agui/run/smartdock-assistant<br/>resume 覆盖本轮全部 interrupt id
-  B->>M: 工具按决定执行/跳过，继续跑
-  M-->>F: 后续事件 / RUN_FINISHED
+  F->>B: New POST /agui/run/smartdock-assistant<br/>resume covers all interrupt IDs in this turn
+  B->>M: Execute or skip tool per decision and continue
+  M-->>F: Subsequent events / RUN_FINISHED
 ```
 
 Key facts:
@@ -708,12 +708,12 @@ Key facts:
 ```mermaid
 flowchart TB
   L["layout/index.vue"]
-  L --> SB["Sidebar/<br/>Logo + 菜单 + 折叠"]
-  L --> NB["Navbar/<br/>面包屑 + 通知 + 用户菜单"]
+  L --> SB["Sidebar/<br/>Logo + Menu + Collapse"]
+  L --> NB["Navbar/<br/>Breadcrumb + Notifications + User menu"]
   L --> AM["AppMain/<br/>router-view + keep-alive"]
-  L --> ST["Settings/<br/>主题/皮肤/布局"]
-  L --> DA["Assistant/index.vue<br/>悬浮球 + 抽屉"]
-  L --> CP["CommandPalette<br/>Ctrl+K 命令面板"]
+  L --> ST["Settings/<br/>Theme / Skin / Layout"]
+  L --> DA["Assistant/index.vue<br/>Floating ball + Drawer"]
+  L --> CP["CommandPalette<br/>Ctrl+K command palette"]
   SB --> MISSION["views/smartdock/**"]
   AM --> MISSION
 ```
@@ -739,7 +739,7 @@ flowchart TB
 | `assets/styles/theme-palettes.scss` | Fixed ZCode light/dark tokens for the Agent Workspace, effective only under `html[data-palette='zcode']` |
 | `assets/styles/dcs-ui-kit.scss` | Shared classes for business components (cards, toolbars, empty states) |
 | `assets/styles/dcs-responsive.scss` | Breakpoints and mobile rules |
-| `assets/styles/tokens.test.ts` | **Quality gate**: scans `src/**/*.vue` for `<style>` and `*.scss`; fails and reports `文件:行` if any off-scale literal px value appears |
+| `assets/styles/tokens.test.ts` | **Quality gate**: scans `src/**/*.vue` for `<style>` and `*.scss`; fails and reports `file:line` if any off-scale literal px value appears |
 | `assets/styles/tokens-baseline.json` | Legacy exemption baseline, **shrink-only (never add)**; stale entries are caught by the second test case |
 
 Three mandatory rules:
