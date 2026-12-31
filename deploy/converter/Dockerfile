@@ -2,7 +2,7 @@
 # 只做一件事：把 PPT / PPTX 转成 PDF。镜像里带 LibreOffice、中文字体；
 # 安全边界不靠镜像，靠 compose：断网、非 root、只读根、tmpfs、去能力、限资源。
 # 内网可用 --build-arg BASE_IMAGE=<镜像源>/library/python:3.12-slim 换成可达镜像源
-ARG BASE_IMAGE=python:3.12-slim
+ARG BASE_IMAGE=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 FROM ${BASE_IMAGE}
 
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 HOME=/tmp

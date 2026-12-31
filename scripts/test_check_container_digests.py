@@ -184,4 +184,30 @@ def test_cli_exit_codes_idempotency_trivy_and_ci_gate_wiring(tmp_path: pathlib.P
     ci_gate = _import_ci_gate()
     ci_src = (REPO_ROOT / "scripts" / "ci_gate.py").read_text(encoding="utf-8")
     assert "check_container_digests.py" in ci_src
-    assert hasattr(ci_gate, "run_verify_stage")
+
+    gate_repo = tmp_path / "gate_repo"
+    (gate_repo / "scripts").mkdir(parents=True)
+    (gate_repo / "scripts" / "check_container_digests.py").write_text("print('OK')\n", encoding="utf-8")
+    with mock.patch.object(
+        ci_gate,
+        "_run_cmd",
+        return_value=subprocess.CompletedProcess(["python3"], 0, stdout="OK\n", stderr=""),
+    ):
+        ok_stage = ci_gate.run_verify_stage(gate_repo, changed_files=["deploy/docker-compose.yml"])
+    assert ok_stage.passed is True
+    assert "container-digests" in ok_stage.detail
+
+    with mock.patch.object(
+        ci_gate,
+        "_run_cmd",
+        return_value=subprocess.CompletedProcess(["python3"], 1, stdout="", stderr="unpinned"),
+    ):
+        bad_stage = ci_gate.run_verify_stage(gate_repo, changed_files=["deploy/docker-compose.yml"])
+    assert bad_stage.passed is False
+    assert "container digest check failed" in bad_stage.detail
+
+    # CLI --trivy flag path + missing trivy binary path
+    with mock.patch("shutil.which", return_value=None):
+        assert checker.run_trivy_config_check(tmp_path) == []
+        assert checker.main(["--repo-root", str(REPO_ROOT), "--trivy"]) == 0
+

@@ -369,6 +369,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"docs i18n link check failed (exit {proc.returncode})")
         ran.append("docs-i18n")
 
+    digest_script = repo_root / "scripts" / "check_container_digests.py"
+    if digest_script.is_file():
+        proc = _run_cmd([sys.executable, str(digest_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"container digest check failed (exit {proc.returncode})")
+        ran.append("container-digests")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 

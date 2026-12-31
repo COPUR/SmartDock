@@ -2,7 +2,7 @@ services:
   # 此镜像仅用于测试 正式环境需自行安装数据库
   # SID: XE user: system password: oracle
   oracle:
-    image: tekintian/oracle12c:latest
+    image: tekintian/oracle12c:latest@sha256:5957d89246de4c5dfd2e288d293f480efc6e9d2a6eb902cde478aeebbb758581
     container_name: oracle
     environment:
       # 时区上海
@@ -18,7 +18,7 @@ services:
 
   # 此镜像仅用于测试 正式环境需自行安装数据库
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2017-latest
+    image: mcr.microsoft.com/mssql/server:2017-latest@sha256:27ee001f3e69900afbdd438310afbac29bf7cd9476b6875630c4c19ac199e177
     container_name: sqlserver
     environment:
       # 时区上海
@@ -33,7 +33,7 @@ services:
     network_mode: "host"
 
   postgres:
-    image: postgres:14.2
+    image: postgres:14.2@sha256:2c954f8c5d03da58f8b82645b783b56c1135df17e650b186b296fa1bb71f9cfd
     container_name: postgres
     environment:
       POSTGRES_USER: root
@@ -46,7 +46,7 @@ services:
     network_mode: "host"
 
   postgres13:
-    image: postgres:13.6
+    image: postgres:13.6@sha256:8b2d0684e2e006c139980a599a01a254f5a1141c46e3ea53081cf262d97d736d
     container_name: postgres13
     environment:
       POSTGRES_USER: root

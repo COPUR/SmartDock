@@ -7,7 +7,7 @@
 #   --build-arg BASE_IMAGE=<镜像源>/library/python:3.12-slim
 #   --build-arg APT_MIRROR=<Debian 镜像源主机，如 mirrors.aliyun.com/debian>（空＝官方源 deb.debian.org）
 #   --build-arg PIP_INDEX_URL=<PyPI 镜像>（默认阿里云 PyPI 镜像，空串不合法时 pip 会报错，属预期）
-ARG BASE_IMAGE=python:3.12-slim
+ARG BASE_IMAGE=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 FROM ${BASE_IMAGE}
 
 ARG APT_MIRROR=
