@@ -30,7 +30,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           CHANGED="$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}" || git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")"
-          if printf '%s\n' "$CHANGED" | grep -E '^backend/' | grep -qviE '\.md$'; then
+          if printf '%s\n' "$CHANGED" | grep -E '^backend/' | grep -qviE '(\.md$|(^|/)Dockerfile$|\.dockerfile$|^backend/script/docker/)'; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"

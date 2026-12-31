@@ -206,6 +206,16 @@ def test_cli_exit_codes_idempotency_trivy_and_ci_gate_wiring(tmp_path: pathlib.P
     assert bad_stage.passed is False
     assert "container digest check failed" in bad_stage.detail
 
+    # Container-only manifests under backend/ validate via container-digests without redundant Maven build
+    assert (
+        ci_gate._stack_has_code_changes(
+            ["backend/ruoyi-admin/Dockerfile", "backend/script/docker/docker-compose.yml"],
+            "backend/",
+        )
+        is False
+    )
+    assert ci_gate._stack_has_code_changes(["backend/pom.xml"], "backend/") is True
+
     # CLI --trivy flag path + missing trivy binary path
     with mock.patch("shutil.which", return_value=None):
         assert checker.run_trivy_config_check(tmp_path) == []
