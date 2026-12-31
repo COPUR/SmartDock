@@ -1,3 +1,4 @@
+import { tt } from '@/lang/tt';
 /**
  * 自动化「因模块关闭暂停」的前端口径（平台转向 STEP 3 · B2 联动）。
  *
@@ -107,7 +108,7 @@ export function badgeOf(row: AutomationRow, moduleOpen: ModuleOpen): { text: str
   if (row.lastStatus === 'FAILED') return { text: '失败', cls: 'st-bad' };
   if (row.lastStatus === 'RUNNING') return { text: '运行中', cls: 'st-live' };
   if (row.lastStatus === 'MISSED') return { text: '错过', cls: 'st-warn' };
-  return { text: '还没跑过', cls: 'st-none' };
+  return { text: tt('还没跑过'), cls: 'st-none' };
 }
 
 /** 「立即运行」的前置闸：模块还关着就别让用户点了再吃一个报错 */

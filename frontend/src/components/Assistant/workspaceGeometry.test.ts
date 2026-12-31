@@ -141,7 +141,7 @@ describe('多轮审核回修守卫（2026-12-15）', () => {
     expect(m![1]).not.toContain('border-left:');
     expect(ws).not.toContain('.dcs-as-session.ws-in-agent .grp-count');
     expect(ws).not.toContain('.dcs-as-session.ws-in-agent .grp-items');
-    const agentGroup = ws.match(/<template v-if="variant === 'agent'">\s*<!--[^>]*-->\s*<span class="grp-name">\{\{ g\.key \}\}<\/span>\s*<\/template>/);
+    const agentGroup = ws.match(/<template v-if="variant === 'agent'">\s*<!--[^>]*-->\s*<span class="grp-name">\{\{ tt\(g\.key\) \}\}<\/span>\s*<\/template>/);
     expect(agentGroup, '工作台分组头应只剩 grp-name 纯文字').toBeTruthy();
   });
 });

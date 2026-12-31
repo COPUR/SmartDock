@@ -7,7 +7,7 @@
       :class="[`is-${position.placement}`]"
       :style="position.style"
       role="menu"
-      aria-label="选择项目"
+      :aria-label="tt('选择项目')"
       @keydown.esc.stop.prevent="closeAndFocus"
     >
       <div class="fpm-search">
@@ -93,6 +93,7 @@
 </template>
 
 <script lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 选择项目菜单的纯逻辑（项目工作区 F2，契约 §9）。
  *

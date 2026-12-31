@@ -6,6 +6,8 @@
  * 通用问句固定给；任务类问句（mission: true）只在后台真的打开「任务演示」模块时追加。
  */
 
+import { tt } from '@/lang/tt';
+
 export interface ComposerSuggestion {
   key: string;
   /** true = 只在任务模块打开时出现，模块没开四处都看不到 */
@@ -84,14 +86,14 @@ export function visibleSuggestions(missionOn: boolean): ComposerSuggestion[] {
 export function composerChips(missionOn: boolean): Array<{ label: string; prompt: string }> {
   return visibleSuggestions(missionOn)
     .filter((s) => s.chip)
-    .map((s) => ({ ...s.chip! }));
+    .map((s) => ({ ...s.chip!, label: tt(s.chip!.label) }));
 }
 
 /** 输入框里的灰色提示字（轮换词典） */
 export function composerHints(missionOn: boolean): string[] {
   return visibleSuggestions(missionOn)
     .filter((s) => s.hint)
-    .map((s) => s.hint!);
+    .map((s) => tt(s.hint!));
 }
 
 /** `/` 命令里追加的任务问句（通用问句不占 `/`；功能命令与技能列表由 Composer 自己拼） */

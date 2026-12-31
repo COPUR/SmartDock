@@ -12,7 +12,7 @@
       class="side"
       :class="{ 'mobile-open': sideOpen }"
       :style="sideStyle"
-      aria-label="会话列表"
+      :aria-label="tt('会话列表')"
       :role="isMobile && sideOpen ? 'dialog' : undefined"
       :aria-modal="isMobile && sideOpen ? 'true' : undefined"
       :aria-hidden="isMobile && !sideOpen ? 'true' : undefined"
@@ -25,34 +25,34 @@
         <!-- Q7-1（ZCode 同构）：品牌在侧栏顶部 48px；header 收进右侧会话面板内 -->
         <div class="ag-brand">
           <!-- Q10-07：收起入口（桌面；手机档左栏已是抽屉，用侧栏里的关闭按钮） -->
-          <button class="side-collapse" type="button" title="收起侧栏" aria-label="收起侧栏" aria-expanded="true" @click="collapseSide">
+          <button class="side-collapse" type="button" :title="tt('收起侧栏')" :aria-label="tt('收起侧栏')" aria-expanded="true" @click="collapseSide">
             <IconSpan name="panel-left" :size="16" />
           </button>
           <BrandMark :size="22" />
-          <span class="ag-brand-tx">智能体工作台</span>
+          <span class="ag-brand-tx">{{ tt('智能体工作台') }}</span>
         </div>
         <div class="ag-side-hd">
-          <button class="ag-new" :class="{ on: !subView }" type="button" @click="onNewSession()"><IconSpan name="message-circle-plus" :size="16" /> 新任务</button>
-          <button class="side-close" type="button" aria-label="关闭会话列表" @click="sideOpen = false"><IconSpan name="x" /></button>
+          <button class="ag-new" :class="{ on: !subView }" type="button" @click="onNewSession()"><IconSpan name="message-circle-plus" :size="16" /> {{ tt('新任务') }}</button>
+          <button class="side-close" type="button" :aria-label="tt('关闭会话列表')" @click="sideOpen = false"><IconSpan name="x" /></button>
         </div>
         <!-- Q7（ZCode 同序）：新任务 → 搜索 → 专家 / 自动化 / 能力中心 / 扩展市场 -->
         <button class="ag-search" type="button" :title="`搜索会话或命令（${paletteKeyLabel}）`" @click="openPalette">
           <IconSpan name="search" :size="16" />
-          <span class="ag-search-tx">搜索</span>
+          <span class="ag-search-tx">{{ tt('搜索') }}</span>
           <span class="ag-search-key">{{ paletteKeyLabel }}</span>
         </button>
         <AgentSideNav @navigate="sideOpen = false" />
         <!-- Q6-1：任务列表头（14px/500 + 搜索/筛选图标）；任务计数并入这里，不再叠第二个「任务」折叠条 -->
         <div class="ag-list-hd">
-          <span class="ag-list-title">任务列表</span>
+          <span class="ag-list-title">{{ tt('任务列表') }}</span>
           <span class="ag-list-count">{{ agentTaskCount }}</span>
           <span class="sp" />
           <button
             type="button"
             class="ag-list-ic"
             :class="{ on: taskSearchOpen }"
-            title="搜索任务"
-            aria-label="搜索任务"
+            :title="tt('搜索任务')"
+            :aria-label="tt('搜索任务')"
             :aria-expanded="taskSearchOpen"
             @click="taskSearchOpen = !taskSearchOpen"
           >
@@ -63,8 +63,8 @@
               type="button"
               class="ag-list-ic"
               :class="{ on: taskFilterOpen || taskFilter !== 'recent' }"
-              title="筛选视图"
-              aria-label="筛选视图"
+              :title="tt('筛选视图')"
+              :aria-label="tt('筛选视图')"
               aria-haspopup="menu"
               :aria-expanded="taskFilterOpen"
               @click.stop="taskFilterOpen = !taskFilterOpen"
@@ -112,10 +112,10 @@
         <div class="side-hd">
           <span class="side-t">我的助手会话</span>
           <div class="side-ops">
-            <el-button link type="primary" :loading="loading" title="刷新" @click="loadConversations()"><IconSpan name="refresh" /></el-button>
+            <el-button link type="primary" :loading="loading" :title="tt('刷新')" @click="loadConversations()"><IconSpan name="refresh" /></el-button>
             <el-button link type="primary" title="新会话" @click="onNewSession()"><IconSpan name="plus" /> 新会话</el-button>
           </div>
-          <button class="side-close" type="button" aria-label="关闭会话列表" @click="sideOpen = false"><IconSpan name="x" /></button>
+          <button class="side-close" type="button" :aria-label="tt('关闭会话列表')" @click="sideOpen = false"><IconSpan name="x" /></button>
         </div>
         <el-input v-model="kw" class="side-search" placeholder="搜索会话标题" clearable :prefix-icon="SearchIcon" />
       </template>
@@ -159,7 +159,7 @@
           class="ag-side-empty"
         >
           <IconSpan name="message" :size="18" />
-          <p>{{ kw.trim() ? `没有匹配「${kw.trim()}」的会话` : taskFilter === 'archived' ? '还没有已归档的任务' : taskFilter === 'pinned' ? '还没有置顶任务' : taskFilter === 'unread' ? '没有未读任务' : taskFilter === 'running' ? '当前没有进行中的任务' : '还没有会话——点上面「新任务」开始' }}</p>
+          <p>{{ kw.trim() ? `没有匹配「${kw.trim()}」的会话` : taskFilter === 'archived' ? tt('还没有已归档的任务') : taskFilter === 'pinned' ? tt('还没有置顶任务') : taskFilter === 'unread' ? tt('没有未读任务') : taskFilter === 'running' ? tt('当前没有进行中的任务') : tt('还没有会话——点上面「新任务」开始') }}</p>
         </div>
         <el-empty
           v-else-if="!loading && emptyList"
@@ -173,11 +173,11 @@
             <div v-if="g.key" class="grp">
               <template v-if="variant === 'agent'">
                 <!-- 对齐 ZCode 时间线日期标题：纯文字 h3（无胶囊/边框/阴影/箭头/计数） -->
-                <span class="grp-name">{{ g.key }}</span>
+                <span class="grp-name">{{ tt(g.key) }}</span>
               </template>
               <template v-else>
                 <IconSpan v-if="g.key === '已置顶'" name="map-pin" :size="12" />
-                <span>{{ g.key }}</span>
+                <span>{{ tt(g.key) }}</span>
               </template>
             </div>
             <div :class="{ 'grp-items': variant === 'agent' && g.key }">
@@ -296,8 +296,8 @@
           ref="userMenuBtnEl"
           class="ag-user-btn"
           type="button"
-          title="个人菜单"
-          aria-label="个人菜单"
+          :title="tt('个人菜单')"
+          :aria-label="tt('个人菜单')"
           aria-haspopup="menu"
           :aria-expanded="userMenuOpen"
           @click.stop="toggleUserMenu"
@@ -307,10 +307,10 @@
             <b>{{ userStore.nickname || userStore.name || '当前用户' }}</b>
           </span>
         </button>
-        <button class="ag-uset" type="button" title="设置" aria-label="设置" @click="openSettings">
+        <button class="ag-uset" type="button" :title="tt('设置')" :aria-label="tt('设置')" @click="openSettings">
           <IconSpan name="settings" :size="16" />
         </button>
-        <div v-if="userMenuOpen" class="ag-user-menu" role="menu" aria-label="个人菜单" @click.stop>
+        <div v-if="userMenuOpen" class="ag-user-menu" role="menu" :aria-label="tt('个人菜单')" @click.stop>
           <button
             type="button"
             class="ag-um-row"
@@ -374,7 +374,7 @@
           </div>
           <div class="ag-um-sep" role="separator"></div>
           <button type="button" class="ag-um-row" role="menuitem" @click="openUsageFromMenu">用量与成本</button>
-          <button type="button" class="ag-um-row" role="menuitem" @click="openSettingsFromMenu">设置</button>
+          <button type="button" class="ag-um-row" role="menuitem" @click="openSettingsFromMenu">{{ tt('设置') }}</button>
           <div class="ag-um-sep" role="separator"></div>
           <button type="button" class="ag-um-row ag-um-danger" role="menuitem" @click="logoutFromMenu">退出登录</button>
         </div>
@@ -385,7 +385,7 @@
         class="side-resizer"
         role="separator"
         aria-orientation="vertical"
-        aria-label="调整侧栏宽度"
+        :aria-label="tt('调整侧栏宽度')"
         :aria-valuemin="SIDE_MIN_WIDTH"
         :aria-valuemax="SIDE_MAX_WIDTH"
         :aria-valuenow="sideWidth"
@@ -398,7 +398,7 @@
       <button type="button" class="side-reopen-btn" title="展开侧栏" aria-label="展开侧栏" :aria-expanded="false" @click="expandSide">
         <IconSpan name="panel-left" :size="16" />
       </button>
-      <button type="button" class="side-reopen-btn" title="新任务" aria-label="新任务" @click="onNewSession()">
+      <button type="button" class="side-reopen-btn" :title="tt('新任务')" :aria-label="tt('新任务')" @click="onNewSession()">
         <IconSpan name="message-circle-plus" :size="16" />
       </button>
     </div>
@@ -414,8 +414,8 @@
         <img class="main-hd-ico" :src="folderIconUrl()" alt="" aria-hidden="true" />
         <span class="main-hd-title">{{ subViewLabel }}</span>
         <span class="sp" />
-        <button v-if="props.canEnterBackend" class="hd-back" type="button" title="进入企业后台" aria-label="进入企业后台" @click="emit('enterBackend')">
-          <IconSpan name="arrow-up-right" :size="16" /><span class="hd-back-tx">进入企业后台</span><span class="hd-back-m">企业后台</span>
+        <button v-if="props.canEnterBackend" class="hd-back" type="button" :title="tt('进入企业后台')" :aria-label="tt('进入企业后台')" @click="emit('enterBackend')">
+          <IconSpan name="arrow-up-right" :size="16" /><span class="hd-back-tx">{{ tt('进入企业后台') }}</span><span class="hd-back-m">企业后台</span>
         </button>
       </div>
       <!-- Q10-04：子页期间聊天区 v-show 保活（不再整块卸载），有会话/运行中时给一条返回当前对话的入口 -->
@@ -463,8 +463,8 @@
               <button v-if="selected" type="button" role="menuitem" @click="morePin">{{ pins.includes(String(selected.id)) ? '取消置顶' : '置顶' }}</button>
               <button v-if="selected" type="button" role="menuitem" @click="moreArchive">归档</button>
               <button v-if="selected" type="button" role="menuitem" @click="moreDelete">删除</button>
-              <button type="button" role="menuitem" @click="moreNew">新任务</button>
-              <button type="button" role="menuitem" data-action="my-actions" @click="openMyActions">我的动作</button>
+              <button type="button" role="menuitem" @click="moreNew">{{ tt('新任务') }}</button>
+              <button type="button" role="menuitem" data-action="my-actions" @click="openMyActions">{{ tt('我的动作') }}</button>
             </div>
           </div>
         </template>
@@ -494,8 +494,8 @@
             @locate="onShareLocate"
           />
         </div>
-        <button v-if="props.canEnterBackend" class="hd-back" type="button" title="进入企业后台" aria-label="进入企业后台" @click="emit('enterBackend')">
-          <IconSpan name="arrow-up-right" :size="16" /><span class="hd-back-tx">进入企业后台</span><span class="hd-back-m">企业后台</span>
+        <button v-if="props.canEnterBackend" class="hd-back" type="button" :title="tt('进入企业后台')" :aria-label="tt('进入企业后台')" @click="emit('enterBackend')">
+          <IconSpan name="arrow-up-right" :size="16" /><span class="hd-back-tx">{{ tt('进入企业后台') }}</span><span class="hd-back-m">企业后台</span>
         </button>
         <!-- 右栏开关照 ZCode WorkspaceSidePaneToggleButton（预览页重做，2026-12-07）：
              开=PanelRightClose / 关=PanelRightOpen；开时带选中底，aria-pressed 跟着翻 -->
@@ -837,7 +837,7 @@
     </el-dialog>
 
     <!-- Q18-2：成员「我的动作」只读列表（本人范围；导出权限归管理员审计页，不恢复底部账本） -->
-    <el-dialog v-model="myActionsOpen" title="我的动作" width="min(680px, 92vw)" append-to-body>
+    <el-dialog v-model="myActionsOpen" :title="tt('我的动作')" width="min(680px, 92vw)" append-to-body>
       <p class="my-actions-note" data-action-retention-note>
         写操作记录按保留期自动清理（默认 180 天）；导出仅限管理员在助手后台审计页操作，此处成员只读。
       </p>
@@ -974,6 +974,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 会话工作区公共积木（批3.5·题2 ★案甲，2026-11-03）：由「AI 助手独立会话页（批E→批D）」整页搬来，
  * 会话页(/ai/assistant)与智能体工作台(/agent)两个壳共用——改这里，两边同时生效，不存在第二套会话代码。
@@ -1187,7 +1188,7 @@ const { logout: logoutAccount } = useAccountMenu();
  *  平台转向 Q12（2026-12-14）：从「只有自动化」放宽到 /agent 下全部子路由
  *  （自动化 / 业务模块 / 部署形态 / 能力中心）；设置页是另一个顶层页面，走不到这里。 */
 const subView = computed(() => props.variant === 'agent' && isAgentSubview(route.path));
-const subViewLabel = computed(() => agentSubviewLabel(route.path) || '工作台子页');
+const subViewLabel = computed(() => tt(agentSubviewLabel(route.path) || '工作台子页'));
 /** Q10-04：子页时是否还有需要保留/可返回的会话（运行中、有队列、有回合或非草稿） */
 const subViewHasChat = computed(
   () => state.sending || state.queue.length > 0 || state.turns.length > 0 || !state.draftMode

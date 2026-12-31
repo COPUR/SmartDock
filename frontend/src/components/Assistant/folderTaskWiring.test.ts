@@ -33,7 +33,7 @@ describe('项目工作区 F3/F5/F6/F7 前端：左栏项目树 + 上传编排 + 
     expect(ws).toContain("v-if=\"variant === 'agent' && taskFilter === 'recent'\"");
     expect(ws).not.toContain('class="ag-folder-sec"');
     expect(ws).not.toContain('const FOLDER_SECTION_LIMIT = 3;');
-    expect(tree).toContain('<span class="fpt-title">项目</span>');
+    expect(tree).toContain("<span class=\"fpt-title\">{{ tt('项目') }}</span>");
     expect(tree).not.toContain('fpt-count');
     expect(tree).toContain("emit('upload-folder', null)");
     expect(tree).toContain('if (await fetchFirstPage(id, FOLDER_TASK_DEFAULT_LIMIT)) {');
@@ -47,9 +47,9 @@ describe('项目工作区 F3/F5/F6/F7 前端：左栏项目树 + 上传编排 + 
     expect(row).toContain('title="查看文件"');
     expect(row).toContain(": '新建任务'");
     expect(row).toContain('<Teleport to="body">');
-    expect(row).toContain('>更改项目图标</button>');
-    expect(row).toContain('>重命名</button>');
-    expect(row).toContain('>上传文件夹</button>');
+    expect(row).toContain(">更改项目图标</button>");
+    expect(row).toContain(">重命名</button>");
+    expect(row).toContain(">{{ tt('上传文件夹') }}</button>");
     expect(row).toContain("{{ folder.pinned ? '取消置顶' : '置顶' }}");
     expect(row).toContain("{{ folder.archived ? '恢复' : '归档' }}");
     // 固定槽位三操作里没有上传按钮

@@ -2,8 +2,8 @@
   <div class="app-container analytics-page">
     <OperationsPageHeader
       eyebrow="画像与分析"
-      title="数据分析"
-      subtitle="事件账本 → 会话重建 → 日汇总 → 漏斗/留存/下钻。任何业务系统的操作事件都能接进来分析。"
+      :title="tt('数据分析')"
+      :subtitle="tt('事件账本 → 会话重建 → 日汇总 → 漏斗/留存/下钻。任何业务系统的操作事件都能接进来分析。')"
     >
       <template #actions>
         <el-select v-if="!noRealSource && sourceOpts.length > 1" v-model="source" class="source-select" @change="onSourceChange">
@@ -11,7 +11,7 @@
         </el-select>
         <el-select v-model="daysMode" class="days-select" @change="onDaysModeChange">
           <el-option label="近 7 天" value="7" />
-          <el-option label="近 30 天" value="30" />
+          <el-option :label="tt('近 30 天')" value="30" />
           <el-option label="近 90 天" value="90" />
           <el-option label="自定义" value="custom" />
         </el-select>
@@ -26,8 +26,8 @@
           style="width: 110px; margin-left: 8px"
           @change="onDaysChange"
         />
-        <el-button v-hasPermi="['analytics:center:edit']" :loading="rebuilding" @click="rebuild"> 重建汇总 </el-button>
-        <el-button :loading="loading" @click="reloadCurrent">刷新</el-button>
+        <el-button v-hasPermi="['analytics:center:edit']" :loading="rebuilding" @click="rebuild"> {{ tt('重建汇总') }} </el-button>
+        <el-button :loading="loading" @click="reloadCurrent">{{ tt('刷新') }}</el-button>
       </template>
     </OperationsPageHeader>
 
@@ -40,13 +40,13 @@
     </p>
     <div class="meta-line">
       <!-- 单源重构批末: 恒单源,「数据源 dcs」技术字眼标签不再展示 -->
-      <span class="muted">统计区间 {{ overview.from || '—' }} ~ {{ overview.to || '—' }}</span>
-      <span class="muted">口径：<span class="trend-seg">使用次数=全部操作事件 ·</span> <span class="trend-seg">活跃用户=去重人员 ·</span> <span class="trend-seg">会话=一次连续使用 ·</span> <span class="trend-seg">单页离开=只做一件事就走</span></span>
+      <span class="muted">{{ tt('统计区间') }} {{ overview.from || '—' }} ~ {{ overview.to || '—' }}</span>
+      <span class="muted">{{ tt('口径：') }}<span class="trend-seg">{{ tt('使用次数=全部操作事件') }} ·</span> <span class="trend-seg">{{ tt('活跃用户=去重人员') }} ·</span> <span class="trend-seg">{{ tt('会话=一次连续使用') }} ·</span> <span class="trend-seg">{{ tt('单页离开=只做一件事就走') }}</span></span>
     </div>
 
     <el-tabs v-model="tab" class="analytics-tabs" @tab-change="onTabChange">
       <!-- ---------------------------------------------------------- 数据导入（2026-10-23 拍板：移除外部网站接入，仅保留 CSV 补录与全域总览） -->
-      <el-tab-pane label="数据导入" name="collect" lazy>
+      <el-tab-pane :label="tt('数据导入')" name="collect" lazy>
         <el-card shadow="never" class="panel-card">
           <template #header>
             <div class="panel-head"><span>CSV 补录</span><span class="muted">离线事件导入 · 最多 5000 行</span></div>
@@ -94,45 +94,45 @@
         </el-card>
       </el-tab-pane>
       <!-- ---------------------------------------------------------- 使用概览（E 片单源重构：访客流→系统使用流） -->
-      <el-tab-pane label="使用概览" name="overview">
+      <el-tab-pane :label="tt('使用概览')" name="overview">
         <el-alert v-if="loadErrors.overview || loadErrors.adoption" type="error" show-icon :closable="false" title="加载失败——服务可能不可用" class="load-error">
           <el-button size="small" type="primary" @click="retryFailed">重试</el-button>
         </el-alert>
         <!-- E 片单源重构: 口径升级说明——统计对象从"网站访客流"换成"系统统一事件流",
              PV/页面类指标没接页面埋点时恒 0, 必须先说清否则像坏了 -->
-        <el-alert type="info" show-icon :closable="true" class="caliber-note" title="口径说明">
+        <el-alert type="info" show-icon :closable="true" class="caliber-note" :title="tt('口径说明')">
           <template #default>
-            本页按「统一事件流」统计系统的全部使用行为（登录、提交、审核、任务、页面浏览等）。页面浏览类板块（页面与搜索、路径分析）只对接入了页面埋点的数据有数，未接入时显示 0 属正常。
+            {{ tt('本页按「统一事件流」统计系统的全部使用行为（登录、提交、审核、任务、页面浏览等）。页面浏览类板块（页面与搜索、路径分析）只对接入了页面埋点的数据有数，未接入时显示 0 属正常。') }}
           </template>
         </el-alert>
   <div v-loading="overviewLoading" class="ui-kpi-strip analytics-kpi analytics-kpi--six">
           <div class="ui-kpi">
-            <span class="ui-kpi__label">周活（近 7 天）</span>
+            <span class="ui-kpi__label">{{ tt('周活（近 7 天）') }}</span>
             <strong class="ui-kpi__value">{{ formatNumber(adoption?.weeklyActive) }}</strong>
-            <span class="ui-kpi__hint">近 7 天用过系统的人数</span>
+            <span class="ui-kpi__hint">{{ tt('近 7 天用过系统的人数') }}</span>
           </div>
           <div class="ui-kpi">
-            <span class="ui-kpi__label">新同事（近 7 天）</span>
+            <span class="ui-kpi__label">{{ tt('新同事（近 7 天）') }}</span>
             <strong class="ui-kpi__value">{{ formatNumber(adoption?.newUsers) }}</strong>
-            <span class="ui-kpi__hint">首周激活 {{ formatNumber(adoption?.activated) }} 人 · {{ activationRateText }}{{ observingText }}</span>
+            <span class="ui-kpi__hint">{{ tt('首周激活') }} {{ formatNumber(adoption?.activated) }} {{ tt('人') }} · {{ activationRateText }}{{ observingText }}</span>
           </div>
           <div class="ui-kpi">
-            <span class="ui-kpi__label">使用次数</span>
+            <span class="ui-kpi__label">{{ tt('使用次数') }}</span>
             <strong class="ui-kpi__value">{{ formatNumber(overview.current?.events) }}</strong>
             <span class="ui-kpi__hint delta" :class="deltaTone('events')">{{ deltaText('events') }}</span>
           </div>
           <div class="ui-kpi">
-            <span class="ui-kpi__label">活跃用户</span>
+            <span class="ui-kpi__label">{{ tt('活跃用户') }}</span>
             <strong class="ui-kpi__value">{{ formatNumber(overview.current?.uv) }}</strong>
             <span class="ui-kpi__hint delta" :class="deltaTone('uv')">{{ deltaText('uv') }}</span>
           </div>
           <div class="ui-kpi">
-            <span class="ui-kpi__label">单页离开率</span>
+            <span class="ui-kpi__label">{{ tt('单页离开率') }}</span>
             <strong class="ui-kpi__value">{{ formatPercent(overview.current?.bounceRate) }}</strong>
             <span class="ui-kpi__hint delta" :class="deltaTone('bounceRate')">{{ deltaText('bounceRate') }}</span>
           </div>
           <div class="ui-kpi">
-            <span class="ui-kpi__label">平均停留</span>
+            <span class="ui-kpi__label">{{ tt('平均停留') }}</span>
             <strong class="ui-kpi__value">{{ formatDuration(overview.current?.avgDuration) }}</strong>
             <span class="ui-kpi__hint delta" :class="deltaTone('avgDuration')">{{ deltaText('avgDuration') }}</span>
           </div>
@@ -141,14 +141,14 @@
         <el-card shadow="never" class="panel-card">
           <template #header>
             <div class="panel-head">
-              <span>使用趋势</span>
+              <span>{{ tt('使用趋势') }}</span>
               <span class="muted trend-sub" v-if="overview.current">
                 <!-- P8④(2026-10-27 拍板A)：按「·」分段 nowrap，窄屏整段换行、段内不断，不再拆出「531」孤行；
                      分隔符随上一段走（并进 span），避免折行后「·」孤悬行首（四席复审 P1-4） -->
-                <span class="trend-seg">会话 {{ formatNumber(overview.current?.visits) }} ·</span>
-                <span class="trend-seg">次均操作 {{ avgActionsText }} ·</span>
-                <span class="trend-seg">新用户 {{ formatNumber(overview.current?.newVisitors) }} ·</span>
-                <span class="trend-seg">老用户 {{ formatNumber(overview.current?.returningVisitors) }}</span>
+                <span class="trend-seg">{{ tt('会话') }} {{ formatNumber(overview.current?.visits) }} ·</span>
+                <span class="trend-seg">{{ tt('次均操作') }} {{ avgActionsText }} ·</span>
+                <span class="trend-seg">{{ tt('新用户') }} {{ formatNumber(overview.current?.newVisitors) }} ·</span>
+                <span class="trend-seg">{{ tt('老用户') }} {{ formatNumber(overview.current?.returningVisitors) }}</span>
               </span>
             </div>
           </template>
@@ -173,10 +173,10 @@
               </template>
               <el-table class="ui-table drill-table" :data="breakdownRows(block.type)" :show-header="true" @row-click="(row: AnalyticsBreakdownRow) => drillToSessions(block.type, row)">
                 <el-table-column prop="label" :label="block.label" min-width="140" show-overflow-tooltip />
-                <el-table-column prop="events" label="次数" width="76" align="right" />
-                <el-table-column prop="uv" label="人数" width="76" align="right" />
-                <el-table-column prop="visits" label="会话" width="76" align="right" />
-                <el-table-column label="占比" width="130">
+                <el-table-column prop="events" :label="tt('次数')" width="76" align="right" />
+                <el-table-column prop="uv" :label="tt('人数')" width="76" align="right" />
+                <el-table-column prop="visits" :label="tt('会话')" width="76" align="right" />
+                <el-table-column :label="tt('占比')" width="130">
                   <template #default="{ row }">
                     <div class="share-cell">
                       <el-progress :percentage="clamp(Number(row.share))" :show-text="false" :stroke-width="6" />
@@ -192,7 +192,7 @@
               </el-table>
               <p v-if="breakdownUnknown(block.type).length" class="muted small breakdown-unknown">
                 <span v-for="(u, ui) in breakdownUnknown(block.type)" :key="`unk-${block.type}-${ui}`">
-                  {{ u.label }}：{{ formatNumber(u.events) }} 次事件 · {{ formatNumber(u.uv) }} 人
+                  {{ tt(u.label) }}: {{ formatNumber(u.events) }} {{ tt('次事件') }} · {{ formatNumber(u.uv) }} {{ tt('人') }}
                 </span>
               </p>
             </el-card>
@@ -201,7 +201,7 @@
       </el-tab-pane>
 
       <!-- ---------------------------------------------------------- 页面与搜索 -->
-  <el-tab-pane label="页面与搜索" name="page" lazy>
+  <el-tab-pane :label="tt('页面与搜索')" name="page" lazy>
         <el-alert v-if="loadErrors.page" type="error" show-icon :closable="false" title="加载失败——服务可能不可用" class="load-error">
           <el-button size="small" type="primary" @click="retryFailed">重试</el-button>
         </el-alert>
@@ -217,8 +217,8 @@
               <el-table class="ui-table" :data="pageRows">
                 <el-table-column prop="label" label="页面" min-width="180" show-overflow-tooltip />
                 <el-table-column prop="pv" label="浏览量" width="80" align="right" />
-                <el-table-column prop="uv" label="人数" width="80" align="right" />
-                <el-table-column prop="visits" label="会话数" width="80" align="right" />
+                <el-table-column prop="uv" :label="tt('人数')" width="80" align="right" />
+                <el-table-column prop="visits" :label="tt('会话数')" width="80" align="right" />
                 <el-table-column label="浏览占比" width="140">
                   <template #default="{ row }">
                     <div class="share-cell">
@@ -240,9 +240,9 @@
               </template>
               <el-table class="ui-table" :data="searchRows">
                 <el-table-column prop="label" label="关键词" min-width="120" show-overflow-tooltip />
-                <el-table-column prop="pv" label="次数" width="70" align="right" />
-                <el-table-column prop="uv" label="人数" width="70" align="right" />
-                <el-table-column prop="share" label="占比" width="86" align="right">
+                <el-table-column prop="pv" :label="tt('次数')" width="70" align="right" />
+                <el-table-column prop="uv" :label="tt('人数')" width="70" align="right" />
+                <el-table-column prop="share" :label="tt('占比')" width="86" align="right">
                   <template #default="{ row }">{{ formatPercent(row.share) }}</template>
                 </el-table-column>
                 <template #empty>
@@ -266,7 +266,7 @@
             <el-table-column prop="label" label="事件" min-width="160" />
             <el-table-column prop="events" label="事件数" width="100" align="right" />
             <el-table-column prop="uv" label="触达人数" width="100" align="right" />
-            <el-table-column prop="visits" label="会话数" width="100" align="right" />
+            <el-table-column prop="visits" :label="tt('会话数')" width="100" align="right" />
             <el-table-column label="事件占比" width="180">
               <template #default="{ row }">
                 <div class="share-cell">
@@ -281,7 +281,7 @@
 
       <!-- ---------------------------------------------------------- 转化漏斗 -->
       <!-- ---------------------------------------------------------- 路径分析（批8） -->
-      <el-tab-pane label="路径分析" name="paths" lazy>
+      <el-tab-pane :label="tt('路径分析')" name="paths" lazy>
         <el-alert v-if="loadErrors.paths" type="error" show-icon :closable="false" title="加载失败——服务可能不可用" class="load-error">
           <el-button size="small" type="primary" @click="retryFailed">重试</el-button>
         </el-alert>
@@ -307,7 +307,7 @@
         </el-card>
       </el-tab-pane>
 
-      <el-tab-pane label="转化漏斗" name="funnel" lazy>
+      <el-tab-pane :label="tt('转化漏斗')" name="funnel" lazy>
         <el-alert v-if="loadErrors.funnels || loadErrors.funnelResult || loadErrors.adoption" type="error" show-icon :closable="false" title="加载失败——服务可能不可用" class="load-error">
           <el-button size="small" type="primary" @click="retryFailed">重试</el-button>
         </el-alert>
@@ -347,7 +347,7 @@
         <el-card shadow="never" class="panel-card">
           <template #header>
             <div class="panel-head">
-              <span>转化漏斗</span>
+              <span>{{ tt('转化漏斗') }}</span>
               <div class="head-actions">
                 <el-select v-model="funnelId" placeholder="选择漏斗" style="width: 220px" @change="loadFunnelResult">
                   <el-option v-for="f in funnels" :key="f.funnelId" :label="`${f.funnelName} · ${f.windowDays}天`" :value="f.funnelId" />
@@ -461,14 +461,14 @@
       </el-tab-pane>
 
       <!-- ---------------------------------------------------------- 留存 -->
-      <el-tab-pane label="持续使用" name="retention" lazy>
+      <el-tab-pane :label="tt('持续使用')" name="retention" lazy>
         <el-alert v-if="loadErrors.retention" type="error" show-icon :closable="false" title="加载失败——服务可能不可用" class="load-error">
           <el-button size="small" type="primary" @click="retryFailed">重试</el-button>
         </el-alert>
   <el-card shadow="never" class="panel-card" v-loading="retentionLoading">
           <template #header>
             <div class="panel-head">
-              <span>持续使用</span>
+              <span>{{ tt('持续使用') }}</span>
               <div class="head-actions">
                 <span v-if="retentionEffectiveDays > days" class="muted small">近 {{ retentionEffectiveDays }} 天</span>
                 <el-select v-model="retentionGranularity" style="width: 92px" @change="onRetentionGranularityChange">
@@ -515,14 +515,14 @@
 
       <!-- ---------------------------------------------------------- 访问明细 -->
       <!-- ---------------------------------------------------------- 活跃分析（批8） -->
-      <el-tab-pane label="活跃分析" name="activity" lazy>
+      <el-tab-pane :label="tt('活跃分析')" name="activity" lazy>
         <el-alert v-if="loadErrors.activity" type="error" show-icon :closable="false" title="加载失败——服务可能不可用" class="load-error">
           <el-button size="small" type="primary" @click="retryFailed">重试</el-button>
         </el-alert>
   <el-card shadow="never" class="panel-card" v-loading="activityLoading">
           <template #header>
             <div class="panel-head">
-              <span>活跃用户</span>
+              <span>{{ tt('活跃用户') }}</span>
               <span class="muted">DAU/WAU/MAU 滚动窗口 · 粘性 = DAU÷MAU</span>
             </div>
           </template>
@@ -553,15 +553,15 @@
         </el-card>
       </el-tab-pane>
 
-      <el-tab-pane label="使用明细" name="sessions" lazy>
+      <el-tab-pane :label="tt('使用明细')" name="sessions" lazy>
         <el-card shadow="never" class="panel-card">
           <div class="filter-bar">
             <!-- 搜索只匹配主体 ID / 访客 ID / 页面地址，不匹配昵称——占位符说实话，别让人搜「张三」得到 0 条（批3 三审 P2） -->
             <el-input v-model="sessionQuery.keyword" placeholder="主体ID / 访客ID / 页面" clearable style="width: 200px" @keyup.enter="searchSessions" />
-            <el-select v-model="sessionQuery.deviceType" placeholder="终端" clearable style="width: 120px">
-              <el-option label="电脑" value="desktop" />
-              <el-option label="手机" value="mobile" />
-              <el-option label="平板" value="tablet" />
+            <el-select v-model="sessionQuery.deviceType" :placeholder="tt('终端')" clearable style="width: 120px">
+              <el-option :label="tt('电脑')" value="desktop" />
+              <el-option :label="tt('手机')" value="mobile" />
+              <el-option :label="tt('平板')" value="tablet" />
             </el-select>
             <el-select v-model="sessionQuery.bounce" placeholder="单页离开" clearable style="width: 110px">
               <el-option label="是" value="1" />
@@ -578,7 +578,7 @@
               :clearable="true"
               @change="onSessionRangeChange"
             />
-            <el-button type="primary" :loading="sessionLoading" @click="searchSessions">搜索</el-button>
+            <el-button type="primary" :loading="sessionLoading" @click="searchSessions">{{ tt('搜索') }}</el-button>
             <el-button @click="resetSessions">重置</el-button>
             <el-button v-hasPermi="['analytics:center:export']" :loading="exporting" @click="exportSessionsCsv"> 导出 CSV </el-button>
           </div>
@@ -633,24 +633,24 @@
       </el-tab-pane>
 
       <!-- ---------------------------------------------------------- 自定义分析 -->
-      <el-tab-pane label="自定义分析" name="custom" lazy>
+      <el-tab-pane :label="tt('自定义分析')" name="custom" lazy>
         <el-card shadow="never" class="panel-card">
           <div class="filter-bar">
             <el-select v-model="customForm.dimension" style="width: 160px" @change="loadCustom">
               <el-option label="按天" value="day" />
               <el-option label="页面" value="page" />
               <el-option label="事件" value="event" />
-              <el-option label="终端" value="device" />
-              <el-option label="浏览器" value="browser" />
+              <el-option :label="tt('终端')" value="device" />
+              <el-option :label="tt('浏览器')" value="browser" />
               <el-option label="操作系统" value="os" />
               <el-option label="起始页" value="entry" />
               <el-option label="结束页" value="exit" />
               <el-option label="搜索词" value="search" />
             </el-select>
             <el-select v-model="customForm.metric" style="width: 140px" @change="loadCustom">
-              <el-option label="次数" value="events" />
-              <el-option label="人数" value="uv" />
-              <el-option label="会话数" value="visits" />
+              <el-option :label="tt('次数')" value="events" />
+              <el-option :label="tt('人数')" value="uv" />
+              <el-option :label="tt('会话数')" value="visits" />
               <el-option label="页面浏览" value="pv" />
             </el-select>
             <el-radio-group v-model="customForm.limit" @change="loadCustom">
@@ -688,7 +688,7 @@
       </el-tab-pane>
 
       <!-- ---------------------------------------------------------- 实时看板（批8） -->
-      <el-tab-pane label="实时看板" name="realtime" lazy>
+      <el-tab-pane :label="tt('实时看板')" name="realtime" lazy>
         <el-alert v-if="loadErrors.realtime" type="error" show-icon :closable="false" title="加载失败——服务可能不可用" class="load-error">
           <el-button size="small" type="primary" @click="retryFailed">重试</el-button>
         </el-alert>
@@ -738,8 +738,8 @@
       <template v-if="sessionDetail">
         <el-descriptions :column="2" border size="small">
           <el-descriptions-item label="开始时间">{{ sessionDetail.session.startedAt }}</el-descriptions-item>
-          <el-descriptions-item label="终端">{{ analyticsDeviceLabel(sessionDetail.session.deviceType) }}</el-descriptions-item>
-          <el-descriptions-item label="浏览器">{{ analyticsBrowserLabel(sessionDetail.session.browser) }}</el-descriptions-item>
+          <el-descriptions-item :label="tt('终端')">{{ analyticsDeviceLabel(sessionDetail.session.deviceType) }}</el-descriptions-item>
+          <el-descriptions-item :label="tt('浏览器')">{{ analyticsBrowserLabel(sessionDetail.session.browser) }}</el-descriptions-item>
           <el-descriptions-item label="时长">{{ formatDuration(sessionDetail.session.durationSeconds) }}</el-descriptions-item>
           <el-descriptions-item label="起始页">{{ sessionDetail.session.entryPage || '—' }}</el-descriptions-item>
           <el-descriptions-item label="结束页">{{ sessionDetail.session.exitPage || '—' }}</el-descriptions-item>
@@ -824,6 +824,7 @@
 </template>
 
 <script setup name="ProfileAnalytics" lang="ts">
+import { tt } from '@/lang/tt';
 import { use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { BarChart, LineChart, SankeyChart } from 'echarts/charts';
@@ -924,7 +925,7 @@ const trend = ref<AnalyticsTrendPoint[]>([]);
 const adoption = ref<AnalyticsAdoption | null>(null);
 const adoptionLoading = ref(false);
 const activationRateText = computed(() =>
-  adoption.value?.activationRate == null ? '激活率 —' : `激活率 ${formatPercent(adoption.value.activationRate)}`
+  adoption.value?.activationRate == null ? `${tt('激活率')} —` : `${tt('激活率')} ${formatPercent(adoption.value.activationRate)}`
 );
 /** 小修包件6: 激活率只判已定性的人, 还在首周观察期的单列提示(没人观察就不占版面) */
 const observingText = computed(() =>
@@ -1219,7 +1220,7 @@ const metricLabel = computed(() => metricLabels[customForm.metric] || customForm
 const trendOption = computed<any>(() => ({
   color: ct.value.series,
   tooltip: { trigger: 'axis' },
-  legend: { data: ['使用次数', '活跃用户', '会话数'], left: 'center', top: 0, itemWidth: 14, itemHeight: 8 },
+  legend: { data: [tt('使用次数'), tt('活跃用户'), tt('会话数')], left: 'center', top: 0, itemWidth: 14, itemHeight: 8 },
   /* top 52：右轴名「用户 / 会话」贴着轴顶（52-16≈36 带），与 0 带的居中图例在 375 档同横带叠字——
      下压网格顶界让轴名带（30-42）与图例带（0-14）垂直分开（四席复审 medium，二修） */
   grid: { left: 52, right: 74, top: 52, bottom: 32 },
@@ -1234,7 +1235,7 @@ const trendOption = computed<any>(() => ({
   yAxis: [
     {
       type: 'value',
-      name: '使用次数',
+      name: tt('使用次数'),
       nameGap: 16,
       minInterval: 1,
       axisLabel: { color: ct.value.faint },
@@ -1243,7 +1244,7 @@ const trendOption = computed<any>(() => ({
     },
     {
       type: 'value',
-      name: '用户 / 会话',
+      name: tt('用户 / 会话'),
       nameGap: 16,
       minInterval: 1,
       nameTextStyle: { fontSize: 11, color: ct.value.faint },
@@ -1253,7 +1254,7 @@ const trendOption = computed<any>(() => ({
   ],
   series: [
     {
-      name: '使用次数',
+      name: tt('使用次数'),
       type: 'line',
       yAxisIndex: 0,
       smooth: true,
@@ -1264,7 +1265,7 @@ const trendOption = computed<any>(() => ({
       data: trend.value.map((p) => Number(p.events || 0))
     },
     {
-      name: '会话数',
+      name: tt('会话数'),
       type: 'line',
       yAxisIndex: 1,
       smooth: true,
@@ -1275,7 +1276,7 @@ const trendOption = computed<any>(() => ({
     },
     {
       // 活跃用户与会话数同值时也要能分辨：同色系浅一档 + 虚线，不另起色相
-      name: '活跃用户',
+      name: tt('活跃用户'),
       type: 'line',
       yAxisIndex: 1,
       smooth: true,
@@ -1900,13 +1901,13 @@ const formatDuration = (value: number | string | undefined) => {
   // 三席回修: 未加载/无数据显示「—」而不是「0 秒」(平均停留升为主数字后, 0 秒会被读成真值)
   if (value === undefined || value === null) return '—';
   const seconds = Number(value);
-  if (!Number.isFinite(seconds) || seconds <= 0) return '0 秒';
-  if (seconds < 60) return `${Math.round(seconds)} 秒`;
+  if (!Number.isFinite(seconds) || seconds <= 0) return '0 ' + tt('秒');
+  if (seconds < 60) return `${Math.round(seconds)} ${tt('秒')}`;
   const minutes = Math.floor(seconds / 60);
   const rest = Math.round(seconds % 60);
-  if (minutes < 60) return `${minutes} 分 ${rest} 秒`;
+  if (minutes < 60) return `${minutes} ${tt('分')} ${rest} ${tt('秒')}`;
   const hours = Math.floor(minutes / 60);
-  return `${hours} 时 ${minutes % 60} 分`;
+  return `${hours} ${tt('时')} ${minutes % 60} ${tt('分')}`;
 };
 const deltaRaw = (key: string) => overview.value.delta?.[key];
 const deltaValue = (key: string) => {

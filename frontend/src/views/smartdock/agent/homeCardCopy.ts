@@ -7,6 +7,7 @@
  * 英文原文给中文兜底并截短）。点卡/悬停预填仍走真实技能名与说明（prefill.ts），不改变技能本身。
  */
 import { skillDesc } from './prefill';
+import { tt } from '@/lang/tt';
 
 export interface HomeCardView {
   icon: string;
@@ -63,8 +64,8 @@ export function homeCardView(skill: { id?: string; name?: string; desc?: string;
   const summary = (skill.summary || '').trim();
   return {
     icon,
-    title,
-    desc: summary || shorten(cardDescOf(skill))
+    title: tt(title),
+    desc: tt(summary || shorten(cardDescOf(skill)))
   };
 }
 

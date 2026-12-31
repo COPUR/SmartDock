@@ -3,7 +3,7 @@ export default {
     closeAlert: 'Uyarıyı kapat',
     heroTitle: 'Bugün size nasıl yardımcı olabilirim?',
     shuffleCards: 'Başka kartlar',
-    heroSubtitle: 'Bir kart seçin veya görevinizi doğrudan yazın; görevlere başvurmak için @, beceriler için / kullanın. Kartlar yalnızca giriş kutusunu doldurur, otomatik göndermez.',
+    heroSubtitle: "Bir kart seçin veya görevinizi doğrudan yazın; görevlere başvurmak için {'@'}, beceriler için / kullanın. Kartlar yalnızca giriş kutusunu doldurur, otomatik göndermez.",
     suggestedTasksAria: 'Önerilen görevler',
     skillNoun: 'beceri',
     cardStartAria: '"{title}" ile başla: {desc}',

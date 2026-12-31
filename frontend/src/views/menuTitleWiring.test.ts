@@ -31,7 +31,7 @@ function pageTitle(vueText: string): string {
   // 统一页头两种写法：标准页用 OperationsPageHeader，内嵌监控帧的两个页面用 SupportPageHead
   const match = /<(OperationsPageHeader|support-page-head)\b[\s\S]*?\btitle="([^"]*)"/.exec(vueText);
   expect(match, '页面未使用 OperationsPageHeader / SupportPageHead 的 title').not.toBeNull();
-  return match![2];
+  return match![2].replace(/^tt\('(.*)'\)$/, '$1');
 }
 
 describe('菜单名 / H1 单一真源（SH-09）', () => {

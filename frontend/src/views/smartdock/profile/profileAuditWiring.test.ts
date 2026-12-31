@@ -249,7 +249,7 @@ describe('Q8 词表与页头统一', () => {
     for (const rel of WORD_BUTTON_PAGES) {
       const tpl = templateOf(read(rel));
       expect(tpl, `${rel} 仍有「查询」按钮`).not.toMatch(/<el-button\b[^>]*>\s*查询\s*<\/el-button>/);
-      expect(tpl, `${rel} 应有「搜索」按钮`).toContain('>搜索</el-button>');
+      expect(tpl.includes('>搜索</el-button>') || tpl.includes(">{{ tt('搜索') }}</el-button>"), `${rel} 应有「搜索」按钮`).toBe(true);
     }
   });
 

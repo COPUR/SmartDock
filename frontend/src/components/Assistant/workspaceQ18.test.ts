@@ -46,7 +46,7 @@ describe('Q18 成员「我的动作」入口（会话菜单，本人只读）', 
   const script = scriptOf(WORKSPACE);
 
   it('会话菜单提供「我的动作」入口，不恢复底部账本', () => {
-    expect(tpl).toMatch(/<button[^>]*data-action="my-actions"[^>]*@click="openMyActions"[^>]*>\s*我的动作\s*<\/button>/);
+    expect(tpl).toMatch(/<button[^>]*data-action="my-actions"[^>]*@click="openMyActions"[^>]*>\s*(?:\{\{\s*tt\(\'我的动作\'\)\s*\}\}|我的动作)\s*<\/button>/);
     expect(tpl).toMatch(/role="menuitem"[^>]*@click="openMyActions"/);
     expect(tpl).not.toContain('act-ledger');
   });
