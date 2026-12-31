@@ -21,7 +21,7 @@ Trade-off note: These rules favor caution and verifiability over raw speed. For 
 
 ```
 D:\Git\git-gitee\smart-dock\   # Monorepo: frontend + backend (open source)
-├── backend/                  # Backend (Spring Boot 3.5 + Java 21 + PostgreSQL 17, RuoYi-Vue-Plus 5.6.1 base)
+├── backend/                  # Backend (Spring Boot 3.5 + Java 21 + PostgreSQL 18, RuoYi-Vue-Plus 5.6.1 base)
 │   └── AGENTS.md             # Detailed backend rules <- must read before changing backend
 ├── frontend/                 # Frontend (Vue 3 + Vite + Element Plus + TypeScript, Node>=20.19)
 │   └── AGENTS.md             # Detailed frontend rules <- must read before changing frontend
@@ -93,7 +93,7 @@ Core subsystems:
 - **AI Assistant** (`ruoyi-assistant` + `ruoyi-assistant-spi`): AgentScope handles the primary chain; Spring AI handles background tasks only
 - **Multi-Task Collection Demo** (built-in demo module): Retains a minimal closed loop of tasks, to-dos, and auditing
 
-Tech stack: Spring Boot 3.5 / Java 21 / PostgreSQL 17 / MyBatis-Plus / Sa-Token / Redisson + Vue 3 / Vite / Element Plus / Pinia / TypeScript.
+Tech stack: Spring Boot 3.5 / Java 21 / PostgreSQL 18 / MyBatis-Plus / Sa-Token / Redisson + Vue 3 / Vite / Element Plus / Pinia / TypeScript.
 
 ## SmartDock Domain Concepts Quick Reference (Preventing Repeat Mistakes in New Sessions)
 

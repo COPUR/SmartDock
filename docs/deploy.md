@@ -40,7 +40,7 @@ docker compose up -d --build
 
 | 服务 | 镜像 | 说明 |
 |---|---|---|
-| postgres | postgres:17-alpine | 数据目录为空时首次启动自动执行挂进 initdb 的基线：00 扩展 + 01..04（基线原文）+ 06/07 + 08（全部增量迁移合并）。**05 演示数据默认不执行**（要演示时手工 `psql -f`，见 `deploy/README.md`）。起来以后跑一次 `./scripts/verify-schema.sh`，表齐不齐以它为准 |
+| postgres | postgres:18-alpine（钉 digest） | 数据卷挂载于 `/var/lib/postgresql`（PostgreSQL 18 主版本目录布局）；数据目录为空时首次启动自动执行挂进 initdb 的基线：00 扩展 + 01..04（基线原文）+ 06/07 + 08（全部增量迁移合并）。**05 演示数据默认不执行**（要演示时手工 `psql -f`，见 `deploy/README.md`）。起来以后跑一次 `./scripts/verify-schema.sh`，表齐不齐以它为准 |
 | redis | redis:7-alpine | 会话/幂等/限流，AOF 开启（AOF：Redis 的追加式持久化文件，重启不丢已写入数据）|
 | minio | pgsty/minio（钉 digest）| 附件对象存储；9000 API / 9001 管理台仅绑 127.0.0.1；浏览器附件走 nginx `/oss/` 只读代理（不裸露 9000）|
 | backend | 自建（JDK21）| 8080；数据源/Redis/加密钥匙/JWT 全走环境变量注入 |
@@ -346,7 +346,7 @@ Windows 上的 JVM 用系统自带的 Unicode 接口读写文件名，`LANG` / `
 
 ## 6. 裸机部署（不用 Docker）
 
-1. PostgreSQL 17：建空库后按序执行 `backend/script/sql/baseline/` 的七个 SQL（01→07；05 为可选演示数据，默认不加载，要演示时再手工执行）；
+1. PostgreSQL 18：建空库后按序执行 `backend/script/sql/baseline/` 的七个 SQL（01→07；05 为可选演示数据，默认不加载，要演示时再手工执行）；
 2. Redis 7：设置 requirepass；
 3. 启动：
    ```bash
@@ -377,7 +377,7 @@ bash scripts/upgrade.sh --rollback <时间标签|latest>
 
 - 后端：重新 `mvn package` 后 `docker compose up -d --build backend`；
 - 前端：重新 `npm run build:prod` 后 `docker compose up -d --build frontend`（`dist/` 是打进镜像的，见 `deploy/frontend/Dockerfile`）；
-- 数据库：本基线之后的结构变更一律新增 `NNN_*.sql` 增量脚本，按序执行；
+- 数据库：本基线之后的结构变更一律新增 `NNN_*.sql` 增量脚本，按序执行；若从存量 PostgreSQL 17 容器跨大版本升级至 PostgreSQL 18（数据挂载点由 `/var/lib/postgresql/data` 变为 `/var/lib/postgresql`），请先在 PG17 运行时执行 `scripts/backup.sh` 导出全量备份，停库并将旧 `data/postgres` 归档，再拉起新 `postgres:18-alpine` 容器执行 `scripts/restore-db.sh --yes --recreate`（`pg_restore` 全量恢复，详见 `docs/decisions/postgresql-18-feature-adoption.md`）；
 - 老库升级（已有账号）：跳过 `/bootstrap`，也不用配 `SMARTDOCK_BOOTSTRAP_TOKEN`；模块开关与部署形态由 `2026-12-14_platform_pivot_module_gate.sql` 按现有授权与账号回填（owner 取第一个启用超管，没有则取最小 user_id），升级后到企业后台「平台运营 → 业务模块」与头像菜单 → 部署形态 复核一次；
 - 演示数据：`05_demo_data.optional.sql` 默认不自动加载，新库老库同口径；要演示时手工 `psql -f`（命令见 `deploy/README.md`）；
 - 回滚：镜像钉版 + 数据卷常驻，`docker compose down`（不加 `-v`）可安全回退；`scripts/upgrade.sh --rollback` 会恢复旧 jar/dist 并对库做 `restore-db.sh --yes --recreate`。

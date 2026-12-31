@@ -42,7 +42,7 @@ Orkestrasyon içeriği:
 
 | Servis | İmaj | Açıklama |
 |---|---|---|
-| postgres | postgres:17-alpine | Veri dizini boşken ilk başlatmada initdb içine bağlanan temel şemayı otomatik çalıştırır: 00 eklentiler + 01..04 (orijinal temel şema) + 06/07 + 08 (tüm artımlı taşıma betikleri birleştirilmiş). **05 demo verisi varsayılan olarak çalıştırılmaz** (demo gerektiğinde manuel olarak `psql -f` çalıştırın, bkz. `deploy/README.tr.md`). Ayağa kalktıktan sonra bir kez `./scripts/verify-schema.sh` çalıştırın; tabloların eksiksiz olup olmadığı konusunda esas alınan budur |
+| postgres | postgres:18-alpine (digest ile sabitlenmiş) | Veriyi `/var/lib/postgresql` altında bağlar (PostgreSQL 18 ana sürüm düzeni); veri dizini boşken ilk başlatmada initdb içine bağlanan temel şemayı otomatik çalıştırır: 00 eklentiler + 01..04 (orijinal temel şema) + 06/07 + 08 (tüm artımlı taşıma betikleri birleştirilmiş). **05 demo verisi varsayılan olarak çalıştırılmaz** (demo gerektiğinde manuel olarak `psql -f` çalıştırın, bkz. `deploy/README.tr.md`). Ayağa kalktıktan sonra bir kez `./scripts/verify-schema.sh` çalıştırın; tabloların eksiksiz olup olmadığı konusunda esas alınan budur |
 | redis | redis:7-alpine | Oturum / eşgüçlülük (idempotency) / hız sınırlama, AOF açık (AOF: Redis'in eklemeli kalıcılık dosyası; yeniden başlatmada yazılmış veriler kaybolmaz) |
 | minio | pgsty/minio (digest ile sabitlenmiş) | Ek dosya nesne depolaması; 9000 API / 9001 yönetim konsolu yalnızca 127.0.0.1 adresine bağlıdır; tarayıcı ekleri nginx `/oss/` salt okunur vekili üzerinden sunulur (9000 portu dışarı açılmaz) |
 | backend | Özel derleme (JDK 21) | 8080; veri kaynağı / Redis / şifreleme anahtarları / JWT tamamı ortam değişkenleriyle enjekte edilir |
@@ -347,7 +347,7 @@ biri bile eksik olursa "onay kartı A'da, yanıt B'ye düşüyor" veya "durdurma
 
 ## 6. Bare-Metal Kurulum (Docker Olmadan)
 
-1. PostgreSQL 17: Boş veritabanı oluşturduktan sonra `backend/script/sql/baseline/` içindeki yedi SQL betiğini sırayla çalıştırın (01→07; 05 isteğe bağlı demo verisidir, varsayılan olarak yüklenmez, yalnızca demo gerektiğinde manuel çalıştırın);
+1. PostgreSQL 18: Boş veritabanı oluşturduktan sonra `backend/script/sql/baseline/` içindeki yedi SQL betiğini sırayla çalıştırın (01→07; 05 isteğe bağlı demo verisidir, varsayılan olarak yüklenmez, yalnızca demo gerektiğinde manuel çalıştırın);
 2. Redis 7: requirepass ayarını yapılandırın;
 3. Başlatma:
    ```bash
@@ -378,7 +378,7 @@ Manuel adımlar (betik olmadığında):
 
 - Arka uç: Yeniden `mvn package` çalıştırdıktan sonra `docker compose up -d --build backend` uygulayın;
 - Ön uç: Yeniden `npm run build:prod` çalıştırdıktan sonra `docker compose up -d --build frontend` uygulayın (`dist/` imajın içine gömülüdür, bkz. `deploy/frontend/Dockerfile`);
-- Veritabanı: Bu temel sürümden sonraki tüm şema değişiklikleri yeni `NNN_*.sql` artımlı betikleri olarak eklenmeli ve sırayla çalıştırılmalıdır;
+- Veritabanı: Bu temel sürümden sonraki tüm şema değişiklikleri yeni `NNN_*.sql` artımlı betikleri olarak eklenmeli ve sırayla çalıştırılmalıdır; mevcut bir PostgreSQL 17 konteynerini ana sürüm geçişiyle PostgreSQL 18'e yükseltirken (bağlama noktası `/var/lib/postgresql/data` yerine `/var/lib/postgresql` konumuna taşınır), önce PG17 çalışırken `scripts/backup.sh` ile tam yedek alın, eski `data/postgres` dizinini arşivleyin, yeni `postgres:18-alpine` konteynerini başlatın ve `scripts/restore-db.sh --yes --recreate` (`pg_restore` iş akışı; bkz. `docs/decisions/postgresql-18-feature-adoption.tr.md`) ile geri yükleyin;
 - Mevcut veritabanını yükseltme (hesaplar zaten varsa): `/bootstrap` adımını atlayın, `SMARTDOCK_BOOTSTRAP_TOKEN` yapılandırmanıza da gerek yoktur; modül anahtarları ve dağıtım modu, `2026-12-14_platform_pivot_module_gate.sql` tarafından mevcut yetkilendirme ve hesaplara göre geriye dönük doldurulur (owner olarak ilk etkin süper yönetici, yoksa en küçük user_id alınır). Yükseltme sonrasında Kurumsal Yönetim Paneli'nde "Platform Operasyonları → Platform Ayarları → İş Modülleri" ile Çalışma Alanı Ayarları → Dağıtım Modu bölümlerini bir kez kontrol edin;
 - Demo verisi: `05_demo_data.optional.sql` hem yeni hem mevcut veritabanlarında varsayılan olarak otomatik yüklenmez; demo gerektiğinde manuel olarak `psql -f` çalıştırın (komut için bkz. `deploy/README.tr.md`);
 - Geri alma: Sabitlenmiş imaj sürümleri + kalıcı veri birimleri sayesinde `docker compose down` (`-v` eklemeden) ile güvenle geri dönülebilir; `scripts/upgrade.sh --rollback` eski jar/dist dosyalarını geri yükler ve veritabanına `restore-db.sh --yes --recreate` uygular.
