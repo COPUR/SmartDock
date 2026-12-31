@@ -361,6 +361,17 @@ Core modules: `ruoyi-admin` (composition root), `ruoyi-assistant` (agent runtime
 - Keep real encryption keys out of git: use environment variables or a gitignored external YAML such as `backend/config/smartdock.yml`; rotate them in the provider console as well after changing them.
 - **What this project does not do**: multi-agent autonomous negotiation; moving your business into the platform; fabricated user counts, performance numbers or rankings.
 
+## Planned: storage flexibility
+
+> **Status: planned, not yet implemented.** The items below are goals defined in the design sketch; the current release keeps using MinIO for object storage. Details: [storage migration sketch (v_sketch)](docs/storage-migration/v_sketch.md).
+
+- **Vendor-neutral S3 storage port:** selectable backends behind one S3-compatible port: SeaweedFS (default), RustFS, Garage, Ceph RGW, MinIO forks (Silo) / MinIO ELS, and AWS S3. The existing MinIO keeps working during the transition.
+- **Capability matrix:** each backend's supported features (Object Lock, versioning, presign, multipart, notifications, bucket policy) are tracked in a matrix; unsupported features degrade gracefully and are reported as startup warnings.
+- **Per-bucket/purpose storage profiles:** different buckets can live on different backends at the same time.
+- **Temporary per-bucket migration port:** dual-write, read-through fallback, backfill, verified cutover, and one-setting rollback.
+- **Address independence:** objects are addressed in the database by profile + key instead of full URLs.
+- **Test plan:** a SeaweedFS contract test on every PR and a nightly matrix across all backends.
+
 ## Documentation & license
 
 - Chinese [README.zh.md](README.zh.md) (source of truth) ｜ [Current version overview](docs/project-summary.en.html)
