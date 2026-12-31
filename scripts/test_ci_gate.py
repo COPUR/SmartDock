@@ -328,6 +328,7 @@ def test_run_all_stages_and_edge_cases(tmp_path: pathlib.Path) -> None:
 
     with (
         mock.patch.object(ci_gate, "get_git_diff_and_commits", return_value=("", "")),
+        mock.patch.object(ci_gate, "check_commit_anonymity", return_value=[]),
         mock.patch.object(ci_gate, "get_git_changed_files", return_value=[]),
         mock.patch.object(
             ci_gate,
@@ -512,3 +513,20 @@ def test_verify_stage_skips_builds_for_markdown_only_docs_and_runs_i18n_gate(
     assert fail_res.passed is False
     assert "docs i18n link check failed" in fail_res.detail
 
+
+
+def test_owner_identity_is_blocked_and_org_slug_is_allowed() -> None:
+    ci_gate = _import_ci_gate()
+    owner_name = "Ali" + " " + "Copur"
+    assert ci_gate.contains_owner_identity(owner_name)
+    assert ci_gate.contains_owner_identity("Ali" + " " + "Çopur")
+    assert not ci_gate.contains_owner_identity("COPUR/SmartDock")
+    findings = ci_gate.check_anonymity_text("+" + owner_name, source_label="diff")
+    assert any("owner identity" in item for item in findings)
+
+
+def test_upstream_reachable_commits_ignore_contributor_emails_but_not_owner() -> None:
+    ci_gate = _import_ci_gate()
+    contributor = "Contributor <person@qq.com>"
+    assert ci_gate.check_anonymity_text(contributor, source_label="commits", owner_only=True) == []
+    assert ci_gate.check_anonymity_text(contributor, source_label="commits", owner_only=False)
