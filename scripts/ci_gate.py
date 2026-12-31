@@ -440,7 +440,9 @@ def run_verify_stage(
             cwd=repo_root / "backend",
         )
         if proc.returncode != 0:
-            tail = " | ".join((proc.stdout + chr(10) + proc.stderr).strip().splitlines()[-12:])
+            lines = (proc.stdout + chr(10) + proc.stderr).splitlines()
+            interesting = [ln for ln in lines if ("[ERROR]" in ln or "FAILURE" in ln or "Failed" in ln or "There are test" in ln) and "Sharing is only supported" not in ln]
+            tail = " | ".join(interesting[-20:] or lines[-12:])
             tail = tail.replace("|", "/")
             return StageResult("verify", False, f"backend maven test failed (exit {proc.returncode}): {tail[:1500]}")
         ran.append("backend")
