@@ -43,7 +43,7 @@ Orkestrasyon içeriği:
 | Servis | İmaj | Açıklama |
 |---|---|---|
 | postgres | postgres:18-alpine (digest ile sabitlenmiş) | Veriyi `/var/lib/postgresql` altında bağlar (PostgreSQL 18 ana sürüm düzeni); veri dizini boşken ilk başlatmada initdb içine bağlanan temel şemayı otomatik çalıştırır: 00 eklentiler + 01..04 (orijinal temel şema) + 06/07 + 08 (tüm artımlı taşıma betikleri birleştirilmiş). **05 demo verisi varsayılan olarak çalıştırılmaz** (demo gerektiğinde manuel olarak `psql -f` çalıştırın, bkz. `deploy/README.tr.md`). Ayağa kalktıktan sonra bir kez `./scripts/verify-schema.sh` çalıştırın; tabloların eksiksiz olup olmadığı konusunda esas alınan budur |
-| redis | redis:7-alpine | Oturum / eşgüçlülük (idempotency) / hız sınırlama, AOF açık (AOF: Redis'in eklemeli kalıcılık dosyası; yeniden başlatmada yazılmış veriler kaybolmaz) |
+| redis | redis:8-alpine (digest ile sabitlenmiş) | Oturum / eşgüçlülük (idempotency) / hız sınırlama, AOF açık (AOF: Redis'in eklemeli kalıcılık dosyası; yeniden başlatmada yazılmış veriler kaybolmaz; bkz. `docs/decisions/redis-8-feature-adoption.tr.md`) |
 | minio | pgsty/minio (digest ile sabitlenmiş) | Ek dosya nesne depolaması; 9000 API / 9001 yönetim konsolu yalnızca 127.0.0.1 adresine bağlıdır; tarayıcı ekleri nginx `/oss/` salt okunur vekili üzerinden sunulur (9000 portu dışarı açılmaz) |
 | backend | Özel derleme (JDK 21) | 8080; veri kaynağı / Redis / şifreleme anahtarları / JWT tamamı ortam değişkenleriyle enjekte edilir |
 | frontend | nginx:1.27-alpine | ${HTTP_PORT:-80}; MLPS (Siber Güvenlik Seviye Koruma Değerlendirmesi güvenlik sıkılaştırma standardı) sıkılaştırma başlıkları + giriş hız sınırlama + SSE doğrudan geçiş vekili + `/oss/` salt okunur vekili |
@@ -348,7 +348,7 @@ biri bile eksik olursa "onay kartı A'da, yanıt B'ye düşüyor" veya "durdurma
 ## 6. Bare-Metal Kurulum (Docker Olmadan)
 
 1. PostgreSQL 18: Boş veritabanı oluşturduktan sonra `backend/script/sql/baseline/` içindeki yedi SQL betiğini sırayla çalıştırın (01→07; 05 isteğe bağlı demo verisidir, varsayılan olarak yüklenmez, yalnızca demo gerektiğinde manuel çalıştırın);
-2. Redis 7: requirepass ayarını yapılandırın;
+2. Redis 8: requirepass ayarını yapılandırın;
 3. Başlatma:
    ```bash
    LANG=C.UTF-8 LC_ALL=C.UTF-8 java -Duser.timezone=GMT+8 \

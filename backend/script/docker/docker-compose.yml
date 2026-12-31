@@ -48,7 +48,7 @@ services:
     network_mode: "host"
 
   redis:
-    image: redis:7.2.8@sha256:bb1b66279bfacf671eda2cc593258aa1cbc675c532ea243e74033c17f1fb4de2
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     container_name: redis
     ports:
       - "6379:6379"

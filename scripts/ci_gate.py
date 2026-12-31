@@ -485,6 +485,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"pg18 adoption check failed (exit {proc.returncode})")
         ran.append("pg18-adoption")
 
+    redis8_script = repo_root / "scripts" / "check_redis8_adoption.py"
+    if redis8_script.is_file():
+        proc = _run_cmd([sys.executable, str(redis8_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"redis8 adoption check failed (exit {proc.returncode})")
+        ran.append("redis8-adoption")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 

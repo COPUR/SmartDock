@@ -43,7 +43,7 @@ Orchestrated services:
 | Service | Image | Description |
 |---|---|---|
 | postgres | postgres:18-alpine (digest-pinned) | Mounts data at `/var/lib/postgresql` (PostgreSQL 18 major-version layout); on first startup with an empty data directory, automatically executes the baseline mounted into initdb: 00 extensions + 01..04 (original baseline) + 06/07 + 08 (all incremental migrations merged). **05 demo data is not executed by default** (for demos, manually run `psql -f`; see `deploy/README.en.md`). Once up, run `./scripts/verify-schema.sh` once—use it as the source of truth for whether all tables are present |
-| redis | redis:7-alpine | Sessions / idempotency / rate limiting, with AOF enabled (AOF: Redis Append-Only File persistence, preserving written data across restarts) |
+| redis | redis:8-alpine (digest-pinned) | Sessions / idempotency / rate limiting, with AOF enabled (AOF: Redis Append-Only File persistence, preserving written data across restarts; see `docs/decisions/redis-8-feature-adoption.en.md`) |
 | minio | pgsty/minio (digest-pinned) | Attachment object storage; 9000 API / 9001 console bound only to 127.0.0.1; browser attachments go through the nginx `/oss/` read-only proxy (port 9000 is not exposed) |
 | backend | Custom-built (JDK 21) | 8080; data source / Redis / encryption keys / JWT are all injected via environment variables |
 | frontend | nginx:1.27-alpine | ${HTTP_PORT:-80}; MLPS (China Cybersecurity Multi-Level Protection Scheme security hardening baseline) hardening headers + login rate limiting + SSE pass-through proxy + `/oss/` read-only proxy |
@@ -344,7 +344,7 @@ missing even one will cause false successes such as "confirmation card on A, rep
 ## 6. Bare-Metal Deployment (Without Docker)
 
 1. PostgreSQL 18: Create an empty database and execute the seven SQL scripts in `backend/script/sql/baseline/` in order (01→07; 05 is optional demo data, not loaded by default—run it manually only when needed for demos);
-2. Redis 7: Configure requirepass;
+2. Redis 8: Configure requirepass;
 3. Start:
    ```bash
    LANG=C.UTF-8 LC_ALL=C.UTF-8 java -Duser.timezone=GMT+8 \

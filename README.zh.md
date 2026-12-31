@@ -15,7 +15,7 @@
 
 **适合谁**：想把 SOP 做成技能的业务成员 ｜ 想知道谁活跃、哪里卡住的运营 ｜ 要管权限、成本与审计的管理员 ｜ 要把业务接进来的开发者。
 
-**怎么试**：两种方式都要先在本机打包（JDK 21 / Maven 3.8+ / Node.js ≥ 20.19），外加 PostgreSQL 17 + Redis 7（Docker 方式由容器起）；启动后用你自己的模型 Key 登录即用 → [快速开始](#快速开始)。
+**怎么试**：两种方式都要先在本机打包（JDK 21 / Maven 3.8+ / Node.js ≥ 20.19），外加 PostgreSQL 17 + Redis 8（Docker 方式由容器起）；启动后用你自己的模型 Key 登录即用 → [快速开始](#快速开始)。
 
 ## 能落地的能力
 
@@ -116,14 +116,14 @@
 
 装起来就三件事，按顺序做：
 
-1. **准备数据库**：PostgreSQL 17（存数据）和 Redis 7（缓存 / 会话），两个都必须有。
+1. **准备数据库**：PostgreSQL 17（存数据）和 Redis 8（缓存 / 会话），两个都必须有。
 2. **启动后端**：连上数据库，监听 8090。
 3. **启动前端**：浏览器打开页面（Docker 方式是 80，原生方式是 5188），完成首次初始化、录入模型 Key。
 
 按你的机器二选一：
 
 - **有 Docker**（Linux / macOS，或 Windows 10/11 + WSL2 + Docker Desktop）→ 看「方式一」：数据库、Redis、MinIO、后端、前端都由容器起，不用自己装 PostgreSQL / Redis。
-- **没有 Docker**（Windows 10/11，或 Linux / macOS / WSL2）→ 看「方式二」：先自己装好 PostgreSQL 17、Redis 7 和 JDK / Maven / Node。
+- **没有 Docker**（Windows 10/11，或 Linux / macOS / WSL2）→ 看「方式二」：先自己装好 PostgreSQL 17、Redis 8 和 JDK / Maven / Node。
 
 两种方式的能力差别：
 
@@ -193,7 +193,7 @@ docker compose logs backend | grep "Started DromaraApplication"
 先确认这 4 件事：
 
 1. **PostgreSQL 17 已启动**，`psql --version` 有输出，并且你知道一个超级用户的口令（模板默认用 `postgres`；Homebrew / Linux 安装常见默认是自己当前系统用户名，没有 `postgres` 角色时把下面命令里的 `-U postgres` 换成你的超级用户）。第 1 步要用它建库、建 `pg_trgm` 扩展。
-2. **Redis 7 已可达**（本机 6379 或远程均可）；下面默认按本机 `127.0.0.1:6379`、无密码写。Windows 没有官方 Redis 7 原生版：连一台远程 Redis，或安装兼容服务。
+2. **Redis 8 已可达**（本机 6379 或远程均可）；下面默认按本机 `127.0.0.1:6379`、无密码写。Windows 没有官方 Redis 8 原生版：连一台远程 Redis，或安装兼容服务。
 3. **JDK 21、Maven 3.8+、Node.js ≥ 20.19** 已安装且在 PATH 里（`java -version`、`mvn -v`、`node -v` 都能输出）。
 4. 你在**仓库根目录**操作。Windows 用 PowerShell，并把 PostgreSQL 的 bin 目录加入 PATH（如 `C:\Program Files\PostgreSQL\17\bin`）；Linux / macOS / WSL2 用 bash。
 
@@ -405,7 +405,7 @@ npm run dev
 | 后端 | Java 21、Spring Boot 3.5.14、Spring AI 1.1.5、AgentScope 2.1.0-beta2（官方 BOM） |
 | 框架 | Sa-Token、MyBatis-Plus、Redisson、Hutool、SnailJob |
 | 前端 | Vue 3.5、TypeScript、Element Plus、Vite、Pinia、ECharts |
-| 数据 | PostgreSQL 17、Redis 7、MinIO（可选） |
+| 数据 | PostgreSQL 17、Redis 8、MinIO（可选） |
 | 基础 | RuoYi-Vue-Plus 5.6.1 (MIT) |
 
 核心模块：`ruoyi-admin`（启动聚合）、`ruoyi-assistant`（智能体运行时）、`ruoyi-assistant-spi`（工具 SPI 契约）、`ruoyi-ai-billing`（计费）、`ruoyi-profile-engine`（画像引擎）、`ruoyi-mission`（内置任务 demo）、`ruoyi-system` / `ruoyi-file-security` / `ruoyi-risk` / `ruoyi-job`（平台底座）。
