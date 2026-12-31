@@ -1,3 +1,4 @@
+import { tt } from '@/lang/tt';
 /**
  * 批A Q12（拍板 2026-10-11）：会话列表共用时间工具。
  *
@@ -59,10 +60,10 @@ export function relTime(t?: string | number | null, now: number = Date.now()): s
   }
   const diff = Math.max(0, now - ms);
   if (diff < 60_000) {
-    return '刚刚';
+    return tt('刚刚');
   }
   if (diff < 3600_000) {
-    return `${Math.floor(diff / 60_000)} 分钟前`;
+    return `${Math.floor(diff / 60_000)} ${tt('分钟前')}`;
   }
   const cn = new Date(ms + CN_TZ_OFFSET_MS).toISOString(); // 北京墙钟 ISO
   const hm = cn.slice(11, 16);
@@ -72,7 +73,7 @@ export function relTime(t?: string | number | null, now: number = Date.now()): s
     return hm;
   }
   if (dayDiff === -1) {
-    return `昨天 ${hm}`;
+    return `${tt('昨天')} ${hm}`;
   }
   return cn.slice(5, 10); // MM-DD
 }

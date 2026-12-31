@@ -8,10 +8,10 @@
         class="cfb-trigger"
         aria-haspopup="menu"
         :aria-expanded="props.pickerOpen"
-        aria-label="选择项目"
+        :aria-label="tt('选择项目')"
         @click="openPicker"
       >
-        <span class="cfb-label">选择项目</span>
+        <span class="cfb-label">{{ tt('选择项目') }}</span>
         <IconSpan name="chevron-down" :size="12" />
       </button>
     </template>
@@ -66,6 +66,7 @@
 </template>
 
 <script lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 输入卡顶行项目栏的纯逻辑（项目工作区 F2，契约 §9 / §10）。
  *

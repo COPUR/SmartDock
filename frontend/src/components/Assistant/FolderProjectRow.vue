@@ -90,7 +90,7 @@
       >
         <button type="button" role="menuitem" class="fpr-mi" @click="pick('change-icon')">更改项目图标</button>
         <button type="button" role="menuitem" class="fpr-mi" @click="pick('rename')">重命名</button>
-        <button type="button" role="menuitem" class="fpr-mi" :class="{ 'is-off': folder.archived }" :aria-disabled="folder.archived ? 'true' : undefined" :title="folder.archived ? ARCHIVED_UPLOAD_HINT : undefined" @click="pick('upload-folder')">上传文件夹</button>
+        <button type="button" role="menuitem" class="fpr-mi" :class="{ 'is-off': folder.archived }" :aria-disabled="folder.archived ? 'true' : undefined" :title="folder.archived ? ARCHIVED_UPLOAD_HINT : undefined" @click="pick('upload-folder')">{{ tt('上传文件夹') }}</button>
         <button type="button" role="menuitem" class="fpr-mi" @click="pick('toggle-pin')">
           {{ folder.pinned ? '取消置顶' : '置顶' }}
         </button>
@@ -103,6 +103,7 @@
 </template>
 
 <script lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 左栏项目行（项目工作区 F3 / 契约 §5.4，FE-3，2026-12-20）。
  *

@@ -250,7 +250,7 @@
       />
       <div class="brow">
         <!-- Q12：+ 面板（资料/技能/快捷能力/引用，数据驱动分组） -->
-        <button ref="addBtnRef" class="btool bicon" type="button" aria-label="添加" aria-haspopup="dialog" :aria-expanded="addOpen" title="添加资料与技能" @click="toggleAddPop()">
+        <button ref="addBtnRef" class="btool bicon" type="button" :aria-label="tt('添加')" aria-haspopup="dialog" :aria-expanded="addOpen" :title="tt('添加资料与技能')" @click="toggleAddPop()">
           <IconSpan name="plus" :size="15" />
         </button>
 
@@ -268,7 +268,7 @@
             @click="toggleAutoPop()"
           >
             <IconSpan :name="autoCur.icon" :size="14" />
-            <span class="mlab">{{ autoCur.mch }}</span>
+            <span class="mlab">{{ tt(autoCur.mch) }}</span>
             <IconSpan name="chevron-down" :size="11" />
           </button>
           <div
@@ -282,7 +282,7 @@
             <button v-for="(a, i) in AUTO_LV" :key="a.key" class="apopt" :class="{ on: i === autoIdx }" @click="pickAuto(i)">
               <span class="apic"><IconSpan :name="a.icon" :size="15" /></span>
               <span class="aptx"
-                ><b>{{ a.popT }}</b
+                ><b>{{ tt(a.popT) }}</b
                 ><span>{{ a.popD }}</span></span
               >
               <span v-if="i === autoIdx" class="apck"><IconSpan name="check" :size="14" /></span>
@@ -310,7 +310,7 @@
           :class="{ 'ctx-open': ringCardOpen }"
           :aria-label="ringAria"
           :aria-expanded="ringCardOpen"
-          title="会话状态（悬停或点击看明细）"
+          :title="tt('会话状态（悬停或点击看明细）')"
           @click="toggleRingCard"
           @mouseenter="primeCtxBreakdown"
           @focusin="primeCtxBreakdown"
@@ -613,7 +613,7 @@
           :style="comboTriggerStyle"
           :title="comboTitle"
           :aria-expanded="comboPopOpen"
-          aria-label="模型选择器"
+          :aria-label="tt('模型选择器')"
           @click="toggleComboPop()"
         >
           <i v-if="thinkSupported && !comboPopOpen" class="tprog"><i class="tfill" :style="{ height: ((thinkLevel + 1) / 3) * 100 + '%' }" /></i>
@@ -627,7 +627,7 @@
           class="autopop tpop mpop zpicker"
           :class="{ below: comboBelow }"
           role="dialog"
-          aria-label="模型选择器"
+          :aria-label="tt('模型选择器')"
           @click.stop
           @keydown.esc.stop.prevent="closeComboPop"
           @keydown.down.stop.prevent="moveModel(1)"
@@ -819,12 +819,12 @@
         :class="{ below: addBelow }"
         :style="addPopStyle"
         role="dialog"
-        aria-label="添加资料与技能"
+        :aria-label="tt('添加资料与技能')"
         @keydown.down.stop.prevent="moveAdd(1)"
         @keydown.up.stop.prevent="moveAdd(-1)"
         @keydown.esc.stop.prevent="closeAddPop(true)"
       >
-        <div class="ah">添加资料与技能</div>
+        <div class="ah">{{ tt('添加资料与技能') }}</div>
         <div class="alist">
           <template v-for="g in addGroups" :key="g.key">
             <div class="agrp">{{ g.label }}</div>
@@ -872,7 +872,7 @@
     </div>
     <!-- 专家团（第三期）：新任务已选团、尚未开跑时的换团提示；开跑后不再显示 -->
     <p v-if="showTeamNewTaskHint" class="hint team-hint">新任务开始后不能中途换团；需要换团时新建一条任务即可。</p>
-    <p class="hint">内容由 AI 生成，请注意核对</p>
+    <p class="hint">{{ tt('内容由 AI 生成，请注意核对') }}</p>
     <!-- 隐藏文件选择（ATTACH：Q13 accept 与白名单同源，去掉 .ppt） -->
     <input ref="fileInputRef" type="file" hidden multiple :accept="ATTACH_ACCEPT" @change="onFileChange" />
     <!-- 写文件总板 v1.2 Q13-1：会话文件夹上传（类型 / 10 MB / 50 MB 预检在 planFolderUpload，后端再核一遍） -->
@@ -917,6 +917,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 输入区（批E → PROTO PARITY 批B 全家桶，原型 .box.btools 形态）：
  * Q12：➕ 添加资料与技能面板（数据驱动分组）+余量环（status 实值）
@@ -3791,7 +3792,7 @@ const placeholder = computed(() => {
     return OPENING_BLOCKED_MSG;
   }
   if (props.sending) {
-    return '想接着问？先存这儿，不会丢…';
+    return tt('想接着问？先存这儿，不会丢…');
   }
   return phPool.value[phIdx.value % phPool.value.length];
 });
@@ -4493,7 +4494,7 @@ const comboModelLabel = computed(() => {
   return defaultBadgeOn.value ? defaultBadgeLabel.value : '';
 });
 const comboLabel = computed(() =>
-  [comboModelLabel.value, thinkSupported.value ? THINK[thinkLevel.value].label : ''].filter(Boolean).join(' · ')
+  [comboModelLabel.value, thinkSupported.value ? tt(THINK[thinkLevel.value].label) : ''].filter(Boolean).join(' · ')
 );
 const comboTitle = computed(() => {
   const parts: string[] = [];

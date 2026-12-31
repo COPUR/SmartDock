@@ -30,7 +30,7 @@
                不重新拉名单（时过境迁会失真），按模型原始入参说明当时确认的范围 -->
           <template v-if="ask.cardState !== 'pending'">{{ receiptTargetText }}</template>
           <template v-else-if="targetsLoading">正在加载催办对象…</template>
-          <template v-else-if="targetsError">名单加载失败——确认后将催<b>全部</b>未交人员</template>
+          <template v-else-if="targetsError">名单加载失败——确认后将催<b>{{ tt('全部') }}</b>未交人员</template>
           <template v-else-if="targetsUnavailable">按确认时的范围执行；具体名单请到任务页面查看</template>
           <template v-else-if="pendingTargets.length === 0">当前没有待催人员（均已提交或不合格）</template>
           <template v-else>
@@ -243,6 +243,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * HITL 确认卡（批E E3 + 批C 补件 + CF-1 富卡 2026-10-06；批W2 泛化 2026-10-12）。
  * 动作词法表（SPEC §2.1）：act_remind=催办卡（chips 删人+附言+ⓘ 逐人证据）/

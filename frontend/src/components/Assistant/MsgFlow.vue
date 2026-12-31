@@ -177,8 +177,8 @@
       ref="tobotEl"
       :class="{ 'is-hidden': !(showBack && !cardCovered) }"
       class="tobot"
-      aria-label="回到底部"
-      title="回到底部（有新内容会自动跟随）"
+      :aria-label="tt('回到底部')"
+      :title="tt('回到底部（有新内容会自动跟随）')"
       @click="backToBottom"
     >
       <IconSpan name="arrow-down" />
@@ -229,6 +229,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 消息流（批E Task E2）：欢迎卡 / 用户气泡 / AI 回合块 / 排队灰气泡。
  * 滚动跟随：距底&lt;48px 才跟随（followTail 口径，父组件供给 follow 开关）。

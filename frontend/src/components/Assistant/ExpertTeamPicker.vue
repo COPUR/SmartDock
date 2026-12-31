@@ -6,12 +6,12 @@
       class="btool etp-btn"
       aria-haspopup="dialog"
       :aria-expanded="open"
-      aria-label="选择专家或专家团"
+      :aria-label="tt('选择专家或专家团')"
       :title="activeTitle"
       @click="toggle"
     >
       <IconSpan class="etp-lead-ico" name="sparkles" :size="14" />
-      <span class="etp-lab">{{ triggerLabel }}</span>
+      <span class="etp-lab">{{ tt(triggerLabel) }}</span>
       <IconSpan class="etp-chev" name="chevron-down" :size="12" />
     </button>
 
@@ -22,11 +22,11 @@
       :class="{ below }"
       :style="popStyle"
       role="dialog"
-      aria-label="选择专家或专家团"
+      :aria-label="tt('选择专家或专家团')"
       @keydown="onPopKey"
     >
       <div class="etp-hd">
-        <div class="etp-tabs" role="tablist" aria-label="选择专家或专家团">
+        <div class="etp-tabs" role="tablist" :aria-label="tt('选择专家或专家团')">
           <button
             type="button"
             class="etp-tab"
@@ -35,7 +35,7 @@
             :aria-selected="tab === 'expert'"
             @click="switchTab('expert')"
           >
-            专家
+            {{ tt('专家') }}
           </button>
           <button
             type="button"
@@ -156,6 +156,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 智能体工作台统一「专家 / 专家团」选择器
  * （拍板页 20261224-expert-entry-picker-board v2.1：Q1-1 + Q2-1 + Q3-1 + Q4-1 全部按推荐）。

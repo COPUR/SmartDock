@@ -4,11 +4,11 @@
       <!-- 行1：标题 + 副标题（不叫「工作流」——文案写我们真正有的功能） -->
       <div class="auto-head">
         <div>
-          <p>按计划跑一段只读查询，结果进通知和会话</p>
+          <p>{{ tt('按计划跑一段只读查询，结果进通知和会话') }}</p>
         </div>
         <!-- 行3 右上：刷新图标 + 深色「创建新任务 ▾」下拉（新建定时任务 / 从模板建） -->
         <div class="auto-head-actions">
-          <button class="icon-btn" type="button" :disabled="loading" title="刷新" aria-label="刷新" @click="reload()">
+          <button class="icon-btn" type="button" :disabled="loading" :title="tt('刷新')" :aria-label="tt('刷新')" @click="reload()">
             <IconSpan :name="loading ? 'loader-circle' : 'refresh'" :size="14" />
           </button>
           <div class="create-drop" :class="{ open: createOpen }">
@@ -21,7 +21,7 @@
               :aria-expanded="createOpen"
               @click="toggleCreate"
             >
-              <IconSpan name="plus" :size="13" /> 创建新任务 <IconSpan name="chevron-down" :size="12" />
+              <IconSpan name="plus" :size="13" /> {{ tt('创建新任务') }} <IconSpan name="chevron-down" :size="12" />
             </button>
             <div v-if="createOpen" class="drop-menu" role="menu">
               <button type="button" role="menuitem" @click="goNew()">新建定时任务</button>
@@ -33,12 +33,12 @@
 
       <!-- 行2：一个标签页——闲时任务页签已撤（2026-12-01 查漏板 G13：能力没上线，
            留个永远空的页签只会让人以为点了坏了；真做了再加回来） -->
-      <div class="ag-tabs" role="tablist" aria-label="自动化类型">
-        <button type="button" role="tab" aria-selected="true" class="on">定时任务</button>
+      <div class="ag-tabs" role="tablist" :aria-label="tt('自动化类型')">
+        <button type="button" role="tab" aria-selected="true" class="on">{{ tt('定时任务') }}</button>
       </div>
 
       <!-- 行3：五筛选（全部/进行中/已完成/已暂停/失败——「已完成」=最近一次运行成功）+ 配额 -->
-      <div class="auto-filters" role="group" aria-label="状态筛选">
+      <div class="auto-filters" role="group" :aria-label="tt('状态筛选')">
         <button
           v-for="f in filters"
           :key="f.key"
@@ -48,9 +48,9 @@
           :aria-pressed="filter === f.key"
           @click="filter = f.key"
         >
-          {{ f.label }}<span v-if="f.key !== 'ALL'" class="chip-n">{{ countOf(f.key) }}</span>
+          {{ tt(f.label) }}<span v-if="f.key !== 'ALL'" class="chip-n">{{ countOf(f.key) }}</span>
         </button>
-        <span class="auto-quota">共 {{ ownCount }} / {{ maxPerUser }} 条自建</span>
+        <span class="auto-quota">{{ ownCount }} / {{ maxPerUser }} {{ tt('条自建') }}</span>
       </div>
 
       <!-- 计费批 Q8=1：待我审批——超预算的这次先停住，指定审批人通过后才跑 -->
@@ -102,11 +102,11 @@
           @click="openCard(row)"
         >
           <div class="ac-hd">
-            <button v-if="row.canEdit" class="ac-title ac-title-btn" type="button" :title="titleOf(row)" @click.stop="openCard(row)">
-              {{ titleOf(row) }}
+            <button v-if="row.canEdit" class="ac-title ac-title-btn" type="button" :title="tt(titleOf(row))" @click.stop="openCard(row)">
+              {{ tt(titleOf(row)) }}
             </button>
-            <span v-else class="ac-title" :title="titleOf(row)">{{ titleOf(row) }}</span>
-            <span v-if="row.builtin === '1'" class="ac-badge">内置</span>
+            <span v-else class="ac-title" :title="tt(titleOf(row))">{{ tt(titleOf(row)) }}</span>
+            <span v-if="row.builtin === '1'" class="ac-badge">{{ tt('内置') }}</span>
             <el-switch
               class="ac-switch"
               size="small"
@@ -118,13 +118,13 @@
             />
           </div>
 
-          <p class="ac-desc">{{ descOf(row) }}</p>
+          <p class="ac-desc">{{ tt(descOf(row)) }}</p>
 
           <div class="ac-meta">
-            <span class="ac-pill">{{ row.scheduleText }}</span>
+            <span class="ac-pill">{{ tt(row.scheduleText) }}</span>
             <!-- 平台转向 STEP 3：因模块关闭被系统暂停的，这一行改说「哪个模块没开」——照写「下次 …」是在骗人 -->
             <span v-if="lineOf(row).text" class="ac-last" :class="{ bad: lineOf(row).warn }" :title="lineOf(row).title || undefined">
-              {{ lineOf(row).text }}
+              {{ tt(lineOf(row).text) }}
             </span>
           </div>
           <!-- Q4-1：计费关闭时不估算自动化预算，隐藏假 0 的已用/预算数字 -->
@@ -166,10 +166,10 @@
       </div>
 
       <!-- 行7：模板四卡——平台通用静态目录（不依赖任务 demo 模块） -->
-      <section id="auto-templates" class="tpl-sec" aria-label="定时任务模板">
+      <section id="auto-templates" class="tpl-sec" :aria-label="tt('定时任务模板')">
         <div class="tpl-hd">
-          <b>定时任务模板</b>
-          <span>点一下，带上提示词和时间去新建</span>
+          <b>{{ tt('定时任务模板') }}</b>
+          <span>{{ tt('点一下，带上提示词和时间去新建') }}</span>
         </div>
         <div class="tpl-grid">
           <button
@@ -181,9 +181,9 @@
           >
             <span class="tpl-tile" aria-hidden="true"><IconSpan :name="tplIcon(t.key)" :size="15" /></span>
             <span class="tpl-body">
-              <b>{{ t.title }}</b>
-              <span class="tpl-desc">{{ t.desc }}</span>
-              <span class="tpl-time">{{ templateTimeText(t) }}</span>
+              <b>{{ tt(t.title) }}</b>
+              <span class="tpl-desc">{{ tt(t.desc) }}</span>
+              <span class="tpl-time">{{ tt(templateTimeText(t)) }}</span>
             </span>
           </button>
         </div>
@@ -205,6 +205,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 自动化列表（批 A Q3 · 2026-11-14 拍板案1，照 ZCode 交互重写）：
  * 渲染在工作台主区槽内（/agent 的子路由），左栏/顶栏不动、不出面包屑——点侧栏「自动化」

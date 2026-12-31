@@ -2,19 +2,20 @@
   <div v-if="visible || confirming" class="dpn" :class="{ confirming }" role="status" aria-live="polite">
     <template v-if="confirming">
       <span class="dpn-tx dpn-cf-tx">已关闭提醒。下次登录还提醒你吗？</span>
-      <button ref="keepBtn" type="button" class="dpn-act" @click="onKeepRemind">继续提醒</button>
-      <button type="button" class="dpn-act" @click="onNeverRemind">以后不再提醒</button>
+      <button ref="keepBtn" type="button" class="dpn-act" @click="onKeepRemind">{{ tt('继续提醒') }}</button>
+      <button type="button" class="dpn-act" @click="onNeverRemind">{{ tt('以后不再提醒') }}</button>
     </template>
     <template v-else>
       <IconSpan name="warn" :size="14" />
-      <span class="dpn-tx">你的账号还在用默认密码，建议现在就换一个。</span>
-      <button type="button" class="dpn-act" @click="goChange">去修改</button>
-      <button type="button" class="dpn-x" aria-label="关闭提醒" title="关闭提醒" @click="onClose">×</button>
+      <span class="dpn-tx">{{ tt('你的账号还在用默认密码，建议现在就换一个。') }}</span>
+      <button type="button" class="dpn-act" @click="goChange">{{ tt('去修改') }}</button>
+      <button type="button" class="dpn-x" :aria-label="tt('关闭提醒')" :title="tt('关闭提醒')" @click="onClose">×</button>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 默认密码软提示（平台转向 B5，2026-12-14）：老账号还在用出厂默认密码时，登录接口会带
  * `defaultPwdPrompt: true`（按密码哈希比对认出来的）。只是提醒、不拦路——区别于强制改密门

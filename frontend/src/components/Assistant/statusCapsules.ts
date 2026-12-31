@@ -1,3 +1,4 @@
+import { tt } from '@/lang/tt';
 import type { AssistantTodoItem } from '@/api/smartdock/assistant';
 import type { AssistantTurn } from './useAssistant';
 import { collectTurnFiles, lineDiff } from './turnFiles';
@@ -382,10 +383,10 @@ export function buildStatusCapsules(input: StatusCapsuleInput): StatusCapsuleIte
     }
     items.push({
       id: 'activity',
-      label: '活跃中',
-      summary: `${activeCount} 项`,
+      label: tt('活跃中'),
+      summary: `${activeCount} ${tt('项')}`,
       tone: 'default',
-      title: `活跃中 ${activeCount} 项`,
+      title: `${tt('活跃中')} ${activeCount} ${tt('项')}`,
       details,
       directoryCount: hasAnySubagent ? subagentRuns.length : undefined
     });

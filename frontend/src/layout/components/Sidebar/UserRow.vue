@@ -23,7 +23,7 @@
         <span v-else class="sidebar-user__avatar sidebar-user__avatar--text" :style="avatarTint" aria-hidden="true">{{ initial }}</span>
         <span class="sidebar-user__text">
           <b class="sidebar-user__name">
-            {{ nickname || t('layout.sidebar.currentAccount') }}
+            {{ tt(nickname) || t('layout.sidebar.currentAccount') }}
             <span v-if="canSwitch && unitName" class="sidebar-user__name-unit">· {{ switching ? t('layout.sidebar.switching') : unitName }}</span>
           </b>
           <span class="sidebar-user__meta">{{ meta }}</span>
@@ -88,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@/store/modules/user';
@@ -128,7 +129,7 @@ const roleLabel = computed(() => (userStore.roles.includes('superadmin') ? t('la
 // 昵称本身就叫「管理员」时不再重复角色，避免出现「管理员 · 管理员 · 演示单位」
 const roleText = computed(() => (roleLabel.value === nickname.value ? '' : roleLabel.value));
 // 单行副文字：超管=角色（单位已在主行小字常驻）；成员=角色+单位名
-const meta = computed(() => (canSwitch.value ? roleText.value : [roleText.value, tenantName.value].filter(Boolean).join(' · ')));
+const meta = computed(() => (canSwitch.value ? roleText.value : [roleText.value, tt(tenantName.value)].filter(Boolean).join(' · ')));
 
 // 行内单位显示名：优先租户列表里的当前单位，加载前退回工作区名称，不编造
 const unitName = computed(() => currentTenant.value?.companyName || tenantName.value || t('layout.sidebar.currentUnit'));

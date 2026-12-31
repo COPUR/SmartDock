@@ -1,3 +1,4 @@
+import { tt as ttPhrase } from './tt';
 import { createI18n } from 'vue-i18n';
 
 import { LanguageEnum } from '@/enums/LanguageEnum';
@@ -143,6 +144,8 @@ export const resolveRouteTitle = (rawTitle: string | undefined): string => {
   if (i18n.global.te(rawTitle)) {
     return translate(rawTitle);
   }
+  const phrase = ttPhrase(rawTitle);
+  if (phrase !== rawTitle) return phrase;
   const routeKey = `route.${rawTitle}`;
   if (i18n.global.te(routeKey)) {
     return translate(routeKey);

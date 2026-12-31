@@ -1,5 +1,5 @@
 <template>
-  <section class="fpt" aria-label="项目">
+  <section class="fpt" :aria-label="tt('项目')">
     <!-- 分组标题：左侧 chevron 折叠 / 展开整个分组、右侧 ＋ = 上传文件夹新建项目
          （模拟图里标题旁还有项目计数，板上文字没写 → 不落地，登记待办） -->
     <div class="fpt-hd">
@@ -13,13 +13,13 @@
       >
         <IconSpan :name="groupOpen ? 'chevron-down' : 'chevron-right'" :size="14" />
       </button>
-      <span class="fpt-title">项目</span>
+      <span class="fpt-title">{{ tt('项目') }}</span>
       <span class="sp" />
       <button
         type="button"
         class="fpt-add"
-        title="上传文件夹"
-        aria-label="上传文件夹，新建项目"
+        :title="tt('上传文件夹')"
+        :aria-label="tt('上传文件夹，新建项目')"
         @click="emit('upload-folder', null)"
       >
         <IconSpan name="plus" :size="14" />
@@ -32,7 +32,7 @@
         <button type="button" class="fpt-retry" @click="folderWorkspace.load(true)">重试</button>
       </p>
       <p v-else-if="!folderWorkspace.loaded && folderWorkspace.loading" class="fpt-state" role="status">正在读取项目…</p>
-      <p v-else-if="tree.projects.length === 0 && tree.archived.length === 0" class="fpt-state">{{ (props.search || '').trim() ? '没有匹配的项目' : '还没有项目' }}</p>
+      <p v-else-if="tree.projects.length === 0 && tree.archived.length === 0" class="fpt-state">{{ (props.search || '').trim() ? tt('没有匹配的项目') : tt('还没有项目') }}</p>
 
       <div v-for="g in tree.projects" :key="'p-' + String(g.folder.id)" class="fpt-group">
         <FolderProjectRow
@@ -185,6 +185,7 @@
 </template>
 
 <script lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 左栏项目树（项目工作区 F3 / 契约 §3.3、§5.4，FE-3，2026-12-20）。
  *

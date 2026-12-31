@@ -1,3 +1,4 @@
+import { tt } from '@/lang/tt';
 /**
  * 助手上下文纯函数（PROTO PARITY 批A）：身份判定 / 页面名 / 页面感知建议池。
  *
@@ -140,13 +141,13 @@ export function turnStateWord(phase: TurnPhase | string, _extra?: { actingVerb?:
     case 'thinking':
     case 'acting':
     case 'writing':
-      return '工作中';
+      return tt('工作中');
     case 'waiting':
-      return '等你确认';
+      return tt('等你确认');
     case 'done':
-      return '已工作';
+      return tt('已工作');
     case 'stopped':
-      return '已停止';
+      return tt('已停止');
     case 'error':
       return '失败';
     default:

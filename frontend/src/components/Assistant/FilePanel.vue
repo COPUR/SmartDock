@@ -144,7 +144,7 @@
           仅看变更
         </button>
         <button type="button" class="fp-refresh" title="刷新文件清单" aria-label="刷新文件清单" @click="onRefreshClick">
-          刷新
+          {{ tt('刷新') }}
         </button>
         <button
           type="button"
@@ -230,7 +230,7 @@
         <div class="fp-trash-hd">
           <b class="fp-trash-title">回收站</b>
           <span class="fp-trash-hint">删除的文件保留 30 天，过期自动清理</span>
-          <button type="button" class="fp-trash-refresh" @click="onTrashRefreshClick">刷新</button>
+          <button type="button" class="fp-trash-refresh" @click="onTrashRefreshClick">{{ tt('刷新') }}</button>
         </div>
         <p v-if="trashNotice" class="fp-org-notice" role="status">{{ trashNotice }}</p>
         <p v-if="trashError" class="fp-error fp-trash-error" role="alert">
@@ -771,6 +771,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 右侧文件栏（写文件拍板板 Q11-1 / Q13-1 / Q14-1，2026-12-04）。
  *

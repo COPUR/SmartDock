@@ -1,3 +1,4 @@
+import { tt } from '@/lang/tt';
 /**
  * 过程行时间线（2026-12-20 拍板 Q1–Q5/Q7；2026-12-27 Q9 过程行重构）：纯函数。
  *
@@ -184,20 +185,20 @@ export function kidVerbOf(step: AssistantStep): string {
     return '已编辑';
   }
   if (step.name === 'knowledge_search') {
-    return '已查询知识库';
+    return tt('已查询知识库');
   }
   if (step.name === 'web_search' || /^search_/.test(step.name)) {
-    return '已搜索';
+    return tt('已搜索');
   }
   const cat = toolCategory(step.name);
   if (cat === 'exec') {
-    return '已执行';
+    return tt('已执行');
   }
   if (cat === 'read') {
-    return '已查阅';
+    return tt('已查阅');
   }
   if (cat === 'write') {
-    return '已修改';
+    return tt('已修改');
   }
   return step.verb || step.name;
 }

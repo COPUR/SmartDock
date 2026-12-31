@@ -1,3 +1,4 @@
+import { tt } from '@/lang/tt';
 /**
  * 过程行统计文案（Q6-B 拍板；2026-12-20 过程行 Q6-1/Q7-1 沿用；2026-12-27 Q9-05 修订）：
  * 已查阅 N 项，已执行 N 命令，已修改 N 文件，其中失败 M。
@@ -141,16 +142,16 @@ export function formatTurnStats(stats: TurnStats, opts?: { running?: boolean }):
   const pre = opts?.running ? '' : '已';
   const parts: string[] = [];
   if (stats.read > 0) {
-    parts.push(`${pre}查阅 ${stats.read} 项`);
+    parts.push(`${pre ? tt('已查阅') : tt('查阅')} ${stats.read} ${tt('项')}`);
   }
   if (stats.exec > 0) {
-    parts.push(`${pre}执行 ${stats.exec} 命令`);
+    parts.push(`${pre ? tt('已执行') : tt('执行')} ${stats.exec} ${tt('命令')}`);
   }
   if (stats.edit > 0) {
-    parts.push(`${pre}修改 ${stats.edit} 文件`);
+    parts.push(`${pre ? tt('已修改') : tt('修改')} ${stats.edit} ${tt('文件')}`);
   }
   if (stats.fail > 0) {
     parts.push(`其中失败 ${stats.fail}`);
   }
-  return parts.join('，');
+  return parts.join(tt('，'));
 }

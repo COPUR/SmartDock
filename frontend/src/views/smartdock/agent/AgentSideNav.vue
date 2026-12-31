@@ -1,5 +1,5 @@
 <template>
-  <nav v-if="rows.length" class="asn" aria-label="智能体导航">
+  <nav v-if="rows.length" class="asn" :aria-label="tt('智能体导航')">
     <button
       v-for="row in rows"
       :key="row.key"
@@ -7,16 +7,17 @@
       class="asn-row"
       :class="{ on: activeKey === row.key }"
       :aria-current="activeKey === row.key ? 'page' : undefined"
-      :title="row.title"
+      :title="tt(row.title)"
       @click="go(row)"
     >
       <IconSpan :name="row.icon" :size="16" />
-      <span class="asn-label">{{ row.label }}</span>
+      <span class="asn-label">{{ tt(row.label) }}</span>
     </button>
   </nav>
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 智能体工作台左栏的顶部导航（2026-12-15 用户纠偏，对齐 ZCode 极简侧栏）：
  * 只放智能体自己的入口——自动化 / 能力中心 / 扩展市场，不再分组、不再带计数；

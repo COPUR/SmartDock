@@ -239,7 +239,7 @@
                   </template>
                   <!-- Q9-03/15：失败 / 已停止 / 已拒绝 / 进行中 用文字标识，不仅靠颜色 -->
                   <template v-if="entry.step.status === 'err'">
-                    <span class="kv">失败</span>
+                    <span class="kv">{{ tt('失败') }}</span>
                     <span class="kerr" :title="stepErrReason(entry.step)">{{ shortErrReason(entry.step) }}</span>
                   </template>
                   <template v-else-if="isStoppedStep(entry.step)">
@@ -249,7 +249,7 @@
                     <span class="kv kstate">已拒绝</span>
                   </template>
                   <template v-else-if="isStepRunning(entry.step)">
-                    <span class="kv kstate krun">进行中</span>
+                    <span class="kv kstate krun">{{ tt('进行中') }}</span>
                   </template>
                 </div>
                 <div v-if="openSteps.has(entry.step.id)" class="s-det kid-det" :class="{ 'has-dc': isRowsStep(entry.step) }" @click.stop>
@@ -437,7 +437,7 @@
                     tabindex="0"
                     @click.stop="copyFail(it.step)"
                     @keydown.enter.stop="copyFail(it.step)"
-                    >失败</span
+                    >{{ tt('失败') }}</span
                   >
                   <span class="s-why" :title="stepErrReason(it.step)">{{ shortErrReason(it.step) }}</span>
                 </template>
@@ -485,7 +485,7 @@
                     tabindex="0"
                     @click.stop="copyFail(it.step)"
                     @keydown.enter.stop="copyFail(it.step)"
-                    >失败</span
+                    >{{ tt('失败') }}</span
                   >
                   <span class="s-why" :title="stepErrReason(it.step)">{{ shortErrReason(it.step) }}</span>
                 </template>
@@ -592,7 +592,7 @@
         </template>
       </template>
       <!-- 运行中时间线尾部「工作中 N 分 N 秒」（沿用同一计时口径，不另起计时器） -->
-      <div v-if="live && !folded" class="proc-live">工作中 {{ durText }}</div>
+      <div v-if="live && !folded" class="proc-live">{{ tt('工作中') }} {{ durText }}</div>
     </div>
 
     <!-- 外接知识库（二期之二 WP4-B）：降级 / 阻断 / 空结果提示；普通对话无知识库状态时不渲染 -->
@@ -1076,6 +1076,7 @@ ${it.url}`"
 </template>
 
 <script lang="ts">
+import { tt } from '@/lang/tt';
 import { reactive } from 'vue';
 // Q9-A 会话内开合记忆（批8-3 回修 glm53 P2-9）：原实现把 sessionThinkOpen 写在 script setup 里
 // =实例级变量，而每回合 :key=turn.id 换新实例——「同会话多回合共享记忆」从未生效；
@@ -2548,7 +2549,7 @@ const statText = computed(() => {
         return '没等到回答';
       }
       // Q1 甲：有耗时才说「已工作 · N 秒」；太快的轮次照 ZCode 说「已处理」
-      return (t.durMs || 0) >= 2100 ? turnStateWord('done') : '已处理';
+      return (t.durMs || 0) >= 2100 ? turnStateWord('done') : tt('已处理');
   }
 });
 
@@ -2585,9 +2586,9 @@ const durText = computed(() => {
     return ''; // 终态口径：≥2.1s 才显示；live 从 0.0 秒起跳
   }
   if (ms < 60_000) {
-    return live.value ? `${(ms / 1000).toFixed(1)} 秒` : `${(ms / 1000).toFixed(0)} 秒`;
+    return live.value ? `${(ms / 1000).toFixed(1)} ${tt('秒')}` : `${(ms / 1000).toFixed(0)} ${tt('秒')}`;
   }
-  return `${Math.floor(ms / 60_000)} 分 ${Math.floor((ms % 60_000) / 1000)} 秒`;
+  return `${Math.floor(ms / 60_000)} ${tt('分')} ${Math.floor((ms % 60_000) / 1000)} ${tt('秒')}`;
 });
 
 /* ---- 过程行时间线（2026-12-20 拍板 Q1–Q7）：思考段/正文段/工具步按事件 seq 交错 ---- */
