@@ -1,3 +1,8 @@
+import { shellEnUS } from '@/lang/modules/shell.en_US';
+import { authEnUS } from '@/lang/modules/auth.en_US';
+import { layoutEnUS } from '@/lang/modules/layout.en_US';
+import { systemEnUS } from '@/lang/modules/system.en_US';
+
 export default {
   // 路由国际化
   route: {
@@ -136,6 +141,7 @@ export default {
   },
   // 导航栏国际化
   navbar: {
+    search: 'Search',
     full: 'Full Screen',
     language: 'Language',
     dashboard: 'Dashboard',
@@ -146,5 +152,9 @@ export default {
     layoutSetting: 'Layout Setting',
     personalCenter: 'Personal Center',
     logout: 'Logout'
-  }
+  },
+  shell: shellEnUS,
+  auth: authEnUS,
+  layout: layoutEnUS,
+  system: systemEnUS
 };

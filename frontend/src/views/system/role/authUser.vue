@@ -3,15 +3,15 @@
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="search">
         <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-          <el-form-item label="用户名称" prop="userName">
-            <el-input v-model="queryParams.userName" placeholder="请输入用户名称" clearable @keyup.enter="handleQuery" />
+          <el-form-item :label="t('system.role.authUser.userName')" prop="userName">
+            <el-input v-model="queryParams.userName" :placeholder="t('system.role.authUser.userNamePlaceholder')" clearable @keyup.enter="handleQuery" />
           </el-form-item>
-          <el-form-item label="手机号码" prop="phonenumber">
-            <el-input v-model="queryParams.phonenumber" placeholder="请输入手机号码" clearable @keyup.enter="handleQuery" />
+          <el-form-item :label="t('system.role.authUser.phone')" prop="phonenumber">
+            <el-input v-model="queryParams.phonenumber" :placeholder="t('system.role.authUser.phonePlaceholder')" clearable @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            <el-button type="primary" icon="Search" @click="handleQuery">{{ t('shell.common.search') }}</el-button>
+            <el-button icon="Refresh" @click="resetQuery">{{ t('shell.common.reset') }}</el-button>
           </el-form-item>
         </el-form>
       </div>
@@ -20,15 +20,15 @@
       <template #header>
         <el-row :gutter="10">
           <el-col :span="1.5">
-            <el-button v-hasPermi="['system:role:add']" type="primary" plain icon="Plus" @click="openSelectUser">添加用户</el-button>
+            <el-button v-hasPermi="['system:role:add']" type="primary" plain icon="Plus" @click="openSelectUser">{{ t('system.role.authUser.addUser') }}</el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button v-hasPermi="['system:role:remove']" type="danger" plain icon="CircleClose" :disabled="multiple" @click="cancelAuthUserAll">
-              批量取消授权
+              {{ t('system.role.authUser.batchCancelAuth') }}
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="warning" plain icon="Close" @click="handleClose">关闭</el-button>
+            <el-button type="warning" plain icon="Close" @click="handleClose">{{ t('shell.common.close') }}</el-button>
           </el-col>
           <right-toolbar v-model:show-search="showSearch" :search="true" @query-table="getList"></right-toolbar>
         </el-row>
@@ -36,36 +36,36 @@
       <div class="dcs-ops-table-wrap">
         <el-table ref="userTableRef" v-loading="loading" border class="ui-table dcs-table-only" :data="userList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column label="用户名称" prop="userName" :show-overflow-tooltip="true" />
-          <el-table-column label="用户昵称" prop="nickName" :show-overflow-tooltip="true" />
-          <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
-          <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
-          <el-table-column label="状态" align="center" prop="status">
+          <el-table-column :label="t('system.role.authUser.userName')" prop="userName" :show-overflow-tooltip="true" />
+          <el-table-column :label="t('system.user.nickName')" prop="nickName" :show-overflow-tooltip="true" />
+          <el-table-column :label="t('system.role.authUser.email')" prop="email" :show-overflow-tooltip="true" />
+          <el-table-column :label="t('system.role.authUser.mobile')" prop="phonenumber" :show-overflow-tooltip="true" />
+          <el-table-column :label="t('shell.common.status')" align="center" prop="status">
             <template #default="scope">
               <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+          <el-table-column :label="t('shell.common.createTime')" align="center" prop="createTime" width="180">
             <template #default="scope">
               <span>{{ scope.row.createTime }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <el-table-column :label="t('shell.common.actions')" align="center" class-name="small-padding fixed-width">
             <template #default="scope">
-              <el-tooltip content="取消授权" placement="top">
+              <el-tooltip :content="t('system.role.authUser.cancelAuth')" placement="top">
                 <el-button v-hasPermi="['system:role:remove']" link type="primary" icon="CircleClose" @click="cancelAuthUser(scope.row)"> </el-button>
               </el-tooltip>
             </template>
           </el-table-column>
           <template #empty>
-            <div class="ui-empty">暂无已授权用户</div>
+            <div class="ui-empty">{{ t('system.role.authUser.empty') }}</div>
           </template>
         </el-table>
       </div>
       <!-- 2026-11-13 题 2（P1-11）：≤992 表格改卡片；批量勾选沿用表格的选择状态（toggleRowSelection），
            单行「取消授权」照旧走 cancelAuthUser -->
       <div class="dcs-mobile-list">
-        <div v-if="userList.length === 0 && !loading" class="ui-empty">暂无已授权用户</div>
+        <div v-if="userList.length === 0 && !loading" class="ui-empty">{{ t('system.role.authUser.empty') }}</div>
         <div v-for="row in userList" :key="row.userId" class="dcs-mobile-card">
           <div class="dcs-card-head">
             <span class="dcs-card-title">
@@ -81,13 +81,13 @@
             <span>{{ row.phonenumber || '—' }}</span>
           </div>
           <div v-if="row.email" class="dcs-card-field">
-            <span class="dcs-card-field__label">邮箱</span>
+            <span class="dcs-card-field__label">{{ t('system.role.authUser.email') }}</span>
             <span class="dcs-card-field__value">{{ row.email }}</span>
           </div>
           <div class="dcs-card-foot">
             <span class="dcs-card-time">{{ row.createTime }}</span>
             <div class="dcs-card-actions">
-              <el-button v-hasPermi="['system:role:remove']" link type="primary" icon="CircleClose" @click="cancelAuthUser(row)">取消授权</el-button>
+              <el-button v-hasPermi="['system:role:remove']" link type="primary" icon="CircleClose" @click="cancelAuthUser(row)">{{ t('system.role.authUser.cancelAuth') }}</el-button>
             </div>
           </div>
         </div>
@@ -100,12 +100,14 @@
 </template>
 
 <script setup name="AuthUser" lang="ts">
+import { useI18n } from 'vue-i18n';
 import { allocatedUserList, authUserCancel, authUserCancelAll } from '@/api/system/role';
 import { UserQuery } from '@/api/system/user/types';
 import { UserVO } from '@/api/system/user/types';
 import SelectUser from './selectUser.vue';
 import { RouteLocationRaw } from 'vue-router';
 
+const { t } = useI18n();
 const route = useRoute();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_normal_disable'));
@@ -178,19 +180,19 @@ const openSelectUser = () => {
 };
 /** 取消授权按钮操作 */
 const cancelAuthUser = async (row: UserVO) => {
-  await proxy?.$modal.confirm('确认要取消该用户"' + row.userName + '"角色吗？');
+  await proxy?.$modal.confirm(t('system.role.authUser.cancelConfirm', { name: row.userName }));
   await authUserCancel({ userId: row.userId, roleId: queryParams.roleId });
   await getList();
-  proxy?.$modal.msgSuccess('取消授权成功');
+  proxy?.$modal.msgSuccess(t('system.role.authUser.cancelSuccess'));
 };
 /** 批量取消授权按钮操作 */
 const cancelAuthUserAll = async () => {
   const roleId = queryParams.roleId;
   const uIds = userIds.value.join(',');
-  await proxy?.$modal.confirm('是否取消选中用户授权数据项?');
+  await proxy?.$modal.confirm(t('system.role.authUser.batchCancelConfirm'));
   await authUserCancelAll({ roleId: roleId, userIds: uIds });
   await getList();
-  proxy?.$modal.msgSuccess('取消授权成功');
+  proxy?.$modal.msgSuccess(t('system.role.authUser.cancelSuccess'));
 };
 
 onMounted(() => {

@@ -1,12 +1,12 @@
 <template>
   <div class="p-2">
-    <OperationsPageHeader title="用户管理" subtitle="账号、部门与角色维护" />
+    <OperationsPageHeader :title="t('system.user.title')" :subtitle="t('system.user.subtitle')" />
     <el-row :gutter="20">
       <!-- 部门树 -->
       <el-col :lg="4" :xs="24" class="user-dept-col">
         <el-card shadow="hover">
           <!-- P3(2026-10-27 拍板A)：6 字提示在 90px 可用宽被切半截，改 4 字短文案零布局风险 -->
-          <el-input v-model="deptName" placeholder="搜索部门" prefix-icon="Search" clearable />
+          <el-input v-model="deptName" :placeholder="t('system.user.searchDept')" prefix-icon="Search" clearable />
           <el-tree
             ref="deptTreeRef"
             class="mt-2"
@@ -31,35 +31,35 @@
             <el-card shadow="hover">
               <el-form ref="queryFormRef" :model="queryParams" :inline="true">
                 <!-- 业务批9 Q5(2026-10-14): 搜索区叫法与表单字段统一为"登录账号"(原"用户名称"三处叫法不一) -->
-                <el-form-item label="登录账号" prop="userName">
-                  <el-input v-model="queryParams.userName" placeholder="请输入登录账号" clearable @keyup.enter="handleQuery" />
+                <el-form-item :label="t('system.user.loginName')" prop="userName">
+                  <el-input v-model="queryParams.userName" :placeholder="t('system.user.loginNamePlaceholder')" clearable @keyup.enter="handleQuery" />
                 </el-form-item>
-                <el-form-item label="用户昵称" prop="nickName">
-                  <el-input v-model="queryParams.nickName" placeholder="请输入用户昵称" clearable @keyup.enter="handleQuery" />
+                <el-form-item :label="t('system.user.nickName')" prop="nickName">
+                  <el-input v-model="queryParams.nickName" :placeholder="t('system.user.nickNamePlaceholder')" clearable @keyup.enter="handleQuery" />
                 </el-form-item>
-                <el-form-item label="手机号码" prop="phonenumber">
-                  <el-input v-model="queryParams.phonenumber" placeholder="请输入手机号码" clearable @keyup.enter="handleQuery" />
+                <el-form-item :label="t('system.user.phone')" prop="phonenumber">
+                  <el-input v-model="queryParams.phonenumber" :placeholder="t('system.user.phonePlaceholder')" clearable @keyup.enter="handleQuery" />
                 </el-form-item>
 
-                <el-form-item label="状态" prop="status">
-                  <el-select v-model="queryParams.status" placeholder="用户状态" clearable>
+                <el-form-item :label="t('shell.common.status')" prop="status">
+                  <el-select v-model="queryParams.status" :placeholder="t('system.user.statusPlaceholder')" clearable>
                     <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="创建时间">
+                <el-form-item :label="t('shell.common.createTime')">
                   <el-date-picker
                     v-model="dateRange"
                     value-format="YYYY-MM-DD HH:mm:ss"
                     type="daterange"
                     range-separator="-"
-                    start-placeholder="开始日期"
-                    end-placeholder="结束日期"
+                    :start-placeholder="t('shell.common.startDate')"
+                    :end-placeholder="t('shell.common.endDate')"
                     :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
                   ></el-date-picker>
                 </el-form-item>
                 <el-form-item>
-                  <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-                  <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+                  <el-button type="primary" icon="Search" @click="handleQuery">{{ t('shell.common.search') }}</el-button>
+                  <el-button icon="Refresh" @click="resetQuery">{{ t('shell.common.reset') }}</el-button>
                 </el-form-item>
               </el-form>
             </el-card>
@@ -70,33 +70,33 @@
           <template #header>
             <el-row :gutter="10">
               <el-col :span="1.5">
-                <el-button v-has-permi="['system:user:add']" type="primary" plain icon="Plus" @click="handleAdd()">新增</el-button>
+                <el-button v-has-permi="['system:user:add']" type="primary" plain icon="Plus" @click="handleAdd()">{{ t('shell.common.add') }}</el-button>
               </el-col>
               <el-col :span="1.5">
-                <el-button v-has-permi="['system:user:add']" type="primary" plain icon="UserFilled" @click="openInviteDialog">邀请成员</el-button>
+                <el-button v-has-permi="['system:user:add']" type="primary" plain icon="UserFilled" @click="openInviteDialog">{{ t('system.user.invite.title') }}</el-button>
               </el-col>
               <el-col :span="1.5">
                 <el-button v-has-permi="['system:user:edit']" type="success" plain :disabled="single" icon="Edit" @click="handleUpdate()">
-                  修改
+                  {{ t('shell.common.edit') }}
                 </el-button>
               </el-col>
               <el-col :span="1.5">
                 <el-button v-has-permi="['system:user:remove']" type="danger" plain :disabled="multiple" icon="Delete" @click="handleDelete()">
-                  删除
+                  {{ t('shell.common.delete') }}
                 </el-button>
               </el-col>
               <el-col :span="1.5">
                 <el-dropdown class="mt-[1px]">
                   <el-button plain type="info">
-                    更多
+                    {{ t('shell.common.more') }}
                     <el-icon class="el-icon--right"><arrow-down /></el-icon
                   ></el-button>
                   <template #dropdown>
                     <el-dropdown-menu>
-                      <el-dropdown-item icon="Download" @click="importTemplate">下载模板</el-dropdown-item>
+                      <el-dropdown-item icon="Download" @click="importTemplate">{{ t('system.user.downloadTemplate') }}</el-dropdown-item>
                       <!-- 注意 由于el-dropdown-item标签是延迟加载的 所以v-has-permi自定义标签不生效 需要使用v-if调用方法执行 -->
-                      <el-dropdown-item v-if="checkPermi(['system:user:import'])" icon="Top" @click="handleImport">导入数据</el-dropdown-item>
-                      <el-dropdown-item v-if="checkPermi(['system:user:export'])" icon="Download" @click="handleExport">导出数据</el-dropdown-item>
+                      <el-dropdown-item v-if="checkPermi(['system:user:import'])" icon="Top" @click="handleImport">{{ t('system.user.importData') }}</el-dropdown-item>
+                      <el-dropdown-item v-if="checkPermi(['system:user:export'])" icon="Download" @click="handleExport">{{ t('system.user.exportData') }}</el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
@@ -111,11 +111,11 @@
           <div class="dcs-ops-table-wrap">
             <el-table v-loading="loading" class="ui-table dcs-table-only" :data="userList" @selection-change="handleSelectionChange">
               <el-table-column type="selection" width="50" align="center" :selectable="(row: UserVO) => !isProtectedUser(row)" />
-              <el-table-column v-if="columns[0].visible" key="userId" label="用户编号" align="center" prop="userId" />
+              <el-table-column v-if="columns[0].visible" key="userId" :label="t('system.user.userId')" align="center" prop="userId" />
               <el-table-column
                 v-if="columns[1].visible"
                 key="userName"
-                label="登录账号"
+                :label="t('system.user.loginName')"
                 align="center"
                 prop="userName"
                 :show-overflow-tooltip="true"
@@ -123,18 +123,18 @@
               <el-table-column
                 v-if="columns[2].visible"
                 key="nickName"
-                label="用户昵称"
+                :label="t('system.user.nickName')"
                 align="center"
                 prop="nickName"
                 :show-overflow-tooltip="true"
               />
               <!-- UI八条Q6(2026-09-17): 只显示末级(如"26级")看不出部门归属, 用左侧部门树拼"父级 / 本级"; 树里找不到(数据权限裁剪)回退末级名。
                  min-width=170 防两段名被 ellipsis 压成"信息工程学…"(视觉复核K3+glm53双席实抓), 完整可见优先于省宽度 -->
-              <el-table-column v-if="columns[3].visible" key="deptName" label="部门" align="center" min-width="170" :show-overflow-tooltip="true">
+              <el-table-column v-if="columns[3].visible" key="deptName" :label="t('system.user.dept')" align="center" min-width="170" :show-overflow-tooltip="true">
                 <template #default="scope">{{ deptDisplay(scope.row) }}</template>
               </el-table-column>
               <!-- 业务批9 Q6(2026-10-14 拍板A): 角色列(部门后)——多角色小标签排开, 只读展示, 改角色仍走编辑/分配角色 -->
-              <el-table-column v-if="columns[8].visible" key="roleNames" label="角色" align="center" min-width="110">
+              <el-table-column v-if="columns[8].visible" key="roleNames" :label="t('system.user.role')" align="center" min-width="110">
                 <template #default="scope">
                   <div v-if="scope.row.roles && scope.row.roles.length" class="role-tags">
                     <el-tag v-for="role in scope.row.roles" :key="role.roleId" effect="plain">{{ role.roleName }}</el-tag>
@@ -143,41 +143,41 @@
                 </template>
               </el-table-column>
               <!-- 2026-11-01 视觉评审 ⑤：空值显示「—」，别让整列看着像坏了 -->
-              <el-table-column v-if="columns[4].visible" key="phonenumber" label="手机号码" align="center" prop="phonenumber" width="120">
+              <el-table-column v-if="columns[4].visible" key="phonenumber" :label="t('system.user.phone')" align="center" prop="phonenumber" width="120">
                 <template #default="scope">{{ scope.row.phonenumber || '—' }}</template>
               </el-table-column>
-              <el-table-column v-if="columns[5].visible" key="userLevel" label="级别" align="center" prop="userLevel" width="80">
+              <el-table-column v-if="columns[5].visible" key="userLevel" :label="t('system.user.level')" align="center" prop="userLevel" width="80">
                 <template #default="scope">
                   <dict-tag v-if="scope.row.userLevel" :options="sys_user_level" :value="scope.row.userLevel" />
                   <span v-else>—</span>
                 </template>
               </el-table-column>
-              <el-table-column v-if="columns[6].visible" key="status" label="状态" align="center">
+              <el-table-column v-if="columns[6].visible" key="status" :label="t('shell.common.status')" align="center">
                 <template #default="scope">
                   <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" :disabled="isProtectedUser(scope.row)" @change="handleStatusChange(scope.row)"></el-switch>
                 </template>
               </el-table-column>
 
-              <el-table-column v-if="columns[7].visible" label="创建时间" align="center" prop="createTime" width="160">
+              <el-table-column v-if="columns[7].visible" :label="t('shell.common.createTime')" align="center" prop="createTime" width="160">
                 <template #default="scope">
                   <span>{{ scope.row.createTime }}</span>
                 </template>
               </el-table-column>
 
-              <el-table-column label="操作" fixed="right" width="190" class-name="small-padding fixed-width">
+              <el-table-column :label="t('shell.common.actions')" fixed="right" width="190" class-name="small-padding fixed-width">
                 <template #default="scope">
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" content="修改" placement="top">
+                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('shell.common.edit')" placement="top">
                     <el-button v-hasPermi="['system:user:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
                   </el-tooltip>
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" content="删除" placement="top">
+                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('shell.common.delete')" placement="top">
                     <el-button v-hasPermi="['system:user:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
                   </el-tooltip>
 
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" content="重置密码" placement="top">
+                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('system.user.resetPwd')" placement="top">
                     <el-button v-hasPermi="['system:user:resetPwd']" link type="primary" icon="Key" @click="handleResetPwd(scope.row)"></el-button>
                   </el-tooltip>
 
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" content="分配角色" placement="top">
+                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('system.user.authRole')" placement="top">
                     <el-button
                       v-hasPermi="['system:user:edit']"
                       link
@@ -187,11 +187,11 @@
                     ></el-button>
                   </el-tooltip>
 
-                  <el-tooltip v-if="canTransferRow(scope.row)" content="转交负责人" placement="top">
+                  <el-tooltip v-if="canTransferRow(scope.row)" :content="t('system.user.transfer.title')" placement="top">
                     <el-button v-hasPermi="['system:user:edit']" link type="warning" icon="Switch" @click="openTransferDialog()"></el-button>
                   </el-tooltip>
 
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" content="离场清理" placement="top">
+                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('system.user.cleanupAction')" placement="top">
                     <el-button
                       v-hasPermi="['smartdock:assistant:session:manage']"
                       link
@@ -203,12 +203,12 @@
                 </template>
               </el-table-column>
               <template #empty>
-                <div class="ui-empty">暂无用户</div>
+                <div class="ui-empty">{{ t('system.user.empty') }}</div>
               </template>
             </el-table>
 
             <!-- 2026-11-01 Q3=乙：手机档两行列表，替代 560px 宽表的横滑 -->
-            <mobile-row-list :rows="userList" row-key="userId" :loading="loading" empty-text="暂无用户">
+            <mobile-row-list :rows="userList" row-key="userId" :loading="loading" :empty-text="t('system.user.empty')">
               <template #title="{ row }">{{ row.nickName || row.userName }}</template>
               <template #badge="{ row }">
                 <el-switch
@@ -226,10 +226,10 @@
               </template>
               <template #foot="{ row }">{{ row.createTime }}</template>
               <template #actions="{ row }">
-                <el-button v-if="!isProtectedUser(row)" v-hasPermi="['system:user:edit']" size="small" @click="handleUpdate(row)">编辑</el-button>
-                <el-button v-if="!isProtectedUser(row)" v-hasPermi="['system:user:remove']" size="small" type="danger" plain @click="handleDelete(row)">删除</el-button>
+                <el-button v-if="!isProtectedUser(row)" v-hasPermi="['system:user:edit']" size="small" @click="handleUpdate(row)">{{ t('shell.common.editShort') }}</el-button>
+                <el-button v-if="!isProtectedUser(row)" v-hasPermi="['system:user:remove']" size="small" type="danger" plain @click="handleDelete(row)">{{ t('shell.common.delete') }}</el-button>
                 <el-button v-if="canTransferRow(row)" v-hasPermi="['system:user:edit']" size="small" type="warning" plain @click="openTransferDialog()"
-                  >转交负责人</el-button
+                  >{{ t('system.user.transfer.title') }}</el-button
                 >
                 <el-button
                   v-if="!isProtectedUser(row)"
@@ -238,7 +238,7 @@
                   type="warning"
                   plain
                   @click="openCleanupDialog(row)"
-                  >离场清理</el-button
+                  >{{ t('system.user.cleanupAction') }}</el-button
                 >
               </template>
             </mobile-row-list>
@@ -261,18 +261,18 @@
       <el-form ref="userFormRef" :model="form" :rules="rules" label-width="80px" class="dcs-form-narrow">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="用户昵称" prop="nickName">
-              <el-input v-model="form.nickName" placeholder="请输入用户昵称" maxlength="30" />
+            <el-form-item :label="t('system.user.nickName')" prop="nickName">
+              <el-input v-model="form.nickName" :placeholder="t('system.user.nickNamePlaceholder')" maxlength="30" />
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="form.userId == null || form.userId != useUserStore().userId">
-            <el-form-item label="归属部门" prop="deptId">
+            <el-form-item :label="t('system.user.deptBelong')" prop="deptId">
               <el-tree-select
                 v-model="form.deptId"
                 :data="enabledDeptOptions"
                 :props="{ value: 'id', label: 'label', children: 'children' } as any"
                 value-key="id"
-                placeholder="请选择归属部门"
+                :placeholder="t('system.user.deptPlaceholder')"
                 check-strictly
                 @change="handleDeptChange"
               />
@@ -281,39 +281,39 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="手机号码" prop="phonenumber">
-              <el-input v-model="form.phonenumber" placeholder="请输入手机号码" maxlength="11" />
+            <el-form-item :label="t('system.user.phone')" prop="phonenumber">
+              <el-input v-model="form.phonenumber" :placeholder="t('system.user.phonePlaceholder')" maxlength="11" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="邮箱" prop="email">
-              <el-input v-model="form.email" placeholder="请输入邮箱" maxlength="50" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="登录账号" prop="userName">
-              <el-input v-model="form.userName" placeholder="请输入登录账号" maxlength="30" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="用户密码" prop="password">
-              <el-input v-model="form.password" placeholder="请输入用户密码" type="password" maxlength="20" show-password />
+            <el-form-item :label="t('system.user.email')" prop="email">
+              <el-input v-model="form.email" :placeholder="t('system.user.emailPlaceholder')" maxlength="50" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="用户性别">
-              <el-select v-model="form.sex" placeholder="请选择">
+            <el-form-item :label="t('system.user.loginName')" prop="userName">
+              <el-input v-model="form.userName" :placeholder="t('system.user.loginNamePlaceholder')" maxlength="30" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item v-if="form.userId == undefined" :label="t('system.user.password')" prop="password">
+              <el-input v-model="form.password" :placeholder="t('system.user.passwordPlaceholder')" type="password" maxlength="20" show-password />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item :label="t('system.user.sex')">
+              <el-select v-model="form.sex" :placeholder="t('shell.common.selectPlaceholder')">
                 <el-option v-for="dict in sys_user_sex" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="级别">
-              <el-select v-model="form.userLevel" placeholder="请选择">
+            <el-form-item :label="t('system.user.level')">
+              <el-select v-model="form.userLevel" :placeholder="t('shell.common.selectPlaceholder')">
                 <el-option v-for="dict in sys_user_level" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
               </el-select>
             </el-form-item>
@@ -321,7 +321,7 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="状态">
+            <el-form-item :label="t('shell.common.status')">
               <el-radio-group v-model="form.status">
                 <el-radio v-for="dict in sys_normal_disable" :key="dict.value" :value="dict.value">{{ dict.label }}</el-radio>
               </el-radio-group>
@@ -330,8 +330,8 @@
         </el-row>
         <el-row>
           <el-col :span="12" v-if="form.userId == null || form.userId != useUserStore().userId">
-            <el-form-item label="岗位">
-              <el-select v-model="form.postIds" multiple placeholder="请选择">
+            <el-form-item :label="t('system.user.post')">
+              <el-select v-model="form.postIds" multiple :placeholder="t('shell.common.selectPlaceholder')">
                 <el-option
                   v-for="item in postOptions"
                   :key="item.postId"
@@ -343,8 +343,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="form.userId == null || form.userId != useUserStore().userId">
-            <el-form-item label="角色" prop="roleIds">
-              <el-select v-model="form.roleIds" filterable multiple placeholder="请选择">
+            <el-form-item :label="t('system.user.role')" prop="roleIds">
+              <el-select v-model="form.roleIds" filterable multiple :placeholder="t('shell.common.selectPlaceholder')">
                 <el-option
                   v-for="item in roleOptions"
                   :key="item.roleId"
@@ -358,41 +358,41 @@
         </el-row>
         <el-row>
           <el-col :span="24">
-            <el-form-item label="备注">
-              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
+            <el-form-item :label="t('shell.common.remark')">
+              <el-input v-model="form.remark" type="textarea" :placeholder="t('shell.common.remarkPlaceholder')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel()">取 消</el-button>
+          <el-button type="primary" @click="submitForm">{{ t('shell.common.confirmSpaced') }}</el-button>
+          <el-button @click="cancel()">{{ t('shell.common.cancelSpaced') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 邀请成员对话框（业务走向板 Q5-1）：24 小时一次性链接 + 当前租户邀请记录 -->
-    <el-dialog v-model="inviteDialog.visible" title="邀请成员" width="min(760px, 92vw)" append-to-body @close="resetInviteDialog">
+    <el-dialog v-model="inviteDialog.visible" :title="t('system.user.invite.title')" width="min(760px, 92vw)" append-to-body @close="resetInviteDialog">
       <div class="invite-dialog">
-        <p class="invite-dialog__notice">邀请链接 24 小时有效、仅可使用一次、注册后自动成为普通成员。</p>
+        <p class="invite-dialog__notice">{{ t('system.user.invite.notice') }}</p>
         <div class="invite-dialog__create">
           <el-button v-hasPermi="['system:user:add']" type="primary" :loading="inviteDialog.creating" @click="handleCreateInvite">
-            生成邀请链接
+            {{ t('system.user.invite.createBtn') }}
           </el-button>
-          <span class="invite-dialog__hint">链接只展示一次，请生成后及时复制发送给成员。</span>
+          <span class="invite-dialog__hint">{{ t('system.user.invite.hint') }}</span>
         </div>
         <div v-if="inviteDialog.link" class="invite-dialog__link">
           <el-input ref="inviteLinkInputRef" :model-value="inviteDialog.link" readonly @focus="selectInviteLink" />
-          <el-button type="primary" plain @click="copyInviteLink">复制链接</el-button>
-          <div v-if="inviteDialog.copyFailed" class="invite-dialog__copy-fallback">自动复制失败，请手动选中上方链接后复制。</div>
+          <el-button type="primary" plain @click="copyInviteLink">{{ t('system.user.invite.copyBtn') }}</el-button>
+          <div v-if="inviteDialog.copyFailed" class="invite-dialog__copy-fallback">{{ t('system.user.invite.copyFailedFallback') }}</div>
         </div>
-        <p v-if="inviteDialog.linkExpireAt" class="invite-dialog__expire">有效期至：{{ inviteDialog.linkExpireAt }}</p>
+        <p v-if="inviteDialog.linkExpireAt" class="invite-dialog__expire">{{ t('system.user.invite.expirePrefix', { expireAt: inviteDialog.linkExpireAt }) }}</p>
 
         <div class="invite-dialog__records">
           <div class="invite-dialog__records-head">
-            <span>邀请记录</span>
-            <el-button link type="primary" :loading="inviteDialog.loading" @click="loadInviteList">刷新</el-button>
+            <span>{{ t('system.user.invite.recordsTitle') }}</span>
+            <el-button link type="primary" :loading="inviteDialog.loading" @click="loadInviteList">{{ t('shell.common.refresh') }}</el-button>
           </div>
           <ListState
             :loading="inviteDialog.loading && !inviteDialog.records.length"
@@ -401,20 +401,20 @@
             @retry="loadInviteList"
           >
             <el-table v-loading="inviteDialog.loading" class="ui-table" :data="inviteDialog.records" size="small">
-              <el-table-column label="状态" width="90" align="center">
+              <el-table-column :label="t('system.user.invite.statusCol')" width="90" align="center">
                 <template #default="scope">
                   <el-tag :type="inviteStatusMeta(scope.row.status).tagType" effect="plain">{{ inviteStatusMeta(scope.row.status).label }}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="inviterName" label="邀请人" min-width="100" align="center" :show-overflow-tooltip="true" />
-              <el-table-column prop="roleName" label="角色" min-width="90" align="center" :show-overflow-tooltip="true" />
-              <el-table-column prop="expireAt" label="过期时间" min-width="150" align="center" :show-overflow-tooltip="true">
+              <el-table-column prop="inviterName" :label="t('system.user.invite.inviterCol')" min-width="100" align="center" :show-overflow-tooltip="true" />
+              <el-table-column prop="roleName" :label="t('system.user.invite.roleCol')" min-width="90" align="center" :show-overflow-tooltip="true" />
+              <el-table-column prop="expireAt" :label="t('system.user.invite.expireAtCol')" min-width="150" align="center" :show-overflow-tooltip="true">
                 <template #default="scope">{{ scope.row.expireAt || '—' }}</template>
               </el-table-column>
-              <el-table-column prop="usedAt" label="使用时间" min-width="150" align="center" :show-overflow-tooltip="true">
+              <el-table-column prop="usedAt" :label="t('system.user.invite.usedAtCol')" min-width="150" align="center" :show-overflow-tooltip="true">
                 <template #default="scope">{{ scope.row.usedAt || '—' }}</template>
               </el-table-column>
-              <el-table-column label="操作" width="80" align="center" fixed="right">
+              <el-table-column :label="t('shell.common.actions')" width="80" align="center" fixed="right">
                 <template #default="scope">
                   <el-button
                     v-if="isInviteRevocable(scope.row.status)"
@@ -422,13 +422,13 @@
                     link
                     type="danger"
                     @click="handleRevokeInvite(scope.row)"
-                    >撤销</el-button
+                    >{{ t('system.user.invite.revokeBtn') }}</el-button
                   >
                   <span v-else>—</span>
                 </template>
               </el-table-column>
               <template #empty>
-                <div class="ui-empty">暂无邀请记录</div>
+                <div class="ui-empty">{{ t('system.user.invite.empty') }}</div>
               </template>
             </el-table>
           </ListState>
@@ -443,51 +443,57 @@
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="inviteDialog.visible = false">关闭</el-button>
+          <el-button @click="inviteDialog.visible = false">{{ t('shell.common.close') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 转交负责人对话框（业务走向板 Q5-1） -->
-    <el-dialog v-model="transferDialog.visible" title="转交负责人" width="min(560px, 92vw)" append-to-body @close="resetTransferDialog">
+    <el-dialog v-model="transferDialog.visible" :title="t('system.user.transfer.title')" width="min(560px, 92vw)" append-to-body @close="resetTransferDialog">
       <div class="transfer-dialog">
         <div class="transfer-dialog__notice">
-          <div class="transfer-dialog__notice-title">转交后会发生什么</div>
+          <div class="transfer-dialog__notice-title">{{ t('system.user.transfer.noticeTitle') }}</div>
           <ul>
-            <li>旧负责人立即失去 owner 配置权限，当前会话会被下线；</li>
-            <li>Org 形态下同时移除旧负责人的平台管理员角色；</li>
-            <li>新负责人需要重新登录才能拿到权限。</li>
+            <li>{{ t('system.user.transfer.effect1') }}</li>
+            <li>{{ t('system.user.transfer.effect2') }}</li>
+            <li>{{ t('system.user.transfer.effect3') }}</li>
           </ul>
         </div>
         <el-form label-width="90px" class="dcs-form-narrow">
-          <el-form-item label="新负责人">
+          <el-form-item :label="t('system.user.transfer.newOwnerLabel')">
             <el-select
               v-model="transferDialog.targetUserId"
               filterable
               :loading="transferDialog.candidatesLoading"
-              placeholder="请选择启用成员"
+              :placeholder="t('system.user.transfer.selectPlaceholder')"
             >
               <el-option
                 v-for="item in transferDialog.candidates"
                 :key="item.userId"
-                :label="`${item.nickName || item.userName}（${item.userName}）`"
+                :label="t('system.user.transfer.optionLabel', { displayName: item.nickName || item.userName, userName: item.userName })"
                 :value="String(item.userId)"
               />
             </el-select>
             <div class="transfer-dialog__hint">
-              仅列出当前租户已启用成员（不含本人与当前 owner）；候选来自用户列表，最多加载前 200 条{{
-                transferDialog.candidatesFallback ? '（本次加载失败，已回退为当前页列表）' : ''
-              }}。
+              {{
+                t('system.user.transfer.candidatesHint', {
+                  fallback: transferDialog.candidatesFallback ? t('system.user.transfer.candidatesFallbackSuffix') : ''
+                })
+              }}
             </div>
           </el-form-item>
-          <el-form-item label="确认账号">
+          <el-form-item :label="t('system.user.transfer.confirmAccountLabel')">
             <el-input
               v-model="transferDialog.confirmUserName"
               :disabled="!selectedTransferTarget"
-              :placeholder="selectedTransferTarget ? `请输入目标登录账号 ${selectedTransferTarget.userName}` : '请先选择新负责人'"
+              :placeholder="
+                selectedTransferTarget
+                  ? t('system.user.transfer.confirmPlaceholder', { userName: selectedTransferTarget.userName })
+                  : t('system.user.transfer.confirmPlaceholderEmpty')
+              "
             />
             <div v-if="selectedTransferTarget && !transferConfirmMatched" class="transfer-dialog__hint">
-              请输入目标登录账号 {{ selectedTransferTarget.userName }} 以确认转交。
+              {{ t('system.user.transfer.confirmHint', { userName: selectedTransferTarget.userName }) }}
             </div>
           </el-form-item>
         </el-form>
@@ -495,9 +501,9 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="danger" :loading="transferDialog.submitting" :disabled="!transferConfirmMatched" @click="handleTransferOwner">
-            确认转交
+            {{ t('system.user.transfer.confirmBtn') }}
           </el-button>
-          <el-button @click="transferDialog.visible = false">取消</el-button>
+          <el-button @click="transferDialog.visible = false">{{ t('shell.common.cancel') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -519,42 +525,40 @@
         <el-icon class="el-icon--upload">
           <i-ep-upload-filled />
         </el-icon>
-        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <div class="el-upload__text">{{ t('system.user.uploadDragPrefix') }}<em>{{ t('system.user.uploadDragAction') }}</em></div>
         <template #tip>
           <div class="text-center el-upload__tip">
-            <div class="el-upload__tip"><el-checkbox v-model="upload.updateSupport" />是否更新已经存在的用户数据</div>
-            <span>仅允许导入xls、xlsx格式文件。</span>
-            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="importTemplate">下载模板</el-link>
+            <div class="el-upload__tip"><el-checkbox v-model="upload.updateSupport" />{{ t('system.user.uploadUpdateExisting') }}</div>
+            <span>{{ t('system.user.uploadFormatHint') }}</span>
+            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="importTemplate">{{ t('system.user.downloadTemplate') }}</el-link>
           </div>
         </template>
       </el-upload>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitFileForm">确 定</el-button>
-          <el-button @click="upload.open = false">取 消</el-button>
+          <el-button type="primary" @click="submitFileForm">{{ t('shell.common.confirmSpaced') }}</el-button>
+          <el-button @click="upload.open = false">{{ t('shell.common.cancelSpaced') }}</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- Q20-1：成员离场清理（保留只读 / 导出 / 清除）+ 二次确认 + 审计提示 -->
-    <el-dialog v-model="cleanupDialog.visible" title="成员离场清理" width="min(580px, 92vw)" append-to-body @close="resetCleanupDialog">
+    <el-dialog v-model="cleanupDialog.visible" :title="t('system.user.cleanup.title')" width="min(580px, 92vw)" append-to-body @close="resetCleanupDialog">
       <div class="cleanup-dialog">
         <p class="cleanup-dialog__notice">
-          对成员「{{ cleanupDialog.userName || cleanupDialog.userId }}」选择离场处理方式。无论选择哪一项都会记入审计；清除后个人内容不可恢复，财务与审计记录匿名保留。
+          {{ t('system.user.cleanup.notice', { name: cleanupDialog.userName || cleanupDialog.userId }) }}
         </p>
         <el-radio-group v-model="cleanupDialog.choice" class="cleanup-dialog__choices">
-          <el-radio value="retain">
-            保留（只读）：保留会话、记忆与文件，不清理数据；停用账号即暂停自动化，重新启用需本人确认恢复
-          </el-radio>
-          <el-radio value="export">导出：导出该成员的清理报告与保留口径摘要（不含私聊正文），不删除数据</el-radio>
-          <el-radio value="clear">清除：按清理清单清除个人内容，不可恢复；财务与审计匿名保留</el-radio>
+          <el-radio value="retain">{{ t('system.user.cleanup.retainOption') }}</el-radio>
+          <el-radio value="export">{{ t('system.user.cleanup.exportOption') }}</el-radio>
+          <el-radio value="clear">{{ t('system.user.cleanup.clearOption') }}</el-radio>
         </el-radio-group>
-        <p class="cleanup-dialog__tip">确认前会再次弹出二次确认；导出仅 owner 或平台管理员可执行，需输入确认词「确认导出」，导出与清除由后端校验权限并写入审计。</p>
+        <p class="cleanup-dialog__tip">{{ t('system.user.cleanup.tip') }}</p>
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="cleanupDialog.visible = false">取消</el-button>
-          <el-button type="primary" :loading="cleanupDialog.submitting" @click="confirmCleanup">确认执行</el-button>
+          <el-button @click="cleanupDialog.visible = false">{{ t('shell.common.cancel') }}</el-button>
+          <el-button type="primary" :loading="cleanupDialog.submitting" @click="confirmCleanup">{{ t('system.user.cleanup.confirmBtn') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -562,6 +566,7 @@
 </template>
 
 <script setup name="User" lang="ts">
+import { useI18n } from 'vue-i18n';
 import api from '@/api/system/user';
 import { UserForm, UserQuery, UserVO, UserInviteRecordVO } from '@/api/system/user/types';
 import { DeptTreeVO, DeptVO } from '@/api/system/dept/types';
@@ -588,6 +593,7 @@ import {
   isTransferConfirmed
 } from './utils/invitePolicy';
 
+const { t, locale } = useI18n();
 const router = useRouter();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_normal_disable, sys_user_sex, sys_user_level } = toRefs<any>(proxy?.useDict('sys_normal_disable', 'sys_user_sex', 'sys_user_level'));
@@ -636,20 +642,36 @@ const upload = reactive<ImportOption>({
 // U-04(2026-10-26 拍板A)：表格可用宽 ≈ (视口-侧栏-页边距)×20/24，全列最小合计约 920px，1440 才勉强放下；
 // 更窄档手机号码列会被固定操作列的 sticky 浮层盖成 ~51px 窄条，故 <1440 默认收起 部门/角色/级别 三个低优先列（列设置里可随时开回）
 const narrowViewport = window.innerWidth < 1440;
+const columnLabelKeys = [
+  'system.user.userId',
+  'system.user.loginName',
+  'system.user.nickName',
+  'system.user.dept',
+  'system.user.phone',
+  'system.user.level',
+  'shell.common.status',
+  'shell.common.createTime',
+  'system.user.role'
+] as const;
 const columns = ref<FieldOption[]>([
-  { key: 0, label: `用户编号`, visible: false, children: [] },
-  { key: 1, label: `登录账号`, visible: true, children: [] },
-  { key: 2, label: `用户昵称`, visible: true, children: [] },
-  { key: 3, label: `部门`, visible: !narrowViewport, children: [] },
-  { key: 4, label: `手机号码`, visible: true, children: [] },
-  { key: 5, label: `级别`, visible: !narrowViewport, children: [] },
-  { key: 6, label: `状态`, visible: true, children: [] },
+  { key: 0, label: t(columnLabelKeys[0]), visible: false, children: [] },
+  { key: 1, label: t(columnLabelKeys[1]), visible: true, children: [] },
+  { key: 2, label: t(columnLabelKeys[2]), visible: true, children: [] },
+  { key: 3, label: t(columnLabelKeys[3]), visible: !narrowViewport, children: [] },
+  { key: 4, label: t(columnLabelKeys[4]), visible: true, children: [] },
+  { key: 5, label: t(columnLabelKeys[5]), visible: !narrowViewport, children: [] },
+  { key: 6, label: t(columnLabelKeys[6]), visible: true, children: [] },
   // 默认收起：1440 下内容区只有 920px，这一列会把操作列挤出卡片（列设置里可随时打开）
-  { key: 7, label: `创建时间`, visible: false, children: [] },
+  { key: 7, label: t(columnLabelKeys[7]), visible: false, children: [] },
   // 业务批9 Q6(2026-10-14 拍板A): 角色列——列表直判谁是管理员/发布人/成员(原只能点编辑弹窗看);
   // 后端分页已按 userIds 聚合 roles; 追加在数组尾部避免重排既有下标绑定
-  { key: 8, label: `角色`, visible: !narrowViewport, children: [] }
+  { key: 8, label: t(columnLabelKeys[8]), visible: !narrowViewport, children: [] }
 ]);
+watch(locale, () => {
+  columns.value.forEach((col, idx) => {
+    col.label = t(columnLabelKeys[idx]);
+  });
+});
 
 const deptTreeRef = ref<ElTreeInstance>();
 const queryFormRef = ref<ElFormInstance>();
@@ -757,48 +779,49 @@ const initData: PageData<UserForm, UserQuery> = {
     deptId: '',
     roleId: ''
   },
-  rules: {
-    userName: [
-      // 业务批9 Q5(2026-10-14): 字段 label 已是"登录账号"(f7bc84d1 改 label 漏改提示语), 提示语同步
-      { required: true, message: '登录账号不能为空', trigger: 'blur' },
-      {
-        min: 2,
-        max: 20,
-        message: '登录账号长度必须介于 2 和 20 之间',
-        trigger: 'blur'
-      }
-    ],
-    nickName: [{ required: true, message: '用户昵称不能为空', trigger: 'blur' }],
-    password: [
-      { required: true, message: '用户密码不能为空', trigger: 'blur' },
-      {
-        min: 5,
-        max: 20,
-        message: '用户密码长度必须介于 5 和 20 之间',
-        trigger: 'blur'
-      },
-      { pattern: /^[^<>"'|\\]+$/, message: '不能包含非法字符：< > " \' \\ |', trigger: 'blur' }
-    ],
-    email: [
-      {
-        type: 'email',
-        message: '请输入正确的邮箱地址',
-        trigger: ['blur', 'change']
-      }
-    ],
-    phonenumber: [
-      {
-        pattern: /^1[3456789][0-9]\d{8}$/,
-        message: '请输入正确的手机号码',
-        trigger: 'blur'
-      }
-    ],
-    roleIds: [{ required: true, message: '用户角色不能为空', trigger: 'blur' }]
-  }
+  rules: {}
 };
 const data = reactive<PageData<UserForm, UserQuery>>(initData);
 
-const { queryParams, form, rules } = toRefs<PageData<UserForm, UserQuery>>(data);
+const { queryParams, form } = toRefs<PageData<UserForm, UserQuery>>(data);
+const rules = computed<ElFormRules>(() => ({
+  userName: [
+    // 业务批9 Q5(2026-10-14): 字段 label 已是"登录账号"(f7bc84d1 改 label 漏改提示语), 提示语同步
+    { required: true, message: t('system.user.loginNameRequired'), trigger: 'blur' },
+    {
+      min: 2,
+      max: 20,
+      message: t('system.user.loginNameLength'),
+      trigger: 'blur'
+    }
+  ],
+  nickName: [{ required: true, message: t('system.user.nickNameRequired'), trigger: 'blur' }],
+  password: [
+    { required: true, message: t('system.user.passwordRequired'), trigger: 'blur' },
+    {
+      min: 5,
+      max: 20,
+      message: t('system.user.passwordLength'),
+      trigger: 'blur'
+    },
+    { pattern: /^[^<>"'|\\]+$/, message: t('system.user.passwordPattern'), trigger: 'blur' }
+  ],
+  email: [
+    {
+      type: 'email',
+      message: t('system.user.emailInvalid'),
+      trigger: ['blur', 'change']
+    }
+  ],
+  phonenumber: [
+    {
+      pattern: /^1[3456789][0-9]\d{8}$/,
+      message: t('system.user.phoneInvalid'),
+      trigger: 'blur'
+    }
+  ],
+  roleIds: [{ required: true, message: t('system.user.roleRequired'), trigger: 'blur' }]
+}));
 
 /** 通过条件过滤节点  */
 const filterNode = (value: string, data: any) => {
@@ -833,7 +856,7 @@ const getList = async () => {
     total.value = res.total;
   } catch (e) {
     // 失败必须落到可见的「加载失败 + 重试」，且 loading 一定复位（2026-12-10 UI 批 1）
-    console.warn('[system/user] 列表加载失败:', e);
+    console.warn('[system/user] failed to load user list:', e);
     listError.value = true;
     userList.value = [];
     total.value = 0;
@@ -910,21 +933,21 @@ const resetQuery = () => {
 /** 删除按钮操作 */
 const handleDelete = async (row?: UserVO) => {
   const userIds = row?.userId || ids.value;
-  const [err] = await to(proxy?.$modal.confirm('是否确认删除用户编号为"' + userIds + '"的数据项？') as any);
+  const [err] = await to(proxy?.$modal.confirm(t('system.user.deleteConfirm', { ids: userIds })) as any);
   if (!err) {
     await api.delUser(userIds);
     await getList();
-    proxy?.$modal.msgSuccess('删除成功');
+    proxy?.$modal.msgSuccess(t('shell.common.deleteSuccess'));
   }
 };
 
 /** 用户状态修改  */
 const handleStatusChange = async (row: UserVO) => {
-  const text = row.status === '0' ? '启用' : '停用';
+  const text = row.status === '0' ? t('shell.common.enable') : t('shell.common.disable');
   try {
-    await proxy?.$modal.confirm('确认要"' + text + '""' + row.userName + '"用户吗?');
+    await proxy?.$modal.confirm(t('system.user.statusConfirm', { action: text, name: row.userName }));
     await api.changeUserStatus(row.userId, row.status);
-    proxy?.$modal.msgSuccess(text + '成功');
+    proxy?.$modal.msgSuccess(t('shell.common.statusChangeSuccess', { action: text }));
   } catch (err) {
     row.status = row.status === '0' ? '1' : '0';
   }
@@ -948,14 +971,24 @@ const confirmCleanup = async () => {
   if (userId === '' || userId === null || userId === undefined) return;
   const choice = cleanupDialog.choice;
   const actionText =
-    choice === 'retain' ? '保留（只读）并停用账号' : choice === 'export' ? '导出该成员数据' : '按清理清单清除该成员个人内容（不可恢复）';
+    choice === 'retain'
+      ? t('system.user.cleanup.actionRetain')
+      : choice === 'export'
+        ? t('system.user.cleanup.actionExport')
+        : t('system.user.cleanup.actionClear');
   try {
     await ElMessageBox.confirm(
-      `确认对成员「${cleanupDialog.userName || userId}」执行「${actionText}」？操作会记入审计。${
-        choice === 'clear' ? '清除后个人内容不可恢复，财务与审计记录匿名保留。' : ''
-      }`,
-      '二次确认',
-      { confirmButtonText: '确认执行', cancelButtonText: '取消', type: choice === 'clear' ? 'warning' : 'info' }
+      t('system.user.cleanup.secondConfirmBody', {
+        name: cleanupDialog.userName || userId,
+        action: actionText,
+        clearWarn: choice === 'clear' ? t('system.user.cleanup.secondConfirmClearWarn') : ''
+      }),
+      t('system.user.cleanup.secondConfirmTitle'),
+      {
+        confirmButtonText: t('system.user.cleanup.confirmBtn'),
+        cancelButtonText: t('shell.common.cancel'),
+        type: choice === 'clear' ? 'warning' : 'info'
+      }
     );
   } catch {
     return;
@@ -964,17 +997,18 @@ const confirmCleanup = async () => {
   try {
     if (choice === 'retain') {
       await api.changeUserStatus(userId, '1');
-      ElMessage.success('已保留数据并停用账号（只读），操作已记入审计');
+      ElMessage.success(t('system.user.cleanup.retainSuccess'));
     } else if (choice === 'export') {
+      const exportKeyword = t('system.user.cleanup.exportConfirmKeyword');
       try {
         await ElMessageBox.prompt(
-          `成员离场导出仅 owner 或平台管理员可执行，且导出的是清理报告与保留口径摘要（不含私聊正文）。请输入「确认导出」继续。`,
-          'owner 二次确认',
+          t('system.user.cleanup.exportPromptBody', { keyword: exportKeyword }),
+          t('system.user.cleanup.exportPromptTitle'),
           {
-            confirmButtonText: '确认导出',
-            cancelButtonText: '取消',
-            inputPlaceholder: '确认导出',
-            inputValidator: (v: string) => v === '确认导出' || '请输入「确认导出」'
+            confirmButtonText: exportKeyword,
+            cancelButtonText: t('shell.common.cancel'),
+            inputPlaceholder: exportKeyword,
+            inputValidator: (v: string) => v === exportKeyword || t('system.user.cleanup.exportKeywordError', { keyword: exportKeyword })
           }
         );
       } catch {
@@ -985,12 +1019,12 @@ const confirmCleanup = async () => {
       // 下载结果由 download() 自带提示（失败会显示错误），这里不抢先报成功
     } else {
       await purgeAssistantMemberData(userId);
-      ElMessage.success('已按清理清单清除成员个人内容，操作已记入审计');
+      ElMessage.success(t('system.user.cleanup.clearSuccess'));
     }
     cleanupDialog.visible = false;
     await getList();
   } catch {
-    ElMessage.error('离场清理失败，请稍后再试');
+    ElMessage.error(t('system.user.cleanup.failed'));
   } finally {
     cleanupDialog.submitting = false;
   }
@@ -1004,22 +1038,22 @@ const handleAuthRole = (row: UserVO) => {
 /** 重置密码按钮操作 */
 const handleResetPwd = async (row: UserVO) => {
   const [err, res] = await to(
-    ElMessageBox.prompt('请输入"' + row.userName + '"的新密码', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    ElMessageBox.prompt(t('system.user.resetPwdPrompt', { name: row.userName }), t('shell.common.prompt'), {
+      confirmButtonText: t('shell.common.confirm'),
+      cancelButtonText: t('shell.common.cancel'),
       closeOnClickModal: false,
       inputPattern: /^.{5,20}$/,
-      inputErrorMessage: '用户密码长度必须介于 5 和 20 之间',
+      inputErrorMessage: t('system.user.passwordLength'),
       inputValidator: (value) => {
         if (/<|>|"|'|\||\\/.test(value)) {
-          return '不能包含非法字符：< > " \' \\ |';
+          return t('system.user.passwordPattern');
         }
       }
     })
   );
   if (!err && res) {
     await api.resetUserPwd(row.userId, res.value);
-    proxy?.$modal.msgSuccess('密码已重置，该账号已全部下线，新密码是：' + res.value);
+    proxy?.$modal.msgSuccess(t('system.user.resetPwdSuccess', { password: res.value }));
   }
 };
 
@@ -1032,7 +1066,7 @@ const handleSelectionChange = (selection: UserVO[]) => {
 
 /** 导入按钮操作 */
 const handleImport = () => {
-  upload.title = '用户导入';
+  upload.title = t('system.user.importTitle');
   upload.open = true;
 };
 /** 导出按钮操作 */
@@ -1059,7 +1093,7 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
   upload.open = false;
   upload.isUploading = false;
   uploadRef.value?.handleRemove(file);
-  ElMessageBox.alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + '</div>', '导入结果', {
+  ElMessageBox.alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + '</div>', t('system.user.importResult'), {
     dangerouslyUseHTMLString: true
   });
   getList();
@@ -1087,7 +1121,7 @@ const handleAdd = async () => {
   reset();
   const { data } = await api.getUser();
   dialog.visible = true;
-  dialog.title = '新增用户';
+  dialog.title = t('system.user.addTitle');
   postOptions.value = data.posts;
   roleOptions.value = data.roles;
   form.value.password = initPassword.value.toString();
@@ -1100,7 +1134,7 @@ const handleUpdate = async (row?: UserForm) => {
   const userId = row?.userId || ids.value[0];
   const { data } = await api.getUser(userId);
   dialog.visible = true;
-  dialog.title = '修改用户';
+  dialog.title = t('system.user.editTitle');
   Object.assign(form.value, data.user);
   postOptions.value = data.posts;
   roleOptions.value = Array.from(new Map([...data.roles, ...data.user.roles].map((role) => [role.roleId, role])).values());
@@ -1131,7 +1165,7 @@ const submitForm = () => {
       } else {
         await api.addUser(form.value);
       }
-      proxy?.$modal.msgSuccess('操作成功');
+      proxy?.$modal.msgSuccess(t('shell.common.operationSuccess'));
       dialog.visible = false;
       await getList();
     }
@@ -1187,7 +1221,7 @@ const loadInviteList = async () => {
     inviteDialog.records = res.rows ?? [];
     inviteDialog.total = res.total ?? 0;
   } catch (e) {
-    console.warn('[system/user] 邀请记录加载失败:', e);
+    console.warn('[system/user] failed to load invite list:', e);
     inviteDialog.listError = true;
     inviteDialog.records = [];
     inviteDialog.total = 0;
@@ -1206,9 +1240,9 @@ const handleCreateInvite = async () => {
     inviteDialog.link = buildInviteLink(window.location.origin, data);
     inviteDialog.linkExpireAt = data?.expireAt ?? '';
     if (!inviteDialog.link) {
-      ElMessage.error('邀请链接生成失败，请重试');
+      ElMessage.error(t('system.user.invite.createFailed'));
     } else {
-      ElMessage.success('邀请链接已生成，请复制后发送给成员');
+      ElMessage.success(t('system.user.invite.createSuccess'));
     }
     await loadInviteList();
   } catch {
@@ -1229,10 +1263,10 @@ const copyInviteLink = async () => {
   try {
     if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
     await navigator.clipboard.writeText(link);
-    ElMessage.success('邀请链接已复制');
+    ElMessage.success(t('system.user.invite.copySuccess'));
   } catch {
     inviteDialog.copyFailed = true;
-    ElMessage.warning('复制失败，请手动选中链接后复制');
+    ElMessage.warning(t('system.user.invite.copyFailedToast'));
     await nextTick();
     selectInviteLink();
   }
@@ -1240,9 +1274,9 @@ const copyInviteLink = async () => {
 
 const handleRevokeInvite = async (row: UserInviteRecordVO) => {
   try {
-    await ElMessageBox.confirm('撤销后该邀请链接立即失效，确认撤销吗？', '撤销邀请', {
-      confirmButtonText: '撤销',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('system.user.invite.revokeConfirm'), t('system.user.invite.revokeTitle'), {
+      confirmButtonText: t('system.user.invite.revokeBtn'),
+      cancelButtonText: t('shell.common.cancel'),
       type: 'warning'
     });
   } catch {
@@ -1250,7 +1284,7 @@ const handleRevokeInvite = async (row: UserInviteRecordVO) => {
   }
   try {
     await api.revokeUserInvite(row.id);
-    ElMessage.success('邀请已撤销');
+    ElMessage.success(t('system.user.invite.revokeSuccess'));
     await loadInviteList();
   } catch {
     // 请求封装已提示后端错误
@@ -1271,7 +1305,7 @@ const openTransferDialog = async () => {
     const res = await api.listUser({ pageNum: 1, pageSize: 200, status: '0' });
     transferDialog.candidates = filterTransferCandidates(res.rows ?? [], ownerId, currentUserId);
   } catch (e) {
-    console.warn('[system/user] 转交候选成员加载失败，回退当前页列表:', e);
+    console.warn('[system/user] failed to load transfer candidates, falling back to current page:', e);
     transferDialog.candidatesFallback = true;
     transferDialog.candidates = filterTransferCandidates(userList.value, ownerId, currentUserId);
   } finally {
@@ -1288,11 +1322,11 @@ const handleTransferOwner = async () => {
   const target = selectedTransferTarget.value;
   const version = deployment.value?.version;
   if (!target || version == null) {
-    ElMessage.warning('请选择要转交的新负责人');
+    ElMessage.warning(t('system.user.transfer.selectWarning'));
     return;
   }
   if (!isTransferConfirmed(transferDialog.confirmUserName, target.userName)) {
-    ElMessage.warning(`请输入目标登录账号 ${target.userName} 以确认转交`);
+    ElMessage.warning(t('system.user.transfer.confirmWarning', { userName: target.userName }));
     return;
   }
   transferDialog.submitting = true;
@@ -1304,10 +1338,10 @@ const handleTransferOwner = async () => {
     });
     transferDialog.visible = false;
     useUserStore().clearSession();
-    ElMessage.success('负责人已转交，请重新登录');
+    ElMessage.success(t('system.user.transfer.success'));
     await router.push('/login');
   } catch (e: any) {
-    ElMessage.error(e?.message || '转交失败，请稍后再试');
+    ElMessage.error(e?.message || t('system.user.transfer.failed'));
     await Promise.all([loadDeployment(), getList()]);
   } finally {
     transferDialog.submitting = false;

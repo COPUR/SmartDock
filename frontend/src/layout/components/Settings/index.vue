@@ -1,8 +1,8 @@
 <template>
   <!-- P7(2026-10-27 拍板A)：补标题头+右上关闭钮，与「外观」抽屉关闭动线一致（原先无头无 X 只能点遮罩） -->
-  <el-drawer v-model="showSettings" title="菜单导航设置" direction="rtl" size="300px" close-on-click-modal>
+  <el-drawer v-model="showSettings" :title="t('layout.settings.title')" direction="rtl" size="300px" close-on-click-modal>
     <div class="nav-wrap">
-      <el-tooltip content="左侧菜单" placement="bottom">
+      <el-tooltip :content="t('layout.settings.navLeft')" placement="bottom">
         <div
           class="item left"
           @click="handleNavType(NavTypeEnum.LEFT)"
@@ -13,7 +13,7 @@
         </div>
       </el-tooltip>
 
-      <el-tooltip content="混合菜单" placement="bottom">
+      <el-tooltip :content="t('layout.settings.navMix')" placement="bottom">
         <div
           class="item mix"
           @click="handleNavType(NavTypeEnum.MIX)"
@@ -23,7 +23,7 @@
           <b></b><b></b>
         </div>
       </el-tooltip>
-      <el-tooltip content="顶部菜单" placement="bottom">
+      <el-tooltip :content="t('layout.settings.navTop')" placement="bottom">
         <div
           class="item top"
           @click="handleNavType(NavTypeEnum.TOP)"
@@ -36,7 +36,7 @@
     </div>
 
     <div class="drawer-item">
-      <span>控件圆角</span>
+      <span>{{ t('layout.settings.controlRadius') }}</span>
       <span class="comp-style">
         <el-slider v-model="radiusBase" :min="0" :max="32" :step="2" style="width: 120px" @change="radiusBaseChange" />
       </span>
@@ -44,26 +44,26 @@
 
     <el-divider />
 
-    <h3 class="drawer-title">系统布局配置</h3>
+    <h3 class="drawer-title">{{ t('layout.settings.systemLayout') }}</h3>
 
     <!-- 2026-10-27 重构拍板 Q6=乙：页签栏已整行下线，这里的两只开关一并撤掉（留着就是死控件） -->
 
     <div class="drawer-item">
-      <span>固定 Header</span>
+      <span>{{ t('layout.settings.fixedHeader') }}</span>
       <span class="comp-style">
         <el-switch v-model="settingsStore.fixedHeader" class="drawer-switch" />
       </span>
     </div>
 
     <div class="drawer-item">
-      <span>显示 Logo</span>
+      <span>{{ t('layout.settings.showLogo') }}</span>
       <span class="comp-style">
         <el-switch v-model="settingsStore.sidebarLogo" class="drawer-switch" />
       </span>
     </div>
 
     <div class="drawer-item">
-      <span>动态标题</span>
+      <span>{{ t('layout.settings.dynamicTitle') }}</span>
       <span class="comp-style">
         <el-switch v-model="settingsStore.dynamicTitle" class="drawer-switch" @change="dynamicTitleChange" />
       </span>
@@ -71,12 +71,13 @@
 
     <el-divider />
 
-    <el-button type="primary" plain icon="DocumentAdd" @click="saveSetting">保存配置</el-button>
-    <el-button plain icon="Refresh" @click="resetSetting">重置配置</el-button>
+    <el-button type="primary" plain icon="DocumentAdd" @click="saveSetting">{{ t('layout.settings.saveConfig') }}</el-button>
+    <el-button plain icon="Refresh" @click="resetSetting">{{ t('layout.settings.resetConfig') }}</el-button>
   </el-drawer>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { useDynamicTitle } from '@/utils/dynamicTitle';
 import { useAppStore } from '@/store/modules/app';
 import { useSettingsStore } from '@/store/modules/settings';
@@ -85,6 +86,7 @@ import { NavTypeEnum } from '@/enums/NavTypeEnum';
 import defaultSettings from '@/settings';
 import { DARK_STORAGE_KEY, THEME_MODE_STORAGE_KEY } from '@/utils/theme';
 
+const { t } = useI18n();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const appStore = useAppStore();
 const settingsStore = useSettingsStore();
@@ -135,7 +137,7 @@ const radiusBaseChange = (val: number) => {
   el.style.setProperty('--el-border-radius-small', `${Math.round(val * 0.6)}px`);
 };
 const saveSetting = () => {
-  proxy?.$modal.loading('正在保存到本地，请稍候...');
+  proxy?.$modal.loading(t('layout.settings.saving'));
   const settings = useStorage<LayoutSetting>('layout-setting', defaultSettings);
   settings.value.tagsView = storeSettings.value.tagsView;
   settings.value.tagsIcon = storeSettings.value.tagsIcon;
@@ -152,7 +154,7 @@ const saveSetting = () => {
   }, 1000);
 };
 const resetSetting = () => {
-  proxy?.$modal.loading('正在清除设置缓存并刷新，请稍候...');
+  proxy?.$modal.loading(t('layout.settings.resetting'));
   useStorage<any>('layout-setting', null).value = null;
   localStorage.removeItem(DARK_STORAGE_KEY);
   localStorage.removeItem(THEME_MODE_STORAGE_KEY);

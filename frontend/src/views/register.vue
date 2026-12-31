@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/store/modules/app';
+import { LANGUAGE_DISPLAY_NAMES, applyLocale, resolveLocale } from '@/lang';
 import { getCodeImg, register, getInviteInfo } from '@/api/login';
 import { RegisterForm } from '@/api/types';
 import { to } from 'await-to-js';
@@ -18,15 +19,17 @@ import { evaluateInviteInfo, normalizeInviteCode, type RegisterInviteView } from
  * 有效邀请码在系统关闭自助注册时仍可注册（后端判定）；无邀请码不开放自助注册。
  */
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const appStore = useAppStore();
 const router = useRouter();
 const route = useRoute();
 
+const currentLanguageLabel = computed(() => LANGUAGE_DISPLAY_NAMES[resolveLocale(appStore.language)]);
+
 const handleLanguageChange = (language: string) => {
-  locale.value = language;
-  appStore.changeLanguage(language);
-  ElMessage.success(language === 'en_US' ? 'Switch Language Successful!' : '切换语言成功！');
+  const next = applyLocale(language);
+  appStore.changeLanguage(next);
+  ElMessage.success(t('shell.languageSwitched'));
 };
 
 const registerRef = ref<ElFormInstance>();
@@ -133,7 +136,7 @@ const handleRegister = () => {
       loading.value = true;
       const [err] = await to(register(registerForm.value));
       if (!err) {
-        await ElMessageBox.alert(t('register.registerSuccess', { username: registerForm.value.username }), '系统提示', {
+        await ElMessageBox.alert(t('register.registerSuccess', { username: registerForm.value.username }), t('shell.request.systemPrompt'), {
           type: 'success'
         });
         await router.push('/login');
@@ -162,13 +165,14 @@ onMounted(() => {
         <el-dropdown trigger="click" @command="handleLanguageChange">
           <button type="button" class="register-language" :aria-label="t('navbar.language')">
             <svg-icon icon-class="language" aria-hidden="true" />
-            <span>{{ appStore.language === 'en_US' ? 'English' : '简体中文' }}</span>
+            <span>{{ currentLanguageLabel }}</span>
             <i-ep-arrow-down aria-hidden="true" />
           </button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item :disabled="appStore.language === 'zh_CN'" command="zh_CN">简体中文</el-dropdown-item>
               <el-dropdown-item :disabled="appStore.language === 'en_US'" command="en_US">English</el-dropdown-item>
+              <el-dropdown-item :disabled="appStore.language === 'tr_TR'" command="tr_TR">Türkçe</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -195,9 +199,9 @@ onMounted(() => {
           <!-- 有效邀请：横幅锁定单位、角色与有效期 + 注册表单 -->
           <template v-else>
             <div class="register-invite-banner">
-              <div class="register-invite-banner__main">{{ t('register.joining') }}「{{ inviteInfo.tenantName }}」</div>
-              <div class="register-invite-banner__sub">{{ t('register.inviteRole') }}：{{ inviteInfo.roleName }}</div>
-              <div class="register-invite-banner__sub">{{ t('register.inviteExpire') }}：{{ inviteInfo.expireAt || '—' }}</div>
+              <div class="register-invite-banner__main">{{ t('auth.register.joiningTenant', { tenant: inviteInfo.tenantName }) }}</div>
+              <div class="register-invite-banner__sub">{{ t('auth.register.inviteRoleLine', { role: inviteInfo.roleName }) }}</div>
+              <div class="register-invite-banner__sub">{{ t('auth.register.inviteExpireLine', { expireAt: inviteInfo.expireAt || '—' }) }}</div>
             </div>
             <el-form
               ref="registerRef"
@@ -323,7 +327,7 @@ onMounted(() => {
         </div>
       </div>
       <footer class="register-panel__footer">
-        <div>Copyright © 2024-2026 SmartDock 演示部署方 All Rights Reserved.</div>
+        <div>{{ t('auth.footer.copyright') }}</div>
       </footer>
     </section>
   </main>

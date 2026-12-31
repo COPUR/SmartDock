@@ -4,7 +4,7 @@
 
     <el-sub-menu index="more" class="el-sub-menu__hide-arrow" v-if="moreRoutes.length > 0">
       <template #title>
-        <span>更多菜单</span>
+        <span>{{ t('layout.navbar.moreMenus') }}</span>
       </template>
       <sidebar-item :key="route.path + index" v-for="(route, index) in moreRoutes" :item="route" :base-path="route.path" />
     </el-sub-menu>
@@ -12,10 +12,12 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import SidebarItem from '../Sidebar/SidebarItem';
 import { useAppStore } from '@/store/modules/app';
 import { usePermissionStore } from '@/store/modules/permission';
 
+const { t } = useI18n();
 const route = useRoute();
 const appStore = useAppStore();
 const permissionStore = usePermissionStore();

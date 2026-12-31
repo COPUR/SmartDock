@@ -1,12 +1,12 @@
 <template>
-  <el-drawer v-model="visible" title="外观" direction="rtl" size="min(360px, 92vw)" append-to-body class="dcs-appearance-drawer">
+  <el-drawer v-model="visible" :title="t('layout.appearance.title')" direction="rtl" size="min(360px, 92vw)" append-to-body class="dcs-appearance-drawer">
     <div class="dcs-appearance">
       <!-- 2026-10-27 重构拍板 Q8=甲：皮肤入口先隐藏，整套界面只留「一套设计语言 × 明暗两态」。
            T7 的令牌与切换函数全部保留（老用户 localStorage 里存着 t7 的仍按 t7 渲染，不闪不崩），
            只是不再对外提供第二个入口——验收范围由此从四组降到两组 -->
       <section v-if="false" class="dcs-appearance__section" aria-labelledby="dcs-appearance-skin">
-        <h3 id="dcs-appearance-skin" class="dcs-appearance__title">皮肤</h3>
-        <p class="dcs-appearance__hint">整套界面的配色骨架，与浅色/深色开关正交，切换后立即生效。</p>
+        <h3 id="dcs-appearance-skin" class="dcs-appearance__title">{{ t('layout.appearance.skinTitle') }}</h3>
+        <p class="dcs-appearance__hint">{{ t('layout.appearance.skinHint') }}</p>
         <div class="dcs-appearance__skin-options">
           <button
             v-for="item in skinOptions"
@@ -20,29 +20,29 @@
             <span class="dcs-appearance__skin-preview" :style="item.preview"> <i class="bar" /><i class="body" /> </span>
             <span class="dcs-appearance__skin-name">{{ item.label }}</span>
             <span class="dcs-appearance__skin-desc">{{ item.desc }}</span>
-            <span v-if="skin === item.value" class="dcs-appearance__skin-on">当前</span>
+            <span v-if="skin === item.value" class="dcs-appearance__skin-on">{{ t('layout.appearance.skinCurrent') }}</span>
           </button>
         </div>
       </section>
 
       <section class="dcs-appearance__section" aria-labelledby="dcs-appearance-theme">
-        <h3 id="dcs-appearance-theme" class="dcs-appearance__title">明暗</h3>
-        <p class="dcs-appearance__hint">浅色看表省力，深色夜间护眼；只换明暗，不动皮肤。</p>
+        <h3 id="dcs-appearance-theme" class="dcs-appearance__title">{{ t('layout.appearance.themeTitle') }}</h3>
+        <p class="dcs-appearance__hint">{{ t('layout.appearance.themeHint') }}</p>
         <div class="dcs-appearance__options">
           <button type="button" class="dcs-appearance__option" :class="{ 'is-active': !dark }" :aria-pressed="!dark" @click="setTheme(false)">
             <el-icon class="dcs-appearance__icon"><Sunny /></el-icon>
-            <span class="dcs-appearance__label">浅色</span>
+            <span class="dcs-appearance__label">{{ t('layout.appearance.themeLight') }}</span>
           </button>
           <button type="button" class="dcs-appearance__option" :class="{ 'is-active': dark }" :aria-pressed="dark" @click="setTheme(true)">
             <el-icon class="dcs-appearance__icon"><Moon /></el-icon>
-            <span class="dcs-appearance__label">深色</span>
+            <span class="dcs-appearance__label">{{ t('layout.appearance.themeDark') }}</span>
           </button>
         </div>
       </section>
 
       <section class="dcs-appearance__section" aria-labelledby="dcs-appearance-density">
-        <h3 id="dcs-appearance-density" class="dcs-appearance__title">密度</h3>
-        <p class="dcs-appearance__hint">只调整表格行高、工具条与指标带的留白，不改页面布局结构。</p>
+        <h3 id="dcs-appearance-density" class="dcs-appearance__title">{{ t('layout.appearance.densityTitle') }}</h3>
+        <p class="dcs-appearance__hint">{{ t('layout.appearance.densityHint') }}</p>
         <div class="dcs-appearance__options">
           <button
             type="button"
@@ -51,8 +51,8 @@
             :aria-pressed="density === 'comfortable'"
             @click="setDensity('comfortable')"
           >
-            <span class="dcs-appearance__label">舒适</span>
-            <span class="dcs-appearance__desc">默认留白，适合日常浏览</span>
+            <span class="dcs-appearance__label">{{ t('layout.appearance.densityComfortable') }}</span>
+            <span class="dcs-appearance__desc">{{ t('layout.appearance.densityComfortableDesc') }}</span>
           </button>
           <button
             type="button"
@@ -61,16 +61,16 @@
             :aria-pressed="density === 'compact'"
             @click="setDensity('compact')"
           >
-            <span class="dcs-appearance__label">紧凑</span>
-            <span class="dcs-appearance__desc">一屏多看几行，适合密集盘点</span>
+            <span class="dcs-appearance__label">{{ t('layout.appearance.densityCompact') }}</span>
+            <span class="dcs-appearance__desc">{{ t('layout.appearance.densityCompactDesc') }}</span>
           </button>
         </div>
       </section>
 
       <section class="dcs-appearance__section" aria-labelledby="dcs-appearance-lang">
-        <h3 id="dcs-appearance-lang" class="dcs-appearance__title">语言</h3>
-        <p class="dcs-appearance__hint">界面文案语言，切换后立即生效。</p>
-        <div class="dcs-appearance__options">
+        <h3 id="dcs-appearance-lang" class="dcs-appearance__title">{{ t('layout.appearance.langTitle') }}</h3>
+        <p class="dcs-appearance__hint">{{ t('layout.appearance.langHint') }}</p>
+        <div class="dcs-appearance__options dcs-appearance__options--three">
           <button
             type="button"
             class="dcs-appearance__option"
@@ -89,12 +89,21 @@
           >
             <span class="dcs-appearance__label">English</span>
           </button>
+          <button
+            type="button"
+            class="dcs-appearance__option"
+            :class="{ 'is-active': language === 'tr_TR' }"
+            :aria-pressed="language === 'tr_TR'"
+            @click="setLanguage('tr_TR')"
+          >
+            <span class="dcs-appearance__label">Türkçe</span>
+          </button>
         </div>
       </section>
 
       <section class="dcs-appearance__section" aria-labelledby="dcs-appearance-size">
-        <h3 id="dcs-appearance-size" class="dcs-appearance__title">字号</h3>
-        <p class="dcs-appearance__hint">调整表格与表单的控件尺寸，不改页面布局。</p>
+        <h3 id="dcs-appearance-size" class="dcs-appearance__title">{{ t('layout.appearance.sizeTitle') }}</h3>
+        <p class="dcs-appearance__hint">{{ t('layout.appearance.sizeHint') }}</p>
         <div class="dcs-appearance__options dcs-appearance__options--three">
           <button
             v-for="item in sizeOptions"
@@ -110,9 +119,9 @@
         </div>
       </section>
 
-      <button type="button" class="dcs-appearance__reset" @click="resetAll">恢复默认外观</button>
+      <button type="button" class="dcs-appearance__reset" @click="resetAll">{{ t('layout.appearance.resetDefault') }}</button>
 
-      <p class="dcs-appearance__footnote">选择会保存在本机浏览器，下次打开自动生效。</p>
+      <p class="dcs-appearance__footnote">{{ t('layout.appearance.footnote') }}</p>
     </div>
   </el-drawer>
 </template>
@@ -122,6 +131,8 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSettingsStore } from '@/store/modules/settings';
 import { useAppStore } from '@/store/modules/app';
+import { applyLocale } from '@/lang';
+import type { LanguageEnum } from '@/enums/LanguageEnum';
 import type { AppSkin } from '@/utils/theme';
 
 type DensityMode = 'comfortable' | 'compact';
@@ -132,7 +143,7 @@ const DENSITY_CLASS = 'density-compact';
 
 const settingsStore = useSettingsStore();
 const appStore = useAppStore();
-const { locale } = useI18n();
+const { t } = useI18n();
 const visible = ref(false);
 const dark = computed(() => settingsStore.dark);
 const skin = computed(() => settingsStore.skin);
@@ -140,26 +151,26 @@ const language = computed(() => appStore.language);
 const size = computed(() => appStore.size);
 
 /* 皮肤卡缩略图：色值即 themes.mjs（T1/T7.light）的 shell/bg/acc，只做展示，不参与渲染 */
-const skinOptions: { value: AppSkin; label: string; desc: string; preview: Record<string, string> }[] = [
+const skinOptions = computed<{ value: AppSkin; label: string; desc: string; preview: Record<string, string> }[]>(() => [
   {
     value: 't1',
-    label: 'T1 深蓝稳重',
-    desc: '深色导航 + 亮色内容，政企数据平台骨架',
+    label: t('layout.appearance.skinT1Label'),
+    desc: t('layout.appearance.skinT1Desc'),
     preview: { '--pv-shell': '#1e2a38', '--pv-bg': '#fafafa', '--pv-acc': '#2f6feb' }
   },
   {
     value: 't7',
-    label: 'T7 通用蓝',
-    desc: '白侧栏 + 亮蓝主色，通用中台范式',
+    label: t('layout.appearance.skinT7Label'),
+    desc: t('layout.appearance.skinT7Desc'),
     preview: { '--pv-shell': '#ffffff', '--pv-bg': '#fafafa', '--pv-acc': '#0052d9' }
   }
-];
+]);
 
-const sizeOptions: { label: string; value: SizeMode }[] = [
-  { label: '较大', value: 'large' },
-  { label: '默认', value: 'default' },
-  { label: '稍小', value: 'small' }
-];
+const sizeOptions = computed<{ label: string; value: SizeMode }[]>(() => [
+  { label: t('layout.appearance.sizeLarge'), value: 'large' },
+  { label: t('layout.appearance.sizeDefault'), value: 'default' },
+  { label: t('layout.appearance.sizeSmall'), value: 'small' }
+]);
 
 const readDensity = (): DensityMode => {
   try {
@@ -200,9 +211,9 @@ const open = () => {
   visible.value = true;
 };
 
-const setLanguage = (lang: 'zh_CN' | 'en_US') => {
-  locale.value = lang;
-  appStore.changeLanguage(lang);
+const setLanguage = (lang: LanguageEnum | 'zh_CN' | 'en_US' | 'tr_TR') => {
+  const next = applyLocale(lang);
+  appStore.changeLanguage(next);
 };
 
 const setSize = (next: SizeMode) => {
@@ -216,7 +227,7 @@ const resetAll = () => {
   setDensity('comfortable');
   setLanguage('zh_CN');
   setSize('default');
-  ElMessage.success('已恢复默认外观');
+  ElMessage.success(t('layout.appearance.resetSuccess'));
 };
 
 defineExpose({ open });

@@ -1,3 +1,9 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
+</script>
+
 <template>
   <div class="login-scene">
     <span class="scene-grid" aria-hidden="true"></span>
@@ -9,25 +15,25 @@
         <i class="scene-brand__mark dcs-mark" aria-hidden="true">S</i>
         <div class="scene-brand__word">SmartDock</div>
       </div>
-      <p class="scene-brand__tagline">用户画像与 AI 助手的工作台</p>
+      <p class="scene-brand__tagline">{{ t('auth.scene.tagline') }}</p>
       <ul class="scene-brand__caps">
-        <li><b>画像</b><span>评分 · 分群</span></li>
-        <li><b>助手</b><span>查数 · 确认</span></li>
-        <li><b>分析</b><span>会话 · 漏斗</span></li>
+        <li><b>{{ t('auth.scene.capProfile') }}</b><span>{{ t('auth.scene.capProfileSub') }}</span></li>
+        <li><b>{{ t('auth.scene.capAssistant') }}</b><span>{{ t('auth.scene.capAssistantSub') }}</span></li>
+        <li><b>{{ t('auth.scene.capAnalytics') }}</b><span>{{ t('auth.scene.capAnalyticsSub') }}</span></li>
       </ul>
     </header>
 
     <div class="product-stage">
       <div class="product-window" aria-hidden="true">
-        <div class="pw-bar"><i></i><i></i><i></i><span>SmartDock · 画像工作台</span></div>
+        <div class="pw-bar"><i></i><i></i><i></i><span>{{ t('auth.scene.windowTitle') }}</span></div>
         <div class="pw-appbar">
-          <span class="pw-appbar__crumb">画像工作台 <i>/</i> 主体总览</span>
-          <span class="pw-appbar__search">搜索主体、分群…</span>
-          <span class="pw-appbar__avatar">管</span>
+          <span class="pw-appbar__crumb">{{ t('auth.scene.crumbRoot') }} <i>/</i> {{ t('auth.scene.crumbCurrent') }}</span>
+          <span class="pw-appbar__search">{{ t('auth.scene.searchPlaceholder') }}</span>
+          <span class="pw-appbar__avatar">{{ t('auth.scene.avatarInitial') }}</span>
         </div>
         <div class="pw-main">
           <aside class="pw-side">
-            <b>工作台</b>
+            <b>{{ t('auth.scene.sideTitle') }}</b>
             <span class="is-on">
               <svg class="pw-ico" viewBox="0 0 12 12" aria-hidden="true">
                 <rect x="1.5" y="1.5" width="3.6" height="3.6" rx="1" />
@@ -35,7 +41,7 @@
                 <rect x="1.5" y="6.9" width="3.6" height="3.6" rx="1" />
                 <rect x="6.9" y="6.9" width="3.6" height="3.6" rx="1" />
               </svg>
-              主体总览
+              {{ t('auth.scene.navOverview') }}
             </span>
             <span>
               <svg class="pw-ico" viewBox="0 0 12 12" aria-hidden="true">
@@ -44,7 +50,7 @@
                 <circle cx="6" cy="9" r="1.5" />
                 <path d="M4.2 4.1 5.3 7.7M7.8 4.1 6.7 7.7" />
               </svg>
-              分群管理
+              {{ t('auth.scene.navSegments') }}
             </span>
             <span>
               <svg class="pw-ico" viewBox="0 0 12 12" aria-hidden="true">
@@ -52,7 +58,7 @@
                 <path d="M6 4.4v2.8" />
                 <circle cx="6" cy="8.9" r="0.5" fill="currentColor" stroke="none" />
               </svg>
-              低分复核
+              {{ t('auth.scene.navReview') }}
             </span>
             <span>
               <svg class="pw-ico" viewBox="0 0 12 12" aria-hidden="true">
@@ -61,28 +67,31 @@
                 <circle cx="7.8" cy="6" r="1.3" fill="#fff" />
                 <circle cx="5" cy="8.8" r="1.3" fill="#fff" />
               </svg>
-              评分模型
+              {{ t('auth.scene.navScoreModel') }}
             </span>
             <span>
               <svg class="pw-ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2.6h8M2 6h8M2 9.4h5.5" /></svg>
-              事件账本
+              {{ t('auth.scene.navEventLedger') }}
             </span>
           </aside>
           <div class="pw-content">
             <div class="pw-head">
-              <span class="pw-avatar">陈</span>
+              <span class="pw-avatar">{{ t('auth.scene.personAvatar') }}</span>
               <div class="pw-person">
-                <b>陈××</b>
-                <small>最近活跃：今天 09:42 · 8 次业务操作</small>
+                <b>{{ t('auth.scene.personName') }}</b>
+                <small>{{ t('auth.scene.personMeta') }}</small>
               </div>
               <div class="pw-score">
-                <b>82</b><span>综合评分 <i>+4</i></span>
+                <b>82</b><span>{{ t('auth.scene.scoreLabel') }} <i>+4</i></span>
               </div>
             </div>
-            <div class="pw-tags"><i>近 30 天活跃</i><i>高价值</i><i>华东</i><i>已绑定账号</i></div>
+            <div class="pw-tags">
+              <i>{{ t('auth.scene.tagActive30d') }}</i><i>{{ t('auth.scene.tagHighValue') }}</i><i>{{ t('auth.scene.tagRegion') }}</i
+              ><i>{{ t('auth.scene.tagBoundAccount') }}</i>
+            </div>
             <div class="pw-cols">
               <div class="pw-panel">
-                <div class="pw-panel__title">画像趋势<span>近 7 天 · 评分</span></div>
+                <div class="pw-panel__title">{{ t('auth.scene.trendTitle') }}<span>{{ t('auth.scene.trendSub') }}</span></div>
                 <div class="pw-chart">
                   <div class="pw-yaxis"><span>100</span><span>50</span><span>0</span></div>
                   <div class="pw-bars">
@@ -91,40 +100,45 @@
                     <i style="height: 76%"></i>
                   </div>
                 </div>
-                <div class="pw-axis"><span>周一</span><span>周三</span><span>周五</span><span>周日</span></div>
+                <div class="pw-axis">
+                  <span>{{ t('auth.scene.dayMon') }}</span><span>{{ t('auth.scene.dayWed') }}</span><span>{{ t('auth.scene.dayFri') }}</span
+                  ><span>{{ t('auth.scene.daySun') }}</span>
+                </div>
               </div>
               <div class="pw-panel">
-                <div class="pw-panel__title">最近事件<span>实时 · 128 条</span></div>
+                <div class="pw-panel__title">{{ t('auth.scene.eventsTitle') }}<span>{{ t('auth.scene.eventsSub') }}</span></div>
                 <div class="pw-events">
-                  <div class="pw-event"><em>09:42</em><span>查看了「方案对比」页面</span></div>
-                  <div class="pw-event"><em>昨天</em><span>完成一次会话 · 6m12s</span></div>
-                  <div class="pw-event"><em>10-18</em><span>进入高价值分群</span></div>
-                  <div class="pw-event"><em>10-17</em><span>提交了一条咨询</span></div>
-                  <div class="pw-event"><em>10-16</em><span>从匿名身份完成绑定</span></div>
-                  <div class="pw-event"><em>10-15</em><span>收藏了「解决方案」页面</span></div>
-                  <div class="pw-event"><em>10-14</em><span>评分从 78 升到 82</span></div>
-                  <div class="pw-event"><em>10-12</em><span>加入「近 30 天活跃」分群</span></div>
-                  <div class="pw-event"><em>10-11</em><span>完成首次画像评分</span></div>
-                  <div class="pw-event"><em>10-09</em><span>打开了「产品报价」页面</span></div>
-                  <div class="pw-event"><em>10-08</em><span>收到一条回访提醒</span></div>
-                  <div class="pw-event"><em>10-06</em><span>会话被标记为「高意向」</span></div>
+                  <div class="pw-event"><em>09:42</em><span>{{ t('auth.scene.event1') }}</span></div>
+                  <div class="pw-event"><em>{{ t('auth.scene.event2Time') }}</em><span>{{ t('auth.scene.event2') }}</span></div>
+                  <div class="pw-event"><em>10-18</em><span>{{ t('auth.scene.event3') }}</span></div>
+                  <div class="pw-event"><em>10-17</em><span>{{ t('auth.scene.event4') }}</span></div>
+                  <div class="pw-event"><em>10-16</em><span>{{ t('auth.scene.event5') }}</span></div>
+                  <div class="pw-event"><em>10-15</em><span>{{ t('auth.scene.event6') }}</span></div>
+                  <div class="pw-event"><em>10-14</em><span>{{ t('auth.scene.event7') }}</span></div>
+                  <div class="pw-event"><em>10-12</em><span>{{ t('auth.scene.event8') }}</span></div>
+                  <div class="pw-event"><em>10-11</em><span>{{ t('auth.scene.event9') }}</span></div>
+                  <div class="pw-event"><em>10-09</em><span>{{ t('auth.scene.event10') }}</span></div>
+                  <div class="pw-event"><em>10-08</em><span>{{ t('auth.scene.event11') }}</span></div>
+                  <div class="pw-event"><em>10-06</em><span>{{ t('auth.scene.event12') }}</span></div>
                 </div>
               </div>
             </div>
-            <div class="pw-foot"><span>数据更新于 2 分钟前 · 模型 v3</span><b>可信度 96%</b></div>
+            <div class="pw-foot"><span>{{ t('auth.scene.footerUpdated') }}</span><b>{{ t('auth.scene.footerConfidence') }}</b></div>
           </div>
         </div>
       </div>
 
       <div class="assistant-float" aria-hidden="true">
-        <div class="assistant-float__head"><span class="assistant-float__avatar">AI</span><b>AI 助手</b><span>画像查询</span><i></i></div>
-        <div class="assistant-float__msg is-user">帮我圈出近 30 天没互动的客户</div>
-        <div class="assistant-float__msg is-ai">已找到 12 人，确认后生成名单</div>
-        <div class="assistant-float__acts"><span>调整条件</span><b>确认生成</b></div>
+        <div class="assistant-float__head">
+          <span class="assistant-float__avatar">AI</span><b>{{ t('auth.scene.aiName') }}</b><span>{{ t('auth.scene.aiBadge') }}</span><i></i>
+        </div>
+        <div class="assistant-float__msg is-user">{{ t('auth.scene.aiUserMsg') }}</div>
+        <div class="assistant-float__msg is-ai">{{ t('auth.scene.aiReplyMsg') }}</div>
+        <div class="assistant-float__acts"><span>{{ t('auth.scene.aiAdjust') }}</span><b>{{ t('auth.scene.aiConfirm') }}</b></div>
       </div>
     </div>
 
-    <p class="scene-note">界面示意 · 数据为演示</p>
+    <p class="scene-note">{{ t('auth.scene.demoNote') }}</p>
   </div>
 </template>
 

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { systemZhCN } from '@/lang/modules/system.zh_CN';
+import { systemEnUS } from '@/lang/modules/system.en_US';
+import { systemTrTR } from '@/lang/modules/system.tr_TR';
 
 /**
  * 业务走向板 Q5-1 接线守卫：
@@ -16,9 +19,14 @@ const userApi = read('api/system/user/index.ts');
 describe('用户管理：邀请成员弹窗', () => {
   it('工具栏入口用 system:user:add 权限，弹窗写明 24 小时一次性邀请与普通成员角色', () => {
     expect(page).toContain('v-has-permi="[\'system:user:add\']"');
-    expect(page).toContain('邀请成员');
-    expect(page).toContain('邀请链接 24 小时有效、仅可使用一次、注册后自动成为普通成员');
-    expect(page).toContain('生成邀请链接');
+    expect(page).toContain("t('system.user.invite.title')");
+    expect(page).toContain("t('system.user.invite.notice')");
+    expect(page).toContain("t('system.user.invite.createBtn')");
+    expect(systemZhCN.user.invite.title).toBe('邀请成员');
+    expect(systemZhCN.user.invite.notice).toContain('邀请链接 24 小时有效、仅可使用一次、注册后自动成为普通成员');
+    expect(systemZhCN.user.invite.createBtn).toBe('生成邀请链接');
+    expect(systemEnUS.user.invite.title.length).toBeGreaterThan(0);
+    expect(systemTrTR.user.invite.title.length).toBeGreaterThan(0);
   });
 
   it('生成后用 origin + invitePath 拼链接，复制失败保留可手动选中的只读输入框', () => {
@@ -26,7 +34,8 @@ describe('用户管理：邀请成员弹窗', () => {
     expect(page).toContain('inviteLinkInputRef');
     expect(page).toContain('readonly');
     expect(page).toContain('inviteDialog.copyFailed');
-    expect(page).toContain('复制链接');
+    expect(page).toContain("t('system.user.invite.copyBtn')");
+    expect(systemZhCN.user.invite.copyBtn).toBe('复制链接');
   });
 
   it('邀请记录表展示状态文字徽章、邀请人、角色、过期/使用时间，支持撤销确认并刷新', () => {
@@ -47,15 +56,20 @@ describe('用户管理：owner 行转交负责人', () => {
     expect(page).toContain('deployment.value = data ?? null;');
     expect(page).toContain('canShowTransferOwner(row, deployment.value, useUserStore().userId)');
     expect(page).toContain('canTransferRow');
-    expect(page).toContain('转交负责人');
+    expect(page).toContain("t('system.user.transfer.title')");
+    expect(systemZhCN.user.transfer.title).toBe('转交负责人');
   });
 
   it('弹窗说明后果，候选经 filterTransferCandidates 过滤并写明数据来源限制', () => {
-    expect(page).toContain('旧负责人立即失去 owner 配置权限');
-    expect(page).toContain('Org 形态下同时移除旧负责人的平台管理员角色');
-    expect(page).toContain('新负责人需要重新登录才能拿到权限');
+    expect(page).toContain("t('system.user.transfer.effect1')");
+    expect(page).toContain("t('system.user.transfer.effect2')");
+    expect(page).toContain("t('system.user.transfer.effect3')");
+    expect(page).toContain("t('system.user.transfer.candidatesHint'");
+    expect(systemZhCN.user.transfer.effect1).toContain('旧负责人立即失去 owner 配置权限');
+    expect(systemZhCN.user.transfer.effect2).toContain('Org 形态下同时移除旧负责人的平台管理员角色');
+    expect(systemZhCN.user.transfer.effect3).toContain('新负责人需要重新登录才能拿到权限');
     expect(page).toContain('filterTransferCandidates');
-    expect(page).toContain('最多加载前 200');
+    expect(systemZhCN.user.transfer.candidatesHint).toContain('最多加载前 200');
   });
 
   it('提交带 confirmUserName 与 expectedVersion，成功后清本地会话并跳登录页', () => {
@@ -63,7 +77,8 @@ describe('用户管理：owner 行转交负责人', () => {
     expect(page).toContain('expectedVersion: version');
     expect(page).toContain('clearSession()');
     expect(page).toContain("router.push('/login')");
-    expect(page).toContain('负责人已转交');
+    expect(page).toContain("t('system.user.transfer.success')");
+    expect(systemZhCN.user.transfer.success).toContain('负责人已转交');
   });
 });
 

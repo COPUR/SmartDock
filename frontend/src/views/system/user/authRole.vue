@@ -1,16 +1,16 @@
 <template>
   <div class="p-2">
     <div class="panel">
-      <h4 class="panel-title">基本信息</h4>
+      <h4 class="panel-title">{{ t('system.user.authRolePage.basicInfo') }}</h4>
       <el-form :model="form" :inline="true">
         <el-row :gutter="10">
           <el-col :span="2.5">
-            <el-form-item label="用户昵称" prop="nickName">
+            <el-form-item :label="t('system.user.nickName')" prop="nickName">
               <el-input v-model="form.nickName" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="2.5">
-            <el-form-item label="登录账号" prop="userName">
+            <el-form-item :label="t('system.user.loginName')" prop="userName">
               <el-input v-model="form.userName" disabled />
             </el-form-item>
           </el-col>
@@ -18,7 +18,7 @@
       </el-form>
     </div>
     <div class="panel">
-      <h4 class="panel-title">角色信息</h4>
+      <h4 class="panel-title">{{ t('system.user.authRolePage.roleInfo') }}</h4>
       <div>
         <div class="dcs-ops-table-wrap">
           <el-table
@@ -31,29 +31,29 @@
             @row-click="clickRow"
             @selection-change="handleSelectionChange"
           >
-            <el-table-column label="序号" width="55" type="index" align="center">
+            <el-table-column :label="t('system.user.authRolePage.index')" width="55" type="index" align="center">
               <template #default="scope">
                 <span>{{ (pageNum - 1) * pageSize + scope.$index + 1 }}</span>
               </template>
             </el-table-column>
             <el-table-column type="selection" :reserve-selection="true" :selectable="checkSelectable" width="55"></el-table-column>
-            <el-table-column label="角色编号" align="center" prop="roleId" />
-            <el-table-column label="角色名称" align="center" prop="roleName" />
-            <el-table-column label="权限字符" align="center" prop="roleKey" />
-            <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+            <el-table-column :label="t('system.user.authRolePage.roleId')" align="center" prop="roleId" />
+            <el-table-column :label="t('system.user.authRolePage.roleName')" align="center" prop="roleName" />
+            <el-table-column :label="t('system.user.authRolePage.roleKey')" align="center" prop="roleKey" />
+            <el-table-column :label="t('shell.common.createTime')" align="center" prop="createTime" width="180">
               <template #default="scope">
                 <span>{{ proxy.parseTime(scope.row.createTime) }}</span>
               </template>
             </el-table-column>
             <template #empty>
-              <div class="ui-empty">暂无可分配角色</div>
+              <div class="ui-empty">{{ t('system.user.authRolePage.empty') }}</div>
             </template>
           </el-table>
         </div>
         <!-- 2026-11-13 题 2（P1-10）：≤992 表格改卡片。勾选仍走表格的选择状态（clickRow → toggleRowSelection），
              只是把整行点击换成卡片点击 + 一个勾选框，提交口径不变 -->
         <div class="dcs-mobile-list">
-          <div v-if="roles.length === 0 && !loading" class="ui-empty">暂无可分配角色</div>
+          <div v-if="roles.length === 0 && !loading" class="ui-empty">{{ t('system.user.authRolePage.empty') }}</div>
           <div
             v-for="row in roles.slice((pageNum - 1) * pageSize, pageNum * pageSize)"
             :key="row.roleId"
@@ -68,19 +68,19 @@
                 {{ row.roleName }}
               </span>
               <span class="dcs-card-badge">
-                <span class="ui-pill" :class="checkSelectable(row) ? 'ui-pill--pos' : 'ui-pill--muted'">{{ checkSelectable(row) ? '正常' : '停用' }}</span>
+                <span class="ui-pill" :class="checkSelectable(row) ? 'ui-pill--pos' : 'ui-pill--muted'">{{ checkSelectable(row) ? t('shell.common.normal') : t('shell.common.disabled') }}</span>
               </span>
             </div>
             <div class="dcs-card-meta">
-              <span>权限字符 {{ row.roleKey }}</span>
+              <span>{{ t('system.user.authRolePage.roleKeyMeta', { key: row.roleKey }) }}</span>
             </div>
             <div class="dcs-card-time">{{ proxy?.parseTime(row.createTime) }}</div>
           </div>
         </div>
         <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" />
         <div class="auth-actions">
-          <el-button type="primary" @click="submitForm()">提交</el-button>
-          <el-button @click="close()">返回</el-button>
+          <el-button type="primary" @click="submitForm()">{{ t('shell.common.submit') }}</el-button>
+          <el-button @click="close()">{{ t('shell.common.back') }}</el-button>
         </div>
         <div></div>
       </div>
@@ -89,12 +89,14 @@
 </template>
 
 <script setup name="AuthRole" lang="ts">
+import { useI18n } from 'vue-i18n';
 import { RoleVO } from '@/api/system/role/types';
 import { getAuthRole, updateAuthRole } from '@/api/system/user';
 import { UserForm } from '@/api/system/user/types';
 import { RouteLocationRaw } from 'vue-router';
 import { parseTime } from '@/utils/ruoyi';
 
+const { t } = useI18n();
 const route = useRoute();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
@@ -159,7 +161,7 @@ const submitForm = async () => {
   const userId = form.value.userId;
   const rIds = roleIds.value.join(',');
   await updateAuthRole({ userId: userId as string, roleIds: rIds });
-  proxy?.$modal.msgSuccess('授权成功');
+  proxy?.$modal.msgSuccess(t('system.user.authRolePage.authSuccess'));
   close();
 };
 

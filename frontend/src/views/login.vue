@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/store/modules/app';
+import { LANGUAGE_DISPLAY_NAMES, applyLocale, resolveLocale } from '@/lang';
 import { getBootstrapStatus } from '@/api/system/auth/bootstrap';
 import LoginScene from './login/components/LoginScene.vue';
 import LoginForm from './login/components/LoginForm.vue';
 
 const appStore = useAppStore();
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 
+const currentLanguageLabel = computed(() => LANGUAGE_DISPLAY_NAMES[resolveLocale(appStore.language)]);
+
 const handleLanguageChange = (language: string) => {
-  locale.value = language;
-  appStore.changeLanguage(language);
-  ElMessage.success(language === 'en_US' ? 'Switch Language Successful!' : '切换语言成功！');
+  const next = applyLocale(language);
+  appStore.changeLanguage(next);
+  ElMessage.success(t('shell.languageSwitched'));
 };
 
 // 协议页新标签打开(2026-09-07 合规批): 原生 a+target=_blank 键盘可达, 同窗跳转回退后登录表单会重新初始化
@@ -48,13 +51,14 @@ onMounted(async () => {
         <el-dropdown trigger="click" @command="handleLanguageChange">
           <button type="button" class="login-language" :aria-label="t('navbar.language')">
             <svg-icon icon-class="language" aria-hidden="true" />
-            <span>{{ appStore.language === 'en_US' ? 'English' : '简体中文' }}</span>
+            <span>{{ currentLanguageLabel }}</span>
             <i-ep-arrow-down aria-hidden="true" />
           </button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item :disabled="appStore.language === 'zh_CN'" command="zh_CN">简体中文</el-dropdown-item>
               <el-dropdown-item :disabled="appStore.language === 'en_US'" command="en_US">English</el-dropdown-item>
+              <el-dropdown-item :disabled="appStore.language === 'tr_TR'" command="tr_TR">Türkçe</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -66,14 +70,14 @@ onMounted(async () => {
             <h1 id="login-title" class="login-panel__title">{{ t('login.welcome') }}</h1>
           </header>
           <p v-if="bootstrapBlocked" class="login-panel__bootstrap" role="status">
-            这套系统还没初始化（还没有任何管理员账号）。请联系部署人员配置初始化口令（环境变量 SMARTDOCK_BOOTSTRAP_TOKEN，至少 16 位），配好后刷新本页即可创建第一个管理员。
+            {{ t('auth.login.bootstrapBlocked') }}
           </p>
           <LoginForm />
         </div>
       </div>
       <!-- 协议入口两行结构(2026-09-07 合规批): 版权行已约满宽, 单行加链接必溢出且换行点不可控(UI 深审裁决) -->
       <footer class="login-panel__footer">
-        <div>Copyright © 2024-2026 SmartDock 演示部署方 All Rights Reserved.</div>
+        <div>{{ t('auth.footer.copyright') }}</div>
         <nav class="login-panel__footer-links" :aria-label="t('login.legalLinks')">
           <a :href="agreementHref('/agreement/user')" target="_blank" rel="noopener">{{ t('login.userAgreement') }}</a>
           <span aria-hidden="true">｜</span>

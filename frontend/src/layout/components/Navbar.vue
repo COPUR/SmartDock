@@ -13,25 +13,25 @@
       <!-- 批3.5·题4：右上换端入口改下拉选择（先看见去处再选择，不再一点就跳）。
            当前端=业务系统打勾；点另一端才切换；点当前端/空白只收起。无权限不渲染。 -->
       <el-dropdown v-if="canAgent" trigger="click" placement="bottom-end" @command="onSwitchEnd">
-        <button type="button" class="nav-agent" aria-label="切换到智能体工作台" aria-haspopup="menu">
+        <button type="button" class="nav-agent" :aria-label="t('layout.navbar.switchToAgentAria')" aria-haspopup="menu">
           <IconSpan name="bot" :size="15" />
-          <span v-if="appStore.device !== 'mobile'" class="nav-agent__label">工作台</span>
+          <span v-if="appStore.device !== 'mobile'" class="nav-agent__label">{{ t('layout.navbar.workspace') }}</span>
           <IconSpan name="chevron-down" :size="12" class="nav-agent__arrow" />
         </button>
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item command="biz">
-              业务系统<span class="nav-agent__cur">✓ 当前</span>
+              {{ t('layout.navbar.businessSystem') }}<span class="nav-agent__cur">{{ t('layout.navbar.currentBadge') }}</span>
             </el-dropdown-item>
-            <el-dropdown-item command="agent">智能体工作台</el-dropdown-item>
+            <el-dropdown-item command="agent">{{ t('layout.navbar.agentWorkspace') }}</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
       <!-- 方案一：顶栏只留 5 个——搜索 / 消息 / 外观 / 全屏 / 头像。
            租户搬左上品牌行，反馈回头像菜单，语言/字号/主题收进外观抽屉（见 AppearanceDrawer） -->
-      <button v-if="appStore.device !== 'mobile'" type="button" class="nav-search" aria-label="搜索页面" @click="openPalette">
+      <button v-if="appStore.device !== 'mobile'" type="button" class="nav-search" :aria-label="t('layout.navbar.searchPageAria')" @click="openPalette">
         <svg-icon class="nav-search__icon" icon-class="search" />
-        <span class="nav-search__label">搜索页面…</span>
+        <span class="nav-search__label">{{ t('layout.navbar.searchPagePlaceholder') }}</span>
         <kbd class="nav-search__kbd">{{ shortcutLabel }}</kbd>
       </button>
       <el-tooltip v-else :content="proxy.$t('navbar.search')" effect="dark" placement="bottom">
@@ -57,7 +57,7 @@
       </el-tooltip>
 
       <!-- 外观抽屉：主题 / 密度 / 语言 / 字号都在里面 -->
-      <el-tooltip v-if="appStore.device !== 'mobile'" content="外观" effect="dark" placement="bottom">
+      <el-tooltip v-if="appStore.device !== 'mobile'" :content="t('layout.navbar.appearance')" effect="dark" placement="bottom">
         <div class="right-menu-item hover-effect appearance-entry" @click="openAppearance">
           <el-icon><Brush /></el-icon>
         </div>
@@ -82,6 +82,7 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/store/modules/app';
 import { useUserStore } from '@/store/modules/user';
 import { useSettingsStore } from '@/store/modules/settings';
@@ -96,6 +97,7 @@ import { NavTypeEnum } from '@/enums/NavTypeEnum';
 import Logo from '@/layout/components/Sidebar/Logo.vue';
 import TopBar from './TopBar/index.vue';
 
+const { t } = useI18n();
 const appStore = useAppStore();
 const userStore = useUserStore();
 const settingsStore = useSettingsStore();

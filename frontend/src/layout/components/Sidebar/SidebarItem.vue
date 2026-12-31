@@ -5,7 +5,7 @@
     <template v-if="item.meta?.menuType === 'L' || item.path === '#'">
       <!-- 折叠成 48px 轨时一级分组标题无处可放（一排文字会撑破图标轨），隐藏；
            二级弹层里的标题照常显示（弹层有 202px 宽） -->
-      <div v-if="isNest || !sidebarCollapsed" class="menu-group-label" :class="{ 'menu-group-label-root': !isNest }" :title="item.meta?.title">{{ item.meta?.title }}</div>
+      <div v-if="isNest || !sidebarCollapsed" class="menu-group-label" :class="{ 'menu-group-label-root': !isNest }" :title="resolveRouteTitle(item.meta?.title)">{{ resolveRouteTitle(item.meta?.title) }}</div>
       <sidebar-item
         v-for="(child, index) in item.children"
         :key="child.path + index"
@@ -21,7 +21,7 @@
         <el-menu-item :index="resolvePath(onlyOneChild.path)" :class="{ 'submenu-title-noDropdown': !isNest }">
           <svg-icon :icon-class="onlyOneChild.meta.icon || (item.meta && item.meta.icon)" />
           <template #title>
-            <span class="menu-title" :title="hasTitle(onlyOneChild.meta.title)">{{ onlyOneChild.meta.title }}</span>
+            <span class="menu-title" :title="hasTitle(resolveRouteTitle(onlyOneChild.meta.title))">{{ resolveRouteTitle(onlyOneChild.meta.title) }}</span>
             <!-- 待审徽标：声明式——菜单 meta.badge 指定徽标键（路径→键的映射在 permission store 建路由时注入），
                  通用组件不认识具体业务路径；仅有权限者显示，折叠态红点 -->
             <el-badge
@@ -39,7 +39,7 @@
     <el-sub-menu v-else ref="subMenu" :index="resolvePath(item.path)" teleported popper-class="dcs-sidebar-popper">
       <template v-if="item.meta" #title>
         <svg-icon :icon-class="item.meta ? item.meta.icon : ''" />
-        <span class="menu-title" :title="hasTitle(item.meta?.title)">{{ item.meta?.title }}</span>
+        <span class="menu-title" :title="hasTitle(resolveRouteTitle(item.meta?.title))">{{ resolveRouteTitle(item.meta?.title) }}</span>
       </template>
 
       <sidebar-item
@@ -56,6 +56,7 @@
 
 <script setup lang="ts">
 import { isExternal } from '@/utils/validate';
+import { resolveRouteTitle } from '@/lang';
 import AppLink from './Link.vue';
 import { getNormalPath } from '@/utils/ruoyi';
 import { RouteRecordRaw } from 'vue-router';
@@ -130,7 +131,7 @@ const resolvePath = (routePath: string, routeQuery?: string): any => {
     } catch {
       // 题3-① 菜单参数填了非 JSON（如 tab=1）时 JSON.parse 抛错会让整条菜单渲染失败凭空消失：
       // 容错退化为无参跳转，控制台留痕便于排查配置
-      console.warn(`[menu] 菜单参数不是合法 JSON，已按无参跳转处理：${props.basePath}/${routePath}（query=${routeQuery}）`);
+      console.warn(`[menu] Invalid JSON menu query; falling back to queryless navigation: ${props.basePath}/${routePath} (query=${routeQuery})`);
     }
   }
   return getNormalPath(props.basePath + '/' + routePath);

@@ -5,7 +5,7 @@
       <el-dropdown-menu>
         <el-dropdown-item v-if="showProfile" command="profile">{{ t('navbar.personalCenter') }}</el-dropdown-item>
         <el-dropdown-item v-if="showLayout" command="layout">{{ t('navbar.layoutSetting') }}</el-dropdown-item>
-        <el-dropdown-item command="feedback">反馈问题</el-dropdown-item>
+        <el-dropdown-item command="feedback">{{ t('layout.account.feedback') }}</el-dropdown-item>
         <el-dropdown-item divided command="logout" class="dcs-user-menu__logout">{{ t('navbar.logout') }}</el-dropdown-item>
       </el-dropdown-menu>
     </template>

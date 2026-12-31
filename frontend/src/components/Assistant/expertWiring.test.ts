@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { shellZhCN } from '@/lang/modules/shell.zh_CN';
+import { shellEnUS } from '@/lang/modules/shell.en_US';
+import { shellTrTR } from '@/lang/modules/shell.tr_TR';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -96,7 +99,10 @@ describe('工单 C 接线守卫 · 首条消息 fwd 带 expertId 与会话恢复
     const router = read('router/index.ts');
     expect(router).toContain("path: 'experts'");
     expect(router).toContain("@/views/smartdock/agent/experts/index.vue");
-    expect(router).toContain("title: '专家'");
+    expect(router).toContain("title: 'shell.route.experts'");
+    expect(shellZhCN.route.experts).toBe('专家');
+    expect(shellEnUS.route.experts.length).toBeGreaterThan(0);
+    expect(shellTrTR.route.experts.length).toBeGreaterThan(0);
   });
 
   it('左栏：agentNav 新增专家行、helpers 与子页名/高亮', () => {
@@ -283,7 +289,8 @@ describe('工单 C 接线守卫 · 预填通道只在专家页召唤时写入（
     expect(at).toBeGreaterThan(-1);
     const entry = router.slice(at, at + 240);
     expect(entry).toContain("@/views/smartdock/agent/experts/index.vue");
-    expect(entry).toContain("title: '专家'");
+    expect(entry).toContain("title: 'shell.route.experts'");
+    expect(shellZhCN.route.experts).toBe('专家');
     expect(entry).toContain('hidden: true');
     const agentAt = router.indexOf("path: '/agent',");
     expect(agentAt).toBeGreaterThan(-1);
