@@ -2,6 +2,8 @@
  * 充值申请（Q4-1 商业化 P0：申请 → owner/平台确认入账）的表单校验与提交载荷。
  * 人话提示、不改接口路径；纯函数，node 环境可单测。
  */
+import { translate as t } from '@/lang/runtime';
+
 export interface RechargeApplyForm {
   walletId?: number | string | null;
   amount?: number | string | null;
@@ -21,8 +23,8 @@ export interface RechargeApplyPayload {
 
 export function validateWalletId(value: unknown): string {
   const s = String(value ?? '').trim();
-  if (!s) return '请选择要充值的钱包';
-  if (!/^[1-9]\d{0,19}$/.test(s)) return '钱包 ID 格式不正确，请重新选择';
+  if (!s) return t('wallet.orderForm.walletIdRequired');
+  if (!/^[1-9]\d{0,19}$/.test(s)) return t('wallet.orderForm.walletIdInvalid');
   return '';
 }
 
@@ -36,29 +38,29 @@ export interface WalletOptionLike {
 export function walletOptionLabel(wallet: WalletOptionLike): string {
   const tenantName = String(wallet.tenantName ?? '').trim();
   const tenantId = String(wallet.tenantId ?? '').trim();
-  const owner = tenantName || `租户 ${tenantId || '未知'}`;
+  const owner = tenantName || t('wallet.orderForm.tenantFallback', { id: tenantId || t('wallet.orderForm.unknown') });
   const id = String(wallet.walletId ?? '').trim();
   const tail = id.length > 4 ? `…${id.slice(-4)}` : id;
-  return `${owner}（钱包 ${tail}）`;
+  return t('wallet.orderForm.walletOptionLabel', { owner, tail });
 }
 
 export function validateApplyAmount(value: unknown): string {
-  if (value === null || value === undefined || String(value).trim() === '') return '请填写充值金额';
+  if (value === null || value === undefined || String(value).trim() === '') return t('wallet.orderForm.amountRequired');
   const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) return '充值金额要大于 0 元';
+  if (!Number.isFinite(n) || n <= 0) return t('wallet.orderForm.amountInvalid');
   return '';
 }
 
 export function validateVoucherNo(value: unknown): string {
   const s = String(value ?? '').trim();
-  if (!s) return '请填写付款凭证号（转账回单号或流水号）';
-  if (s.length > 64) return '凭证号最多 64 个字，请只填单号或简短说明';
+  if (!s) return t('wallet.orderForm.voucherRequired');
+  if (s.length > 64) return t('wallet.orderForm.voucherMaxLength');
   return '';
 }
 
 export function validateRemark(value: unknown): string {
   const s = String(value ?? '').trim();
-  if (s.length > 200) return '备注最多 200 个字，请精简一下';
+  if (s.length > 200) return t('wallet.orderForm.remarkMaxLength');
   return '';
 }
 

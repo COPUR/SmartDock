@@ -1,3 +1,9 @@
+import workspace from './modules/workspace.zh_CN';
+import wallet from './modules/wallet.zh_CN';
+import sandbox from './modules/sandbox.zh_CN';
+import market from './modules/market.zh_CN';
+import monitor from './modules/monitor.zh_CN';
+import profile from './modules/profile.zh_CN';
 import { shellZhCN } from '@/lang/modules/shell.zh_CN';
 import { authZhCN } from '@/lang/modules/auth.zh_CN';
 import { layoutZhCN } from '@/lang/modules/layout.zh_CN';
@@ -160,5 +166,11 @@ export default {
   shell: shellZhCN,
   auth: authZhCN,
   layout: layoutZhCN,
-  system: systemZhCN
+  system: systemZhCN,
+  workspace,
+  wallet,
+  sandbox,
+  market,
+  monitor,
+  profile,
 };

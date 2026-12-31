@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+
 export const HAN_CHAR_RE = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
 
 export interface HardcodedHanFinding {
@@ -238,4 +240,67 @@ export function verifyLocaleParity(bundles: Record<string, Record<string, unknow
   }
 
   return { missingByLocale, emptyByLocale };
+}
+
+const CSS_CONTENT_PROP_RE = /\bcontent\s*:\s*[^;}\n]+/g;
+
+function lineNumberAt(text: string, offset: number): number {
+  let line = 1;
+  for (let i = 0; i < offset && i < text.length; i += 1) {
+    if (text[i] === '\n') line += 1;
+  }
+  return line;
+}
+
+/** Scan CSS `content:` rules (including Vue <style> blocks) for hard-coded Han text. */
+export function scanCssContentForHardcodedHan(source: string, filePath: string): HardcodedHanFinding[] {
+  const findings: HardcodedHanFinding[] = [];
+  const chunks: Array<{ body: string; offset: number }> = [];
+
+  if (filePath.endsWith('.vue')) {
+    const styleRe = /<style[^>]*>([\s\S]*?)<\/style>/g;
+    let m: RegExpExecArray | null;
+    while ((m = styleRe.exec(source))) {
+      const start = m.index + m[0].indexOf('>') + 1;
+      chunks.push({ body: m[1], offset: start });
+    }
+  } else if (filePath.endsWith('.css') || filePath.endsWith('.scss')) {
+    chunks.push({ body: source, offset: 0 });
+  }
+
+  for (const chunk of chunks) {
+    const cleaned = stripCommentsPreservingLines(chunk.body);
+    let m: RegExpExecArray | null;
+    CSS_CONTENT_PROP_RE.lastIndex = 0;
+    while ((m = CSS_CONTENT_PROP_RE.exec(cleaned))) {
+      if (HAN_CHAR_RE.test(m[0])) {
+        const absOffset = chunk.offset + m.index;
+        findings.push({
+          file: filePath,
+          line: lineNumberAt(source, absOffset),
+          snippet: m[0].trim()
+        });
+      }
+    }
+  }
+
+  return findings;
+}
+
+export function findHardcodedHanInFiles(filePaths: readonly string[]): HardcodedHanFinding[] {
+  const findings: HardcodedHanFinding[] = [];
+  for (const filePath of filePaths) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    findings.push(...scanSourceForHardcodedHan(content, filePath));
+  }
+  return findings;
+}
+
+export function findHardcodedCssContentHanInFiles(filePaths: readonly string[]): HardcodedHanFinding[] {
+  const findings: HardcodedHanFinding[] = [];
+  for (const filePath of filePaths) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    findings.push(...scanCssContentForHardcodedHan(content, filePath));
+  }
+  return findings;
 }

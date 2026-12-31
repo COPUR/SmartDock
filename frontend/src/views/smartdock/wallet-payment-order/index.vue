@@ -1,10 +1,10 @@
 <template>
   <div class="dcs-ops-page">
     <div class="ui-empty">
-      <p class="ui-empty__title">正在前往充值订单…</p>
-      <p class="ui-empty__hint">充值订单已合并到「账户与账单 → 充值订单」，旧地址会自动跳转。</p>
+      <p class="ui-empty__title">{{ t('wallet.legacyOrderRedirect.title') }}</p>
+      <p class="ui-empty__hint">{{ t('wallet.legacyOrderRedirect.hint') }}</p>
       <div class="ui-empty__actions">
-        <el-button type="primary" @click="goOrders">打开充值订单</el-button>
+        <el-button type="primary" @click="goOrders">{{ t('wallet.legacyOrderRedirect.action') }}</el-button>
       </div>
     </div>
   </div>
@@ -17,6 +17,7 @@
  */
 import { useRouter } from 'vue-router';
 import { onMounted } from 'vue';
+import { translate as t } from '@/lang/runtime';
 
 defineOptions({ name: 'WalletPaymentOrder' });
 

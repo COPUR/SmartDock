@@ -7,6 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import zhWallet from '@/lang/modules/wallet.zh_CN';
+import enWallet from '@/lang/modules/wallet.en_US';
+import trWallet from '@/lang/modules/wallet.tr_TR';
 
 const read = (rel: string) => readFileSync(resolve(__dirname, rel), 'utf8');
 const ordersTab = read('components/OrdersTab.vue');
@@ -26,8 +29,12 @@ describe('充值订单页签 · add / confirm 接线', () => {
   it('凭证号字段必填 + 人话校验，历史订单可展示凭证号', () => {
     expect(ordersTab).toContain('voucherNo');
     expect(ordersTab).toContain('validateVoucherNo');
-    expect(ordersTab).toContain('凭证号');
-    expect(ordersTab).toContain('备注');
+    expect(ordersTab).toContain("t('wallet.ordersTab.colVoucherNo')");
+    expect(ordersTab).toContain("t('wallet.ordersTab.colRemark')");
+    expect(zhWallet.ordersTab.colVoucherNo).toBe('凭证号');
+    expect(zhWallet.ordersTab.colRemark).toBe('备注');
+    expect(enWallet.ordersTab.colVoucherNo.length).toBeGreaterThan(0);
+    expect(trWallet.ordersTab.colVoucherNo.length).toBeGreaterThan(0);
   });
   it('确认入账按钮按 smartdock:payment-order:confirm 显隐，点击前二次确认', () => {
     expect(ordersTab).toContain("v-hasPermi=\"['smartdock:payment-order:confirm']\"");
@@ -43,19 +50,22 @@ describe('充值订单页签 · add / confirm 接线', () => {
     expect(ordersTab).toContain("v-hasPermi=\"['smartdock:payment-order:close']\"");
   });
   it('申请入口文案不再叫直充，空态不再引导去账户总览直接点充值', () => {
-    expect(ordersTab).toContain('申请充值');
+    expect(ordersTab).toContain("t('wallet.ordersTab.applyRecharge')");
+    expect(zhWallet.ordersTab.applyRecharge).toBe('申请充值');
+    expect(enWallet.ordersTab.applyRecharge.length).toBeGreaterThan(0);
+    expect(trWallet.ordersTab.applyRecharge.length).toBeGreaterThan(0);
     expect(ordersTab).not.toContain('在「账户总览」页签直接点「充值」');
   });
   it('申请充值弹窗改从钱包下拉选择，沿用现有钱包数据，不再手填钱包 ID', () => {
     expect(ordersTab).toContain('listTenantWallet');
     expect(ordersTab).toContain('walletOptionLabel');
-    expect(ordersTab).toMatch(/<el-form-item label="钱包" prop="walletId">[\s\S]{0,320}<el-select/);
+    expect(ordersTab).toMatch(/<el-form-item :label="t\('wallet\.ordersTab\.walletFieldLabel\'\)" prop="walletId">[\s\S]{0,320}<el-select/);
     expect(ordersTab).not.toContain('目标钱包ID（数字，可直接粘贴）');
     expect(ordersTab).not.toContain('placeholder="目标钱包ID');
   });
   it('钱包下拉加载全部分页并在失败时给出重试入口，不把失败静默成空列表', () => {
     expect(ordersTab).toContain('walletError');
-    expect(ordersTab).toContain('钱包列表暂时读不到');
+    expect(ordersTab).toContain("t('wallet.ordersTab.walletListError')");
     expect(ordersTab).not.toContain('listTenantWallet({ pageNum: 1, pageSize: 100 })');
     expect(ordersTab).toMatch(/for \(let pageNum = 1; pageNum <= 1000; pageNum\+\+\)[\s\S]{0,260}listTenantWallet\(\{ pageNum, pageSize: WALLET_PAGE_SIZE \}\)/);
   });

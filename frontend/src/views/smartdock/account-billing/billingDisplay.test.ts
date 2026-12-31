@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { walletRemarkText } from './walletDisplay';
+import zhWallet from '@/lang/modules/wallet.zh_CN';
 
 const read = (rel: string) => readFileSync(resolve(__dirname, rel), 'utf8');
 const page = read('index.vue');
@@ -25,9 +26,9 @@ function labelCount(arr: string): number {
 
 describe('BILL-01 账户与账单文案与指标卡', () => {
   it('副标题去掉改造史，只说用途', () => {
-    const m = page.match(/subtitle="([^"]*)"/);
+    const m = page.match(/:subtitle="t\('wallet\.accountBilling\.subtitle'\)"/);
     expect(m).not.toBeNull();
-    const subtitle = m![1];
+    const subtitle = zhWallet.accountBilling.subtitle;
     expect(subtitle).not.toContain('原「');
     expect(subtitle).not.toContain('三菜单合并');
     expect(subtitle).toMatch(/钱包|资金/);
@@ -75,7 +76,7 @@ describe('BILL-01 账户与账单文案与指标卡', () => {
   it('充值订单空提示只留一处，不再写「点右上角」，也不再额外弹摘要条', () => {
     expect(orders).not.toContain('点右上角');
     expect(orders).not.toContain('ab-empty-strip');
-    expect((orders.match(/暂无充值申请/g) || []).length).toBe(1);
+    expect((orders.match(/t\('wallet\.ordersTab\.emptyTitle'\)/g) || []).length).toBe(1);
   });
 });
 

@@ -1,24 +1,24 @@
 <template>
   <div class="dcs-ops-page">
-    <OperationsPageHeader title="在线用户" subtitle="当前登录会话与强制下线" />
+    <OperationsPageHeader :title="t('monitor.online.pageTitle')" :subtitle="t('monitor.online.pageSubtitle')" />
     <div class="mb-[10px]">
       <el-card shadow="hover">
         <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-          <el-form-item label="登录地址" prop="ipaddr">
-            <el-input v-model="queryParams.ipaddr" placeholder="请输入登录地址" clearable @keyup.enter="handleQuery" />
+          <el-form-item :label="t('monitor.online.ipLabel')" prop="ipaddr">
+            <el-input v-model="queryParams.ipaddr" :placeholder="t('monitor.online.ipPlaceholder')" clearable @keyup.enter="handleQuery" />
           </el-form-item>
-          <el-form-item label="用户名称" prop="userName">
-            <el-input v-model="queryParams.userName" placeholder="请输入用户名称" clearable @keyup.enter="handleQuery" />
+          <el-form-item :label="t('monitor.online.userNameLabel')" prop="userName">
+            <el-input v-model="queryParams.userName" :placeholder="t('monitor.online.userNamePlaceholder')" clearable @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            <el-button type="primary" icon="Search" @click="handleQuery">{{ t('monitor.online.search') }}</el-button>
+            <el-button icon="Refresh" @click="resetQuery">{{ t('monitor.online.reset') }}</el-button>
           </el-form-item>
         </el-form>
       </el-card>
     </div>
     <el-card shadow="hover">
-      <p class="mobile-scroll-hint">← 左右滑动查看全部列 →</p>
+      <p class="mobile-scroll-hint">{{ t('monitor.mobileScrollHint') }}</p>
       <div class="mobile-table-fade">
         <div class="dcs-ops-table-wrap">
           <el-table
@@ -29,46 +29,46 @@
             class="ui-table"
             style="width: 100%"
           >
-            <el-table-column label="序号" width="50" type="index" align="center">
+            <el-table-column :label="t('monitor.online.colIndex')" width="50" type="index" align="center">
               <template #default="scope">
                 <span>{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
               </template>
             </el-table-column>
             <!-- 2026-11-01 视觉评审 ②：列宽 103 装不下「…＋后 10 位」，编号被挤成两行、行高从 47 撑到 70 -->
-            <el-table-column label="会话编号" align="center" prop="tokenId" width="130">
+            <el-table-column :label="t('monitor.online.colSessionId')" align="center" prop="tokenId" width="130">
               <template #default="scope">
                 <el-tooltip :content="scope.row.tokenId" placement="top">
                   <span class="session-token">…{{ scope.row.tokenId.slice(-10) }}</span>
                 </el-tooltip>
               </template>
             </el-table-column>
-            <el-table-column label="登录名称" align="center" prop="userName" min-width="90" :show-overflow-tooltip="true" />
-            <el-table-column label="设备类型" align="center" width="80">
+            <el-table-column :label="t('monitor.online.colLoginName')" align="center" prop="userName" min-width="90" :show-overflow-tooltip="true" />
+            <el-table-column :label="t('monitor.online.colDeviceType')" align="center" width="80">
               <template #default="scope">
                 <dict-tag :options="sys_device_type" :value="scope.row.deviceType" />
               </template>
             </el-table-column>
-            <el-table-column label="所属部门" align="center" prop="deptName" min-width="100" :show-overflow-tooltip="true" />
-            <el-table-column label="主机" align="center" prop="ipaddr" min-width="120" :show-overflow-tooltip="true" />
-            <el-table-column label="登录地点" align="center" prop="loginLocation" min-width="90" :show-overflow-tooltip="true">
+            <el-table-column :label="t('monitor.online.colDept')" align="center" prop="deptName" min-width="100" :show-overflow-tooltip="true" />
+            <el-table-column :label="t('monitor.online.colHost')" align="center" prop="ipaddr" min-width="120" :show-overflow-tooltip="true" />
+            <el-table-column :label="t('monitor.online.colLocation')" align="center" prop="loginLocation" min-width="90" :show-overflow-tooltip="true">
               <template #default="scope">
                 <span>{{ loginLocationText(scope.row.loginLocation) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="操作系统" align="center" prop="os" min-width="110" :show-overflow-tooltip="true">
+            <el-table-column :label="t('monitor.online.colOs')" align="center" prop="os" min-width="110" :show-overflow-tooltip="true">
               <template #default="scope">
                 <span>{{ osDisplayName(scope.row.os) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="浏览器" align="center" prop="browser" min-width="80" :show-overflow-tooltip="true" />
-            <el-table-column label="登录时间" align="center" prop="loginTime" width="180" :show-overflow-tooltip="true">
+            <el-table-column :label="t('monitor.online.colBrowser')" align="center" prop="browser" min-width="80" :show-overflow-tooltip="true" />
+            <el-table-column :label="t('monitor.online.colLoginTime')" align="center" prop="loginTime" width="180" :show-overflow-tooltip="true">
               <template #default="scope">
                 <span>{{ proxy.parseTime(scope.row.loginTime) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="操作" align="center" width="70" class-name="small-padding fixed-width">
+            <el-table-column :label="t('monitor.online.colActions')" align="center" width="70" class-name="small-padding fixed-width">
               <template #default="scope">
-                <el-tooltip content="强退" placement="top">
+                <el-tooltip :content="t('monitor.online.forceLogout')" placement="top">
                   <el-button v-hasPermi="['monitor:online:forceLogout']" link type="primary" icon="CircleClose" @click="handleForceLogout(scope.row)">
                   </el-button>
                 </el-tooltip>
@@ -81,12 +81,12 @@
         </div>
       </div>
       <div v-if="onlineList.length === 0 && !loading" class="ui-empty online-empty">
-        <p class="ui-empty__title">{{ hasFilter ? '没有符合条件的在线用户' : '暂无在线用户' }}</p>
+        <p class="ui-empty__title">{{ hasFilter ? t('monitor.online.emptyFilteredTitle') : t('monitor.online.emptyAllTitle') }}</p>
         <p class="ui-empty__hint">
-          {{ hasFilter ? '换个地址或用户名试试，也可以重置筛选看全部。' : '只有当前会话未超时的人会出现在这里；刚登录的人可能需要几秒才出现。' }}
+          {{ hasFilter ? t('monitor.online.emptyFilteredHint') : t('monitor.online.emptyAllHint') }}
         </p>
-        <el-button v-if="hasFilter" type="primary" plain @click="resetQuery">重置筛选，看全部</el-button>
-        <el-button v-else plain @click="getList">刷新列表</el-button>
+        <el-button v-if="hasFilter" type="primary" plain @click="resetQuery">{{ t('monitor.online.clearFilterBtn') }}</el-button>
+        <el-button v-else plain @click="getList">{{ t('monitor.online.refreshListBtn') }}</el-button>
       </div>
 
       <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" />
@@ -97,6 +97,7 @@
 <script setup name="Online" lang="ts">
 import { forceLogout, list as initData } from '@/api/monitor/online';
 import { OnlineQuery, OnlineVO } from '@/api/monitor/online/types';
+import { translate as t } from '@/lang/runtime';
 import api from '@/api/system/user';
 import { to } from 'await-to-js';
 import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
@@ -144,11 +145,11 @@ const resetQuery = () => {
 };
 /** 强退按钮操作 */
 const handleForceLogout = async (row: OnlineVO) => {
-  const [err] = await to(proxy?.$modal.confirm('是否确认强退名称为“' + row.userName + '”的用户？') as any);
+  const [err] = await to(proxy?.$modal.confirm(t('monitor.online.forceLogoutConfirm', { userName: row.userName })) as any);
   if (!err) {
     await forceLogout(row.tokenId);
     await getList();
-    proxy?.$modal.msgSuccess('已强制下线');
+    proxy?.$modal.msgSuccess(t('monitor.online.forceLogoutSuccess'));
   }
 };
 

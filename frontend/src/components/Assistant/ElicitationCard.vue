@@ -1,16 +1,16 @@
 <template>
   <CardShell>
-  <div ref="rootEl" class="dcs-elicit" tabindex="-1" role="dialog" :aria-label="`外部工具反问（${card.serverName || '未知服务'}）`">
+  <div ref="rootEl" class="dcs-elicit" tabindex="-1" role="dialog" :aria-label="t('workspace.elicitation.dialogAria', { server: card.serverName || t('workspace.elicitation.unknownServer') })">
     <div class="ch">
       <span class="ch-ic"><IconSpan name="help" /></span>
-      <b class="card-title">外部工具反问</b>
+      <b class="card-title">{{ t('workspace.elicitation.title') }}</b>
       <span class="ch-srv">{{ card.serverName }}</span>
-      <span class="ch-ttl" :class="{ urgent: remainMs < 60_000 }" title="超时未作答将自动关闭（该工具收不到答案）">{{
+      <span class="ch-ttl" :class="{ urgent: remainMs < 60_000 }" :title="t('workspace.elicitation.ttlTitle')">{{
         remainText
       }}</span>
     </div>
 
-    <p class="cb">{{ card.message || '这个外部工具需要你补充一点信息才能继续。' }}</p>
+    <p class="cb">{{ card.message || t('workspace.elicitation.defaultMessage') }}</p>
 
     <!-- requestedSchema 驱动动态表单：v1 支持 string / number / boolean / enum。
          三审回修（dsflash P2-7）：存在任何未识别字段或字段超 8 个被裁剪 → 整体降级
@@ -22,7 +22,7 @@
           <em v-if="f.desc" class="ed">{{ f.desc }}</em>
         </span>
         <select v-if="f.type === 'enum'" v-model="form[f.key]" class="ev">
-          <option value="" disabled>请选择…</option>
+          <option value="" disabled>{{ t('workspace.elicitation.selectPlaceholder') }}</option>
           <option v-for="o in f.options" :key="String(o)" :value="o">{{ o }}</option>
         </select>
         <input v-else-if="f.type === 'boolean'" v-model="form[f.key]" type="checkbox" class="ev cbx" />
@@ -49,24 +49,24 @@
     </label>
 
     <div class="cf-btns">
-      <button class="cf-cancel" title="关闭反问（该工具收到「已关闭」继续收尾）" @click="submit('cancel')">
-        关闭
+      <button class="cf-cancel" :title="t('workspace.elicitation.closeTitle')" @click="submit('cancel')">
+        {{ t('workspace.elicitation.close') }}
       </button>
       <button
         class="cf-mid"
-        title="不提供这些信息（该工具收到「拒绝」，由它决定如何收尾）"
+        :title="t('workspace.elicitation.declineTitle')"
         @click="submit('decline')"
       >
-        不提供了
+        {{ t('workspace.elicitation.decline') }}
       </button>
       <button
         class="cf-go"
         :class="{ busy }"
         :disabled="busy || jsonError !== '' || !!missingRequired"
-        :title="missingRequired ? `必填缺失：${missingRequired}` : '提交回答，工具继续执行'"
+        :title="missingRequired ? t('workspace.elicitation.missingRequiredTitle', { fields: missingRequired }) : t('workspace.elicitation.submitTitle')"
         @click="submit('accept')"
       >
-        提交回答
+        {{ t('workspace.elicitation.submit') }}
       </button>
     </div>
     <p v-if="errText" class="ew foot">{{ errText }}</p>
@@ -93,6 +93,7 @@
  */
 import type { AssistantElicitationCard } from '@/api/smartdock/assistant';
 import { answerElicitation } from '@/api/smartdock/assistant';
+import { translate as t } from '@/lang/runtime';
 import IconSpan from './IconSpan.vue';
 import CardShell from './CardShell.vue';
 
@@ -158,14 +159,15 @@ const fields = computed<FieldDef[] | null>(() => {
 });
 const jsonFallbackNote = computed(() =>
   fields.value === null && cardSchema.value.properties
-    ? '这个问题含控件无法完整呈现的字段，请按 JSON 补充回答'
-    : '按 JSON 补充回答');
+    ? t('workspace.elicitation.jsonFallbackUnsupported')
+    : t('workspace.elicitation.jsonFallbackDefault'));
 const jsonPlaceholder = computed(() => {
   const props_ = cardSchema.value.properties;
-  if (!props_) return '例如 {"city": "北京"}';
+  if (!props_) return t('workspace.elicitation.jsonExampleDefault');
   const sample: Record<string, string> = {};
   for (const k of Object.keys(props_).slice(0, 3)) sample[k] = '';
-  return `例如 ${JSON.stringify(sample).replace(/:""/g, ':值')}`;
+  const sampleStr = JSON.stringify(sample).replace(/:""/g, `:${t('workspace.elicitation.jsonValueToken')}`);
+  return t('workspace.elicitation.jsonExamplePrefix', { sample: sampleStr });
 });
 
 // 字段初始化：enum 留空（空占位计入必填，不再替用户选第一项——三审回修）
@@ -190,12 +192,12 @@ watch(jsonText, (v) => {
   try {
     const parsed = JSON.parse(v);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      jsonError.value = '要一个 JSON 对象（{…}），不是数组或纯文本';
+      jsonError.value = t('workspace.elicitation.jsonObjectRequired');
     } else {
       jsonError.value = '';
     }
   } catch {
-    jsonError.value = 'JSON 格式不对，检查引号/逗号';
+    jsonError.value = t('workspace.elicitation.jsonInvalid');
   }
 });
 
@@ -203,13 +205,14 @@ const missingRequired = computed(() => {
   const fs = fields.value;
   if (!fs) return false;
   const miss = fs.filter((f) => f.required && (form[f.key] === '' || form[f.key] == null));
-  return miss.length > 0 ? miss.map((f) => f.label).join('、') : false;
+  return miss.length > 0 ? miss.map((f) => f.label).join(t('workspace.elicitation.listSeparator')) : false;
 });
 
 const remainMs = computed(() => Math.max(0, deadlineAt - nowMs.value));
 const remainText = computed(() => {
   const s = Math.ceil(remainMs.value / 1000);
-  return remainMs.value <= 0 ? '已超时' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} 后超时`;
+  const time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return remainMs.value <= 0 ? t('workspace.elicitation.timedOut') : t('workspace.elicitation.timeoutIn', { time });
 });
 /** 到期时刻=到达时刻+服务端下发的剩余时长（相对时长免疫两端时钟偏差） */
 const deadlineAt = Date.now() + (props.card.remainingMs ?? 300_000);
@@ -250,7 +253,7 @@ async function submit(action: 'accept' | 'decline' | 'cancel') {
     }
     const res = await answerElicitation(props.threadId, props.card.id, action, content);
     if (res && typeof res === 'object' && 'code' in res && (res as { code: number }).code !== 200) {
-      errText.value = String((res as { msg?: string }).msg ?? '提交失败，稍后再试');
+      errText.value = String((res as { msg?: string }).msg ?? t('workspace.elicitation.submitFailed'));
       busy.value = false;
       return;
     }
@@ -258,7 +261,7 @@ async function submit(action: 'accept' | 'decline' | 'cancel') {
   } catch (e) {
     // request 层对业务失败直接 reject（message=后端人话如「该反问已失效」）——
     // 优先透传真实原因，不再一律改写成「网络异常」（三审回修）
-    errText.value = (e as { message?: string })?.message || '网络异常，稍后再试（超时前仍可提交）';
+    errText.value = (e as { message?: string })?.message || t('workspace.elicitation.networkError');
     busy.value = false;
   }
 }

@@ -8,6 +8,9 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhWorkspace from '@/lang/modules/workspace.zh_CN';
+import enWorkspace from '@/lang/modules/workspace.en_US';
+import trWorkspace from '@/lang/modules/workspace.tr_TR';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel: string) => fs.readFileSync(path.join(HERE, rel), 'utf8');
@@ -44,7 +47,10 @@ describe('技能可用性接线', () => {
     expect(index).toContain('@enabled="onSkillsEnabled"');
     expect(index).toContain("'is-unavailable': !s.available");
     expect(index).toContain('s.disabledReason');
-    expect(index).toContain('暂不可用');
+    expect(index).toContain("t('workspace.agent.unavailablePrefix'");
+    expect(zhWorkspace.agent.unavailablePrefix).toContain('暂不可用');
+    expect(enWorkspace.agent.unavailablePrefix.length).toBeGreaterThan(0);
+    expect(trWorkspace.agent.unavailablePrefix.length).toBeGreaterThan(0);
     expect(index).toMatch(/function pick\(s: SkillCandoRow\)[\s\S]{0,260}if \(!s\.available\)/);
     expect(index).toMatch(/router\.push\(\{ path: '\/agent\/caps', query: \{ s: 'skills', skill: s\.id \} \}\)/);
     expect(index).toMatch(/function onCardEnter\(s: SkillCandoRow\)[\s\S]{0,120}if \(!s\.available\) return;/);

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="items.length" ref="rootEl" class="status-caps" role="group" aria-label="会话状态">
+  <div v-if="items.length" ref="rootEl" class="status-caps" role="group" :aria-label="t('workspace.capsuleRow.groupAria')">
     <button
       v-for="it in items"
       :key="it.id"
@@ -17,7 +17,7 @@
       <span class="cap-sum">{{ it.summary }}</span>
     </button>
 
-    <div v-if="openItem" id="status-cap-pop" class="cap-pop" role="dialog" :aria-label="`${openItem.label}详情`">
+    <div v-if="openItem" id="status-cap-pop" class="cap-pop" role="dialog" :aria-label="t('workspace.capsuleRow.detailAria', { label: openItem.label })">
       <div class="cap-pop-hd">{{ openItem.label }}</div>
       <p v-if="openItem.hint" class="cap-hint">{{ openItem.hint }}</p>
       <ul class="cap-list">
@@ -31,7 +31,7 @@
             v-if="d.action === 'open' && d.runId"
             type="button"
             class="cap-li-main is-clickable"
-            :aria-label="`打开子智能体 ${d.label || d.runId}`"
+            :aria-label="t('workspace.capsuleRow.openSubagentAria', { name: d.label || d.runId })"
             @click="openSubagent(d)"
           >
             <span class="cap-dot" aria-hidden="true">
@@ -52,8 +52,8 @@
             v-else-if="d.path"
             type="button"
             class="cap-li-main is-clickable"
-            :aria-label="`查看 ${d.text} 的改动`"
-            :title="`查看 ${d.text} 的改动`"
+            :aria-label="t('workspace.capsuleRow.viewChangesAria', { name: d.text })"
+            :title="t('workspace.capsuleRow.viewChangesAria', { name: d.text })"
             @click="openFileDiff(d)"
           >
             <img class="cap-ficon" :src="fileIconUrl(d.path)" alt="" aria-hidden="true" />
@@ -85,16 +85,16 @@
             type="button"
             class="cap-stop"
             :disabled="!!stopping[d.runId]"
-            :aria-label="`停止 ${d.label || '子智能体'}`"
+            :aria-label="t('workspace.capsuleRow.stopSubagentAria', { name: d.label || t('workspace.capsuleRow.subagentFallback') })"
             @click.stop="stopSubagent(d)"
           >
-            停止
+            {{ t('workspace.capsuleRow.stop') }}
           </button>
         </li>
       </ul>
-      <button v-if="openItem.id === 'files'" type="button" class="cap-foot" @click="openAllFiles">查看全部文件</button>
+      <button v-if="openItem.id === 'files'" type="button" class="cap-foot" @click="openAllFiles">{{ t('workspace.capsuleRow.viewAllFiles') }}</button>
       <button v-else-if="openItem.directoryCount" type="button" class="cap-foot cap-foot-dir" @click="openDirectory">
-        子智能体目录 · {{ openItem.directoryCount }} ›
+        {{ t('workspace.capsuleRow.subagentDirectory', { count: openItem.directoryCount }) }}
       </button>
     </div>
   </div>
@@ -110,6 +110,7 @@
  * 底部目录按钮打开「子智能体目录」页签；运行中耗时用独立秒级时钟刷新。
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { translate as t } from '@/lang/runtime';
 import IconSpan from './IconSpan.vue';
 import { fileIconUrl } from './fileIcon';
 import { filePanel } from './filePanel';

@@ -3,10 +3,10 @@
     <button class="pt-inner" type="button" :disabled="busy" @click="emit('open')">
       <span class="pt-dot" aria-hidden="true"></span>
       <span class="pt-text"
-        >计划待确认<span v-if="tail"> · 尾号 {{ tail }}</span></span
+        >{{ t('workspace.planTip.pending') }}<span v-if="tail">{{ t('workspace.planTip.tailSuffix', { tail }) }}</span></span
       >
       <span class="pt-go">
-        {{ busy ? '助手收尾中…' : '去选择' }}
+        {{ busy ? t('workspace.planTip.finishing') : t('workspace.planTip.choose') }}
         <IconSpan v-if="!busy" name="arrow-right" :size="12" />
       </span>
     </button>
@@ -19,6 +19,7 @@
  * 用户正在输入框里打字时，计划突然到达——不抢输入框，只在上面出一条细条；
  * 点一下才展开消息流里的计划表单卡，草稿原样保留。
  */
+import { translate as t } from '@/lang/runtime';
 import IconSpan from './IconSpan.vue';
 import { planTail, type AssistantPlan } from './planDock';
 

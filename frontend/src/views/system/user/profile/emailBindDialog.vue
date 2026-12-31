@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-model="visible"
-    :title="props.current ? '更换邮箱' : '绑定邮箱'"
+    :title="props.current ? t('profile.emailBind.titleChange') : t('profile.emailBind.titleBind')"
     width="640px"
     append-to-body
     :close-on-click-modal="false"
@@ -9,25 +9,25 @@
     @closed="resetState"
   >
     <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-      <el-form-item v-if="props.current" label="当前邮箱">
+      <el-form-item v-if="props.current" :label="t('profile.emailBind.currentEmail')">
         <span class="email-bind__current">{{ props.current }}</span>
       </el-form-item>
-      <el-form-item label="新邮箱" prop="email">
-        <el-input v-model="form.email" maxlength="50" placeholder="请输入要绑定的邮箱" />
+      <el-form-item :label="t('profile.emailBind.newEmail')" prop="email">
+        <el-input v-model="form.email" maxlength="50" :placeholder="t('profile.emailBind.newEmailPlaceholder')" />
       </el-form-item>
-      <el-form-item label="验证码" prop="code">
+      <el-form-item :label="t('profile.emailBind.code')" prop="code">
         <div class="email-bind__code">
-          <el-input v-model="form.code" maxlength="6" placeholder="邮箱收到的 6 位验证码" @keyup.enter="handleBind" />
+          <el-input v-model="form.code" maxlength="6" :placeholder="t('profile.emailBind.codePlaceholder')" @keyup.enter="handleBind" />
           <el-button :disabled="countdown > 0" :loading="sending" @click="handleSendCode">
-            {{ countdown > 0 ? `${countdown}s 后可重发` : '获取验证码' }}
+            {{ countdown > 0 ? t('profile.emailBind.resendAfter', { seconds: countdown }) : t('profile.emailBind.sendCode') }}
           </el-button>
         </div>
       </el-form-item>
     </el-form>
-    <p class="email-bind__hint">绑定后可在登录页「忘记密码」用该邮箱自助重置密码；验证码 5 分钟内有效。</p>
+    <p class="email-bind__hint">{{ t('profile.emailBind.hint') }}</p>
     <template #footer>
-      <el-button @click="visible = false">取 消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleBind">确认绑定</el-button>
+      <el-button @click="visible = false">{{ t('profile.emailBind.cancel') }}</el-button>
+      <el-button type="primary" :loading="submitting" @click="handleBind">{{ t('profile.emailBind.confirmBind') }}</el-button>
     </template>
   </el-dialog>
 </template>
@@ -39,6 +39,7 @@
  * 邮箱已被占用/格式错误/码错误由后端校验并报错，前端原样 toast。
  */
 import { bindEmail, sendEmailBindCode } from '@/api/system/user';
+import { translate as t } from '@/lang/runtime';
 
 const props = defineProps<{ current?: string }>();
 const emit = defineEmits<{ (e: 'bound'): void }>();
@@ -51,16 +52,16 @@ const submitting = ref(false);
 const countdown = ref(0);
 let timer: ReturnType<typeof setInterval> | null = null;
 
-const rules: ElFormRules = {
+const rules = computed<ElFormRules>(() => ({
   email: [
-    { required: true, message: '邮箱地址不能为空', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }
+    { required: true, message: t('profile.emailBind.emailRequired'), trigger: 'blur' },
+    { type: 'email', message: t('profile.emailBind.emailInvalid'), trigger: ['blur', 'change'] }
   ],
   code: [
-    { required: true, message: '验证码不能为空', trigger: 'blur' },
-    { pattern: /^\d{6}$/, message: '请输入 6 位数字验证码', trigger: 'blur' }
+    { required: true, message: t('profile.emailBind.codeRequired'), trigger: 'blur' },
+    { pattern: /^\d{6}$/, message: t('profile.emailBind.codeInvalid'), trigger: 'blur' }
   ]
-};
+}));
 
 const startCountdown = () => {
   countdown.value = 60;
@@ -80,7 +81,7 @@ const handleSendCode = () => {
     sending.value = true;
     try {
       const res: any = await sendEmailBindCode(form.email.trim());
-      ElMessage.success(`验证码已发送至 ${res.data || form.email.trim()}`);
+      ElMessage.success(t('profile.emailBind.codeSent', { target: res.data || form.email.trim() }));
       form.code = '';
       startCountdown();
     } finally {
@@ -95,7 +96,7 @@ const handleBind = () => {
     submitting.value = true;
     try {
       await bindEmail({ email: form.email.trim(), code: form.code.trim() });
-      ElMessage.success('绑定成功');
+      ElMessage.success(t('profile.emailBind.bindSuccess'));
       emit('bound');
       visible.value = false;
     } finally {

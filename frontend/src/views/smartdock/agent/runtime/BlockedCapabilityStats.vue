@@ -1,74 +1,74 @@
 <template>
-  <div class="bcs" :class="{ 'bcs-compact': compact }" aria-label="被挡记录统计">
+  <div class="bcs" :class="{ 'bcs-compact': compact }" :aria-label="t('sandbox.blocked.ariaLabel')">
     <template v-if="compact">
-      <div v-if="loading && !stats" class="bcs-state">正在读取被挡记录…</div>
+      <div v-if="loading && !stats" class="bcs-state">{{ t('sandbox.blocked.loading') }}</div>
       <div v-else-if="error && !stats" class="bcs-error" role="alert">
-        <b>被挡记录没读出来</b>
+        <b>{{ t('sandbox.blocked.loadFailedTitle') }}</b>
         <p>{{ error }}</p>
-        <el-button size="small" @click="load">重试</el-button>
+        <el-button size="small" @click="load">{{ t('sandbox.blocked.retry') }}</el-button>
       </div>
       <template v-else-if="stats">
         <p v-if="error" class="bcs-error-line" role="alert">{{ error }}</p>
         <p class="bcs-compact-line">
-          <span>近 {{ statDays }} 天被挡 <b>{{ stats.total }}</b> 次</span>
-          <button type="button" class="bcs-admin-link" @click="goAdmin">去企业后台看明细 ↗</button>
+          <span>{{ t('sandbox.blocked.compactRecent', { days: statDays }) }} <b>{{ stats.total }}</b> {{ t('sandbox.blocked.compactTimes') }}</span>
+          <button type="button" class="bcs-admin-link" @click="goAdmin">{{ t('sandbox.blocked.compactAdminLink') }}</button>
         </p>
       </template>
     </template>
     <template v-else>
       <div class="bcs-top">
         <p class="bcs-note">
-          管理台按天、按租户看被挡记录条数；平台管理员的「今日」按全部租户汇总，租户管理员只统计本租户。这里只统计条数，不展示需求原文。
+          {{ t('sandbox.blocked.note') }}
         </p>
-        <el-button v-if="!hideRefresh" size="small" :loading="loading" @click="load">刷新</el-button>
+        <el-button v-if="!hideRefresh" size="small" :loading="loading" @click="load">{{ t('sandbox.blocked.refresh') }}</el-button>
       </div>
 
-      <div v-if="loading && !stats" class="bcs-state">正在读取被挡记录…</div>
+      <div v-if="loading && !stats" class="bcs-state">{{ t('sandbox.blocked.loading') }}</div>
       <div v-else-if="error && !stats" class="bcs-error" role="alert">
-        <b>被挡记录没读出来</b>
+        <b>{{ t('sandbox.blocked.loadFailedTitle') }}</b>
         <p>{{ error }}</p>
-        <el-button size="small" @click="load">重试</el-button>
+        <el-button size="small" @click="load">{{ t('sandbox.blocked.retry') }}</el-button>
       </div>
       <template v-else-if="stats">
         <p v-if="error" class="bcs-error-line" role="alert">{{ error }}</p>
         <dl class="bcs-metrics">
           <div class="bcs-metric">
-            <dt>今日</dt>
-            <dd><b>{{ stats.todayCount }}</b> 条</dd>
+            <dt>{{ t('sandbox.blocked.titleToday') }}</dt>
+            <dd>{{ t('sandbox.blocked.countWithUnit', { count: stats.todayCount }) }}</dd>
           </div>
           <div class="bcs-metric">
-            <dt>本租户今日</dt>
-            <dd><b>{{ stats.tenantTodayCount }}</b> 条</dd>
+            <dt>{{ t('sandbox.blocked.titleTenantToday') }}</dt>
+            <dd>{{ t('sandbox.blocked.countWithUnit', { count: stats.tenantTodayCount }) }}</dd>
           </div>
           <div class="bcs-metric">
-            <dt>近 {{ statDays }} 天</dt>
-            <dd><b>{{ stats.total }}</b> 条</dd>
+            <dt>{{ t('sandbox.blocked.recentDaysLabel', { days: statDays }) }}</dt>
+            <dd>{{ t('sandbox.blocked.countWithUnit', { count: stats.total }) }}</dd>
           </div>
         </dl>
 
         <p v-if="!stats.total && !stats.byDay.length && !stats.byTenant.length" class="bcs-state">
-          近 {{ statDays }} 天还没有被挡记录。
+          {{ t('sandbox.blocked.emptyRecent', { days: statDays }) }}
         </p>
         <div v-else class="bcs-lists">
-          <section class="bcs-list" aria-label="按天统计">
-            <h3>按天</h3>
+          <section class="bcs-list" :aria-label="t('sandbox.blocked.byDayAria')">
+            <h3>{{ t('sandbox.blocked.byDayHeading') }}</h3>
             <ul v-if="stats.byDay.length">
               <li v-for="row in stats.byDay" :key="row.day">
                 <span>{{ row.day }}</span>
-                <b>{{ row.count }} 条</b>
+                <b>{{ t('sandbox.blocked.countWithUnit', { count: row.count }) }}</b>
               </li>
             </ul>
-            <p v-else class="bcs-state">暂无按天记录。</p>
+            <p v-else class="bcs-state">{{ t('sandbox.blocked.emptyByDay') }}</p>
           </section>
-          <section class="bcs-list" aria-label="按租户统计">
-            <h3>按租户</h3>
+          <section class="bcs-list" :aria-label="t('sandbox.blocked.byTenantAria')">
+            <h3>{{ t('sandbox.blocked.byTenantHeading') }}</h3>
             <ul v-if="stats.byTenant.length">
               <li v-for="row in stats.byTenant" :key="row.tenantId">
                 <span :title="row.tenantId">{{ row.tenantName }}</span>
-                <b>{{ row.count }} 条</b>
+                <b>{{ t('sandbox.blocked.countWithUnit', { count: row.count }) }}</b>
               </li>
             </ul>
-            <p v-else class="bcs-state">暂无按租户记录。</p>
+            <p v-else class="bcs-state">{{ t('sandbox.blocked.emptyByTenant') }}</p>
           </section>
         </div>
       </template>
@@ -86,6 +86,7 @@
  * - 读失败内联报错并可重试；已有旧数据时保留旧值并显示错误行，不把失败伪装成 0。
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { translate as t } from '@/lang/runtime';
 import { useRouter } from 'vue-router';
 import { ASSISTANT_ADMIN_PATH } from '@/router';
 import {
@@ -137,13 +138,13 @@ async function load() {
     const raw: BlockedCapabilityStatsVo | null = await getBlockedCapabilityStats(statDays.value);
     if (!alive || my !== seq) return;
     if (!raw) {
-      error.value = '被挡记录统计返回为空';
+      error.value = t('sandbox.blocked.emptyResponseError');
       return;
     }
     stats.value = normalizeBlockedCapabilityStats(raw);
   } catch (e) {
     if (!alive || my !== seq) return;
-    error.value = errorText(e, '被挡记录统计读取失败');
+    error.value = errorText(e, t('sandbox.blocked.loadFailedFallback'));
   } finally {
     if (alive && my === seq) loading.value = false;
   }

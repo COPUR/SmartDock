@@ -1,14 +1,14 @@
 <template>
   <div class="dcs-ops-page">
     <OperationsPageHeader
-      eyebrow="钱包与计费"
-      title="租户钱包"
-      subtitle="维护租户主钱包的余额、冻结资金、可用额度与低余额阈值，并保留人工资金操作入口。"
+      :eyebrow="t('wallet.tenantWallet.eyebrow')"
+      :title="t('wallet.tenantWallet.title')"
+      :subtitle="t('wallet.tenantWallet.subtitle')"
       :metrics="headerMetrics"
     >
       <template #actions>
-        <el-button type="primary" :icon="Plus" @click="openInit">初始化钱包</el-button>
-        <el-button :icon="Refresh" @click="getList">刷新</el-button>
+        <el-button type="primary" :icon="Plus" @click="openInit">{{ t('wallet.tenantWallet.initWallet') }}</el-button>
+        <el-button :icon="Refresh" @click="getList">{{ t('wallet.tenantWallet.refresh') }}</el-button>
       </template>
     </OperationsPageHeader>
 
@@ -16,67 +16,67 @@
       <!-- 搜索栏 -->
       <div class="ui-toolbar">
         <el-form :model="queryParams" :inline="true" class="search-form wallet-search-form">
-          <el-form-item label="租户ID">
-            <el-input v-model="queryParams.tenantId" placeholder="请输入租户ID" clearable style="width: 220px" @keyup.enter="handleQuery" />
+          <el-form-item :label="t('wallet.tenantWallet.tenantIdLabel')">
+            <el-input v-model="queryParams.tenantId" :placeholder="t('wallet.tenantWallet.tenantIdPlaceholder')" clearable style="width: 220px" @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item>
-            <el-button :icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button :icon="RefreshLeft" @click="resetQuery">重置</el-button>
+            <el-button :icon="Search" @click="handleQuery">{{ t('wallet.tenantWallet.search') }}</el-button>
+            <el-button :icon="RefreshLeft" @click="resetQuery">{{ t('wallet.tenantWallet.reset') }}</el-button>
           </el-form-item>
         </el-form>
       </div>
 
       <div class="ui-table-wrap">
         <el-table v-loading="loading" :data="walletList" class="ui-table">
-          <el-table-column label="钱包ID" prop="walletId" min-width="172" align="center">
+          <el-table-column :label="t('wallet.tenantWallet.colWalletId')" prop="walletId" min-width="172" align="center">
             <template #default="{ row }"
               ><span class="dcs-ops-id">{{ row.walletId }}</span></template
             >
           </el-table-column>
-          <el-table-column label="租户ID" prop="tenantId" min-width="160" show-overflow-tooltip />
-          <el-table-column label="类型" width="110" align="center">
+          <el-table-column :label="t('wallet.tenantWallet.colTenantId')" prop="tenantId" min-width="160" show-overflow-tooltip />
+          <el-table-column :label="t('wallet.tenantWallet.colType')" width="110" align="center">
             <template #default="{ row }">
               <span class="ui-pill" :class="row.walletType === 'MAIN' ? 'ui-pill--pos' : 'ui-pill--muted'">{{
                 walletTypeLabel(row.walletType)
               }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="余额" width="120" align="right">
+          <el-table-column :label="t('wallet.tenantWallet.colBalance')" width="120" align="right">
             <template #default="{ row }">{{ money(row.balanceAmount) }}</template>
           </el-table-column>
-          <el-table-column label="冻结" width="120" align="right">
+          <el-table-column :label="t('wallet.tenantWallet.colFrozen')" width="120" align="right">
             <template #default="{ row }">
               <span :class="{ 'amount-warn': Number(row.frozenAmount || 0) > 0 }">{{ money(row.frozenAmount) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="可用" width="120" align="right">
+          <el-table-column :label="t('wallet.tenantWallet.colAvailable')" width="120" align="right">
             <template #default="{ row }">
               <span :class="{ 'amount-danger': Number(row.availableAmount || 0) < 0 }">{{ money(row.availableAmount) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="100" align="center">
+          <el-table-column :label="t('wallet.tenantWallet.colStatus')" width="100" align="center">
             <template #default="{ row }">
               <span class="ui-pill" :class="statusPillClass(row.status)">{{ statusLabel(row.status) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="低余额阈值" width="120" align="right">
+          <el-table-column :label="t('wallet.tenantWallet.colLowThreshold')" width="120" align="right">
             <template #default="{ row }">{{ money(row.lowBalanceThreshold) }}</template>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createTime" width="170" />
-          <el-table-column label="操作" width="340" align="center" fixed="right">
+          <el-table-column :label="t('wallet.tenantWallet.colCreateTime')" prop="createTime" width="170" />
+          <el-table-column :label="t('wallet.tenantWallet.colActions')" width="340" align="center" fixed="right">
             <template #default="{ row }">
-              <el-button link class="ui-row-action" @click="openRecharge(row)">充值</el-button>
-              <el-button link class="ui-row-action" @click="openDeduct(row)">扣减</el-button>
+              <el-button link class="ui-row-action" @click="openRecharge(row)">{{ t('wallet.tenantWallet.actionRecharge') }}</el-button>
+              <el-button link class="ui-row-action" @click="openDeduct(row)">{{ t('wallet.tenantWallet.actionDeduct') }}</el-button>
               <el-button v-if="row.status !== 'DISABLED'" link :type="row.status === 'ACTIVE' ? 'danger' : 'success'" @click="onToggleStatus(row)">
-                {{ row.status === 'ACTIVE' ? '冻结' : '解冻' }}
+                {{ row.status === 'ACTIVE' ? t('wallet.tenantWallet.actionFreeze') : t('wallet.tenantWallet.actionUnfreeze') }}
               </el-button>
-              <el-button link class="ui-row-action" @click="openThreshold(row)">调阈值</el-button>
+              <el-button link class="ui-row-action" @click="openThreshold(row)">{{ t('wallet.tenantWallet.actionThreshold') }}</el-button>
             </template>
           </el-table-column>
           <template #empty>
             <div class="ui-empty">
-              <p class="ui-empty__title">暂无租户钱包</p>
-              <p class="ui-empty__hint">点右上角「初始化钱包」为当前租户创建主钱包。</p>
+              <p class="ui-empty__title">{{ t('wallet.tenantWallet.emptyTitle') }}</p>
+              <p class="ui-empty__hint">{{ t('wallet.tenantWallet.emptyHint') }}</p>
             </div>
           </template>
         </el-table>
@@ -86,50 +86,50 @@
     </el-card>
 
     <!-- 初始化钱包 -->
-    <el-dialog v-model="initDialog.visible" title="初始化钱包" width="480px" append-to-body>
+    <el-dialog v-model="initDialog.visible" :title="t('wallet.tenantWallet.initDialogTitle')" width="480px" append-to-body>
       <el-form :model="initDialog.form" label-width="90px">
-        <el-form-item label="租户ID">
-          <el-input v-model="initDialog.form.tenantId" placeholder="留空则初始化当前租户" clearable />
+        <el-form-item :label="t('wallet.tenantWallet.tenantIdLabel')">
+          <el-input v-model="initDialog.form.tenantId" :placeholder="t('wallet.tenantWallet.initTenantPlaceholder')" clearable />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="initDialog.visible = false">取消</el-button>
-        <el-button type="primary" :loading="initDialog.submitting" @click="submitInit">确定</el-button>
+        <el-button @click="initDialog.visible = false">{{ t('wallet.tenantWallet.cancel') }}</el-button>
+        <el-button type="primary" :loading="initDialog.submitting" @click="submitInit">{{ t('wallet.tenantWallet.confirm') }}</el-button>
       </template>
     </el-dialog>
 
     <!-- 充值 / 扣减 -->
     <el-dialog v-model="opDialog.visible" :title="opDialog.title" width="640px" append-to-body>
       <el-form :model="opDialog.form" label-width="90px">
-        <el-form-item label="钱包">
+        <el-form-item :label="t('wallet.tenantWallet.walletField')">
           <span>{{ opDialog.row?.walletId }} ({{ opDialog.row?.tenantId }})</span>
         </el-form-item>
-        <el-form-item label="当前余额">
+        <el-form-item :label="t('wallet.tenantWallet.currentBalanceField')">
           <span>{{ money(opDialog.row?.balanceAmount) }}</span>
         </el-form-item>
-        <el-form-item label="金额" required>
+        <el-form-item :label="t('wallet.tenantWallet.amountField')" required>
           <el-input-number v-model="opDialog.form.amount" :min="0.01" :precision="2" :step="100" controls-position="right" style="width: 220px" />
         </el-form-item>
-        <el-form-item label="原因" required>
-          <el-input v-model="opDialog.form.reason" type="textarea" :rows="2" maxlength="200" show-word-limit placeholder="请填写操作原因" />
+        <el-form-item :label="t('wallet.tenantWallet.reasonField')" required>
+          <el-input v-model="opDialog.form.reason" type="textarea" :rows="2" maxlength="200" show-word-limit :placeholder="t('wallet.tenantWallet.reasonPlaceholder')" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="opDialog.visible = false">取消</el-button>
-        <el-button :type="opDialog.kind === 'recharge' ? 'primary' : 'warning'" :loading="opDialog.submitting" @click="submitOp">确定</el-button>
+        <el-button @click="opDialog.visible = false">{{ t('wallet.tenantWallet.cancel') }}</el-button>
+        <el-button :type="opDialog.kind === 'recharge' ? 'primary' : 'warning'" :loading="opDialog.submitting" @click="submitOp">{{ t('wallet.tenantWallet.confirm') }}</el-button>
       </template>
     </el-dialog>
 
     <!-- 调阈值 -->
-    <el-dialog v-model="thresholdDialog.visible" title="调整低余额阈值" width="640px" append-to-body>
+    <el-dialog v-model="thresholdDialog.visible" :title="t('wallet.tenantWallet.thresholdDialogTitle')" width="640px" append-to-body>
       <el-form :model="thresholdDialog.form" label-width="110px">
-        <el-form-item label="钱包">
+        <el-form-item :label="t('wallet.tenantWallet.walletField')">
           <span>{{ thresholdDialog.row?.walletId }} ({{ thresholdDialog.row?.tenantId }})</span>
         </el-form-item>
-        <el-form-item label="当前阈值">
+        <el-form-item :label="t('wallet.tenantWallet.currentThresholdField')">
           <span>{{ money(thresholdDialog.row?.lowBalanceThreshold) }}</span>
         </el-form-item>
-        <el-form-item label="新阈值" required>
+        <el-form-item :label="t('wallet.tenantWallet.newThresholdField')" required>
           <el-input-number
             v-model="thresholdDialog.form.lowBalanceThreshold"
             :min="0"
@@ -141,8 +141,8 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="thresholdDialog.visible = false">取消</el-button>
-        <el-button type="primary" :loading="thresholdDialog.submitting" @click="submitThreshold">确定</el-button>
+        <el-button @click="thresholdDialog.visible = false">{{ t('wallet.tenantWallet.cancel') }}</el-button>
+        <el-button type="primary" :loading="thresholdDialog.submitting" @click="submitThreshold">{{ t('wallet.tenantWallet.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -150,6 +150,7 @@
 
 <script setup lang="ts">
 import { Plus, Search, Refresh, RefreshLeft } from '@element-plus/icons-vue';
+import { translate as t } from '@/lang/runtime';
 import {
   listTenantWallet,
   initMainWallet,
@@ -169,23 +170,23 @@ const loading = ref(false);
 const walletList = ref<TenantWalletVO[]>([]);
 const total = ref(0);
 const headerMetrics = computed(() => [
-  { label: '钱包数量', value: total.value, hint: '符合当前租户筛选条件', tone: 'primary' as const },
+  { label: t('wallet.tenantWallet.metricCount'), value: total.value, hint: t('wallet.tenantWallet.metricCountHint'), tone: 'primary' as const },
   {
-    label: '当前页余额',
+    label: t('wallet.tenantWallet.metricPageBalance'),
     value: money(walletList.value.reduce((sum, item) => sum + Number(item.balanceAmount || 0), 0)),
-    hint: '当前页主钱包余额合计',
+    hint: t('wallet.tenantWallet.metricPageBalanceHint'),
     tone: 'success' as const
   },
   {
-    label: '当前页可用',
+    label: t('wallet.tenantWallet.metricPageAvailable'),
     value: money(walletList.value.reduce((sum, item) => sum + Number(item.availableAmount || 0), 0)),
-    hint: '扣除冻结金额后的可用资金',
+    hint: t('wallet.tenantWallet.metricPageAvailableHint'),
     tone: 'neutral' as const
   },
   {
-    label: '异常钱包',
+    label: t('wallet.tenantWallet.metricAbnormal'),
     value: walletList.value.filter((item) => item.status !== 'ACTIVE').length,
-    hint: '当前页冻结或异常状态',
+    hint: t('wallet.tenantWallet.metricAbnormalHint'),
     tone: 'warning' as const
   }
 ]);
@@ -195,13 +196,17 @@ const queryParams = reactive({
   tenantId: ''
 });
 
-const walletTypeLabel = (t: string) => {
-  const map: Record<string, string> = { MAIN: '主钱包', SUB: '子钱包' };
-  return map[t] || t || '--';
+const walletTypeLabel = (val: string) => {
+  const map: Record<string, string> = { MAIN: t('wallet.tenantWallet.typeMain'), SUB: t('wallet.tenantWallet.typeSub') };
+  return map[val] || val || '--';
 };
 
 const statusLabel = (s: string) => {
-  const map: Record<string, string> = { ACTIVE: '正常', FROZEN: '已冻结', DISABLED: '已停用' };
+  const map: Record<string, string> = {
+    ACTIVE: t('wallet.tenantWallet.statusActive'),
+    FROZEN: t('wallet.tenantWallet.statusFrozen'),
+    DISABLED: t('wallet.tenantWallet.statusDisabled')
+  };
   return map[s] || s || '--';
 };
 
@@ -249,7 +254,7 @@ const submitInit = async () => {
   initDialog.submitting = true;
   try {
     await initMainWallet(initDialog.form.tenantId || undefined);
-    proxy?.$modal.msgSuccess('钱包初始化成功');
+    proxy?.$modal.msgSuccess(t('wallet.tenantWallet.initSuccess'));
     initDialog.visible = false;
     getList();
   } finally {
@@ -268,14 +273,14 @@ const opDialog = reactive({
 });
 const openRecharge = (row: TenantWalletVO) => {
   opDialog.kind = 'recharge';
-  opDialog.title = '手工充值';
+  opDialog.title = t('wallet.tenantWallet.manualRechargeTitle');
   opDialog.row = row;
   opDialog.form = { amount: 100, reason: '' };
   opDialog.visible = true;
 };
 const openDeduct = (row: TenantWalletVO) => {
   opDialog.kind = 'deduct';
-  opDialog.title = '手工扣减';
+  opDialog.title = t('wallet.tenantWallet.manualDeductTitle');
   opDialog.row = row;
   opDialog.form = { amount: 100, reason: '' };
   opDialog.visible = true;
@@ -283,15 +288,16 @@ const openDeduct = (row: TenantWalletVO) => {
 const submitOp = async () => {
   if (!opDialog.row) return;
   if (!opDialog.form.amount || opDialog.form.amount <= 0) {
-    proxy?.$modal.msgWarning('请输入大于 0 的金额');
+    proxy?.$modal.msgWarning(t('wallet.tenantWallet.amountGtZeroWarn'));
     return;
   }
   if (!opDialog.form.reason || !opDialog.form.reason.trim()) {
-    proxy?.$modal.msgWarning('请填写操作原因');
+    proxy?.$modal.msgWarning(t('wallet.tenantWallet.reasonRequiredWarn'));
     return;
   }
+  const opAction = opDialog.kind === 'recharge' ? t('wallet.tenantWallet.actionRecharge') : t('wallet.tenantWallet.actionDeduct');
   await proxy?.$modal.confirm(
-    `确认对钱包 ${opDialog.row.walletId} ${opDialog.kind === 'recharge' ? '充值' : '扣减'} ${money(opDialog.form.amount)} ？`
+    t('wallet.tenantWallet.opConfirmPrompt', { walletId: opDialog.row.walletId, action: opAction, amount: money(opDialog.form.amount) })
   );
   opDialog.submitting = true;
   try {
@@ -300,7 +306,7 @@ const submitOp = async () => {
     } else {
       await manualDeduct(opDialog.row.walletId, opDialog.form);
     }
-    proxy?.$modal.msgSuccess(opDialog.kind === 'recharge' ? '充值成功' : '扣减成功');
+    proxy?.$modal.msgSuccess(opDialog.kind === 'recharge' ? t('wallet.tenantWallet.rechargeSuccess') : t('wallet.tenantWallet.deductSuccess'));
     opDialog.visible = false;
     getList();
   } finally {
@@ -312,10 +318,10 @@ const submitOp = async () => {
 const onToggleStatus = async (row: TenantWalletVO) => {
   if (row.status === 'DISABLED') return;
   const target = row.status === 'ACTIVE' ? 'FROZEN' : 'ACTIVE';
-  const action = target === 'FROZEN' ? '冻结' : '解冻';
-  await proxy?.$modal.confirm(`确认${action}租户 ${row.tenantId} 的钱包?`);
+  const action = target === 'FROZEN' ? t('wallet.tenantWallet.actionFreeze') : t('wallet.tenantWallet.actionUnfreeze');
+  await proxy?.$modal.confirm(t('wallet.tenantWallet.toggleStatusConfirm', { action, tenantId: row.tenantId }));
   await updateWalletStatus(row.walletId, target);
-  proxy?.$modal.msgSuccess(`${action}成功`);
+  proxy?.$modal.msgSuccess(t('wallet.tenantWallet.toggleStatusSuccess', { action }));
   getList();
 };
 
@@ -336,7 +342,7 @@ const submitThreshold = async () => {
   thresholdDialog.submitting = true;
   try {
     await updateWalletThreshold(thresholdDialog.row.walletId, thresholdDialog.form.lowBalanceThreshold);
-    proxy?.$modal.msgSuccess('阈值更新成功');
+    proxy?.$modal.msgSuccess(t('wallet.tenantWallet.thresholdSuccess'));
     thresholdDialog.visible = false;
     getList();
   } finally {

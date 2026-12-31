@@ -1,3 +1,9 @@
+import workspace from './modules/workspace.tr_TR';
+import wallet from './modules/wallet.tr_TR';
+import sandbox from './modules/sandbox.tr_TR';
+import market from './modules/market.tr_TR';
+import monitor from './modules/monitor.tr_TR';
+import profile from './modules/profile.tr_TR';
 import { shellTrTR } from '@/lang/modules/shell.tr_TR';
 import { authTrTR } from '@/lang/modules/auth.tr_TR';
 import { layoutTrTR } from '@/lang/modules/layout.tr_TR';
@@ -153,5 +159,11 @@ export default {
   shell: shellTrTR,
   auth: authTrTR,
   layout: layoutTrTR,
-  system: systemTrTR
+  system: systemTrTR,
+  workspace,
+  wallet,
+  sandbox,
+  market,
+  monitor,
+  profile,
 };

@@ -1,73 +1,73 @@
 <template>
   <div class="dcs-ops-page">
     <OperationsPageHeader
-      eyebrow="钱包与计费"
-      title="钱包流水"
-      subtitle="核对充值、扣减、冻结、解冻与服务消费等余额变动，快速定位每一笔资金变化。"
+      :eyebrow="t('wallet.walletLedger.eyebrow')"
+      :title="t('wallet.walletLedger.title')"
+      :subtitle="t('wallet.walletLedger.subtitle')"
       :metrics="headerMetrics"
     >
-      <template #actions><el-button :icon="Refresh" @click="getList">刷新</el-button></template>
+      <template #actions><el-button :icon="Refresh" @click="getList">{{ t('wallet.walletLedger.refresh') }}</el-button></template>
     </OperationsPageHeader>
 
     <el-card shadow="never" class="dcs-ops-table-card">
       <!-- 搜索栏 -->
       <div class="ui-toolbar">
         <el-form :model="queryParams" :inline="true" class="search-form" @submit.prevent>
-          <el-form-item label="租户ID">
-            <el-input v-model="queryParams.tenantId" placeholder="租户ID" clearable style="width: 180px" @keyup.enter="handleQuery" />
+          <el-form-item :label="t('wallet.walletLedger.tenantIdLabel')">
+            <el-input v-model="queryParams.tenantId" :placeholder="t('wallet.walletLedger.tenantIdLabel')" clearable style="width: 180px" @keyup.enter="handleQuery" />
           </el-form-item>
-          <el-form-item label="钱包ID">
-            <el-input v-model="queryParams.walletId" placeholder="钱包ID" clearable style="width: 150px" @keyup.enter="handleQuery" />
+          <el-form-item :label="t('wallet.walletLedger.walletIdLabel')">
+            <el-input v-model="queryParams.walletId" :placeholder="t('wallet.walletLedger.walletIdLabel')" clearable style="width: 150px" @keyup.enter="handleQuery" />
           </el-form-item>
-          <el-form-item label="方向">
-            <el-select v-model="queryParams.direction" clearable placeholder="全部" style="width: 130px" @change="handleQuery">
-              <el-option label="收入 IN" value="IN" />
-              <el-option label="支出 OUT" value="OUT" />
+          <el-form-item :label="t('wallet.walletLedger.directionLabel')">
+            <el-select v-model="queryParams.direction" clearable :placeholder="t('wallet.walletLedger.allOption')" style="width: 130px" @change="handleQuery">
+              <el-option :label="t('wallet.walletLedger.directionInOption')" value="IN" />
+              <el-option :label="t('wallet.walletLedger.directionOutOption')" value="OUT" />
             </el-select>
           </el-form-item>
-          <el-form-item label="业务类型">
-            <el-select v-model="queryParams.bizType" clearable placeholder="全部" style="width: 150px" @change="handleQuery">
-              <el-option v-for="(label, key) in BIZ_TYPE_TEXT" :key="key" :label="label" :value="key" />
+          <el-form-item :label="t('wallet.walletLedger.bizTypeLabel')">
+            <el-select v-model="queryParams.bizType" clearable :placeholder="t('wallet.walletLedger.allOption')" style="width: 150px" @change="handleQuery">
+              <el-option v-for="(label, key) in bizTypeText" :key="key" :label="label" :value="key" />
             </el-select>
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" :icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button :icon="RefreshLeft" @click="resetQuery">重置</el-button>
+            <el-button type="primary" :icon="Search" @click="handleQuery">{{ t('wallet.walletLedger.search') }}</el-button>
+            <el-button :icon="RefreshLeft" @click="resetQuery">{{ t('wallet.walletLedger.reset') }}</el-button>
           </el-form-item>
         </el-form>
       </div>
 
       <div class="ui-table-wrap">
         <el-table v-loading="loading" :data="ledgerList" class="ui-table dcs-table-only">
-          <el-table-column label="流水ID" prop="ledgerId" min-width="172" align="center">
+          <el-table-column :label="t('wallet.walletLedger.colLedgerId')" prop="ledgerId" min-width="172" align="center">
             <template #default="{ row }"
               ><span class="dcs-ops-id">{{ row.ledgerId }}</span></template
             >
           </el-table-column>
-          <el-table-column label="租户ID" prop="tenantId" min-width="150" show-overflow-tooltip />
-          <el-table-column label="钱包ID" prop="walletId" min-width="172" align="center">
+          <el-table-column :label="t('wallet.walletLedger.colTenantId')" prop="tenantId" min-width="150" show-overflow-tooltip />
+          <el-table-column :label="t('wallet.walletLedger.colWalletId')" prop="walletId" min-width="172" align="center">
             <template #default="{ row }"
               ><span class="dcs-ops-id">{{ row.walletId }}</span></template
             >
           </el-table-column>
-          <el-table-column label="业务类型" width="140" align="center">
+          <el-table-column :label="t('wallet.walletLedger.colBizType')" width="140" align="center">
             <template #default="{ row }">
               <span class="ui-pill">{{ bizTypeLabel(row.bizType) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="方向" width="90" align="center">
+          <el-table-column :label="t('wallet.walletLedger.colDirection')" width="90" align="center">
             <template #default="{ row }">
               <span class="ui-pill" :class="row.direction === 'IN' ? 'ui-pill--pos' : 'ui-pill--neg'">{{ directionLabel(row.direction) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="金额" width="130" align="right">
+          <el-table-column :label="t('wallet.walletLedger.colAmount')" width="130" align="right">
             <template #default="{ row }">
               <span :class="row.direction === 'IN' ? 'amount-in' : 'amount-out'">
                 {{ row.direction === 'IN' ? '+' : '-' }}{{ money(row.amount) }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="余额变化" min-width="180" align="right">
+          <el-table-column :label="t('wallet.walletLedger.colBalanceChange')" min-width="180" align="right">
             <template #default="{ row }">
               <span class="balance-change">
                 {{ money(row.balanceBefore) }}
@@ -78,18 +78,18 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="服务" width="170" show-overflow-tooltip>
+          <el-table-column :label="t('wallet.walletLedger.colService')" width="170" show-overflow-tooltip>
             <template #default="{ row }">
               <!-- 业务批7 Q5：服务码中文化（raw code 进 title 供排障）——与 AI 助手管理
                  计费口径（原「服务码价目」行，2026-10-14 起改动态「消费方式」）同款零技术词，充值/赠送等非 AI 行不显服务 -->
               <span :title="row.serviceCode || undefined">{{ row.serviceCodeLabel || serviceCodeLabel(row.serviceCode) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="时间" prop="createTime" width="170" />
+          <el-table-column :label="t('wallet.walletLedger.colTime')" prop="createTime" width="170" />
           <template #empty>
             <div class="ui-empty">
-              <p class="ui-empty__title">暂无钱包流水</p>
-              <p class="ui-empty__hint">调整筛选条件后再试，或等待资金操作产生流水。</p>
+              <p class="ui-empty__title">{{ t('wallet.walletLedger.emptyTitle') }}</p>
+              <p class="ui-empty__hint">{{ t('wallet.walletLedger.emptyHint') }}</p>
             </div>
           </template>
         </el-table>
@@ -98,8 +98,8 @@
       <!-- U-09：≤992 流水表改卡片（9 列约 1360px，手机上不再整表横滑） -->
       <div class="dcs-mobile-list">
         <div v-if="ledgerList.length === 0" class="ui-empty">
-          <p class="ui-empty__title">暂无钱包流水</p>
-          <p class="ui-empty__hint">调整筛选条件后再试，或等待资金操作产生流水。</p>
+          <p class="ui-empty__title">{{ t('wallet.walletLedger.emptyTitle') }}</p>
+          <p class="ui-empty__hint">{{ t('wallet.walletLedger.emptyHint') }}</p>
         </div>
         <div v-for="row in ledgerList" :key="row.ledgerId" class="dcs-mobile-card">
           <div class="dcs-card-head">
@@ -113,10 +113,10 @@
             <span :class="row.direction === 'IN' ? 'amount-in' : 'amount-out'">
               {{ row.direction === 'IN' ? '+' : '-' }}{{ money(row.amount) }}
             </span>
-            <span>余额 {{ money(row.balanceBefore) }} → {{ money(row.balanceAfter) }}</span>
+            <span>{{ t('wallet.walletLedger.mobileBalance', { before: money(row.balanceBefore), after: money(row.balanceAfter) }) }}</span>
           </div>
           <div class="dcs-card-foot">
-            <span class="dcs-card-time">{{ row.createTime }} · 钱包 {{ row.walletId }}</span>
+            <span class="dcs-card-time">{{ t('wallet.walletLedger.mobileWalletFoot', { time: row.createTime, walletId: row.walletId }) }}</span>
           </div>
         </div>
       </div>
@@ -128,6 +128,7 @@
 
 <script setup lang="ts">
 import { Search, Refresh, RefreshLeft, ArrowRight } from '@element-plus/icons-vue';
+import { translate as t } from '@/lang/runtime';
 import { listWalletLedger, type WalletLedgerVO } from '@/api/smartdock/tenant-wallet-ledger';
 
 defineOptions({ name: 'TenantWalletLedger' });
@@ -138,23 +139,23 @@ const loading = ref(false);
 const ledgerList = ref<WalletLedgerVO[]>([]);
 const total = ref(0);
 const headerMetrics = computed(() => [
-  { label: '流水总数', value: total.value, hint: '符合当前筛选条件', tone: 'primary' as const },
+  { label: t('wallet.walletLedger.metricTotal'), value: total.value, hint: t('wallet.walletLedger.metricTotalHint'), tone: 'primary' as const },
   {
-    label: '当前页收入',
+    label: t('wallet.walletLedger.metricPageIn'),
     value: money(ledgerList.value.filter((item) => item.direction === 'IN').reduce((sum, item) => sum + Number(item.amount || 0), 0)),
-    hint: '当前页 IN 流水合计',
+    hint: t('wallet.walletLedger.metricPageInHint'),
     tone: 'success' as const
   },
   {
-    label: '当前页支出',
+    label: t('wallet.walletLedger.metricPageOut'),
     value: money(ledgerList.value.filter((item) => item.direction === 'OUT').reduce((sum, item) => sum + Number(item.amount || 0), 0)),
-    hint: '当前页 OUT 流水合计',
+    hint: t('wallet.walletLedger.metricPageOutHint'),
     tone: 'danger' as const
   },
   {
-    label: '业务类型',
+    label: t('wallet.walletLedger.metricBizTypes'),
     value: new Set(ledgerList.value.map((item) => item.bizType).filter(Boolean)).size,
-    hint: '当前页资金变动类型',
+    hint: t('wallet.walletLedger.metricBizTypesHint'),
     tone: 'neutral' as const
   }
 ]);
@@ -167,38 +168,39 @@ const queryParams = reactive({
   bizType: ''
 });
 
-const bizTypeLabel = (t: string) => BIZ_TYPE_TEXT[t] || t || '--';
+const BIZ_TYPE_KEYS = ['RECHARGE', 'DEDUCT', 'FREEZE', 'UNFREEZE', 'CONSUME', 'REFUND', 'ADJUST'] as const;
+const SERVICE_CODE_KEYS = [
+  'AI_ASSISTANT_CHAT',
+  'AI_PROFILE_SCORE',
+  'AI_PROFILE_DIAGNOSE',
+  'AI_FIELD_GENERATE',
+  'AI_SCORE_ENHANCE',
+  'AI_SCORE_RULE_RECOMMEND',
+  'AI_PROFILE_EMBEDDING',
+  'ADMIN_GIFT',
+  'AI_CREDIT_SUBSCRIBE',
+  'AI_CREDIT_BOOST'
+] as const;
 
-/** 业务批7 Q5：全量服务码中文映射（与后端 mapCallerToServiceCode/TenantWalletService 写入点一一对应）。
- *  业务批(1015) Q2：补批8 新增的钱包扣款服务码——订阅/加油包从钱包扣的钱（此前裸码直出）；
- *  后端已同步在 ledger VO 下发 serviceCodeLabel（本表退化为兜底） */
-const SERVICE_CODE_TEXT: Record<string, string> = {
-  AI_ASSISTANT_CHAT: 'AI 助手对话',
-  AI_PROFILE_SCORE: '画像评分',
-  AI_PROFILE_DIAGNOSE: '画像诊断',
-  AI_FIELD_GENERATE: '字段生成',
-  AI_SCORE_ENHANCE: '评分润色',
-  AI_SCORE_RULE_RECOMMEND: '评分规则推荐',
-  AI_PROFILE_EMBEDDING: '向量化',
-  ADMIN_GIFT: '开户赠送',
-  AI_CREDIT_SUBSCRIBE: '积分套餐订阅扣款',
-  AI_CREDIT_BOOST: '加油包购买'
-};
-const serviceCodeLabel = (code?: string | null) => (code ? SERVICE_CODE_TEXT[code] || code : '--');
+const bizTypeText = computed<Record<string, string>>(() =>
+  Object.fromEntries(BIZ_TYPE_KEYS.map((key) => [key, t(`wallet.walletLedger.bizTypes.${key}`)]))
+);
 
-/** 业务类型下拉/标签共用映射（业务批7 Q5：筛选从手输英文码改下拉） */
-const BIZ_TYPE_TEXT: Record<string, string> = {
-  RECHARGE: '充值',
-  DEDUCT: '扣减',
-  FREEZE: '冻结',
-  UNFREEZE: '解冻',
-  CONSUME: '消费',
-  REFUND: '退款',
-  ADJUST: '调整'
+const bizTypeLabel = (code: string) => bizTypeText.value[code] || code || '--';
+
+const serviceCodeLabel = (code?: string | null) => {
+  if (!code) return '--';
+  if ((SERVICE_CODE_KEYS as readonly string[]).includes(code)) {
+    return t(`wallet.walletLedger.serviceCodes.${code}`);
+  }
+  return code;
 };
 
 const directionLabel = (d: string) => {
-  const map: Record<string, string> = { IN: '收入', OUT: '支出' };
+  const map: Record<string, string> = {
+    IN: t('wallet.walletLedger.directionIn'),
+    OUT: t('wallet.walletLedger.directionOut')
+  };
   return map[d] || d || '--';
 };
 
@@ -211,7 +213,7 @@ const getList = async () => {
     ledgerList.value = res.rows || [];
     total.value = res.total || 0;
   } catch {
-    proxy?.$modal.msgError('流水加载失败');
+    proxy?.$modal.msgError(t('wallet.walletLedger.loadFailed'));
   } finally {
     loading.value = false;
   }

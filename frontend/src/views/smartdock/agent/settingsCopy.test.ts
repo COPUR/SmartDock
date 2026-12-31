@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhMarket from '@/lang/modules/market.zh_CN';
 
 /**
  * Q7 / Q8 工作台设置 / 首页 / 市场文案与页头守卫（2026-12-27 UI 缺陷清零 · 工单 1）。
@@ -40,13 +41,14 @@ describe('Q7 / Q8 文案与页头（工作台设置 / 首页 / 市场）', () =>
     for (const src of [settings, index, market]) {
       expect(src).not.toMatch(/>\s*查询\s*</);
     }
-    expect(market).toContain('当前版本 {{ appVersion');
+    expect(market).toContain("t('market.page.currentVersion', { version: appVersion");
     expect(market).not.toContain('1.12.0');
     expect(market).not.toContain('1.16.1');
   });
 
   it('Q8 词表：市场筛选重置不叫「清空」；设置「清空本机缓存」是删数据危险按钮（红字红边）', () => {
-    expect(market).toContain('重置筛选');
+    expect(market).toContain("t('market.page.clearFilters')");
+    expect(zhMarket.page.clearFilters).toBe('重置筛选');
     expect(market).not.toContain('清空筛选');
     expect(settings).toMatch(
       /<el-button[^>]*type="danger"[^>]*data-action="clear-scope-cache"|<el-button[^>]*data-action="clear-scope-cache"[^>]*type="danger"/

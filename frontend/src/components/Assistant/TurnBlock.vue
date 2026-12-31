@@ -2,6 +2,7 @@
   <div
     ref="rootEl"
     class="dcs-turn"
+    :style="turnCssLabels"
     :data-phase="turn.phase"
     :data-folded="folded ? '1' : '0'"
     @dcs-expand-fold="onExpandFold"
@@ -1098,6 +1099,7 @@ const favHostDead = reactive(new Set<string>());
 import type { AssistantAskReceipt, AssistantStep, AssistantTurn, HitlEdits, TextSeg, ThinkSeg } from './useAssistant';
 import { ACT, ASSISTANT_ISSUE_COPY, getAssistant } from './useAssistant';
 import { createVNode, defineAsyncComponent, inject, render, watch } from 'vue';
+import { translate as t } from '@/lang/runtime';
 import ConfirmCard from './ConfirmCard.vue';
 import DataCard from './DataCard.vue';
 import FormCard from './FormCard.vue';
@@ -1118,6 +1120,11 @@ import TodoTrace from './TodoTrace.vue';
 import McpTrace from './McpTrace.vue';
 import BlockedCapabilityCard from './BlockedCapabilityCard.vue';
 import KnowledgeSources from './KnowledgeSources.vue';
+
+const turnCssLabels = computed(() => ({
+  '--sd-tbl-scroll-hint': JSON.stringify(t('workspace.turnBlock.tableScrollHint')),
+  '--sd-mermaid-err-label': JSON.stringify(t('workspace.turnBlock.mermaidRenderError'))
+}));
 import {
   KNOWLEDGE_BLOCKED_TEXT,
   KNOWLEDGE_EMPTY_TEXT,
@@ -3477,7 +3484,7 @@ html[data-palette='zcode'] .dcs-turn {
       gap: 4px;
     }
     &:has(> .tbl-scroll.can-scroll) .tbl-bar span:first-child::after {
-      content: ' · ←→ 可横滑';
+      content: var(--sd-tbl-scroll-hint);
     }
     .tbl-copy,
     .tbl-act {
@@ -5207,7 +5214,7 @@ html[data-palette='zcode'] .dcs-turn {
     border-color: var(--el-color-danger-light-5);
   }
   &.is-err::before {
-    content: '图渲染失败，已保留源码';
+    content: var(--sd-mermaid-err-label);
     display: block;
     margin-bottom: 6px;
     color: var(--el-color-danger);

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhSandbox from '@/lang/modules/sandbox.zh_CN';
+import enSandbox from '@/lang/modules/sandbox.en_US';
+import trSandbox from '@/lang/modules/sandbox.tr_TR';
 
 /**
  * 设置页智能体六项（子智能体 / 行为与工具 / 技能 / 工具 / MCP / 沙箱环境）接线守卫（2026-12-17 三张板并行 Q1-1 / Q2-1 / Q5-1 / Q7-1；2026-12-19 子智能体批扩为六项）。
@@ -60,15 +63,20 @@ describe('沙箱环境分节接线（Q2-1 / Q5-1 / Q7-1）', () => {
   it('管理员：只做日常使用（试跑/最近结果/状态），总开关与资源参数只给企业后台提示与链接；卡片刷新收敛到页头', () => {
     expect(sandbox).toContain('<SandboxTrialPanel ref="trialRef" :can-trial="true" :disabled-reason="trialDisabledReason" :scope-epoch="scopeEpoch" hide-refresh />');
     expect(sandbox).toContain('trialBlockedReasonFromStatus');
-    expect(sandbox).toContain('总开关与资源参数在企业后台配置。');
-    expect(sandbox).toContain('去企业后台管理 ↗');
+    expect(sandbox).toContain("t('sandbox.settings.adminReadonlyHint')");
+    expect(sandbox).toContain("t('sandbox.settings.goBackend')");
+    expect(zhSandbox.settings.adminReadonlyHint).toContain('总开关与资源参数在企业后台配置。');
+    expect(zhSandbox.settings.goBackend).toBe('去企业后台管理 ↗');
+    expect(enSandbox.settings.adminReadonlyHint.length).toBeGreaterThan(0);
+    expect(trSandbox.settings.adminReadonlyHint.length).toBeGreaterThan(0);
     expect(sandbox).toContain('void router.push(RUNTIME_BACKEND_PATH)');
     expect(sandbox).toContain('<BlockedCapabilityStats ref="blockedRef" :scope-epoch="scopeEpoch" hide-refresh compact />');
     expect(sandbox).toContain('defineExpose({ refreshAll })');
     expect(sandbox).not.toContain('>刷新');
-    expect(sandbox).toContain('仅管理员可见');
+    expect(sandbox).toContain("t('sandbox.settings.adminOnlyBadge')");
+    expect(zhSandbox.settings.adminOnlyBadge).toBe('仅管理员可见');
     expect(sandbox).not.toContain('保存后只对新建沙箱生效');
-    expect(sandbox).toContain('只对新建沙箱生效');
+    expect(sandbox).toContain("t('sandbox.settings.appliesToNewOnly')");
     // 设置页不出现总开关 / 资源参数编辑接口；只读资源摘要统一经 sandboxResourceSummary.ts 读取（2026-12-18 守卫语义更新）
     expect(sandbox).not.toContain('el-switch');
     expect(sandbox).toContain('fetchSandboxResourceSummary');
@@ -84,7 +92,10 @@ describe('沙箱环境分节接线（Q2-1 / Q5-1 / Q7-1）', () => {
   it('非管理员：只调成员安全摘要接口，拿不到时显示「由管理员管理」，不给试跑与后台链接', () => {
     expect(sandbox).toContain('getSandboxMemberStatus()');
     expect(sandbox).toContain('memberStatusView(memberStatus.value)');
-    expect(sandbox).toContain('暂时拿不到安全摘要，按「由管理员管理」展示。');
+    expect(sandbox).toContain("t('sandbox.settings.memberFallback')");
+    expect(zhSandbox.settings.memberFallback).toBe('暂时拿不到安全摘要，按「由管理员管理」展示。');
+    expect(enSandbox.settings.memberFallback.length).toBeGreaterThan(0);
+    expect(trSandbox.settings.memberFallback.length).toBeGreaterThan(0);
     const memberStart = sandbox.indexOf('v-else class="ssp-card"');
     expect(memberStart).toBeGreaterThan(-1);
     const memberBranch = sandbox.slice(memberStart, sandbox.indexOf('</template>', memberStart));
@@ -93,13 +104,15 @@ describe('沙箱环境分节接线（Q2-1 / Q5-1 / Q7-1）', () => {
     expect(memberBranch).not.toContain('SandboxTrialPanel');
     expect(memberBranch).not.toContain('goBackend');
     expect(memberBranch).not.toContain('去企业后台管理');
+    expect(memberBranch).not.toContain("t('sandbox.settings.goBackend')");
   });
 
   it('试跑面板：试跑一次 + 轮询 /metrics + 最近结果 5 条 + 失败内联展示', () => {
     expect(trial).toContain('runSandboxTrial');
     expect(trial).toContain('getSandboxMetrics');
     expect(trial).toContain('getSandboxTrialRecent');
-    expect(trial).toContain('试跑一次（约 5 秒）');
+    expect(trial).toContain("t('sandbox.trial.runBtn')");
+    expect(zhSandbox.trial.runBtn).toBe('试跑一次（约 5 秒）');
     expect(trial).toContain('shouldPollTrialMetrics');
     expect(trial).toContain('TRIAL_POLL_INTERVAL_MS');
     expect(trial).toContain('METRICS_POLL_INTERVAL_MS');
@@ -108,7 +121,10 @@ describe('沙箱环境分节接线（Q2-1 / Q5-1 / Q7-1）', () => {
     expect(trial).toContain('recent.value = [res, ...rest].slice(0, 5)');
     expect(trial).toContain('trialExitText(trialResult)');
     expect(trial).toContain('formatTrialDuration(trialResult.durationMs)');
-    expect(trial).toContain('空闲是正常的');
+    expect(trial).toContain("t('sandbox.trial.idleHint')");
+    expect(zhSandbox.trial.idleHint).toContain('空闲是正常的');
+    expect(enSandbox.trial.idleHint.length).toBeGreaterThan(0);
+    expect(trSandbox.trial.idleHint.length).toBeGreaterThan(0);
     expect(trial).toContain('if (!props.canTrial) return;');
     // WS-07：嵌入设置页时卡片内不显示刷新按钮，由页头统一刷新；对外仍暴露 refresh
     expect(trial).toContain('hideRefresh');

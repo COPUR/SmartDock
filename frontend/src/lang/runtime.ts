@@ -47,7 +47,13 @@ export const resolveLocale = (raw: unknown): LanguageEnum => {
   if (!trimmed) return DEFAULT_LOCALE;
   if (isSupportedLocale(trimmed)) return trimmed;
   const normalized = trimmed.toLowerCase();
-  return BCP47_TO_LOCALE[normalized] ?? DEFAULT_LOCALE;
+  const exact = BCP47_TO_LOCALE[normalized];
+  if (exact) return exact;
+  const prefix = normalized.split(/[-_]/)[0];
+  if (prefix === 'zh') return LanguageEnum.zh_CN;
+  if (prefix === 'en') return LanguageEnum.en_US;
+  if (prefix === 'tr') return LanguageEnum.tr_TR;
+  return DEFAULT_LOCALE;
 };
 
 export const assertSupportedLocale = (raw: unknown): LanguageEnum => {
@@ -62,12 +68,18 @@ export const assertSupportedLocale = (raw: unknown): LanguageEnum => {
   if (mapped) {
     return mapped;
   }
+  const prefix = trimmed.toLowerCase().split(/[-_]/)[0];
+  if (prefix === 'zh') return LanguageEnum.zh_CN;
+  if (prefix === 'en') return LanguageEnum.en_US;
+  if (prefix === 'tr') return LanguageEnum.tr_TR;
   throw new Error(`Unsupported locale: "${trimmed}" (supported: ${SUPPORTED_LOCALES.join(', ')})`);
 };
 
 /**
  * 获取当前语言（兼容无 localStorage 的测试 / 隐私模式环境）
  */
+let inMemoryLocale: LanguageEnum | null = null;
+
 export const getLanguage = (): LanguageEnum => {
   try {
     if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -79,7 +91,7 @@ export const getLanguage = (): LanguageEnum => {
   } catch {
     // 隐私模式或测试环境无法读取存储时回落默认语言
   }
-  return DEFAULT_LOCALE;
+  return inMemoryLocale ?? DEFAULT_LOCALE;
 };
 
 const syncDocumentLang = (locale: LanguageEnum): void => {
@@ -107,10 +119,18 @@ syncDocumentLang(initialLocale);
 
 export const applyLocale = (nextLocale: string): LanguageEnum => {
   const valid = assertSupportedLocale(nextLocale);
+  inMemoryLocale = valid;
   if (i18n.global.locale.value !== valid) {
     i18n.global.locale.value = valid;
   }
   syncDocumentLang(valid);
+  try {
+    if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+      localStorage.setItem('language', valid);
+    }
+  } catch {
+    // Storage may be unavailable (privacy mode or headless tests); locale still applies in memory.
+  }
   return valid;
 };
 
@@ -122,6 +142,10 @@ export const resolveRouteTitle = (rawTitle: string | undefined): string => {
   if (!rawTitle) return '';
   if (i18n.global.te(rawTitle)) {
     return translate(rawTitle);
+  }
+  const routeKey = `route.${rawTitle}`;
+  if (i18n.global.te(routeKey)) {
+    return translate(routeKey);
   }
   return rawTitle;
 };

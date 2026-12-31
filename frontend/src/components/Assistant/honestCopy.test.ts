@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDockState } from './workspaceDock';
+import zhMarket from '@/lang/modules/market.zh_CN';
+import enMarket from '@/lang/modules/market.en_US';
+import trMarket from '@/lang/modules/market.tr_TR';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const read = (name: string) => fs.readFileSync(path.resolve(HERE, name), 'utf8');
@@ -66,10 +69,17 @@ describe('沙箱 / HITL / 市场声明式边界文案', () => {
 
   it('扩展市场页与详情抽屉写明只提供声明式资产，不提供可执行 / UI 代码插件运行时', () => {
     const root = path.resolve(HERE, '../../views/smartdock/agent/market');
-    for (const file of ['index.vue', 'MarketDetailDrawer.vue']) {
-      const src = fs.readFileSync(path.join(root, file), 'utf8');
-      expect(src, file).toContain('声明式资产');
-      expect(src, file).toContain('不提供可执行或 UI 代码插件运行时');
+    const indexSrc = fs.readFileSync(path.join(root, 'index.vue'), 'utf8');
+    const drawerSrc = fs.readFileSync(path.join(root, 'MarketDetailDrawer.vue'), 'utf8');
+    expect(indexSrc).toContain("t('market.page.subtitle')");
+    expect(drawerSrc).toContain("t('market.detail.boundary')");
+    for (const copy of [zhMarket.page.subtitle, zhMarket.detail.boundary]) {
+      expect(copy).toContain('声明式资产');
+      expect(copy).toContain('不提供可执行或 UI 代码插件运行时');
     }
+    expect(enMarket.page.subtitle.length).toBeGreaterThan(0);
+    expect(enMarket.detail.boundary.length).toBeGreaterThan(0);
+    expect(trMarket.page.subtitle.length).toBeGreaterThan(0);
+    expect(trMarket.detail.boundary.length).toBeGreaterThan(0);
   });
 });

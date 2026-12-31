@@ -7,11 +7,15 @@
  * - 仅管理员视图调用（getSandboxConfig 对非平台管理员可能返回 403，非管理员分支不得调用）。
  */
 import type { SandboxConfigVo } from '@/api/smartdock/assistant/runtime';
+import { translate as t } from '@/lang/runtime';
 
-export const RESOURCE_SUMMARY_UNAVAILABLE = '暂时读不到资源参数';
+export function getResourceSummaryUnavailable(): string {
+  return t('sandbox.resourceSummary.unavailable');
+}
+
+export const RESOURCE_SUMMARY_UNAVAILABLE = getResourceSummaryUnavailable();
 
 /** 后端 diskNote 带开发黑话（watchdog / 非硬配额 / issue 号），展示层统一换成人话（WS-07） */
-export const DISK_NOTE_HUMAN = '以上是软上限：容器环境可能另有更严的限制。';
 
 export interface SandboxResourceSummaryItem {
   key: 'cpu' | 'memory' | 'disk';
@@ -52,7 +56,7 @@ function emptySummary(): SandboxResourceSummaryView {
     items: [],
     diskNote: '',
     appliesToNewOnly: false,
-    error: RESOURCE_SUMMARY_UNAVAILABLE
+    error: getResourceSummaryUnavailable()
   };
 }
 
@@ -68,11 +72,11 @@ export function parseSandboxResourceSummary(raw: unknown): SandboxResourceSummar
   return {
     ok: true,
     items: [
-      { key: 'cpu', label: 'CPU 核数', value: `${cpu} 核` },
-      { key: 'memory', label: '内存', value: `${memoryMiB} MiB` },
-      { key: 'disk', label: '磁盘上限', value: `${diskWatchdogMiB} MiB` }
+      { key: 'cpu', label: t('sandbox.resourceSummary.cpuLabel'), value: t('sandbox.resourceSummary.cpuValue', { count: cpu }) },
+      { key: 'memory', label: t('sandbox.resourceSummary.memoryLabel'), value: `${memoryMiB} MiB` },
+      { key: 'disk', label: t('sandbox.resourceSummary.diskLabel'), value: `${diskWatchdogMiB} MiB` }
     ],
-    diskNote: typeof cur.diskNote === 'string' && cur.diskNote.trim() ? DISK_NOTE_HUMAN : '',
+    diskNote: typeof cur.diskNote === 'string' && cur.diskNote.trim() ? t('sandbox.resourceForm.diskNote') : '',
     appliesToNewOnly: cur.appliesToNewSandboxesOnly === true,
     error: ''
   };

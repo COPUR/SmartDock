@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhProfile from '@/lang/modules/profile.zh_CN';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(HERE, '../../..');
@@ -202,7 +203,8 @@ describe('Q7 文案清理', () => {
     const tpl = templateOf(read('views/smartdock/profile/ops.vue'));
     expect(tpl).not.toContain('原三页合一');
     expect(tpl).not.toMatch(/\bdcs\b/i);
-    expect(tpl).toContain('画像引擎的运维都收在这一页：回放重算与数据保留、引擎健康巡检、协议格式与测试发送。动作全部留痕可查。');
+    expect(tpl).toContain(`:subtitle="t('profile.ops.subtitle')"`);
+    expect(zhProfile.ops.subtitle).toBe('画像引擎的运维都收在这一页：回放重算与数据保留、引擎健康巡检、协议格式与测试发送。动作全部留痕可查。');
   });
 
   it('studio.vue 指标说明去掉 dcs 代号，口径不变', () => {
