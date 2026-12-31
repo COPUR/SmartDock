@@ -11,6 +11,7 @@ import com.smartdock.market.service.ThemeExtensionHandler;
 import com.smartdock.market.mapper.ThemeConfigMapper;
 import org.dromara.common.core.domain.R;
 import org.dromara.system.domain.SysConfig;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -55,8 +56,11 @@ class ExtensionKindHandlersTest {
     private static final String TENANT = "000000";
     private static final Long USER = 1L;
 
+        private static org.springframework.context.ApplicationContext previousSpringContext;
+
     @BeforeAll
     static void seedPureUnitTestInfrastructure() {
+        previousSpringContext = org.dromara.common.core.utils.SpringUtils.getApplicationContext();
         // ThemeExtensionHandler 写完配置行会 CacheUtils.evict（SpringUtils.getBean 起家）——
         // 纯单测塞一个 NoOp 缓存管理器，同画像引擎 ProfileMainViewPageTest 配方
         org.springframework.context.ConfigurableApplicationContext ctx =
@@ -511,4 +515,10 @@ class ExtensionKindHandlersTest {
         when(checker.isSuperAdmin(any())).thenReturn(true);
         return checker;
     }
+
+    @AfterAll
+    static void restoreSpringContext() {
+        new org.dromara.common.core.utils.SpringUtils().setApplicationContext(previousSpringContext);
+    }
+
 }

@@ -1,5 +1,6 @@
 package com.smartdock.shared.security.web;
 
+import org.junit.jupiter.api.AfterAll;
 import cn.hutool.crypto.digest.BCrypt;
 import com.smartdock.shared.invite.domain.InviteRegistration;
 import com.smartdock.shared.invite.service.UserInviteService;
@@ -50,6 +51,9 @@ import static org.mockito.Mockito.when;
  */
 @Tag("local")
 class SysRegisterServiceTest {
+    private static org.springframework.context.ApplicationContext previousSpringContext;
+    private static boolean previousSpringContextSaved;
+
 
     private final ISysUserService userService = mock(ISysUserService.class);
     private final SysUserMapper userMapper = mock(SysUserMapper.class);
@@ -69,6 +73,10 @@ class SysRegisterServiceTest {
         when(messageSource.getMessage(anyString(), any(), any(Locale.class)))
             .thenAnswer(inv -> inv.getArgument(0));
         when(context.getBean(MessageSource.class)).thenReturn(messageSource);
+        if (!previousSpringContextSaved) {
+            previousSpringContext = SpringUtils.getApplicationContext();
+            previousSpringContextSaved = true;
+        }
         new SpringUtils().setApplicationContext(context);
     }
 
@@ -234,4 +242,10 @@ class SysRegisterServiceTest {
         assertNull(cap.getValue().getPhonenumber());
         assertNull(cap.getValue().getEmail());
     }
+
+    @AfterAll
+    static void restoreSpringContext() {
+        new org.dromara.common.core.utils.SpringUtils().setApplicationContext(previousSpringContext);
+    }
+
 }

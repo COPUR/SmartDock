@@ -1,5 +1,6 @@
 package com.smartdock.monitor;
 
+import org.junit.jupiter.api.AfterAll;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import jakarta.servlet.http.HttpServletRequest;
 import org.dromara.common.core.constant.CacheConstants;
@@ -34,6 +35,8 @@ import static org.mockito.Mockito.when;
  */
 @Tag("local")
 class UserActionListenerDisplayTest {
+    private static org.springframework.context.ApplicationContext previousSpringContext;
+
 
     private static final String WIN10_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         + "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -48,6 +51,7 @@ class UserActionListenerDisplayTest {
         when(messageSource.getMessage(eq("user.login.success"), any(), any())).thenReturn("登录成功");
         when(ctx.getBean(MessageSource.class)).thenReturn(messageSource);
         when(ctx.getBean(RedissonClient.class)).thenReturn(mock(RedissonClient.class));
+        previousSpringContext = SpringUtils.getApplicationContext();
         new SpringUtils().setApplicationContext(ctx);
 
         SaLoginParameter param = mock(SaLoginParameter.class);
@@ -84,4 +88,10 @@ class UserActionListenerDisplayTest {
             verify(loginService).recordLoginInfo(1L, "192.168.1.20");
         }
     }
+
+    @AfterAll
+    static void restoreSpringContext() {
+        new org.dromara.common.core.utils.SpringUtils().setApplicationContext(previousSpringContext);
+    }
+
 }
