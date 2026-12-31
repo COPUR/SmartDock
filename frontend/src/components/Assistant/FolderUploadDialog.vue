@@ -20,12 +20,12 @@
         @keydown="onDialogKeydown"
       >
         <div class="fud-head">
-          <h3 class="fud-title" :title="title">{{ title }}</h3>
+          <h3 class="fud-title" :title="title">{{ tt(title) }}</h3>
           <button
             v-if="actions.showClose"
             type="button"
             class="fud-x"
-            aria-label="关闭"
+            :aria-label="tt('关闭')"
             @click="onTopClose"
           >
             <IconSpan name="x" :size="14" />
@@ -36,14 +36,14 @@
         <template v-if="phase === 'confirm' && planHasAccepted">
           <div class="fud-body">
             <label v-if="mode === 'create'" class="fud-field">
-              <span class="fud-label">项目名称</span>
+              <span class="fud-label">{{ tt('项目名称') }}</span>
               <input
                 ref="nameInputRef"
                 class="fud-input"
                 :class="{ 'is-invalid': !!nameError }"
                 type="text"
                 :value="nameDraft"
-                aria-label="项目名称"
+                :aria-label="tt('项目名称')"
                 :aria-invalid="nameError ? 'true' : undefined"
                 autocomplete="off"
                 @input="onNameInput"
@@ -61,13 +61,13 @@
               </ul>
             </details>
 
-            <p class="fud-note">只传副本，原目录不变；子目录会拍平；同名文件会变新版本（v2）</p>
+            <p class="fud-note">{{ tt('只传副本，原目录不变；子目录会拍平；同名文件会变新版本（v2）') }}</p>
             <p v-if="duplicateHint" class="fud-dup">{{ duplicateHint }}</p>
           </div>
           <div class="fud-foot">
-            <button type="button" class="fud-btn" @click="emit('cancel')">取消</button>
+            <button type="button" class="fud-btn" @click="emit('cancel')">{{ tt('取消') }}</button>
             <button type="button" class="fud-btn primary" :disabled="actions.primaryDisabled" @click="onConfirm">
-              {{ actions.primaryLabel }}
+              {{ tt(actions.primaryLabel) }}
             </button>
           </div>
         </template>
@@ -75,24 +75,24 @@
         <!-- 确认（空目录 / 全跳过） -->
         <template v-else-if="phase === 'confirm'">
           <div class="fud-body">
-            <p class="fud-empty-text">项目里没有可上传的文件</p>
+            <p class="fud-empty-text">{{ tt('项目里没有可上传的文件') }}</p>
             <ul v-if="rejectedRows.length > 0" class="fud-list">
               <li v-for="(r, i) in rejectedRows" :key="i">{{ r.relPath }} · {{ r.reason }}</li>
             </ul>
           </div>
           <div class="fud-foot">
-            <button type="button" class="fud-btn" @click="emit('cancel')">知道了</button>
+            <button type="button" class="fud-btn" @click="emit('cancel')">{{ tt('知道了') }}</button>
           </div>
         </template>
 
         <!-- 创建项目中 -->
         <template v-else-if="phase === 'creating'">
           <div class="fud-body fud-center">
-            <p class="fud-state-text"><span class="fud-spinner" aria-hidden="true" /> 正在创建项目…</p>
+            <p class="fud-state-text"><span class="fud-spinner" aria-hidden="true" /> {{ tt('正在创建项目…') }}</p>
           </div>
           <div class="fud-foot">
             <button type="button" class="fud-btn primary is-loading" disabled aria-busy="true">
-              <span class="fud-spinner" aria-hidden="true" /> {{ actions.primaryLabel }}
+              <span class="fud-spinner" aria-hidden="true" /> {{ tt(actions.primaryLabel) }}
             </button>
           </div>
         </template>
@@ -122,7 +122,7 @@
             </div>
           </div>
           <div class="fud-foot">
-            <button type="button" class="fud-btn" @click="emit('minimize')">最小化</button>
+            <button type="button" class="fud-btn" @click="emit('minimize')">{{ tt('最小化') }}</button>
           </div>
         </template>
 
@@ -131,7 +131,7 @@
           <div class="fud-body">
             <p class="fud-summary">{{ settledSummaryText }}</p>
             <div v-if="settledFailures.length > 0" class="fud-failures">
-              <p class="fud-fail-title">失败清单</p>
+              <p class="fud-fail-title">{{ tt('失败清单') }}</p>
               <ul class="fud-list">
                 <li v-for="(f, i) in settledFailures" :key="i">{{ f.name }} · {{ f.reason }}</li>
               </ul>
@@ -139,10 +139,10 @@
           </div>
           <div class="fud-foot">
             <button v-if="actions.secondaryLabel" type="button" class="fud-btn" @click="emit('retry-failed')">
-              {{ actions.secondaryLabel }}
+              {{ tt(actions.secondaryLabel) }}
             </button>
             <button type="button" class="fud-btn primary" @click="emit('update:visible', false)">
-              {{ actions.primaryLabel }}
+              {{ tt(actions.primaryLabel) }}
             </button>
           </div>
         </template>
@@ -152,6 +152,7 @@
 </template>
 
 <script lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 上传文件夹弹框的纯逻辑（项目工作区 F4，契约 §4）。
  *

@@ -856,7 +856,7 @@
       <button v-if="hitlPending" type="button" class="hitl-line pending" title="确认卡停在输入框位置，点此把焦点移过去" @click="focusHitlDock">
         <IconSpan name="loader-circle" :size="13" />
         <span class="hl-t">{{ hitlReceiptText }}</span>
-        <span class="hl-ln">去确认</span>
+        <span class="hl-ln">{{ tt('去确认') }}</span>
       </button>
       <template v-else>
         <button
@@ -1293,14 +1293,14 @@ const HITL_LABELS: Record<string, string> = {
   convert_document: '转成 PDF'
 };
 const hitlPending = computed(() => props.turn.hitl?.cardState === 'pending');
-const hitlLabel = computed(() => HITL_LABELS[props.turn.hitl?.toolName ?? ''] ?? '操作');
+const hitlLabel = computed(() => tt(HITL_LABELS[props.turn.hitl?.toolName ?? ''] ?? '操作'));
 const hitlReceiptText = computed(() => {
   const h = props.turn.hitl;
   if (!h) return '';
-  if (h.cardState === 'pending') return `等待确认 · ${hitlLabel.value}`;
+  if (h.cardState === 'pending') return `${tt('等待确认')} · ${hitlLabel.value}`;
   if (h.cancelled) return `已取消 · ${hitlLabel.value}（未执行）`;
   if (h.stopped) return `已停止 · ${hitlLabel.value}（执行结果未知）`;
-  return `已确认执行 · ${hitlLabel.value}`;
+  return `${tt('已确认执行')} · ${hitlLabel.value}`;
 });
 function focusHitlDock() {
   const el = findVisibleHitlDock();

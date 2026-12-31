@@ -204,7 +204,7 @@ describe('FolderUploadDialog.vue 接线守卫', () => {
 
   it('确认态：名称输入仅新建、aria-label、实时校验、摘要、折叠跳过原因、说明与重名提醒', () => {
     expect(src).toMatch(/v-if="mode === 'create'" class="fud-field"/);
-    expect(src).toContain('aria-label="项目名称"');
+    expect(src).toContain(':aria-label="tt(\'项目名称\')"');
     expect(src).toContain('{{ nameError }}');
     expect(src).toContain('{{ summaryText }}');
     expect(src).toMatch(/<details v-if="rejectedRows\.length > 0"[\s\S]{0,160}跳过 \{\{ rejectedRows\.length \}\} 个/);
@@ -264,7 +264,7 @@ describe('FolderUploadDialog.vue 接线守卫', () => {
 
   it('空目录态只给「知道了」且列原因；创建中显示文案且不可关', () => {
     expect(src).toContain('项目里没有可上传的文件');
-    expect(src).toContain('>知道了</button>');
+    expect(src).toContain(">{{ tt('知道了') }}</button>");
     expect(src).toContain('正在创建项目…');
     expect(src).toContain('is-loading');
     expect(src).toContain('aria-busy="true"');
@@ -287,7 +287,7 @@ describe('FolderUploadDialog.vue 接线守卫', () => {
     expect(src).toContain('{{ settledSummaryText }}');
     expect(src).toContain('失败清单');
     expect(src).toContain("emit('retry-failed')");
-    expect(src).toContain('{{ actions.primaryLabel }}');
+    expect(src).toContain('{{ tt(actions.primaryLabel) }}');
   });
 
   it('进度结果读 folderUploadStore.current，不通过 props 重复传', () => {
