@@ -14,19 +14,19 @@
          指针事件 .stop：卡是 .dcs-fab 容器的子元素，不拦会冒泡到 onUp→onActivate，
          点卡任何位置都被当成点球弹快捷提问（2026-10-07 用户实测反馈"点哪都弹很别扭"） -->
     <div v-if="proactive" class="proactive" role="status" @pointerdown.stop @pointermove.stop @pointerup.stop>
-      <button class="x" aria-label="关闭提醒" @click="emit('pro-dismiss')"><IconSpan name="x" /></button>
-      <div class="ph"><IconSpan name="hand" /> 顺便说一句</div>
-      <div class="pb">「{{ proactive.missionName }}」被退回了，去看退回意见</div>
+      <button class="x" :aria-label="t('workspace.floatingBall.closeReminderAria')" @click="emit('pro-dismiss')"><IconSpan name="x" /></button>
+      <div class="ph"><IconSpan name="hand" /> {{ t('workspace.floatingBall.byTheWay') }}</div>
+      <div class="pb">{{ t('workspace.floatingBall.reviseBody', { name: proactive.missionName }) }}</div>
       <div class="pac">
-        <button class="pa-go" @click="emit('pro-accept')">去看退回意见</button>
-        <button class="pa-no" @click="emit('pro-dismiss')">先不用</button>
+        <button class="pa-go" @click="emit('pro-accept')">{{ t('workspace.floatingBall.viewReviseComment') }}</button>
+        <button class="pa-no" @click="emit('pro-dismiss')">{{ t('workspace.floatingBall.dismiss') }}</button>
       </div>
-      <button class="pa-ai" type="button" @click="emit('pro-ai')">让 AI 解释怎么改</button>
+      <button class="pa-ai" type="button" @click="emit('pro-ai')">{{ t('workspace.floatingBall.askAiExplain') }}</button>
     </div>
 
     <!-- 快捷菜单（原型 ballmenu：单击弹出；菜单开着再点球=开面板） -->
-    <div v-if="menuOpen" class="ballmenu" role="menu" aria-label="快捷提问">
-      <div class="tip">快捷提问 · 不用打开面板</div>
+    <div v-if="menuOpen" class="ballmenu" role="menu" :aria-label="t('workspace.floatingBall.quickAskAria')">
+      <div class="tip">{{ t('workspace.floatingBall.quickAskTip') }}</div>
       <button v-for="m in menuItems" :key="m.label" class="bm" role="menuitem" @click="emit('ask', m.prompt)">
         <span class="bi"><IconSpan :name="m.icon" /></span>{{ m.label }}
       </button>
@@ -35,7 +35,7 @@
     <span
       class="fab-core"
       :class="{ exec }"
-      :aria-label="gray ? 'AI 助手（未配置模型）' : '打开 AI 助手'"
+      :aria-label="gray ? t('workspace.floatingBall.ariaGray') : t('workspace.floatingBall.ariaOpen')"
       role="button"
       tabindex="0"
       @keydown.enter="onActivate"
@@ -74,6 +74,7 @@
  * 呼吸光环常态循环，exec=生成中旋转环；gray=租户已开未配模型（点击引导，spec G1）；
  * proactive=退修主动提示卡（数据与频控由父组件控）。
  */
+import { translate as t } from '@/lang/runtime';
 import { pushToast } from './toastStore';
 import IconSpan from './IconSpan.vue';
 import { FAB_PEEK_SIZE, fabDockEdge, fabPeekShift, isFabPeek } from './floatingBallPeek';
@@ -231,7 +232,7 @@ function onUp(e: PointerEvent) {
     onActivate();
   } else if (downPt) {
     // 拖动松手：贴边 24px（按球中心判定左/右）+toast（原型 280ms 缓动后吸附）
-    pushToast('位置已记住');
+    pushToast(t('workspace.floatingBall.positionSaved'));
     const size = ballSize();
     const cx = window.innerWidth - pos.value.x - size / 2;
     // AU-22: 存句柄——280ms 内再次拖动会被旧回调覆写位置；新拖动即取消未触发的吸附

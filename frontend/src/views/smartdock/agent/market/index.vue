@@ -3,33 +3,33 @@
     <main class="mkt-main">
       <div class="mkt-head">
         <div class="mkt-head-txt">
-          <h1>扩展市场</h1>
-          <p>这里只有声明式资产（技能包、连接器、主题）：装上就能用，不提供可执行或 UI 代码插件运行时；业务模块在企业后台「平台设置 → 业务模块」里开关，不在这里安装。</p>
+          <h1>{{ t('market.page.title') }}</h1>
+          <p>{{ t('market.page.subtitle') }}</p>
         </div>
         <div class="mkt-head-actions">
           <!-- 来源管理只给超管：加源 / 删源动的是平台级配置（B6 §4，接口本身就是超管权限） -->
           <button v-if="isSuperAdmin" class="mkt-btn" type="button" @click="sourcesVisible = true">
-            <IconSpan name="settings" :size="13" /> 来源管理
+            <IconSpan name="settings" :size="13" /> {{ t('market.page.manageSources') }}
           </button>
           <button class="mkt-btn" type="button" :disabled="checking" @click="onCheckUpdates">
-            <IconSpan name="refresh" :size="13" :class="{ 'mkt-spin': checking }" /> {{ checking ? '检查中…' : '检查更新' }}
+            <IconSpan name="refresh" :size="13" :class="{ 'mkt-spin': checking }" /> {{ checking ? t('market.page.checkingUpdates') : t('market.page.checkUpdates') }}
           </button>
         </div>
       </div>
 
       <!-- 筛选段：文字徽章式分段（官方精选按源、已安装按安装态，全部不筛） -->
-      <div class="mkt-tabs" role="tablist" aria-label="扩展筛选">
+      <div class="mkt-tabs" role="tablist" :aria-label="t('market.page.filterAria')">
         <button
-          v-for="t in TABS"
-          :key="t.key"
+          v-for="tabItem in tabs"
+          :key="tabItem.key"
           class="mkt-tab"
-          :class="{ on: tab === t.key }"
+          :class="{ on: tab === tabItem.key }"
           type="button"
           role="tab"
-          :aria-selected="tab === t.key"
-          @click="tab = t.key"
+          :aria-selected="tab === tabItem.key"
+          @click="tab = tabItem.key"
         >
-          {{ t.label }}
+          {{ tabItem.label }}
         </button>
       </div>
 
@@ -38,7 +38,7 @@
         <IconSpan name="download" :size="14" />
         <span class="mkt-update-txt">{{ updateBar.text }}</span>
         <button class="mkt-btn dark" type="button" :disabled="updatingAll" @click="onUpdateAll">
-          {{ updatingAll ? '更新中…' : '全部更新' }}
+          {{ updatingAll ? t('market.page.updatingAll') : t('market.page.updateAll') }}
         </button>
       </div>
 
@@ -46,35 +46,35 @@
       <div class="mkt-search-row">
         <div class="mkt-search">
           <IconSpan name="search" :size="14" />
-          <input v-model="q" class="mkt-search-input" type="search" placeholder="搜技能、连接器或主题" aria-label="搜索扩展" />
+          <input v-model="q" class="mkt-search-input" type="search" :placeholder="t('market.page.searchPlaceholder')" :aria-label="t('market.page.searchAria')" />
         </div>
         <label class="mkt-kind">
-          分类
-          <select v-model="kind" aria-label="按类型筛选">
-            <option value="">全部</option>
-            <option value="SKILL_PACK">技能包</option>
-            <option value="CONNECTOR">连接器</option>
-            <option value="THEME">主题</option>
+          {{ t('market.page.categoryLabel') }}
+          <select v-model="kind" :aria-label="t('market.page.categoryAria')">
+            <option value="">{{ t('market.page.categoryAll') }}</option>
+            <option value="SKILL_PACK">{{ t('market.kind.skillPack') }}</option>
+            <option value="CONNECTOR">{{ t('market.kind.connector') }}</option>
+            <option value="THEME">{{ t('market.kind.theme') }}</option>
           </select>
         </label>
       </div>
 
       <!-- 三态：骨架（6 张灰卡）/ 失败 / 空 -->
-      <div v-if="loading && !loaded" class="mkt-grid" aria-label="正在读取扩展市场">
+      <div v-if="loading && !loaded" class="mkt-grid" :aria-label="t('market.page.loadingAria')">
         <div v-for="i in 6" :key="i" class="mkt-skeleton" />
       </div>
 
       <div v-else-if="error" class="mkt-state">
-        <b>扩展市场没读出来</b>
-        <p>刷新页面再试；还是空的话找管理员看服务日志。</p>
-        <button class="mkt-btn" type="button" @click="load">重试</button>
+        <b>{{ t('market.page.loadErrorTitle') }}</b>
+        <p>{{ t('market.page.loadErrorHint') }}</p>
+        <button class="mkt-btn" type="button" @click="load">{{ t('market.page.retry') }}</button>
       </div>
 
       <!-- 市场为空绝不渲染任何业务模块卡片：这里只可能列出市场表里的扩展 -->
       <div v-else-if="filtered.length === 0" class="mkt-state">
-        <b>没有匹配的扩展</b>
+        <b>{{ t('market.page.emptyTitle') }}</b>
         <p>{{ emptyHint(q) }}</p>
-        <button class="mkt-btn" type="button" @click="clearFilters">清空筛选</button>
+        <button class="mkt-btn" type="button" @click="clearFilters">{{ t('market.page.clearFilters') }}</button>
       </div>
 
       <template v-else>
@@ -85,7 +85,7 @@
             class="mkt-card"
             tabindex="0"
             role="button"
-            :aria-label="`查看「${it.name}」详情`"
+            :aria-label="t('market.page.viewDetailAria', { name: it.name })"
             @click="openDetail(it)"
             @keydown.enter="openDetail(it)"
           >
@@ -114,7 +114,7 @@
                   :disabled="actionOf(it).primary!.disabled || busyKey === it.extKey"
                   @click="runAction(actionOf(it).primary!.action, it)"
                 >
-                  {{ busyKey === it.extKey ? '处理中…' : actionOf(it).primary!.label }}
+                  {{ busyKey === it.extKey ? t('market.page.processing') : actionOf(it).primary!.label }}
                 </button>
                 <button
                   v-for="s in actionOf(it).secondary"
@@ -133,7 +133,7 @@
         </div>
       </template>
 
-      <p class="mkt-pagefoot">当前版本 {{ appVersion || '—' }}</p>
+      <p class="mkt-pagefoot">{{ t('market.page.currentVersion', { version: appVersion || '—' }) }}</p>
     </main>
 
     <!-- 详情抽屉 / 来源面板：动作与刷新都回主页面管，组件只展示与上报 -->
@@ -160,6 +160,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useDebounceFn } from '@vueuse/core';
+import { translate as t } from '@/lang/runtime';
+import zhMarket from '@/lang/modules/market.zh_CN';
 import IconSpan from '@/components/Assistant/IconSpan.vue';
 import { useUserStore } from '@/store/modules/user';
 import {
@@ -188,11 +190,11 @@ const allowed = computed(() => {
 });
 const isSuperAdmin = computed(() => (userStore.permissions || []).includes('*:*:*'));
 
-const TABS: { key: MarketTab; label: string }[] = [
-  { key: 'official', label: '官方精选' },
-  { key: 'all', label: '全部扩展' },
-  { key: 'installed', label: '已安装' }
-];
+const tabs = computed<{ key: MarketTab; label: string }[]>(() => [
+  { key: 'official', label: t('market.page.tabOfficial') },
+  { key: 'all', label: t('market.page.tabAll') },
+  { key: 'installed', label: t('market.page.tabInstalled') }
+]);
 
 /* ---------- 目录加载 ---------- */
 const loading = ref(false);
@@ -244,14 +246,15 @@ function actionOf(item: MarketItem) {
 
 /** 卡片标签行：类型已单独有徽章，tags 里与类型同名的词不再重复一遍（纯展示过滤，不动数据） */
 function cardTags(item: MarketItem): string[] {
-  const kind = kindLabel(item.kind);
-  return item.tags.filter((t) => t !== kind);
+  const activeKind = kindLabel(item.kind);
+  const zhKind = item.kind === 'SKILL_PACK' ? zhMarket.kind.skillPack : item.kind === 'CONNECTOR' ? zhMarket.kind.connector : zhMarket.kind.theme;
+  return item.tags.filter((tag) => tag !== activeKind && tag !== zhKind);
 }
 
 /** 状态徽标的色调：启用绿、可更新 / 不兼容 / 来源已删警示、停用中性灰 */
 function badgeTone(badge?: string): string {
-  if (badge === '已启用') return 'on';
-  if (!badge || badge === '已停用') return '';
+  if (badge === t('market.badges.enabled')) return 'on';
+  if (!badge || badge === t('market.badges.disabled')) return '';
   return 'warn';
 }
 
@@ -269,8 +272,11 @@ async function skillCountOf(item: MarketItem): Promise<number | undefined> {
 }
 
 function successText(action: MarketAction, item: MarketItem): string {
-  const verb = action === 'install' ? '已安装' : action === 'update' ? '已更新' : action === 'toggle-on' ? '已启用' : action === 'toggle-off' ? '已停用' : '已卸载';
-  return `${verb}「${item.name}」`;
+  if (action === 'install') return t('market.page.doneInstall', { name: item.name });
+  if (action === 'update') return t('market.page.doneUpdate', { name: item.name });
+  if (action === 'toggle-on') return t('market.page.doneEnable', { name: item.name });
+  if (action === 'toggle-off') return t('market.page.doneDisable', { name: item.name });
+  return t('market.page.doneUninstall', { name: item.name });
 }
 
 async function runAction(action: MarketAction, item: MarketItem) {
@@ -280,9 +286,9 @@ async function runAction(action: MarketAction, item: MarketItem) {
     const count = await skillCountOf(item);
     const c = confirmText(action, item, count);
     try {
-      await ElMessageBox.confirm(c.title, '扩展市场', {
-        confirmButtonText: c.danger ? '卸载' : '确定',
-        cancelButtonText: '取消',
+      await ElMessageBox.confirm(c.title, t('market.page.confirmTitle'), {
+        confirmButtonText: c.danger ? t('market.actions.uninstall') : t('market.page.confirmOk'),
+        cancelButtonText: t('market.page.confirmCancel'),
         confirmButtonClass: c.danger ? 'el-button--danger' : undefined,
         type: c.danger ? 'warning' : 'info'
       });
@@ -318,9 +324,9 @@ async function onCheckUpdates() {
     const res = await checkMarketUpdates();
     const n = Number((res as unknown as { data?: MarketCheckResult })?.data?.updates) || 0;
     if (n === 0) {
-      ElMessage.success('已是最新');
+      ElMessage.success(t('market.page.upToDateToast'));
     } else {
-      ElMessage.success(`发现 ${n} 个扩展有更新`);
+      ElMessage.success(t('market.page.updatesFoundToast', { count: n }));
       await load(); // 让更新条出现
     }
   } catch {
@@ -348,8 +354,8 @@ async function onUpdateAll() {
   }
   updatingAll.value = false;
   await load();
-  if (fail === 0) ElMessage.success(`已更新 ${ok} 个扩展`);
-  else ElMessage.warning(`已更新 ${ok} 个，${fail} 个没成功；可以再点一次「全部更新」重试`);
+  if (fail === 0) ElMessage.success(t('market.page.updatedAllSuccess', { ok }));
+  else ElMessage.warning(t('market.page.updatedAllPartial', { ok, fail }));
 }
 
 /* ---------- 详情抽屉 / 来源管理 ---------- */

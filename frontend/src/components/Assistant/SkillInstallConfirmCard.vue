@@ -3,10 +3,10 @@
     <div class="sic">
       <div class="sic-head">
         <span class="sic-ic" aria-hidden="true"><IconSpan name="package" :size="15" /></span>
-        <b class="card-title sic-title">技能库建议（需你确认）</b>
+        <b class="card-title sic-title">{{ t('workspace.skillInstall.title') }}</b>
       </div>
-      <p class="sic-warn">安装 ≠ 授权执行：安装后工具权限仍受现有审批与租户开关限制。</p>
-      <p class="sic-tenant">租户：{{ tenantText }}</p>
+      <p class="sic-warn">{{ t('workspace.skillInstall.boundaryNotice') }}</p>
+      <p class="sic-tenant">{{ t('workspace.skillInstall.tenantLabel', { tenant: tenantText }) }}</p>
 
       <ul class="sic-list">
         <li v-for="(item, idx) in card.items" :key="item.skillId + ':' + idx" class="sic-item" :data-mode="item.installMode">
@@ -14,19 +14,19 @@
             <b class="sic-name">{{ item.name || item.skillId }}</b>
             <span class="sic-mode">{{ displayModeLabel(item.installMode) }}</span>
           </div>
-          <p class="sic-desc">{{ item.description || '暂无摘要' }}</p>
+          <p class="sic-desc">{{ item.description || t('workspace.skillInstall.noSummary') }}</p>
           <dl class="sic-meta">
-            <div><dt>来源</dt><dd>{{ item.source || '—' }}</dd></div>
-            <div><dt>版本</dt><dd>{{ item.version || '—' }}</dd></div>
+            <div><dt>{{ t('workspace.skillInstall.source') }}</dt><dd>{{ item.source || '—' }}</dd></div>
+            <div><dt>{{ t('workspace.skillInstall.version') }}</dt><dd>{{ item.version || '—' }}</dd></div>
             <div>
               <dt>SHA-256</dt>
-              <dd class="sic-sha" :title="item.sha256 || '服务端未提供'">{{ shortSha256(item.sha256) }}</dd>
+              <dd class="sic-sha" :title="item.sha256 || t('workspace.skillInstall.shaNotProvided')">{{ shortSha256(item.sha256) }}</dd>
             </div>
-            <div><dt>脚本</dt><dd>{{ item.hasScripts ? '含脚本' : '不含脚本' }}</dd></div>
-            <div><dt>连接</dt><dd>{{ item.requiresMcp ? '需要连接（MCP）' : '不需要连接' }}</dd></div>
-            <div><dt>审批</dt><dd>{{ item.needsApproval ? '需审批' : '可自助' }}</dd></div>
-            <div><dt>租户</dt><dd>{{ tenantOf(item) }}</dd></div>
-            <div><dt>安装方式</dt><dd>{{ displayModeLabel(item.installMode) }}</dd></div>
+            <div><dt>{{ t('workspace.skillInstall.scripts') }}</dt><dd>{{ item.hasScripts ? t('workspace.skillInstall.hasScripts') : t('workspace.skillInstall.noScripts') }}</dd></div>
+            <div><dt>{{ t('workspace.skillInstall.connection') }}</dt><dd>{{ item.requiresMcp ? t('workspace.skillInstall.requiresMcp') : t('workspace.skillInstall.noMcp') }}</dd></div>
+            <div><dt>{{ t('workspace.skillInstall.approval') }}</dt><dd>{{ item.needsApproval ? t('workspace.skillInstall.needsApproval') : t('workspace.skillInstall.selfService') }}</dd></div>
+            <div><dt>{{ t('workspace.skillInstall.tenant') }}</dt><dd>{{ tenantOf(item) }}</dd></div>
+            <div><dt>{{ t('workspace.skillInstall.installMode') }}</dt><dd>{{ displayModeLabel(item.installMode) }}</dd></div>
           </dl>
           <div class="sic-foot">
             <button
@@ -73,6 +73,7 @@
  * 结果只认服务端 status：installed / pending_approval / 其它按失败可重试，绝不前端伪造已安装。
  */
 import { computed, onBeforeUnmount, reactive, watch } from 'vue';
+import { translate as t } from '@/lang/runtime';
 import CardShell from './CardShell.vue';
 import IconSpan from './IconSpan.vue';
 import { installAssistantSkillLibrary } from '@/api/smartdock/assistant/skillLibrary';
@@ -127,14 +128,14 @@ watch(
 const tenantText = computed(() => {
   const c = props.card;
   if (!c) {
-    return '未知';
+    return t('workspace.skillInstall.unknownTenant');
   }
   const first = c.items[0];
-  return c.tenantName || c.tenantId || first?.tenantName || first?.tenantId || '未知';
+  return c.tenantName || c.tenantId || first?.tenantName || first?.tenantId || t('workspace.skillInstall.unknownTenant');
 });
 
 function tenantOf(item: SkillInstallItem): string {
-  return item.tenantName || item.tenantId || props.card?.tenantName || props.card?.tenantId || '未知';
+  return item.tenantName || item.tenantId || props.card?.tenantName || props.card?.tenantId || t('workspace.skillInstall.unknownTenant');
 }
 
 function stateOf(idx: number): SkillInstallItemState {

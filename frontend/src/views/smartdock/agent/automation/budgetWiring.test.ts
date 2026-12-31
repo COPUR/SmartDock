@@ -5,6 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import zhMonitor from '@/lang/modules/monitor.zh_CN';
+import enMonitor from '@/lang/modules/monitor.en_US';
+import trMonitor from '@/lang/modules/monitor.tr_TR';
 
 const api = readFileSync(resolve(__dirname, '../../../../api/smartdock/assistant/automation.ts'), 'utf8');
 const listPage = readFileSync(resolve(__dirname, 'index.vue'), 'utf8');
@@ -43,9 +46,13 @@ describe('自动化编辑页', () => {
 
 describe('试运行结果弹窗', () => {
   it('data.billingEnabled === false 时只显示提示，不渲染估算/预算行', () => {
-    expect(previewDialog).toContain("import { BILLING_OFF_BUDGET_TEXT, isBillingOff } from './budgetState'");
+    expect(previewDialog).toContain("import { getBillingOffBudgetText, isBillingOff } from './budgetState'");
     expect(previewDialog).toContain('const billingOff = computed(() => isBillingOff(props.data));');
-    expect(previewDialog).toMatch(/<template v-if="billingOff">[\s\S]{0,120}\{\{ BILLING_OFF_BUDGET_TEXT \}\}[\s\S]{0,80}<template v-else>/);
-    expect(previewDialog).toContain('本周已用 / 预算');
+    expect(previewDialog).toMatch(/<template v-if="billingOff">[\s\S]{0,120}\{\{ billingOffText \}\}[\s\S]{0,80}<template v-else>/);
+    expect(previewDialog).toContain("t('monitor.budget.weeklyUsedBudgetLabel')");
+    expect(zhMonitor.budget.weeklyUsedBudgetLabel).toBe('本周已用 / 预算');
+    expect(zhMonitor.budget.billingOffText).toBe('计费关闭，不估算自动化预算');
+    expect(enMonitor.budget.weeklyUsedBudgetLabel.length).toBeGreaterThan(0);
+    expect(trMonitor.budget.weeklyUsedBudgetLabel.length).toBeGreaterThan(0);
   });
 });

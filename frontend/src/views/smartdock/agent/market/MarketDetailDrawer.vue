@@ -12,67 +12,67 @@
         <b class="mkt-detail-title">{{ current.name }}</b>
         <span class="mkt-detail-ver">v{{ current.installed ? current.installedVersion || current.version : current.version }}</span>
         <span class="mkt-badge" :class="kindTone">{{ kindLabel(current.kind) }}</span>
-        <button class="mkt-detail-x" type="button" aria-label="关闭详情" @click="close">
+        <button class="mkt-detail-x" type="button" :aria-label="t('market.detail.closeAria')" @click="close">
           <IconSpan name="x" :size="14" />
         </button>
       </div>
-      <p class="mkt-detail-src">来源：{{ current.sourceName }}<span v-if="current.sourceMissing">（已删除）</span></p>
+      <p class="mkt-detail-src">{{ t('market.detail.sourcePrefix', { name: current.sourceName }) }}<span v-if="current.sourceMissing">{{ t('market.detail.sourceMissingSuffix') }}</span></p>
 
-      <div v-if="loading" class="mkt-detail-loading" aria-label="正在读取详情">
+      <div v-if="loading" class="mkt-detail-loading" :aria-label="t('market.detail.loadingAria')">
         <div v-for="i in 4" :key="i" class="mkt-detail-skel" />
       </div>
 
       <div v-else-if="error" class="mkt-detail-state">
-        <b>详情没读出来</b>
-        <button class="mkt-detail-btn" type="button" @click="fetchDetail">重试</button>
+        <b>{{ t('market.detail.loadErrorTitle') }}</b>
+        <button class="mkt-detail-btn" type="button" @click="fetchDetail">{{ t('market.detail.retry') }}</button>
       </div>
 
       <template v-else-if="detail">
         <p class="mkt-detail-sum">{{ detail.summary }}</p>
-        <p class="mkt-detail-bound">市场只提供声明式资产（技能包、连接器、主题），不提供可执行或 UI 代码插件运行时。</p>
+        <p class="mkt-detail-bound">{{ t('market.detail.boundary') }}</p>
 
         <section class="mkt-detail-sec">
-          <h3>包含什么</h3>
+          <h3>{{ t('market.detail.includesHeading') }}</h3>
           <!-- 技能包：列出装进来的是哪几个技能、最低什么角色 -->
           <ul v-if="current.kind === 'SKILL_PACK'" class="mkt-detail-list">
             <li v-for="s in payloadSkills" :key="s.skillId" class="mkt-detail-li">
               <span>{{ s.name }}</span>
-              <span class="mkt-detail-role">最低角色：{{ s.minRole }}</span>
+              <span class="mkt-detail-role">{{ t('market.detail.minRolePrefix', { role: s.minRole }) }}</span>
             </li>
-            <li v-if="payloadSkills.length === 0" class="mkt-detail-li empty">详情里没有列出技能清单。</li>
+            <li v-if="payloadSkills.length === 0" class="mkt-detail-li empty">{{ t('market.detail.noSkillsList') }}</li>
           </ul>
           <!-- 连接器：传输方式 / 服务主机 / 是否只读 -->
           <dl v-else-if="current.kind === 'CONNECTOR'" class="mkt-detail-kv">
-            <div class="mkt-detail-kvrow"><dt>传输方式</dt><dd>{{ payload.transportType || '—' }}</dd></div>
-            <div class="mkt-detail-kvrow"><dt>服务主机</dt><dd class="mkt-detail-url">{{ payload.url || '—' }}</dd></div>
-            <div class="mkt-detail-kvrow"><dt>是否只读</dt><dd>{{ payload.readOnly || '—' }}</dd></div>
+            <div class="mkt-detail-kvrow"><dt>{{ t('market.detail.transportType') }}</dt><dd>{{ payload.transportType || '—' }}</dd></div>
+            <div class="mkt-detail-kvrow"><dt>{{ t('market.detail.serviceHost') }}</dt><dd class="mkt-detail-url">{{ payload.url || '—' }}</dd></div>
+            <div class="mkt-detail-kvrow"><dt>{{ t('market.detail.readOnly') }}</dt><dd>{{ payload.readOnly || '—' }}</dd></div>
           </dl>
           <!-- 主题：拿现有色板令牌画两块色样，不引入新颜色常量 -->
           <template v-else>
             <div class="mkt-detail-palette">
-              <span class="mkt-detail-swatch" :style="{ background: 'var(--d-bg)' }">底色</span>
-              <span class="mkt-detail-swatch dark" :style="{ background: 'var(--d-fg)', color: 'var(--d-bg)' }">文字色</span>
+              <span class="mkt-detail-swatch" :style="{ background: 'var(--d-bg)' }">{{ t('market.detail.swatchBg') }}</span>
+              <span class="mkt-detail-swatch dark" :style="{ background: 'var(--d-fg)', color: 'var(--d-bg)' }">{{ t('market.detail.swatchText') }}</span>
             </div>
             <p v-if="payload.palette" class="mkt-detail-hint">{{ payload.palette }}</p>
           </template>
         </section>
 
         <section class="mkt-detail-sec">
-          <h3>更新日志</h3>
-          <p class="mkt-detail-changelog">{{ detail.changelog || '暂无更新日志。' }}</p>
+          <h3>{{ t('market.detail.changelogHeading') }}</h3>
+          <p class="mkt-detail-changelog">{{ detail.changelog || t('market.detail.noChangelog') }}</p>
         </section>
 
         <section class="mkt-detail-sec">
-          <h3>要求</h3>
+          <h3>{{ t('market.detail.requirementsHeading') }}</h3>
           <p class="mkt-detail-req" :class="{ warn: !current.compatible }">
-            需要 SmartDock ≥ {{ current.minAppVersion }}，当前 {{ appVersion || '—' }}
+            {{ t('market.detail.requirementLine', { min: current.minAppVersion, current: appVersion || '—' }) }}
           </p>
           <p v-if="!current.compatible && current.incompatibleReason" class="mkt-detail-req warn">{{ current.incompatibleReason }}</p>
         </section>
       </template>
 
       <div class="mkt-detail-foot">
-        <button class="mkt-detail-btn" type="button" @click="close">关闭</button>
+        <button class="mkt-detail-btn" type="button" @click="close">{{ t('market.detail.closeBtn') }}</button>
         <button
           v-for="s in action.secondary"
           :key="s.action"
@@ -105,6 +105,7 @@
  * 确认与 API 由目录页统一管（动作成功后目录刷新，脚下的按钮状态随 props.item 自动跟着变）。
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { translate as t } from '@/lang/runtime';
 import IconSpan from '@/components/Assistant/IconSpan.vue';
 import { getMarketDetail, type MarketDetail, type MarketItem } from '@/api/smartdock/market';
 import { cardAction, kindIcon, kindLabel, type MarketAction } from './marketActions';

@@ -1,44 +1,44 @@
 <template>
   <div class="ssp">
     <template v-if="viewer === 'admin'">
-      <section class="ssp-card" aria-label="沙箱状态">
+      <section class="ssp-card" :aria-label="t('sandbox.settings.statusAria')">
         <header class="ssp-hd">
-          <h2>沙箱状态</h2>
+          <h2>{{ t('sandbox.settings.statusTitle') }}</h2>
           <span class="ssp-badge" :class="`is-${statusView.tone}`">{{ statusView.stateText }}</span>
           <span class="ssp-spacer" />
-          <span class="ssp-note">上次检测：{{ statusView.lastCheckText }}</span>
-          <el-button size="small" :loading="statusLoading" @click="loadAdminStatus">刷新</el-button>
+          <span class="ssp-note">{{ t('sandbox.settings.lastCheck', { time: statusView.lastCheckText }) }}</span>
+          <el-button size="small" :loading="statusLoading" @click="loadAdminStatus">{{ t('sandbox.settings.refresh') }}</el-button>
         </header>
-        <div v-if="statusLoading && !status" class="ssp-state">正在读取沙箱状态…</div>
+        <div v-if="statusLoading && !status" class="ssp-state">{{ t('sandbox.settings.statusLoading') }}</div>
         <div v-else-if="statusError && !status" class="ssp-error" role="alert">
-          <b>沙箱状态没读出来</b>
+          <b>{{ t('sandbox.settings.statusLoadErrorTitle') }}</b>
           <p>{{ statusError }}</p>
-          <el-button size="small" @click="loadAdminStatus">重试</el-button>
+          <el-button size="small" @click="loadAdminStatus">{{ t('sandbox.settings.retry') }}</el-button>
         </div>
         <template v-else-if="status">
           <p class="ssp-reason">{{ statusView.reasonText }}</p>
           <p v-if="statusView.idleExplain" class="ssp-idle">{{ statusView.idleExplain }}</p>
-          <p v-if="fallbackUsed" class="ssp-note">新状态接口暂未就绪，当前状态由现有运行检测与实时指标接口推导。</p>
+          <p v-if="fallbackUsed" class="ssp-note">{{ t('sandbox.settings.legacyFallbackNote') }}</p>
         </template>
         <p class="ssp-hint">
-          只读摘要；总开关与资源参数在企业后台配置。
-          <el-button size="small" text @click="goBackend">去企业后台管理 ↗</el-button>
+          {{ t('sandbox.settings.adminReadonlyHint') }}
+          <el-button size="small" text @click="goBackend">{{ t('sandbox.settings.goBackend') }}</el-button>
         </p>
       </section>
 
       <!-- 只读资源摘要（Q5-1 / 07 STEP 3）：独立加载，失败只影响本块，不阻塞状态卡与试跑 -->
-      <section class="ssp-card" aria-label="资源摘要">
+      <section class="ssp-card" :aria-label="t('sandbox.settings.resourceAria')">
         <header class="ssp-hd">
-          <h2>资源摘要</h2>
-          <span class="ssp-badge">只读</span>
+          <h2>{{ t('sandbox.settings.resourceTitle') }}</h2>
+          <span class="ssp-badge">{{ t('sandbox.settings.readonlyBadge') }}</span>
           <span class="ssp-spacer" />
-          <el-button size="small" :loading="resourceLoading" @click="loadResourceSummary">刷新</el-button>
+          <el-button size="small" :loading="resourceLoading" @click="loadResourceSummary">{{ t('sandbox.settings.refresh') }}</el-button>
         </header>
-        <p v-if="(resourceLoading || !resourceChecked) && !resource" class="ssp-state">正在读取资源参数…</p>
+        <p v-if="(resourceLoading || !resourceChecked) && !resource" class="ssp-state">{{ t('sandbox.settings.resourceLoading') }}</p>
         <div v-else-if="!resource || !resource.ok" class="ssp-error" role="alert">
-          <b>暂时读不到资源参数</b>
-          <p>资源参数由企业后台平台级配置，这里只做只读展示；不影响上面的状态卡与试跑。</p>
-          <el-button size="small" @click="loadResourceSummary">重试</el-button>
+          <b>{{ t('sandbox.settings.resourceUnavailableTitle') }}</b>
+          <p>{{ t('sandbox.settings.resourceUnavailableHint') }}</p>
+          <el-button size="small" @click="loadResourceSummary">{{ t('sandbox.settings.retry') }}</el-button>
         </div>
         <template v-else>
           <dl class="ssp-res">
@@ -48,39 +48,39 @@
             </div>
           </dl>
           <p v-if="resource.diskNote" class="ssp-note">{{ resource.diskNote }}</p>
-          <p v-if="resource.appliesToNewOnly" class="ssp-note">保存后只对新建沙箱生效。</p>
+          <p v-if="resource.appliesToNewOnly" class="ssp-note">{{ t('sandbox.settings.appliesToNewOnly') }}</p>
         </template>
       </section>
 
       <!-- 被挡记录：只给管理员看（2026-12-18，OCR P1 回修：接上后端统计接口） -->
-      <section class="ssp-card" aria-label="被挡记录">
+      <section class="ssp-card" :aria-label="t('sandbox.settings.blockedAria')">
         <header class="ssp-hd">
-          <h2>被挡记录</h2>
-          <span class="ssp-badge">仅管理员可见</span>
+          <h2>{{ t('sandbox.settings.blockedTitle') }}</h2>
+          <span class="ssp-badge">{{ t('sandbox.settings.adminOnlyBadge') }}</span>
         </header>
         <BlockedCapabilityStats :scope-epoch="scopeEpoch" />
       </section>
 
-      <section class="ssp-card" aria-label="实时监控与试跑">
+      <section class="ssp-card" :aria-label="t('sandbox.settings.trialAria')">
         <SandboxTrialPanel :can-trial="true" :disabled-reason="trialDisabledReason" :scope-epoch="scopeEpoch" />
       </section>
     </template>
 
-    <section v-else class="ssp-card" aria-label="沙箱只读摘要">
+    <section v-else class="ssp-card" :aria-label="t('sandbox.settings.memberAria')">
       <header class="ssp-hd">
-        <h2>沙箱环境</h2>
+        <h2>{{ t('sandbox.settings.memberTitle') }}</h2>
         <span class="ssp-badge" :class="`is-${memberView.tone}`">{{ memberView.stateText }}</span>
-        <span v-if="viewer === 'readonly'" class="ssp-badge">只读</span>
+        <span v-if="viewer === 'readonly'" class="ssp-badge">{{ t('sandbox.settings.readonlyBadge') }}</span>
         <span class="ssp-spacer" />
-        <el-button size="small" :loading="memberLoading" @click="loadMemberStatus">刷新</el-button>
+        <el-button size="small" :loading="memberLoading" @click="loadMemberStatus">{{ t('sandbox.settings.refresh') }}</el-button>
       </header>
-      <p v-if="memberLoading && !memberLoaded" class="ssp-state">正在读取沙箱摘要…</p>
+      <p v-if="memberLoading && !memberLoaded" class="ssp-state">{{ t('sandbox.settings.memberLoading') }}</p>
       <template v-else>
         <p class="ssp-member-title">{{ memberView.title }}</p>
         <p class="ssp-idle">{{ memberView.message }}</p>
-        <p v-if="memberFallback" class="ssp-note">暂时拿不到安全摘要，按「由管理员管理」展示。</p>
-        <p class="ssp-note">成员只能看到只读摘要；密钥、命令与主机路径不会对成员展示。</p>
-        <p class="ssp-hint">需要开启或排查运行环境请联系管理员；沙箱环境由管理员管理。</p>
+        <p v-if="memberFallback" class="ssp-note">{{ t('sandbox.settings.memberFallback') }}</p>
+        <p class="ssp-note">{{ t('sandbox.settings.memberSecurityNote') }}</p>
+        <p class="ssp-hint">{{ t('sandbox.settings.memberContactHint') }}</p>
       </template>
     </section>
   </div>
@@ -96,6 +96,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { translate as t } from '@/lang/runtime';
 import {
   getRuntime,
   getSandboxMemberStatus,
@@ -151,8 +152,8 @@ let memberSeq = 0;
 
 const statusView = computed(() => sandboxStatusView(status.value));
 const trialDisabledReason = computed(() => {
-  if (statusError.value && !status.value) return '沙箱状态没读出来，请先刷新';
-  if (statusLoading.value && !status.value) return '正在读取沙箱状态…';
+  if (statusError.value && !status.value) return t('sandbox.settings.trialDisabledLoadError');
+  if (statusLoading.value && !status.value) return t('sandbox.settings.trialDisabledLoading');
   return trialBlockedReasonFromStatus(status.value);
 });
 const memberView = computed(() => memberStatusView(memberStatus.value));
@@ -182,7 +183,7 @@ async function loadAdminStatus() {
       status.value = normalized;
       return;
     }
-    primaryErr = new Error('沙箱状态接口返回为空');
+    primaryErr = new Error(t('sandbox.settings.statusEmptyError'));
   } catch (e) {
     primaryErr = e;
   }
@@ -198,7 +199,7 @@ async function loadAdminStatus() {
   } catch (fallbackErr) {
     if (!alive || my !== statusSeq) return;
     status.value = null;
-    statusError.value = errorText(fallbackErr, errorText(primaryErr, '沙箱状态读取失败'));
+    statusError.value = errorText(fallbackErr, errorText(primaryErr, t('sandbox.settings.statusLoadFailed')));
   } finally {
     if (alive && my === statusSeq) statusLoading.value = false;
   }

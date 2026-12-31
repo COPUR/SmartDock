@@ -1,0 +1,142 @@
+export default {
+  agent: {
+    closeAlert: 'Close notice',
+    heroTitle: 'What can I help you with today?',
+    heroSubtitle: 'Pick a card or describe your task directly; use @ for files and / for skills. Cards only fill the input box and never auto-send.',
+    suggestedTasksAria: 'Suggested tasks',
+    skillNoun: 'skills',
+    cardStartAria: 'Start with "{title}": {desc}',
+    cardUnavailableAria: '"{title}" is currently unavailable: {reason}. Click for details',
+    cardTitleDesc: '{title}: {desc}',
+    cardTitleReason: '{title}: {reason}',
+    unavailablePrefix: 'Unavailable · {reason}',
+    noAssistantPermission: 'This account does not have permission to use the AI Assistant. Ask an administrator to grant access.',
+    retry: 'Retry',
+    skillLoadFailed: '{count} skill(s) failed to load; continuing with the rest (likely missing a name or description).',
+    skillLibraryCount: 'Skill Library · {count} skills',
+    skillUnavailableCount: ' · {count} unavailable',
+    allSkillsLink: 'All skills →',
+    replaceDraftConfirm: 'The input box already has text. Replace it with "{name}"?',
+    replaceDraftTitle: 'Replace current draft?',
+    replaceDraftOk: 'Replace draft',
+    replaceDraftCancel: 'Keep current',
+    deepLinkError: 'Could not open this conversation (it may have been removed). Refresh and try again.'
+  },
+  hitlDock: {
+    regionAria: 'Pending confirmation',
+    pausedHint: 'Input is paused while awaiting confirmation and resumes automatically after approval or cancellation (draft preserved).'
+  },
+  gate: {
+    kicker: 'First message · Confirm once',
+    title: 'This message will be sent to the primary assistant',
+    desc: 'Execution starts only after sending. Pressing Esc keeps your draft in the input box.',
+    cancel: 'Cancel',
+    continueSend: 'Continue sending',
+    footHint: 'Enter to confirm · Esc to close and keep draft'
+  },
+  askUser: {
+    dialogAria: 'Assistant requires your selection',
+    defaultChip: 'Select',
+    stopCountdownTitle: 'Stop countdown',
+    countdownSeconds: '{seconds}s',
+    prevQuestionAria: 'Previous question',
+    nextQuestionAria: 'Next question',
+    otherPlaceholder: 'Type your answer...',
+    otherAria: '{header}: Other details',
+    keyboardHint: 'Use Tab / Up & Down arrows to navigate, Enter or Space to select',
+    ignoreTitle: 'Skip this question (the assistant will continue with safe defaults)',
+    ignore: 'Ignore',
+    continue: 'Continue',
+    submit: 'Submit',
+    networkError: 'Network error. Please try again before the timer expires.'
+  },
+  elicitation: {
+    dialogAria: 'External tool prompt ({server})',
+    unknownServer: 'Unknown server',
+    title: 'External tool prompt',
+    ttlTitle: 'Closes automatically on timeout (the tool will receive no answer)',
+    defaultMessage: 'This external tool needs additional information before continuing.',
+    selectPlaceholder: 'Select...',
+    jsonFallbackUnsupported: 'This prompt contains fields that cannot be rendered as controls; provide a JSON object instead.',
+    jsonFallbackDefault: 'Provide your answer as JSON',
+    jsonExampleDefault: 'Example: {"city": "Istanbul"}',
+    jsonExamplePrefix: 'Example: {sample}',
+    jsonValueToken: 'value',
+    jsonObjectRequired: 'Provide a JSON object ({...}), not an array or plain text',
+    jsonInvalid: 'Invalid JSON syntax; check quotes and commas',
+    listSeparator: ', ',
+    timedOut: 'Timed out',
+    timeoutIn: 'Expires in {time}',
+    closeTitle: 'Close prompt (the tool receives "cancelled" and wraps up)',
+    close: 'Close',
+    declineTitle: 'Decline providing this information (the tool decides how to proceed)',
+    decline: 'Decline',
+    missingRequiredTitle: 'Missing required fields: {fields}',
+    submitTitle: 'Submit response so the tool can continue',
+    submit: 'Submit response',
+    submitFailed: 'Submission failed. Please try again.',
+    networkError: 'Network error. Please try again before the timer expires.'
+  },
+  skillInstall: {
+    title: 'Skill library suggestion (confirmation required)',
+    boundaryNotice: 'Install does not grant execution approval: tool permissions remain governed by approval rules and tenant toggles.',
+    tenantLabel: 'Tenant: {tenant}',
+    noSummary: 'No summary available',
+    source: 'Source',
+    version: 'Version',
+    shaNotProvided: 'Not provided by server',
+    scripts: 'Scripts',
+    hasScripts: 'Includes scripts',
+    noScripts: 'No scripts',
+    connection: 'Connection',
+    requiresMcp: 'Requires MCP connection',
+    noMcp: 'No external connection',
+    approval: 'Approval',
+    needsApproval: 'Approval required',
+    selfService: 'Self-service',
+    tenant: 'Tenant',
+    installMode: 'Install mode',
+    unknownTenant: 'Unknown'
+  },
+  planTip: {
+    pending: 'Plan awaiting confirmation',
+    tailSuffix: ' · ID {tail}',
+    finishing: 'Assistant wrapping up...',
+    choose: 'Review'
+  },
+  statusCapsule: {
+    inProgressTitle: 'In progress: {current}',
+    defaultTitle: 'Session task list',
+    todoLabel: 'Tasks {done}/{total}'
+  },
+  capsuleRow: {
+    groupAria: 'Session status',
+    detailAria: '{label} details',
+    openSubagentAria: 'Open subagent {name}',
+    stopSubagentAria: 'Stop {name}',
+    subagentFallback: 'subagent',
+    stop: 'Stop',
+    viewAllFiles: 'View all files',
+    subagentDirectory: 'Subagent directory · {count} ›'
+  },
+  floatingBall: {
+    closeReminderAria: 'Dismiss reminder',
+    byTheWay: 'Quick note',
+    reviseBody: '"{name}" was returned for revision. Review the feedback.',
+    viewReviseComment: 'View feedback',
+    dismiss: 'Not now',
+    askAiExplain: 'Ask AI how to fix it',
+    quickAskAria: 'Quick ask',
+    quickAskTip: 'Quick ask · without opening the drawer',
+    ariaGray: 'AI Assistant (model not configured)',
+    ariaOpen: 'Open AI Assistant',
+    positionSaved: 'Position saved'
+  },
+  statPanel: {
+    whyPrefix: 'Why no answer: '
+  },
+  turnBlock: {
+    tableScrollHint: ' · ←→ Scroll horizontally',
+    mermaidRenderError: 'Diagram render failed; source preserved'
+  }
+};

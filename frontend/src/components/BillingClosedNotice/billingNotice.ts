@@ -2,14 +2,22 @@
  * 「计费已关闭」提示（平台转向 §3.4.5，STEP 3 壳层联动）：文案与判定都在这一个文件，各处共用。
  * 只算「显不显示、按钮给谁」，不发请求、不碰模块目录实例。
  */
+import { translate as t } from '@/lang/runtime';
+
+export function getBillingClosedText(): string {
+  return t('wallet.billingClosed.text');
+}
+
+export function getBillingClosedHint(): string {
+  return t('wallet.billingClosed.hint');
+}
 
 /** 通栏上的一句话（Q4-1 统一口径：不扣费、不执行回合/日预算/积分限额，用量照记；联网搜索每日限额仍生效） */
-export const BILLING_CLOSED_TEXT = '不扣费、不执行回合/日预算/积分限额，用量照记；联网搜索每日限额仍生效';
+export const BILLING_CLOSED_TEXT = getBillingClosedText();
 
 /** 悬停说明：把「重开之后会怎样」说清楚，免得用户以为关着的时候白用、重开被追扣；
  *  联网搜索日限额在关闭期间也照常计数/拦截，所以只有计费类限额「重新开启后恢复」 */
-export const BILLING_CLOSED_HINT =
-  '计费已关闭：不扣费、不执行回合/日预算/积分限额，用量照记；联网搜索每日限额仍生效。重新开启后计费类限额按新用量恢复，不追扣关闭期间的费用。';
+export const BILLING_CLOSED_HINT = getBillingClosedHint();
 
 /** 模块目录里有没有「账户与账单」这个键：旧后端目录里没有该键 ≠ 模块被关掉 */
 export function hasBillingModule(keys: readonly string[] | null | undefined): boolean {
@@ -32,6 +40,6 @@ export function billingNoticeAction(input: { canEdit: boolean; canEnterWorkspace
   text: string;
 } {
   return input.canEdit && input.canEnterWorkspace
-    ? { kind: 'link', text: '去开启' }
-    : { kind: 'hint', text: '由 owner 或平台管理员开启' };
+    ? { kind: 'link', text: t('wallet.billingClosed.goEnable') }
+    : { kind: 'hint', text: t('wallet.billingClosed.ownerHint') };
 }

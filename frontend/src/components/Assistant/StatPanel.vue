@@ -61,7 +61,7 @@
         <div class="sp-sum" :title="summaryText">{{ summaryText }}</div>
         <!-- 2026-11-11 拍板 Q3-2（案 2）：状态卡与空回答卡同一句原因——空回合 done 时
              「这轮为什么没回答」一行说清；词典与 TurnBlock 共用（useAssistant） -->
-        <div v-if="issueLine" class="sp-why">{{ issueLine }}</div>
+        <div v-if="issueLine" class="sp-why" :data-why-prefix="t('workspace.statPanel.whyPrefix')">{{ issueLine }}</div>
 
         <!-- Q7 甲：分区清单（计划 / 来源 / 文件 / 动作）——行可点，详情长在这行下面（Q3 乙）；
              同一项再点收起，换一项则替换（不叠 tab 条，ZCode 的多 tab 属于功能变多之后的丙案） -->
@@ -231,6 +231,7 @@
  * 四交互：sph 双钮 / 步骤行点击跳流内工具行 / waiting 点头跳确认卡 / foldrow 双向展开。
  */
 import type { AssistantTurn, AssistantStep } from './useAssistant';
+import { translate as t } from '@/lang/runtime';
 import { ASSISTANT_ISSUE_COPY } from './useAssistant';
 import type { AssistantTodoItem } from '@/api/smartdock/assistant';
 import IconSpan from './IconSpan.vue';
@@ -1421,7 +1422,7 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid var(--dcs-border-color-lighter);
 }
 .sp-why::before {
-  content: '为什么没回答：';
+  content: attr(data-why-prefix);
   color: var(--dcs-text-placeholder, #a8abb2);
 }
 .spsec {

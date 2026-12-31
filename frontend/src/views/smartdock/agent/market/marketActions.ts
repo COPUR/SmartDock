@@ -1,4 +1,5 @@
 import type { MarketItem, MarketKind } from '@/api/smartdock/market';
+import { translate as t } from '@/lang/runtime';
 
 /**
  * 扩展市场目录页的纯逻辑（工单 F3 §4）：卡片动作、更新条、筛选、确认文案、空态提示。
@@ -37,9 +38,9 @@ export interface CardActionResult {
 
 /** 类型的人话（§3.3 标签行的类型徽标） */
 export function kindLabel(kind: MarketKind): string {
-  if (kind === 'SKILL_PACK') return '技能包';
-  if (kind === 'CONNECTOR') return '连接器';
-  return '主题';
+  if (kind === 'SKILL_PACK') return t('market.kind.skillPack');
+  if (kind === 'CONNECTOR') return t('market.kind.connector');
+  return t('market.kind.theme');
 }
 
 /** 类型图标——名字必须已在 icons.ts 里，不许编造 */
@@ -60,53 +61,88 @@ export function kindIcon(kind: MarketKind): string {
 export function cardAction(item: MarketItem): CardActionResult {
   // 已装但没写权限：主 / 次按钮一律禁用（徽标照常显示真实状态）；已装项看 canManage，不看 canInstall
   const locked = item.installed && !item.canManage;
-  const lockReason = locked ? item.permissionHint || '没有管理权限' : undefined;
+  const lockReason = locked ? item.permissionHint || t('market.actions.noManagePerm') : undefined;
   const uninstall: CardActionSecondary = locked
-    ? { label: '卸载', action: 'uninstall', disabled: true }
-    : { label: '卸载', action: 'uninstall' };
+    ? { label: t('market.actions.uninstall'), action: 'uninstall', disabled: true }
+    : { label: t('market.actions.uninstall'), action: 'uninstall' };
 
   if (item.installed) {
     // 来源已删：不能再从它更新，但卸载前照常可用（优先于「有更新」，更新没有来路）
     if (item.sourceMissing) {
-      return { secondary: [uninstall], badge: '来源已删除', note: '来源已删除，不能再更新；卸载前照常可用' };
+      return {
+        secondary: [uninstall],
+        badge: t('market.badges.sourceMissing'),
+        note: t('market.actions.sourceMissingNote')
+      };
     }
     if (item.updateAvailable) {
       return {
         primary: {
-          label: '更新',
+          label: t('market.actions.update'),
           action: 'update',
           disabled: locked,
-          reason: locked ? lockReason : `已装 ${item.installedVersion || item.version} → 新版 ${item.version}`
+          reason: locked
+            ? lockReason
+            : t('market.actions.updateVersionDiff', {
+                installed: item.installedVersion || item.version,
+                latest: item.version
+              })
         },
         secondary: [uninstall],
-        badge: '可更新'
+        badge: t('market.badges.updateAvailable')
       };
     }
     if (item.enabled) {
-      return { primary: { label: '停用', action: 'toggle-off', disabled: locked, reason: lockReason }, secondary: [uninstall], badge: '已启用' };
+      return {
+        primary: { label: t('market.actions.disable'), action: 'toggle-off', disabled: locked, reason: lockReason },
+        secondary: [uninstall],
+        badge: t('market.badges.enabled')
+      };
     }
-    return { primary: { label: '启用', action: 'toggle-on', disabled: locked, reason: lockReason }, secondary: [uninstall], badge: '已停用' };
+    return {
+      primary: { label: t('market.actions.enable'), action: 'toggle-on', disabled: locked, reason: lockReason },
+      secondary: [uninstall],
+      badge: t('market.badges.disabled')
+    };
   }
 
   // 没装：来源已删 → 安装禁用（后端也会把 canInstall 置 false，这里是双保险）；不兼容 → 安装禁用 + 原因；没权限 → 安装禁用 + 人话；其余可装
   if (item.sourceMissing) {
     return {
-      primary: { label: '安装', action: 'install', disabled: true, reason: '来源已删除，不能再安装' },
+      primary: {
+        label: t('market.actions.install'),
+        action: 'install',
+        disabled: true,
+        reason: t('market.actions.sourceMissingInstallReason')
+      },
       secondary: [],
-      badge: '来源已删除'
+      badge: t('market.badges.sourceMissing')
     };
   }
   if (!item.compatible) {
     return {
-      primary: { label: '安装', action: 'install', disabled: true, reason: item.incompatibleReason || '当前 SmartDock 版本不满足它的要求' },
+      primary: {
+        label: t('market.actions.install'),
+        action: 'install',
+        disabled: true,
+        reason: item.incompatibleReason || t('market.actions.incompatibleFallback')
+      },
       secondary: [],
-      badge: '不兼容'
+      badge: t('market.badges.incompatible')
     };
   }
   if (!item.canInstall) {
-    return { primary: { label: '安装', action: 'install', disabled: true, reason: item.permissionHint || '没有安装权限' }, secondary: [] };
+    return {
+      primary: {
+        label: t('market.actions.install'),
+        action: 'install',
+        disabled: true,
+        reason: item.permissionHint || t('market.actions.noInstallPerm')
+      },
+      secondary: []
+    };
   }
-  return { primary: { label: '安装', action: 'install', disabled: false }, secondary: [] };
+  return { primary: { label: t('market.actions.install'), action: 'install', disabled: false }, secondary: [] };
 }
 
 export interface UpdateBar {
@@ -121,9 +157,12 @@ export function buildUpdateBar(items: MarketItem[]): UpdateBar {
   const pending = items.filter((i) => i.installed && i.updateAvailable && !i.sourceMissing);
   const count = pending.length;
   if (count === 0) return { count: 0, text: '' };
-  const shown = pending.slice(0, 3).map((i) => `${i.name} ${i.version}`);
-  const tail = count > 3 ? ` 等 ${count} 个` : '';
-  return { count, text: `${count} 个扩展有更新：${shown.join('、')}${tail}` };
+  const shown = pending
+    .slice(0, 3)
+    .map((i) => `${i.name} ${i.version}`)
+    .join(t('market.actions.updateBarListSep'));
+  const tail = count > 3 ? t('market.actions.updateBarTail', { count }) : '';
+  return { count, text: t('market.actions.updateBarText', { count, shown, tail }) };
 }
 
 /** 目录筛选（§3.1）：官方精选 = official 源；已安装 = installed；全部原样（保序） */
@@ -147,60 +186,54 @@ export interface MarketConfirm {
  */
 export function confirmText(action: MarketAction, item: MarketItem, skillCount?: number): MarketConfirm {
   const name = item.name;
-  // 工单原文「N 个技能」带空格；拿不到数字就写「若干个技能」，不编数字
-  const skillN = skillCount == null ? '若干个技能' : `${skillCount} 个技能`;
+  const skills =
+    skillCount == null ? t('market.actions.skillCountUnknown') : t('market.actions.skillCountKnown', { count: skillCount });
 
   if (action === 'install') {
     if (item.kind === 'CONNECTOR') {
-      return {
-        title: `安装连接器「${name}」？装好后是停用状态：到「能力中心 → MCP」填好地址和钥匙再启用。连接器由平台统一配置，对所有单位生效。`
-      };
+      return { title: t('market.actions.confirmInstallConnector', { name }) };
     }
     if (item.kind === 'THEME') {
-      return { title: `安装主题「${name}」？主题会装到本单位；工作台当前固定 ZCode 配色，安装不会改变工作台、企业后台和登录页的外观。` };
+      return { title: t('market.actions.confirmInstallTheme', { name }) };
     }
-    return { title: `安装「${name}」？会往本单位的技能库里加 ${skillN}，装上即可用。` };
+    return { title: t('market.actions.confirmInstallSkillPack', { name, skills }) };
   }
   if (action === 'update') {
     if (item.kind === 'CONNECTOR') {
-      return { title: `更新连接器「${name}」？只更新版本记录，你配好的地址和钥匙保持不变。` };
+      return { title: t('market.actions.confirmUpdateConnector', { name }) };
     }
-    return { title: `更新「${name}」？${item.installedVersion || ''} → ${item.version}` };
+    return { title: t('market.actions.confirmUpdateOther', { name, from: item.installedVersion || '', to: item.version }) };
   }
   if (action === 'toggle-off') {
     if (item.kind === 'CONNECTOR') {
-      return {
-        title: `停用连接器「${name}」？对应的外部服务会从助手的工具里卸下；调用审计保留。连接器由平台统一配置，对所有单位生效。`
-      };
+      return { title: t('market.actions.confirmDisableConnector', { name }) };
     }
     if (item.kind === 'THEME') {
-      return { title: `停用主题「${name}」？工作台当前固定 ZCode 配色，停用不会改变外观；只记录扩展已停用。` };
+      return { title: t('market.actions.confirmDisableTheme', { name }) };
     }
-    return { title: `停用「${name}」？技能库里的这些技能会隐藏，使用记录保留。` };
+    return { title: t('market.actions.confirmDisableSkillPack', { name }) };
   }
   if (action === 'toggle-on') {
     if (item.kind === 'CONNECTOR') {
-      return {
-        title: `启用连接器「${name}」？对应的外部服务会挂进助手的工具面，对所有单位生效。启用前请确认地址和钥匙已在「能力中心 → MCP」配好。`
-      };
+      return { title: t('market.actions.confirmEnableConnector', { name }) };
     }
     if (item.kind === 'THEME') {
-      return { title: `启用主题「${name}」？工作台当前固定 ZCode 配色，启用不会改变外观；只记录扩展已启用。` };
+      return { title: t('market.actions.confirmEnableTheme', { name }) };
     }
-    return { title: `启用「${name}」？` };
+    return { title: t('market.actions.confirmEnableSkillPack', { name }) };
   }
   // 卸载按类型分三种，确认按钮标红
   if (item.kind === 'CONNECTOR') {
-    return { title: `卸载连接器「${name}」？会删除对应的 MCP 服务行；调用审计保留。`, danger: true };
+    return { title: t('market.actions.confirmUninstallConnector', { name }), danger: true };
   }
   if (item.kind === 'THEME') {
-    return { title: `卸载主题「${name}」？工作台仍固定 ZCode 配色；会移除这条主题扩展记录。`, danger: true };
+    return { title: t('market.actions.confirmUninstallTheme', { name }), danger: true };
   }
-  return { title: `卸载「${name}」？会从技能库里移除它的 ${skillN}；使用记录保留。`, danger: true };
+  return { title: t('market.actions.confirmUninstallSkillPack', { name, skills }), danger: true };
 }
 
 /** 空态提示（§3.8）：有搜索词劝换词，没有劝换筛选；两句都把业务模块指回企业后台「平台设置 → 业务模块」 */
 export function emptyHint(q: string): string {
-  if (q && q.trim()) return '换个词试试；业务模块请到企业后台「平台设置 → 业务模块」';
-  return '换个分类或筛选试试；业务模块请到企业后台「平台设置 → 业务模块」';
+  if (q && q.trim()) return t('market.actions.emptyHintWithQuery');
+  return t('market.actions.emptyHintNoQuery');
 }

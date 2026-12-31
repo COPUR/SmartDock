@@ -5,7 +5,7 @@
     class="dcs-hitl-dock"
     :class="{ full }"
     role="region"
-    aria-label="待确认操作"
+    :aria-label="t('workspace.hitlDock.regionAria')"
     tabindex="-1"
     @keydown="onKeydown"
   >
@@ -25,7 +25,7 @@
       <confirm-card v-else :ask="ask" :thread-id="threadId" @resolve="(a, r, e) => emit('resolve', a, r, e)" />
     </div>
     <div class="dock-foot">
-      <span class="dock-note">待确认期间暂停输入，确认或取消后自动恢复（草稿保留）</span>
+      <span class="dock-note">{{ t('workspace.hitlDock.pausedHint') }}</span>
     </div>
   </div>
 </template>
@@ -40,6 +40,7 @@
  *
  * 可访问性：根节点可聚焦；卡内输入框获得焦点时 Esc 仍取消、Enter 不劫持。
  */
+import { translate as t } from '@/lang/runtime';
 import type { HitlAsk, HitlEdits } from './useAssistant';
 import FormCard from './FormCard.vue';
 import TemplateCard from './TemplateCard.vue';

@@ -7,6 +7,9 @@ import {
   parseSandboxResourceSummary,
   RESOURCE_SUMMARY_UNAVAILABLE
 } from './sandboxResourceSummary';
+import zhSandbox from '@/lang/modules/sandbox.zh_CN';
+import enSandbox from '@/lang/modules/sandbox.en_US';
+import trSandbox from '@/lang/modules/sandbox.tr_TR';
 vi.mock('@/api/smartdock/assistant/runtime', () => ({ getSandboxConfig: vi.fn() }));
 import { getSandboxConfig } from '@/api/smartdock/assistant/runtime';
 
@@ -74,7 +77,11 @@ describe('沙箱资源摘要字段映射（只读）', () => {
     expect(src).toContain('getSandboxConfig');
     expect(src).toContain('catch');
     expect(src).toContain('return emptySummary()');
-    expect(src).toContain("RESOURCE_SUMMARY_UNAVAILABLE = '暂时读不到资源参数'");
+    expect(src).toContain("t('sandbox.resourceSummary.unavailable')");
+    expect(RESOURCE_SUMMARY_UNAVAILABLE).toBe('暂时读不到资源参数');
+    expect(zhSandbox.resourceSummary.unavailable).toBe('暂时读不到资源参数');
+    expect(enSandbox.resourceSummary.unavailable.length).toBeGreaterThan(0);
+    expect(trSandbox.resourceSummary.unavailable.length).toBeGreaterThan(0);
     expect(src).not.toContain('saveSandboxConfig');
     expect(src).not.toContain('toggleRuntime');
   });
@@ -106,15 +113,19 @@ describe('设置页沙箱环境资源摘要接线（Q5-1 / Q7-1）', () => {
 
   it('管理员状态卡下有只读资源摘要：加载 / 失败重试 / 字段展示 / 只读说明与后台链接', () => {
     expect(sandbox).toContain("import { fetchSandboxResourceSummary, type SandboxResourceSummaryView } from './sandboxResourceSummary';");
-    expect(sandbox).toContain('资源摘要');
-    expect(sandbox).toContain('<b>暂时读不到资源参数</b>');
-    expect(sandbox).toContain('重试');
+    expect(sandbox).toContain("t('sandbox.settings.resourceTitle')");
+    expect(sandbox).toContain("<b>{{ t('sandbox.settings.resourceUnavailableTitle') }}</b>");
+    expect(sandbox).toContain("t('sandbox.settings.retry')");
     expect(sandbox).toContain('resource.items');
-    expect(sandbox).toContain('只读摘要；总开关与资源参数在企业后台配置。');
-    expect(sandbox).toContain('去企业后台管理 ↗');
-    const idxStatus = sandbox.indexOf('aria-label="沙箱状态"');
-    const idxRes = sandbox.indexOf('aria-label="资源摘要"');
-    const idxTrial = sandbox.indexOf('aria-label="实时监控与试跑"');
+    expect(sandbox).toContain("t('sandbox.settings.adminReadonlyHint')");
+    expect(sandbox).toContain("t('sandbox.settings.goBackend')");
+    expect(zhSandbox.settings.resourceTitle).toBe('资源摘要');
+    expect(zhSandbox.settings.resourceUnavailableTitle).toBe('暂时读不到资源参数');
+    expect(zhSandbox.settings.adminReadonlyHint).toBe('只读摘要；总开关与资源参数在企业后台配置。');
+    expect(zhSandbox.settings.goBackend).toBe('去企业后台管理 ↗');
+    const idxStatus = sandbox.indexOf(":aria-label=\"t('sandbox.settings.statusAria')\"");
+    const idxRes = sandbox.indexOf(":aria-label=\"t('sandbox.settings.resourceAria')\"");
+    const idxTrial = sandbox.indexOf(":aria-label=\"t('sandbox.settings.trialAria')\"");
     expect(idxStatus).toBeGreaterThan(-1);
     expect(idxRes).toBeGreaterThan(idxStatus);
     expect(idxTrial).toBeGreaterThan(idxRes);

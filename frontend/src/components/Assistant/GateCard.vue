@@ -11,15 +11,15 @@
         tabindex="-1"
         @keydown="onDialogKeydown"
       >
-        <span class="g-kicker">首次发送前 · 只需确认一次</span>
-        <h2 id="gate-title" class="g-title">这条消息会发给主助手</h2>
-        <p id="gate-desc" class="g-desc">发送后才会开始运行。按 Esc 会保留输入框里的草稿，不会丢。</p>
+        <span class="g-kicker">{{ t('workspace.gate.kicker') }}</span>
+        <h2 id="gate-title" class="g-title">{{ t('workspace.gate.title') }}</h2>
+        <p id="gate-desc" class="g-desc">{{ t('workspace.gate.desc') }}</p>
         <blockquote v-if="message" class="g-msg">{{ message }}</blockquote>
         <div class="g-actions">
-          <button ref="cancelBtn" type="button" class="g-btn g-cancel" @click="emit('cancel')">取消</button>
-          <button ref="okBtn" type="button" class="g-btn g-ok" @click="emit('ok')">继续发送</button>
+          <button ref="cancelBtn" type="button" class="g-btn g-cancel" @click="emit('cancel')">{{ t('workspace.gate.cancel') }}</button>
+          <button ref="okBtn" type="button" class="g-btn g-ok" @click="emit('ok')">{{ t('workspace.gate.continueSend') }}</button>
         </div>
-        <p class="g-foot">回车确认 · Esc 关闭并保留草稿</p>
+        <p class="g-foot">{{ t('workspace.gate.footHint') }}</p>
       </div>
     </div>
   </Teleport>
@@ -36,6 +36,7 @@
  * - 关闭后焦点还给打开前那个元素（一般是输入框）。
  */
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { translate as t } from '@/lang/runtime';
 
 defineProps<{ message?: string }>();
 const emit = defineEmits<{ ok: []; cancel: [] }>();

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhMarket from '@/lang/modules/market.zh_CN';
+import enMarket from '@/lang/modules/market.en_US';
+import trMarket from '@/lang/modules/market.tr_TR';
 import { colorOf, contrast, decl, luminance, mediaBlock, ruleBlock, stripComments, walkRules } from './paletteTestHelpers';
 
 /**
@@ -452,7 +455,10 @@ describe('来源管理表：表头与短值列不折行', () => {
 
   it('说明句在逗号处断行，手机档整句摊开', () => {
     const text = code('views/smartdock/agent/market/SourcePanel.vue');
-    expect(text).toContain('官方源随版本更新，<br class="mkt-src-br" />不能删除');
+    expect(text).toContain("{{ t('market.sources.officialReasonLine1') }}<br class=\"mkt-src-br\" />{{ t('market.sources.officialReasonLine2') }}");
+    expect(`${zhMarket.sources.officialReasonLine1}${zhMarket.sources.officialReasonLine2}`).toBe('官方源随版本更新，不能删除');
+    expect(enMarket.sources.officialReasonLine1.length).toBeGreaterThan(0);
+    expect(trMarket.sources.officialReasonLine1.length).toBeGreaterThan(0);
     // 多审回修第三批（存活变异 A8）：原正则的 [\s\S]*? 能跨出媒体查询，规则挪到查询外照样绿；
     // 这里先把 @media 的括号体截出来，再要求规则真在里面。
     const mobile = mediaBlock(styleCode('views/smartdock/agent/market/SourcePanel.vue'), '(max-width: 768px)');
@@ -461,8 +467,18 @@ describe('来源管理表：表头与短值列不折行', () => {
 
   it('五个单元格都带 data-label（手机档的字段名靠它，删一个就只剩「：」）', () => {
     const text = code('views/smartdock/agent/market/SourcePanel.vue');
-    for (const label of ['名称', '类型', '扩展数', '时间', '操作']) {
-      expect(text, `模板里缺 data-label="${label}"`).toContain(`data-label="${label}"`);
+    const colChecks: Array<[keyof typeof zhMarket.sources, string]> = [
+      ['colName', '名称'],
+      ['colType', '类型'],
+      ['colCount', '扩展数'],
+      ['colTime', '时间'],
+      ['colActions', '操作']
+    ];
+    for (const [key, expectedZh] of colChecks) {
+      expect(text, `模板里缺 :data-label="t('market.sources.${key}')"`).toContain(`:data-label="t('market.sources.${key}')"`);
+      expect(zhMarket.sources[key]).toBe(expectedZh);
+      expect(enMarket.sources[key].length).toBeGreaterThan(0);
+      expect(trMarket.sources[key].length).toBeGreaterThan(0);
     }
   });
 

@@ -7,6 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import zhWallet from '@/lang/modules/wallet.zh_CN';
+import enWallet from '@/lang/modules/wallet.en_US';
+import trWallet from '@/lang/modules/wallet.tr_TR';
 
 const read = (rel: string) => readFileSync(resolve(__dirname, rel), 'utf8');
 const ordersTab = read('components/OrdersTab.vue');
@@ -26,8 +29,12 @@ describe('充值订单页签 · add / confirm 接线', () => {
   it('凭证号字段必填 + 人话校验，历史订单可展示凭证号', () => {
     expect(ordersTab).toContain('voucherNo');
     expect(ordersTab).toContain('validateVoucherNo');
-    expect(ordersTab).toContain('凭证号');
-    expect(ordersTab).toContain('备注');
+    expect(ordersTab).toContain("t('wallet.ordersTab.colVoucherNo')");
+    expect(ordersTab).toContain("t('wallet.ordersTab.colRemark')");
+    expect(zhWallet.ordersTab.colVoucherNo).toBe('凭证号');
+    expect(zhWallet.ordersTab.colRemark).toBe('备注');
+    expect(enWallet.ordersTab.colVoucherNo.length).toBeGreaterThan(0);
+    expect(trWallet.ordersTab.colVoucherNo.length).toBeGreaterThan(0);
   });
   it('确认入账按钮按 smartdock:payment-order:confirm 显隐，点击前二次确认', () => {
     expect(ordersTab).toContain("v-hasPermi=\"['smartdock:payment-order:confirm']\"");
@@ -39,7 +46,10 @@ describe('充值订单页签 · add / confirm 接线', () => {
     expect(ordersTab).toContain("v-hasPermi=\"['smartdock:payment-order:close']\"");
   });
   it('申请入口文案不再叫直充，空态不再引导去账户总览直接点充值', () => {
-    expect(ordersTab).toContain('申请充值');
+    expect(ordersTab).toContain("t('wallet.ordersTab.applyRecharge')");
+    expect(zhWallet.ordersTab.applyRecharge).toBe('申请充值');
+    expect(enWallet.ordersTab.applyRecharge.length).toBeGreaterThan(0);
+    expect(trWallet.ordersTab.applyRecharge.length).toBeGreaterThan(0);
     expect(ordersTab).not.toContain('在「账户总览」页签直接点「充值」');
   });
 });

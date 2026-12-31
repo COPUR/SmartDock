@@ -2,54 +2,54 @@
   <div>
     <div class="dcs-ops-table-wrap">
       <el-table :data="auths" border class="ui-table" style="width: 100%; height: 100%">
-        <el-table-column label="序号" width="50" type="index" />
-        <el-table-column label="绑定账号平台" width="140" align="center" prop="source" show-overflow-tooltip />
-        <el-table-column label="头像" width="120" align="center" prop="avatar">
+        <el-table-column :label="t('profile.thirdParty.colIndex')" width="50" type="index" />
+        <el-table-column :label="t('profile.thirdParty.colPlatform')" width="140" align="center" prop="source" show-overflow-tooltip />
+        <el-table-column :label="t('profile.thirdParty.colAvatar')" width="120" align="center" prop="avatar">
           <template #default="scope">
             <img :src="scope.row.avatar" style="width: 45px; height: 45px" />
           </template>
         </el-table-column>
-        <el-table-column label="系统账号" width="180" align="center" prop="userName" :show-overflow-tooltip="true" />
-        <el-table-column label="绑定时间" width="180" align="center" prop="createTime" />
-        <el-table-column label="操作" width="80" align="center" class-name="small-padding fixed-width">
+        <el-table-column :label="t('profile.thirdParty.colSystemAccount')" width="180" align="center" prop="userName" :show-overflow-tooltip="true" />
+        <el-table-column :label="t('profile.thirdParty.colBindTime')" width="180" align="center" prop="createTime" />
+        <el-table-column :label="t('profile.thirdParty.colActions')" width="80" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
-            <el-button link type="danger" @click="unlockAuth(scope.row)">解绑</el-button>
+            <el-button link type="danger" @click="unlockAuth(scope.row)">{{ t('profile.thirdParty.unbindBtn') }}</el-button>
           </template>
         </el-table-column>
         <template #empty>
-          <div class="ui-empty">暂未绑定第三方账号</div>
+          <div class="ui-empty">{{ t('profile.thirdParty.emptyText') }}</div>
         </template>
       </el-table>
     </div>
 
     <div id="git-user-binding">
-      <h4 class="provider-desc">你可以绑定以下第三方帐号</h4>
+      <h4 class="provider-desc">{{ t('profile.thirdParty.bindHeading') }}</h4>
       <div id="authlist" class="user-bind">
-        <a class="third-app" href="#" title="使用 微信 账号授权登录" @click="authUrl('wechat')">
+        <a class="third-app" href="#" :title="t('profile.thirdParty.loginWithProvider', { provider: t('profile.thirdParty.providerWechat') })" @click="authUrl('wechat')">
           <div class="git-other-login-icon">
             <svg-icon icon-class="wechat" />
           </div>
           <span class="app-name">WeiXin</span>
         </a>
-        <a class="third-app" href="#" title="使用 MaxKey 账号授权登录" @click="authUrl('maxkey')">
+        <a class="third-app" href="#" :title="t('profile.thirdParty.loginWithProvider', { provider: 'MaxKey' })" @click="authUrl('maxkey')">
           <div class="git-other-login-icon">
             <svg-icon icon-class="maxkey" />
           </div>
           <span class="app-name">MaxKey</span>
         </a>
-        <a class="third-app" href="#" title="使用 TopIam 账号授权登录" @click="authUrl('topiam')">
+        <a class="third-app" href="#" :title="t('profile.thirdParty.loginWithProvider', { provider: 'TopIam' })" @click="authUrl('topiam')">
           <div class="git-other-login-icon">
             <svg-icon icon-class="topiam" />
           </div>
           <span class="app-name">TopIam</span>
         </a>
-        <a class="third-app" href="#" title="使用 Gitee 账号授权登录" @click="authUrl('gitee')">
+        <a class="third-app" href="#" :title="t('profile.thirdParty.loginWithProvider', { provider: 'Gitee' })" @click="authUrl('gitee')">
           <div class="git-other-login-icon">
             <svg-icon icon-class="gitee" />
           </div>
           <span class="app-name">Gitee</span>
         </a>
-        <a class="third-app" href="#" title="使用 GitHub 账号授权登录" @click="authUrl('github')">
+        <a class="third-app" href="#" :title="t('profile.thirdParty.loginWithProvider', { provider: 'GitHub' })" @click="authUrl('github')">
           <div class="git-other-login-icon">
             <svg-icon icon-class="github" />
           </div>
@@ -64,6 +64,7 @@
 import { authUnlock, authRouterUrl } from '@/api/system/social/auth';
 import { propTypes } from '@/utils/propTypes';
 import { useUserStore } from '@/store/modules/user';
+import { translate as t } from '@/lang/runtime';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
@@ -73,13 +74,13 @@ const props = defineProps({
 const auths = computed(() => props.auths);
 
 const unlockAuth = (row: any) => {
-  ElMessageBox.confirm('您确定要解除"' + row.source + '"的账号绑定吗？')
+  ElMessageBox.confirm(t('profile.thirdParty.unbindConfirm', { source: row.source }))
     .then(() => {
       return authUnlock(row.id);
     })
     .then((res: any) => {
       if (res.code === 200) {
-        proxy?.$modal.msgSuccess('解绑成功');
+        proxy?.$modal.msgSuccess(t('profile.thirdParty.unbindSuccess'));
         proxy?.$tab.refreshPage();
       } else {
         proxy?.$modal.msgError(res.msg);

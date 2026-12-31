@@ -12,6 +12,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import zhWorkspace from '@/lang/modules/workspace.zh_CN';
+import enWorkspace from '@/lang/modules/workspace.en_US';
+import trWorkspace from '@/lang/modules/workspace.tr_TR';
 
 const read = (rel: string) => readFileSync(resolve(__dirname, rel), 'utf8');
 const ws = read('AssistantWorkspace.vue');
@@ -110,7 +113,10 @@ describe('多轮审核回修守卫（2026-12-15）', () => {
   it('文件胶囊弹层带扩展名图标与「查看全部文件」', () => {
     expect(capsuleRow).toContain(':src="fileIconUrl(d.path)"');
     expect(capsuleRow).toContain('openAllFiles');
-    expect(capsuleRow).toContain('查看全部文件');
+    expect(capsuleRow).toContain("t('workspace.capsuleRow.viewAllFiles')");
+    expect(zhWorkspace.capsuleRow.viewAllFiles).toBe('查看全部文件');
+    expect(enWorkspace.capsuleRow.viewAllFiles.length).toBeGreaterThan(0);
+    expect(trWorkspace.capsuleRow.viewAllFiles.length).toBeGreaterThan(0);
   });
   it('停止便条在 dock 接管时隐藏；失败命令显示失败图标', () => {
     expect(turnBlock).toContain(`v-if="turn.phase === 'stopped' && !hideErrorCard"`);

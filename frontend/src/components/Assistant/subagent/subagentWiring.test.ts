@@ -6,6 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import zhWorkspace from '@/lang/modules/workspace.zh_CN';
+import enWorkspace from '@/lang/modules/workspace.en_US';
+import trWorkspace from '@/lang/modules/workspace.tr_TR';
 
 const read = (rel: string) => readFileSync(resolve(__dirname, rel), 'utf8');
 const workspace = read('../AssistantWorkspace.vue');
@@ -192,6 +195,9 @@ describe('WP-E 约束：只读子会话无输入/无停止；摘要行永不展�
     expect(capsuleRow).toContain("'open-subagent': [runId: string]");
     expect(capsuleRow).toContain("'stop-subagent': [runId: string]");
     expect(capsuleRow).toContain("'open-directory': []");
-    expect(capsuleRow).toContain('子智能体目录 ·');
+    expect(capsuleRow).toContain("t('workspace.capsuleRow.subagentDirectory'");
+    expect(zhWorkspace.capsuleRow.subagentDirectory).toContain('子智能体目录 ·');
+    expect(enWorkspace.capsuleRow.subagentDirectory.length).toBeGreaterThan(0);
+    expect(trWorkspace.capsuleRow.subagentDirectory.length).toBeGreaterThan(0);
   });
 });

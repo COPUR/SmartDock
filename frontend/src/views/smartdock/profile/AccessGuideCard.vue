@@ -1,39 +1,39 @@
 <template>
   <el-card shadow="never" class="access-guide">
-    <div class="access-guide__title">{{ variant === 'sharpen' ? '数据已经在进来了——想让画像更准，接更多业务操作' : '把你的业务数据接进画像（三步）' }}</div>
+    <div class="access-guide__title">{{ variant === 'sharpen' ? t('profile.accessGuide.titleSharpen') : t('profile.accessGuide.titleOnboard') }}</div>
     <ol class="access-guide__steps">
       <li v-if="variant === 'sharpen'">
-        <b>① 现在记录的只有登录与站内核心操作</b>
-        <span class="muted">——把你的业务系统也接进来，同款几行代码，事件口径见文档「给你的系统接画像」</span>
+        <b>{{ t('profile.accessGuide.step1SharpenTitle') }}</b>
+        <span class="muted">{{ t('profile.accessGuide.step1SharpenDesc') }}</span>
       </li>
       <li v-else>
-        <b>① 在你的业务代码里发事件</b>
-        <span class="muted">——和内置任务模块同款：系统里每次发布 / 提交 / 审核任务，就是这么几行发出去的</span>
+        <b>{{ t('profile.accessGuide.step1OnboardTitle') }}</b>
+        <span class="muted">{{ t('profile.accessGuide.step1OnboardDesc') }}</span>
       </li>
       <li>
         <div class="access-guide__code">
-          <pre>{{ CODE_SAMPLE }}</pre>
-          <el-button link type="primary" class="access-guide__copy" @click="copyCode">复制</el-button>
+          <pre>{{ codeSample }}</pre>
+          <el-button link type="primary" class="access-guide__copy" @click="copyCode">{{ t('profile.accessGuide.copyBtn') }}</el-button>
         </div>
       </li>
       <li v-if="variant === 'sharpen'">
-        <b>② 换一张打分模板，或自建维度与权重</b>
-        <span class="muted">——画像工作室里可换模板、调维度与权重；离线历史数据走 CSV 补录</span>
+        <b>{{ t('profile.accessGuide.step2SharpenTitle') }}</b>
+        <span class="muted">{{ t('profile.accessGuide.step2SharpenDesc') }}</span>
       </li>
       <li v-else>
-        <b>② 先试试</b>
-        <span class="muted">——去「系统 → 运行监控 → 引擎运维 → 引擎管理 → 测试发送」粘一段 JSON 发一条，马上能在画像页看到</span>
+        <b>{{ t('profile.accessGuide.step2OnboardTitle') }}</b>
+        <span class="muted">{{ t('profile.accessGuide.step2OnboardDesc') }}</span>
       </li>
       <li>
-        <b>{{ variant === 'sharpen' ? '③ 每接一类新事件，画像自动长出新维度' : '③ 然后什么都不用配' }}</b>
-        <span class="muted">{{ variant === 'sharpen' ? '——不用迁移数据，事件账本自动归口' : '——事件自动进画像，自动建维度配置、自动算分' }}</span>
+        <b>{{ variant === 'sharpen' ? t('profile.accessGuide.step3SharpenTitle') : t('profile.accessGuide.step3OnboardTitle') }}</b>
+        <span class="muted">{{ variant === 'sharpen' ? t('profile.accessGuide.step3SharpenDesc') : t('profile.accessGuide.step3OnboardDesc') }}</span>
       </li>
     </ol>
     <p class="access-guide__alt muted">
-      不是 Java 项目？还有两条路：CSV 离线补录、以及让智能体帮你查（见文档「给你的系统接画像」）。画像只分析真实业务操作——数据不动，页面不动。
+      {{ t('profile.accessGuide.altNote') }}
     </p>
     <div class="access-guide__actions">
-      <el-button v-if="canTestSend" type="primary" @click="goTestSend">去测试发送</el-button>
+      <el-button v-if="canTestSend" type="primary" @click="goTestSend">{{ t('profile.accessGuide.testSendBtn') }}</el-button>
       <slot name="extra" />
     </div>
   </el-card>
@@ -41,6 +41,7 @@
 
 <script setup lang="ts" name="ProfileAccessGuideCard">
 import { checkPermi } from '@/utils/permission';
+import { translate as t } from '@/lang/runtime';
 
 /**
  * 接入示例卡: 不做接入码/新端点/向导页, 只把门面调用摆到明面上。
@@ -56,24 +57,26 @@ const canTestSend = checkPermi(['profile:engine:query']);
 const router = useRouter();
 const goTestSend = () => router.push('/insight/engine-ops/profile-ops?tab=admin&sub=seed');
 
-const CODE_SAMPLE = [
-  'ProfileEventBo e = new ProfileEventBo();',
-  'e.setEventName("order.paid");   // 事件名：实体.动作',
-  'e.setEventUid(uid);             // 幂等键：同一条重发不会重复计数',
-  'e.setSubjectType("user");       // 主体类型（内部员工用 user）',
-  'e.setSubjectId("user-123");     // 这个人的 ID',
-  'profileEventPublisher.publish(e);'
-].join('\n');
+const codeSample = computed(() =>
+  [
+    'ProfileEventBo e = new ProfileEventBo();',
+    `e.setEventName("order.paid");   // ${t('profile.accessGuide.codeCommentEventName')}`,
+    `e.setEventUid(uid);             // ${t('profile.accessGuide.codeCommentEventUid')}`,
+    `e.setSubjectType("user");       // ${t('profile.accessGuide.codeCommentSubjectType')}`,
+    `e.setSubjectId("user-123");     // ${t('profile.accessGuide.codeCommentSubjectId')}`,
+    'profileEventPublisher.publish(e);'
+  ].join('\n')
+);
 
 const copyCode = async () => {
   try {
-    await navigator.clipboard.writeText(CODE_SAMPLE);
-    ElMessage.success('代码已复制');
+    await navigator.clipboard.writeText(codeSample.value);
+    ElMessage.success(t('profile.accessGuide.copySuccess'));
   } catch {
     // 局域网 http(非安全上下文)没有 navigator.clipboard, 退 execCommand
     try {
       const ta = document.createElement('textarea');
-      ta.value = CODE_SAMPLE;
+      ta.value = codeSample.value;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
@@ -81,13 +84,13 @@ const copyCode = async () => {
       const ok = document.execCommand('copy');
       ta.remove();
       if (ok) {
-        ElMessage.success('代码已复制');
+        ElMessage.success(t('profile.accessGuide.copySuccess'));
         return;
       }
     } catch {
       // 继续走提示
     }
-    ElMessage.warning('复制失败——请手动选择代码复制');
+    ElMessage.warning(t('profile.accessGuide.copyFailed'));
   }
 };
 </script>

@@ -1,3 +1,10 @@
+import workspace from './modules/workspace.zh_CN';
+import wallet from './modules/wallet.zh_CN';
+import sandbox from './modules/sandbox.zh_CN';
+import market from './modules/market.zh_CN';
+import monitor from './modules/monitor.zh_CN';
+import profile from './modules/profile.zh_CN';
+
 export default {
   // 路由国际化
   route: {
@@ -10,7 +17,6 @@ export default {
     tenant: '租户',
     tenantPlaceholder: '请选择租户',
     account: '账号',
-    // 登录改造（2026-09-25 拍板 3A+ 市场主流版）：手机号/账号合一输入 + 先识别后登录
     phoneOrAccount: '手机号 / 账号',
     phoneOrAccountPlaceholder: '手机号或账号',
     accountNotFound: '未找到该账号的可登录单位，请联系管理员核实（账号不存在或所属单位已停用/过期）',
@@ -30,7 +36,6 @@ export default {
     code: '验证码',
     rememberPassword: '记住我',
     switchRegisterPage: '立即注册',
-    // 批4 忘记密码（2026-09-26 拍板 8A）：邮箱验证码三步重置
     forgotPassword: '忘记密码？',
     forgotTitle: '重置密码',
     forgotStep1: '输入手机号或账号，系统将向该账号绑定的邮箱发送验证码（需先在「个人信息」中绑定邮箱）',
@@ -43,7 +48,6 @@ export default {
     forgotConfirmPassword: '确认新密码',
     forgotSubmit: '重置密码',
     forgotSuccess: '密码重置成功，请使用新密码登录',
-    // 协议勾选门禁(2026-09-07 合规批): 未勾选禁登录/注册, 协议页免登录可达
     agreementPrefix: '我已阅读并同意',
     userAgreement: '《用户协议》',
     agreementConj: '和',
@@ -89,7 +93,6 @@ export default {
     registerSuccess: '恭喜你，您的账号 {username} 注册成功！',
     code: '验证码',
     switchLoginPage: '使用已有账户登录',
-    // 批3 邀请注册（2026-09-26）：注册页只认有效邀请链接
     inviteOnly: '本系统仅支持邀请注册',
     inviteOnlyTip: '请向所在单位的管理员索取邀请链接，在电脑或手机浏览器中打开后即可注册。',
     inviteInvalidTip: '邀请链接无效或已过期，请联系管理员重新邀请',
@@ -136,6 +139,7 @@ export default {
   navbar: {
     full: '全屏',
     language: '语言',
+    switchLanguageSuccess: '切换语言成功！',
     dashboard: '首页',
     document: '项目文档',
     message: '消息',
@@ -144,5 +148,11 @@ export default {
     layoutSetting: '布局设置',
     personalCenter: '个人中心',
     logout: '退出登录'
-  }
+  },
+  workspace,
+  wallet,
+  sandbox,
+  market,
+  monitor,
+  profile
 };

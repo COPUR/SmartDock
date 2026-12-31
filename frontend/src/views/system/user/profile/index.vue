@@ -5,7 +5,7 @@
         <el-card class="box-card">
           <template #header>
             <div class="clearfix">
-              <span>个人信息</span>
+              <span>{{ t('profile.center.personalInfoTitle') }}</span>
             </div>
           </template>
           <div>
@@ -14,32 +14,32 @@
             </div>
             <ul class="list-group">
               <li class="list-group-item">
-                <svg-icon icon-class="user" />用户名称
+                <svg-icon icon-class="user" />{{ t('profile.center.userName') }}
                 <div class="pull-right">{{ state.user.userName }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="phone" />手机号码
+                <svg-icon icon-class="phone" />{{ t('profile.center.phoneNumber') }}
                 <div class="pull-right">{{ state.user.phonenumber }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="email" />用户邮箱
+                <svg-icon icon-class="email" />{{ t('profile.center.email') }}
                 <div class="pull-right email-item">
-                  <span :class="{ 'email-item--empty': !state.user.email }">{{ state.user.email || '未绑定' }}</span>
-                  <el-button link type="primary" @click="emailDlgVisible = true">{{ state.user.email ? '更换' : '绑定' }}</el-button>
+                  <span :class="{ 'email-item--empty': !state.user.email }">{{ state.user.email || t('profile.center.emailUnbound') }}</span>
+                  <el-button link type="primary" @click="emailDlgVisible = true">{{ state.user.email ? t('profile.center.emailChange') : t('profile.center.emailBind') }}</el-button>
                 </div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="tree" />所属部门
+                <svg-icon icon-class="tree" />{{ t('profile.center.department') }}
                 <div v-if="state.user.deptFullName || state.user.deptName" class="pull-right">
                   {{ [state.user.deptFullName || state.user.deptName, state.postGroup].filter(Boolean).join(' / ') }}
                 </div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="peoples" />所属角色
+                <svg-icon icon-class="peoples" />{{ t('profile.center.role') }}
                 <div class="pull-right">{{ state.roleGroup }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="date" />创建日期
+                <svg-icon icon-class="date" />{{ t('profile.center.createDate') }}
                 <div class="pull-right">{{ state.user.createTime }}</div>
               </li>
             </ul>
@@ -50,20 +50,20 @@
         <el-card>
           <template #header>
             <div class="clearfix">
-              <span>基本资料</span>
+              <span>{{ t('profile.center.basicProfileTitle') }}</span>
             </div>
           </template>
           <el-tabs v-model="activeTab">
-            <el-tab-pane label="基本资料" name="userinfo">
+            <el-tab-pane :label="t('profile.center.tabBasicInfo')" name="userinfo">
               <userInfo :user="userForm" />
             </el-tab-pane>
-            <el-tab-pane label="修改密码" name="resetPwd">
+            <el-tab-pane :label="t('profile.center.tabResetPwd')" name="resetPwd">
               <resetPwd />
             </el-tab-pane>
-            <el-tab-pane label="第三方应用" name="thirdParty">
+            <el-tab-pane :label="t('profile.center.tabThirdParty')" name="thirdParty">
               <thirdParty :auths="state.auths" />
             </el-tab-pane>
-            <el-tab-pane label="在线设备" name="onlineDevice">
+            <el-tab-pane :label="t('profile.center.tabOnlineDevice')" name="onlineDevice">
               <onlineDevice :devices="state.devices" />
             </el-tab-pane>
           </el-tabs>
@@ -76,6 +76,7 @@
 </template>
 
 <script setup name="Profile" lang="ts">
+import { translate as t } from '@/lang/runtime';
 import UserAvatar from './userAvatar.vue';
 import UserInfo from './userInfo.vue';
 import ResetPwd from './resetPwd.vue';

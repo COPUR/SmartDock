@@ -1,16 +1,20 @@
+import workspace from './modules/workspace.en_US';
+import wallet from './modules/wallet.en_US';
+import sandbox from './modules/sandbox.en_US';
+import market from './modules/market.en_US';
+import monitor from './modules/monitor.en_US';
+import profile from './modules/profile.en_US';
+
 export default {
-  // 路由国际化
   route: {
     dashboard: 'Dashboard',
     document: 'Document'
   },
-  // 登录页面国际化
   login: {
     welcome: 'Welcome back',
     tenant: 'Tenant',
     tenantPlaceholder: 'Select a tenant',
     account: 'Account',
-    // Login revamp (2026-09-25): unified phone/account input + identify-then-login
     phoneOrAccount: 'Phone / Account',
     phoneOrAccountPlaceholder: 'Phone number or account',
     accountNotFound:
@@ -31,7 +35,6 @@ export default {
     code: 'Verification Code',
     rememberPassword: 'Remember me',
     switchRegisterPage: 'Sign up now',
-    // Batch 4 forgot password (2026-09-26): email-code three-step reset
     forgotPassword: 'Forgot password?',
     forgotTitle: 'Reset Password',
     forgotStep1:
@@ -45,7 +48,6 @@ export default {
     forgotConfirmPassword: 'Confirm New Password',
     forgotSubmit: 'Reset Password',
     forgotSuccess: 'Password reset successfully, please log in with the new password',
-    // Agreement gating (2026-09-07): unchecking blocks login/register; agreement pages are reachable without login
     agreementPrefix: 'I have read and agree to the ',
     userAgreement: 'User Agreement',
     agreementConj: ' and the ',
@@ -80,7 +82,6 @@ export default {
       github: 'Github Login'
     }
   },
-  // 注册页面国际化
   register: {
     selectPlaceholder: 'Please select/enter a company name',
     username: 'Username',
@@ -91,7 +92,6 @@ export default {
     registerSuccess: 'Congratulations, your {username} account has been registered!',
     code: 'Verification Code',
     switchLoginPage: 'Log in with an existing account',
-    // Batch 3 invite registration (2026-09-26): register page accepts valid invite links only
     inviteOnly: 'Registration is invitation-only',
     inviteOnlyTip: 'Please ask your organization administrator for an invite link, then open it in a browser to register.',
     inviteInvalidTip: 'The invite link is invalid or has expired. Please ask your administrator to invite you again.',
@@ -134,10 +134,10 @@ export default {
       }
     }
   },
-  // 导航栏国际化
   navbar: {
     full: 'Full Screen',
     language: 'Language',
+    switchLanguageSuccess: 'Language switched successfully!',
     dashboard: 'Dashboard',
     document: 'Document',
     message: 'Message',
@@ -146,5 +146,11 @@ export default {
     layoutSetting: 'Layout Setting',
     personalCenter: 'Personal Center',
     logout: 'Logout'
-  }
+  },
+  workspace,
+  wallet,
+  sandbox,
+  market,
+  monitor,
+  profile
 };

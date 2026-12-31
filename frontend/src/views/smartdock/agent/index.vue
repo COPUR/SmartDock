@@ -8,7 +8,7 @@
 
     <div v-if="deepLinkError" class="ag-alert" role="alert">
       <span>{{ deepLinkError }}</span>
-      <button class="ag-alert-x" type="button" aria-label="关闭提示" @click="deepLinkError = ''">×</button>
+      <button class="ag-alert-x" type="button" :aria-label="t('workspace.agent.closeAlert')" @click="deepLinkError = ''">×</button>
     </div>
 
     <AssistantWorkspace ref="wsRef" variant="agent" :no-model="noModel" :can-enter-backend="canEnterBackend" @enter-backend="goBackend">
@@ -18,8 +18,8 @@
         <!-- 平台转向 STEP 3：没接入模型（新单位的常态）——换成引导，不留一个发不出去的空输入框 -->
         <NoModelGuide v-if="noModel" :can-configure="canConfigureModel" :can-enter-backend="canEnterBackend" @configure="goConfigureModel" @backend="goBackend" @refresh="refreshModelGate" />
         <div v-else class="ag-dcol">
-          <h1 class="ag-h1">今天帮你做点什么</h1>
-          <p class="ag-sub">选一张卡，或直接说要做的事；@ 带文件、/ 调技能。卡片只帮填进输入框，不会自动发送。</p>
+          <h1 class="ag-h1">{{ t('workspace.agent.heroTitle') }}</h1>
+          <p class="ag-sub">{{ t('workspace.agent.heroSubtitle') }}</p>
         </div>
       </template>
 
@@ -31,12 +31,12 @@
       <template #intro-foot>
         <!-- 没模型时技能条不渲染：点 chips 只会往一个收起的输入框里填字 -->
         <div v-if="!noModel" class="ag-dcol">
-          <section class="ag-chips-wrap" aria-label="建议任务">
+          <section class="ag-chips-wrap" :aria-label="t('workspace.agent.suggestedTasksAria')">
             <ModuleEnableGuide
               v-if="unavailableSkillCount > 0"
               class="ag-enable-guide"
               :count="unavailableSkillCount"
-              noun="技能"
+              :noun="t('workspace.agent.skillNoun')"
               @enabled="onSkillsEnabled"
             />
             <div v-if="canUseAssistant && cando.length" class="ag-cards">
@@ -47,8 +47,16 @@
                 class="ag-card"
                 :class="{ 'is-unavailable': !s.available }"
                 :aria-disabled="!s.available"
-                :aria-label="s.available ? `用「${homeCardView(s).title}」开个头：${homeCardView(s).desc}` : `「${homeCardView(s).title}」暂不可用：${s.disabledReason}，点击查看详情`"
-                :title="s.available ? `${homeCardView(s).title}：${homeCardView(s).desc}` : `${homeCardView(s).title}：${s.disabledReason}`"
+                :aria-label="
+                  s.available
+                    ? t('workspace.agent.cardStartAria', { title: homeCardView(s).title, desc: homeCardView(s).desc })
+                    : t('workspace.agent.cardUnavailableAria', { title: homeCardView(s).title, reason: s.disabledReason })
+                "
+                :title="
+                  s.available
+                    ? t('workspace.agent.cardTitleDesc', { title: homeCardView(s).title, desc: homeCardView(s).desc })
+                    : t('workspace.agent.cardTitleReason', { title: homeCardView(s).title, reason: s.disabledReason })
+                "
                 @click="pick(s)"
                 @mouseenter="onCardEnter(s)"
                 @mouseleave="onCardLeave(s)"
@@ -58,14 +66,14 @@
                 </span>
                 <span class="ag-card-main">
                   <span class="ag-card-title">{{ homeCardView(s).title }}</span>
-                  <span v-if="!s.available" class="ag-card-reason">暂不可用 · {{ s.disabledReason }}</span>
+                  <span v-if="!s.available" class="ag-card-reason">{{ t('workspace.agent.unavailablePrefix', { reason: s.disabledReason }) }}</span>
                   <span v-else class="ag-card-desc">{{ homeCardView(s).desc }}</span>
                 </span>
                 <IconSpan class="ag-card-go" name="arrow-right" :size="13" />
               </button>
             </div>
             <div v-else-if="!canUseAssistant" class="ag-strip-empty" role="status">
-              当前账号没有使用 AI 助手的权限——找管理员开通后再试。
+              {{ t('workspace.agent.noAssistantPermission') }}
             </div>
             <template v-else-if="loading">
               <div class="ag-cards ag-cards-skeleton" aria-busy="true" aria-hidden="true">
@@ -79,16 +87,16 @@
             </template>
             <div v-else-if="failed" class="ag-strip-error" role="alert">
               <span>{{ stripEmptyText }}</span>
-              <button type="button" class="ag-retry" @click="loadSkillStrip()">重试</button>
+              <button type="button" class="ag-retry" @click="loadSkillStrip()">{{ t('workspace.agent.retry') }}</button>
             </div>
             <p v-else class="ag-strip-empty">{{ stripEmptyText }}</p>
             <!-- 坏数据只在真有坏的时候说一句；没有就一个字都不占 -->
             <p v-if="skillFailed > 0" class="ui-error ag-strip-warn">
-              技能库里有 {{ skillFailed }} 个加载失败，已按其余技能继续——多半是那条数据的「名称」或「说明」为空。
+              {{ t('workspace.agent.skillLoadFailed', { count: skillFailed }) }}
             </p>
             <p v-if="canUseAssistant" class="ag-chips-meta">
-              技能库 · {{ catalog.length }} 个技能<template v-if="unavailableSkillCount > 0"> · {{ unavailableSkillCount }} 个暂不可用</template> ·
-              <button type="button" class="ag-chips-more" @click="go('/agent/caps')">全部技能 →</button>
+              {{ t('workspace.agent.skillLibraryCount', { count: catalog.length }) }}<template v-if="unavailableSkillCount > 0">{{ t('workspace.agent.skillUnavailableCount', { count: unavailableSkillCount }) }}</template> ·
+              <button type="button" class="ag-chips-more" @click="go('/agent/caps')">{{ t('workspace.agent.allSkillsLink') }}</button>
             </p>
           </section>
         </div>
@@ -114,6 +122,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
+import { translate as t } from '@/lang/runtime';
 import IconSpan from '@/components/Assistant/IconSpan.vue';
 import AssistantWorkspace from '@/components/Assistant/AssistantWorkspace.vue';
 import AssistantToasts from '@/components/Assistant/AssistantToasts.vue';
@@ -327,9 +336,9 @@ async function applyHandoff() {
   const restored = (snap?.draft ?? '').trim();
   if (current && current !== restored && current !== sentence.trim()) {
     try {
-      await ElMessageBox.confirm(`输入框里已经有字了，要换成「${pending.name}」这句吗？`, '换成这句？', {
-        confirmButtonText: '换成这句',
-        cancelButtonText: '保留原样',
+      await ElMessageBox.confirm(t('workspace.agent.replaceDraftConfirm', { name: pending.name }), t('workspace.agent.replaceDraftTitle'), {
+        confirmButtonText: t('workspace.agent.replaceDraftOk'),
+        cancelButtonText: t('workspace.agent.replaceDraftCancel'),
         type: 'warning'
       });
     } catch {
@@ -408,7 +417,7 @@ async function applyDeepLink(row: DeepLinkRow | null) {
   if (!row) {
     // 深链落地失败：页内提示兜底（不靠 toast——它 3 秒就没了，用户可能还没反应过来）
     // 文案压到 24 字内：手机档 390 也不折行，提示条高度才敢写死 34px
-    deepLinkError.value = '这条结果会话没打开（可能已被清理），刷新再试。';
+    deepLinkError.value = t('workspace.agent.deepLinkError');
     return;
   }
   await wsRef.value?.openConversation(row as never);

@@ -1,57 +1,57 @@
 <template>
-  <div class="stp" aria-label="沙箱实时监控与试跑">
-    <section class="stp-block" aria-label="实时监控">
+  <div class="stp" :aria-label="t('sandbox.trial.rootAria')">
+    <section class="stp-block" :aria-label="t('sandbox.trial.monitorAria')">
       <header class="stp-hd">
-        <h3>实时监控</h3>
-        <span class="stp-note">每 5 秒刷新 · 最近采样 {{ lastSampleText }}</span>
-        <el-button size="small" :loading="metricsLoading && !trialRunning" @click="refreshMetrics(true)">刷新</el-button>
+        <h3>{{ t('sandbox.trial.monitorTitle') }}</h3>
+        <span class="stp-note">{{ t('sandbox.trial.pollNote', { time: lastSampleText }) }}</span>
+        <el-button size="small" :loading="metricsLoading && !trialRunning" @click="refreshMetrics(true)">{{ t('sandbox.trial.refresh') }}</el-button>
       </header>
       <p v-if="metricsError" class="stp-err" role="alert">
-        {{ metricsError }}<template v-if="metrics.length">（保留上次采样值）</template>
+        {{ metricsError }}<template v-if="metrics.length">{{ t('sandbox.trial.keepLastSampleSuffix') }}</template>
       </p>
-      <div v-if="metricsLoading && !metrics.length && !metricsLoaded" class="stp-state">正在读取实时指标…</div>
+      <div v-if="metricsLoading && !metrics.length && !metricsLoaded" class="stp-state">{{ t('sandbox.trial.metricsLoading') }}</div>
       <div v-else-if="metrics.length" class="stp-metrics">
         <article v-for="m in metrics" :key="m.sandboxId" class="stp-metric">
           <div class="stp-metric-hd">
             <b>{{ m.sandboxId }}</b>
-            <span v-if="m.kind" class="stp-tag">{{ m.kind === 'trial' ? '试跑' : m.kind }}</span>
+            <span v-if="m.kind" class="stp-tag">{{ m.kind === 'trial' ? t('sandbox.trial.trialTag') : m.kind }}</span>
           </div>
           <p v-if="m.error" class="stp-err" role="alert">{{ m.error }}</p>
           <dl class="stp-kv">
             <div>
-              <dt>CPU</dt>
+              <dt>{{ t('sandbox.trial.cpuLabel') }}</dt>
               <dd>
                 {{ formatPercent(m.cpuUsedPercentage) }}
-                <small v-if="m.cpuCount != null"> · {{ m.cpuCount }} 核</small>
+                <small v-if="m.cpuCount != null">{{ t('sandbox.trial.cpuCoresSuffix', { count: m.cpuCount }) }}</small>
               </dd>
             </div>
             <div>
-              <dt>内存</dt>
+              <dt>{{ t('sandbox.trial.memoryLabel') }}</dt>
               <dd>{{ formatMiB(m.memoryUsedInMiB) }} / {{ formatMiB(m.memoryTotalInMiB) }}</dd>
             </div>
             <div>
-              <dt>磁盘</dt>
+              <dt>{{ t('sandbox.trial.diskLabel') }}</dt>
               <dd>
                 {{ formatMiB(m.diskUsedMiB) }} / {{ formatMiB(m.diskLimitMiB) }}
-                <span class="stp-tag">软上限 · 非硬配额</span>
+                <span class="stp-tag">{{ t('sandbox.trial.diskSoftLimitTag') }}</span>
               </dd>
             </div>
             <div>
-              <dt>采样时间</dt>
+              <dt>{{ t('sandbox.trial.sampleTimeLabel') }}</dt>
               <dd>{{ formatMetricTime(m.timestamp) }}</dd>
             </div>
           </dl>
         </article>
       </div>
       <p v-else class="stp-state">
-        {{ trialRunning ? '试跑沙箱正在启动，等待实时指标…' : '当前没有任务在跑，所以没有实时指标；沙箱只在助手执行脚本时临时创建，跑完自动销毁，空闲是正常的。' }}
+        {{ trialRunning ? t('sandbox.trial.startingHint') : t('sandbox.trial.idleHint') }}
       </p>
     </section>
 
-    <section v-if="canTrial" class="stp-block stp-trial" aria-label="试跑">
+    <section v-if="canTrial" class="stp-block stp-trial" :aria-label="t('sandbox.trial.trialSectionAria')">
       <header class="stp-hd">
-        <h3>试跑一次</h3>
-        <span class="stp-note">临时起一个小沙箱跑固定无害脚本（约 5 秒），跑完自动销毁；不改总开关、不落库、不降级。</span>
+        <h3>{{ t('sandbox.trial.trialTitle') }}</h3>
+        <span class="stp-note">{{ t('sandbox.trial.trialNote') }}</span>
       </header>
       <div class="stp-actions">
         <el-button
@@ -62,9 +62,9 @@
           :disabled="trialDisabled"
           @click="runTrial"
         >
-          {{ trialRunning ? '试跑中…' : '试跑一次（约 5 秒）' }}
+          {{ trialRunning ? t('sandbox.trial.runningBtn') : t('sandbox.trial.runBtn') }}
         </el-button>
-        <span v-if="trialRunning" class="stp-note">正在试跑并轮询实时指标…</span>
+        <span v-if="trialRunning" class="stp-note">{{ t('sandbox.trial.runningHint') }}</span>
         <span v-else-if="disabledReason" class="stp-note">{{ disabledReason }}</span>
       </div>
       <p v-if="trialError" class="stp-err" role="alert">{{ trialError }}</p>
@@ -73,46 +73,46 @@
         <p>{{ trialView.detail }}</p>
         <dl class="stp-kv">
           <div>
-            <dt>退出码</dt>
+            <dt>{{ t('sandbox.trial.exitCodeLabel') }}</dt>
             <dd>{{ trialExitText(trialResult) }}</dd>
           </div>
           <div>
-            <dt>耗时</dt>
+            <dt>{{ t('sandbox.trial.durationLabel') }}</dt>
             <dd>{{ formatTrialDuration(trialResult.durationMs) }}</dd>
           </div>
           <div>
-            <dt>峰值 CPU</dt>
+            <dt>{{ t('sandbox.trial.peakCpuLabel') }}</dt>
             <dd>{{ formatPercent(trialResult.peakCpuPercent) }}</dd>
           </div>
           <div>
-            <dt>峰值内存</dt>
+            <dt>{{ t('sandbox.trial.peakMemoryLabel') }}</dt>
             <dd>{{ formatMiB(trialResult.peakMemoryUsedInMiB) }}</dd>
           </div>
           <div>
-            <dt>磁盘</dt>
+            <dt>{{ t('sandbox.trial.diskLabel') }}</dt>
             <dd>{{ formatMiB(trialResult.diskUsedMiB) }} / {{ formatMiB(trialResult.diskLimitMiB) }}</dd>
           </div>
           <div>
-            <dt>销毁</dt>
-            <dd>{{ trialResult.destroyed ? '已自动销毁' : '未确认销毁' }}</dd>
+            <dt>{{ t('sandbox.trial.destroyedLabel') }}</dt>
+            <dd>{{ trialResult.destroyed ? t('sandbox.trial.destroyedYes') : t('sandbox.trial.destroyedNo') }}</dd>
           </div>
         </dl>
       </div>
 
       <div class="stp-recent">
         <header class="stp-hd">
-          <h4>最近试跑结果</h4>
-          <el-button size="small" text :loading="recentLoading" @click="loadRecent">刷新</el-button>
+          <h4>{{ t('sandbox.trial.recentTitle') }}</h4>
+          <el-button size="small" text :loading="recentLoading" @click="loadRecent">{{ t('sandbox.trial.refresh') }}</el-button>
         </header>
         <p v-if="recentError" class="stp-err" role="alert">{{ recentError }}</p>
-        <p v-if="recentLoading && !recent.length && !recentError" class="stp-state">正在读取最近试跑结果…</p>
+        <p v-if="recentLoading && !recent.length && !recentError" class="stp-state">{{ t('sandbox.trial.recentLoading') }}</p>
         <p v-else-if="!recent.length && !recentError" class="stp-state">
-          还没有试跑记录（本进程内存里最多保留最近 5 次，重启后清空）。
+          {{ t('sandbox.trial.recentEmpty') }}
         </p>
         <ul v-else-if="recent.length" class="stp-recent-list">
           <li v-for="r in recent" :key="r.trialId">
             <span class="stp-tag" :class="r.ok ? 'is-ok' : 'is-bad'">
-              {{ r.ok ? '通过' : r.timedOut ? '超时' : '失败' }}
+              {{ r.ok ? t('sandbox.trial.statusPass') : r.timedOut ? t('sandbox.trial.statusTimeout') : t('sandbox.trial.statusFail') }}
             </span>
             <span class="stp-recent-main">
               <b>{{ trialResultView(r).detail || r.message }}</b>
@@ -135,6 +135,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
+import { translate as t } from '@/lang/runtime';
 import {
   getSandboxMetrics,
   getSandboxTrialRecent,
@@ -257,7 +258,7 @@ async function loadRecent() {
     recent.value = Array.isArray(list) ? list : [];
   } catch (e) {
     if (!alive) return;
-    recentError.value = errorText(e, '最近试跑结果暂时读不到');
+    recentError.value = errorText(e, t('sandbox.trial.recentLoadFailed'));
   } finally {
     if (alive) recentLoading.value = false;
   }
@@ -292,10 +293,10 @@ async function runTrial() {
       trialResult.value = res;
       const rest = recent.value.filter((r) => r.trialId !== res.trialId);
       recent.value = [res, ...rest].slice(0, 5);
-      if (res.ok) ElMessage.success(res.message || '试跑通过');
-      else ElMessage.warning(res.message || res.error || '试跑没通过');
+      if (res.ok) ElMessage.success(res.message || t('sandbox.trial.trialPassedToast'));
+      else ElMessage.warning(res.message || res.error || t('sandbox.trial.trialFailedToast'));
     } else {
-      trialError.value = '试跑结果为空，请稍后重试';
+      trialError.value = t('sandbox.trial.trialEmptyError');
     }
   } catch (e) {
     if (alive) trialError.value = resolveTrialErrorMessage(e);

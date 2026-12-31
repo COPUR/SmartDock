@@ -1,8 +1,11 @@
 import zhCN from 'element-plus/es/locale/lang/zh-cn';
 import enUS from 'element-plus/es/locale/lang/en';
+import trTR from 'element-plus/es/locale/lang/tr';
 import { defineStore } from 'pinia';
 import { useStorage } from '@vueuse/core';
 import { ref, reactive, computed } from 'vue';
+import { LanguageEnum } from '@/enums/LanguageEnum';
+import { DEFAULT_LOCALE, resolveLocale } from '@/lang/runtime';
 
 export const useAppStore = defineStore('app', () => {
   const sidebarStatus = useStorage('sidebarStatus', '1');
@@ -20,13 +23,14 @@ export const useAppStore = defineStore('app', () => {
   const size = useStorage<'large' | 'default' | 'small'>('size', 'default');
 
   // 语言
-  const language = useStorage('language', 'zh_CN');
-  const languageObj: any = {
-    en_US: enUS,
-    zh_CN: zhCN
+  const language = useStorage<string>('language', DEFAULT_LOCALE);
+  const languageObj: Record<LanguageEnum, typeof zhCN> = {
+    [LanguageEnum.zh_CN]: zhCN,
+    [LanguageEnum.en_US]: enUS,
+    [LanguageEnum.tr_TR]: trTR
   };
   const locale = computed(() => {
-    return languageObj[language.value];
+    return languageObj[resolveLocale(language.value)] || zhCN;
   });
 
   const toggleSideBar = (withoutAnimation: boolean) => {
@@ -59,7 +63,7 @@ export const useAppStore = defineStore('app', () => {
   };
 
   const changeLanguage = (val: string): void => {
-    language.value = val;
+    language.value = resolveLocale(val);
   };
 
   return {

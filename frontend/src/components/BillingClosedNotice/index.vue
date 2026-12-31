@@ -22,10 +22,18 @@ import { useRouter } from 'vue-router';
 import IconSpan from '@/components/Assistant/IconSpan.vue';
 import { useModuleStore } from '@/store/modules/module';
 import { checkPermi } from '@/utils/permission';
-import { BILLING_CLOSED_HINT, BILLING_CLOSED_TEXT, billingNoticeAction, shouldShowBillingNotice } from './billingNotice';
+import {
+  billingNoticeAction,
+  getBillingClosedHint,
+  getBillingClosedText,
+  shouldShowBillingNotice
+} from './billingNotice';
 
 const router = useRouter();
 const moduleStore = useModuleStore();
+
+const BILLING_CLOSED_TEXT = computed(() => getBillingClosedText());
+const BILLING_CLOSED_HINT = computed(() => getBillingClosedHint());
 
 const visible = computed(() =>
   shouldShowBillingNotice({

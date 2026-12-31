@@ -1,27 +1,27 @@
 <template>
   <div class="dcs-ops-page">
     <OperationsPageHeader
-      eyebrow="钱包与计费"
-      title="账户与账单"
-      subtitle="平台侧钱包资金、两本账流水与充值订单的一站式对账入口（原「租户钱包 / 钱包流水 / 充值订单」三菜单合并）。"
+      :eyebrow="t('wallet.accountBilling.eyebrow')"
+      :title="t('wallet.accountBilling.title')"
+      :subtitle="t('wallet.accountBilling.subtitle')"
       :metrics="metrics"
     />
 
     <el-tabs v-model="activeTab" class="ab-tabs">
-      <el-tab-pane v-if="permOverview" label="账户总览" name="overview">
+      <el-tab-pane v-if="permOverview" :label="t('wallet.accountBilling.tabOverview')" name="overview">
         <OverviewTab v-if="activeTab === 'overview'" @metrics="setMetrics" />
       </el-tab-pane>
-      <el-tab-pane v-if="permLedger" label="钱包流水" name="ledger">
+      <el-tab-pane v-if="permLedger" :label="t('wallet.accountBilling.tabLedger')" name="ledger">
         <LedgerTab v-if="activeTab === 'ledger'" @metrics="setMetrics" />
       </el-tab-pane>
-      <el-tab-pane v-if="permOrders" label="充值订单" name="orders">
+      <el-tab-pane v-if="permOrders" :label="t('wallet.accountBilling.tabOrders')" name="orders">
         <OrdersTab v-if="activeTab === 'orders'" @metrics="setMetrics" />
       </el-tab-pane>
     </el-tabs>
     <!-- 深审回修(P2-6): 三页签权限全无时的兜底空态（深链误入场景），不留纯空白页 -->
     <div v-if="!permOverview && !permLedger && !permOrders" class="ui-empty">
-      <p class="ui-empty__title">当前账号没有账户与账单的查看权限</p>
-      <p class="ui-empty__hint">请联系管理员授权后再访问。</p>
+      <p class="ui-empty__title">{{ t('wallet.accountBilling.noPermissionTitle') }}</p>
+      <p class="ui-empty__hint">{{ t('wallet.accountBilling.noPermissionHint') }}</p>
     </div>
   </div>
 </template>
@@ -34,6 +34,7 @@
  * - KPI 统计带数据由当前激活页签 emit 上来（切换时先清空避免上个页签数字残留）
  */
 import { checkPermi } from '@/utils/permission';
+import { translate as t } from '@/lang/runtime';
 import type { OperationsMetric } from '@/components/OperationsPageHeader/index.vue';
 import OverviewTab from './components/OverviewTab.vue';
 import LedgerTab from './components/LedgerTab.vue';

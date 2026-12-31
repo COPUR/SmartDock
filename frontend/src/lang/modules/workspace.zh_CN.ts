@@ -1,0 +1,142 @@
+export default {
+  agent: {
+    closeAlert: '关闭提示',
+    heroTitle: '今天帮你做点什么',
+    heroSubtitle: '选一张卡，或直接说要做的事；@ 带文件、/ 调技能。卡片只帮填进输入框，不会自动发送。',
+    suggestedTasksAria: '建议任务',
+    skillNoun: '技能',
+    cardStartAria: '用「{title}」开个头：{desc}',
+    cardUnavailableAria: '「{title}」暂不可用：{reason}，点击查看详情',
+    cardTitleDesc: '{title}：{desc}',
+    cardTitleReason: '{title}：{reason}',
+    unavailablePrefix: '暂不可用 · {reason}',
+    noAssistantPermission: '当前账号没有使用 AI 助手的权限——找管理员开通后再试。',
+    retry: '重试',
+    skillLoadFailed: '技能库里有 {count} 个加载失败，已按其余技能继续——多半是那条数据的「名称」或「说明」为空。',
+    skillLibraryCount: '技能库 · {count} 个技能',
+    skillUnavailableCount: ' · {count} 个暂不可用',
+    allSkillsLink: '全部技能 →',
+    replaceDraftConfirm: '输入框里已经有字了，要换成「{name}」这句吗？',
+    replaceDraftTitle: '换成这句？',
+    replaceDraftOk: '换成这句',
+    replaceDraftCancel: '保留原样',
+    deepLinkError: '这条结果会话没打开（可能已被清理），刷新再试。'
+  },
+  hitlDock: {
+    regionAria: '待确认操作',
+    pausedHint: '待确认期间暂停输入，确认或取消后自动恢复（草稿保留）'
+  },
+  gate: {
+    kicker: '首次发送前 · 只需确认一次',
+    title: '这条消息会发给主助手',
+    desc: '发送后才会开始运行。按 Esc 会保留输入框里的草稿，不会丢。',
+    cancel: '取消',
+    continueSend: '继续发送',
+    footHint: '回车确认 · Esc 关闭并保留草稿'
+  },
+  askUser: {
+    dialogAria: '助手需要你选择',
+    defaultChip: '请选择',
+    stopCountdownTitle: '停止倒计时',
+    countdownSeconds: '{seconds}秒',
+    prevQuestionAria: '上一题',
+    nextQuestionAria: '下一题',
+    otherPlaceholder: '输入你的回答...',
+    otherAria: '{header}：其它补充',
+    keyboardHint: '使用 Tab / 上下键选择，回车或空格选中',
+    ignoreTitle: '不用回答这一问（助手会按稳妥默认继续）',
+    ignore: '忽略',
+    continue: '继续',
+    submit: '提交',
+    networkError: '网络异常，稍后再试（超时前仍可提交）'
+  },
+  elicitation: {
+    dialogAria: '外部工具反问（{server}）',
+    unknownServer: '未知服务',
+    title: '外部工具反问',
+    ttlTitle: '超时未作答将自动关闭（该工具收不到答案）',
+    defaultMessage: '这个外部工具需要你补充一点信息才能继续。',
+    selectPlaceholder: '请选择…',
+    jsonFallbackUnsupported: '这个问题含控件无法完整呈现的字段，请按 JSON 补充回答',
+    jsonFallbackDefault: '按 JSON 补充回答',
+    jsonExampleDefault: '例如 {"city": "北京"}',
+    jsonExamplePrefix: '例如 {sample}',
+    jsonValueToken: '值',
+    jsonObjectRequired: '要一个 JSON 对象（{…}），不是数组或纯文本',
+    jsonInvalid: 'JSON 格式不对，检查引号/逗号',
+    listSeparator: '、',
+    timedOut: '已超时',
+    timeoutIn: '{time} 后超时',
+    closeTitle: '关闭反问（该工具收到「已关闭」继续收尾）',
+    close: '关闭',
+    declineTitle: '不提供这些信息（该工具收到「拒绝」，由它决定如何收尾）',
+    decline: '不提供了',
+    missingRequiredTitle: '必填缺失：{fields}',
+    submitTitle: '提交回答，工具继续执行',
+    submit: '提交回答',
+    submitFailed: '提交失败，稍后再试',
+    networkError: '网络异常，稍后再试（超时前仍可提交）'
+  },
+  skillInstall: {
+    title: '技能库建议（需你确认）',
+    boundaryNotice: '安装 ≠ 授权执行：安装后工具权限仍受现有审批与租户开关限制。',
+    tenantLabel: '租户：{tenant}',
+    noSummary: '暂无摘要',
+    source: '来源',
+    version: '版本',
+    shaNotProvided: '服务端未提供',
+    scripts: '脚本',
+    hasScripts: '含脚本',
+    noScripts: '不含脚本',
+    connection: '连接',
+    requiresMcp: '需要连接（MCP）',
+    noMcp: '不需要连接',
+    approval: '审批',
+    needsApproval: '需审批',
+    selfService: '可自助',
+    tenant: '租户',
+    installMode: '安装方式',
+    unknownTenant: '未知'
+  },
+  planTip: {
+    pending: '计划待确认',
+    tailSuffix: ' · 尾号 {tail}',
+    finishing: '助手收尾中…',
+    choose: '去选择'
+  },
+  statusCapsule: {
+    inProgressTitle: '进行中：{current}',
+    defaultTitle: '本会话任务清单',
+    todoLabel: '待办 {done}/{total}'
+  },
+  capsuleRow: {
+    groupAria: '会话状态',
+    detailAria: '{label}详情',
+    openSubagentAria: '打开子智能体 {name}',
+    stopSubagentAria: '停止 {name}',
+    subagentFallback: '子智能体',
+    stop: '停止',
+    viewAllFiles: '查看全部文件',
+    subagentDirectory: '子智能体目录 · {count} ›'
+  },
+  floatingBall: {
+    closeReminderAria: '关闭提醒',
+    byTheWay: '顺便说一句',
+    reviseBody: '「{name}」被退回了，去看退回意见',
+    viewReviseComment: '去看退回意见',
+    dismiss: '先不用',
+    askAiExplain: '让 AI 解释怎么改',
+    quickAskAria: '快捷提问',
+    quickAskTip: '快捷提问 · 不用打开面板',
+    ariaGray: 'AI 助手（未配置模型）',
+    ariaOpen: '打开 AI 助手',
+    positionSaved: '位置已记住'
+  },
+  statPanel: {
+    whyPrefix: '为什么没回答：'
+  },
+  turnBlock: {
+    tableScrollHint: ' · ←→ 可横滑',
+    mermaidRenderError: '图渲染失败，已保留源码'
+  }
+};

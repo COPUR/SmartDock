@@ -1,0 +1,142 @@
+export default {
+  agent: {
+    closeAlert: 'Uyarıyı kapat',
+    heroTitle: 'Bugün size nasıl yardımcı olabilirim?',
+    heroSubtitle: 'Bir kart seçin veya görevinizi doğrudan yazın; dosyalar için @, beceriler için / kullanın. Kartlar yalnızca giriş kutusunu doldurur, otomatik göndermez.',
+    suggestedTasksAria: 'Önerilen görevler',
+    skillNoun: 'beceri',
+    cardStartAria: '"{title}" ile başla: {desc}',
+    cardUnavailableAria: '"{title}" şu anda kullanılamıyor: {reason}. Ayrıntılar için tıklayın',
+    cardTitleDesc: '{title}: {desc}',
+    cardTitleReason: '{title}: {reason}',
+    unavailablePrefix: 'Kullanılamıyor · {reason}',
+    noAssistantPermission: 'Bu hesabın Yapay Zeka Asistanı kullanım yetkisi yok. Erişim için yöneticinize başvurun.',
+    retry: 'Yeniden dene',
+    skillLoadFailed: '{count} beceri yüklenemedi; kalan becerilerle devam ediliyor (ad veya açıklama eksik olabilir).',
+    skillLibraryCount: 'Beceri Kitaplığı · {count} beceri',
+    skillUnavailableCount: ' · {count} kullanılamıyor',
+    allSkillsLink: 'Tüm beceriler →',
+    replaceDraftConfirm: 'Giriş kutusunda zaten metin var. "{name}" istemiyle değiştirilsin mi?',
+    replaceDraftTitle: 'Taslak değiştirilsin mi?',
+    replaceDraftOk: 'Değiştir',
+    replaceDraftCancel: 'Mevcut metni koru',
+    deepLinkError: 'Bu konuşma açılamadı (silinmiş olabilir). Sayfayı yenileyip tekrar deneyin.'
+  },
+  hitlDock: {
+    regionAria: 'Onay bekleyen işlem',
+    pausedHint: 'Onay beklenirken giriş duraklatılır; onay veya iptal sonrasında otomatik devam eder (taslak korunur).'
+  },
+  gate: {
+    kicker: 'İlk mesaj · Tek seferlik onay',
+    title: 'Bu mesaj ana asistana gönderilecek',
+    desc: 'Çalıştırma yalnızca gönderdikten sonra başlar. Esc tuşu giriş kutusundaki taslağı korur.',
+    cancel: 'İptal',
+    continueSend: 'Göndermeye devam et',
+    footHint: 'Onaylamak için Enter · Kapatıp taslağı korumak için Esc'
+  },
+  askUser: {
+    dialogAria: 'Asistan seçiminizi bekliyor',
+    defaultChip: 'Seçin',
+    stopCountdownTitle: 'Geri sayımı durdur',
+    countdownSeconds: '{seconds} sn',
+    prevQuestionAria: 'Önceki soru',
+    nextQuestionAria: 'Sonraki soru',
+    otherPlaceholder: 'Yanıtınızı yazın...',
+    otherAria: '{header}: Diğer ayrıntılar',
+    keyboardHint: 'Gezinmek için Tab / Yukarı-Aşağı okları, seçmek için Enter veya Boşluk kullanın',
+    ignoreTitle: 'Bu soruyu atla (asistan güvenli varsayılanlarla devam eder)',
+    ignore: 'Yoksay',
+    continue: 'Devam',
+    submit: 'Gönder',
+    networkError: 'Ağ hatası. Süre dolmadan yeniden deneyin.'
+  },
+  elicitation: {
+    dialogAria: 'Harici araç sorusu ({server})',
+    unknownServer: 'Bilinmeyen sunucu',
+    title: 'Harici araç sorusu',
+    ttlTitle: 'Süre dolduğunda otomatik kapanır (araç yanıt alamaz)',
+    defaultMessage: 'Bu harici araç devam edebilmek için ek bilgiye ihtiyaç duyuyor.',
+    selectPlaceholder: 'Seçiniz...',
+    jsonFallbackUnsupported: 'Bu istek standart denetimlerle gösterilemeyen alanlar içeriyor; lütfen JSON nesnesi olarak yanıtlayın.',
+    jsonFallbackDefault: 'Yanıtınızı JSON biçiminde girin',
+    jsonExampleDefault: 'Örnek: {"city": "Ankara"}',
+    jsonExamplePrefix: 'Örnek: {sample}',
+    jsonValueToken: 'değer',
+    jsonObjectRequired: 'Dizi veya düz metin değil, geçerli bir JSON nesnesi ({...}) girin',
+    jsonInvalid: 'Geçersiz JSON biçimi; tırnak ve virgülleri kontrol edin',
+    listSeparator: ', ',
+    timedOut: 'Süre doldu',
+    timeoutIn: '{time} sonra zaman aşımı',
+    closeTitle: 'Soruyu kapat (araç iptal bilgisini alır ve sonlandırır)',
+    close: 'Kapat',
+    declineTitle: 'Bu bilgiyi paylaşmayı reddet (devam kararı araca aittir)',
+    decline: 'Reddet',
+    missingRequiredTitle: 'Eksik zorunlu alanlar: {fields}',
+    submitTitle: 'Yanıtı gönder ve aracın devam etmesini sağla',
+    submit: 'Yanıtı gönder',
+    submitFailed: 'Gönderim başarısız oldu, lütfen tekrar deneyin.',
+    networkError: 'Ağ hatası. Süre dolmadan yeniden deneyin.'
+  },
+  skillInstall: {
+    title: 'Beceri kitaplığı önerisi (onay gerekli)',
+    boundaryNotice: 'Kurulum çalıştırma yetkisi vermez: araç izinleri mevcut onay kurallarına ve kiracı anahtarlarına tabidir.',
+    tenantLabel: 'Kiracı: {tenant}',
+    noSummary: 'Özet yok',
+    source: 'Kaynak',
+    version: 'Sürüm',
+    shaNotProvided: 'Sunucu tarafından sağlanmadı',
+    scripts: 'Betikler',
+    hasScripts: 'Betik içerir',
+    noScripts: 'Betik yok',
+    connection: 'Bağlantı',
+    requiresMcp: 'MCP bağlantısı gerekli',
+    noMcp: 'Harici bağlantı yok',
+    approval: 'Onay',
+    needsApproval: 'Onay gerekli',
+    selfService: 'Self servis',
+    tenant: 'Kiracı',
+    installMode: 'Kurulum modu',
+    unknownTenant: 'Bilinmiyor'
+  },
+  planTip: {
+    pending: 'Plan onay bekliyor',
+    tailSuffix: ' · Son kod {tail}',
+    finishing: 'Asistan tamamlıyor...',
+    choose: 'İncele'
+  },
+  statusCapsule: {
+    inProgressTitle: 'Devam eden: {current}',
+    defaultTitle: 'Oturum görev listesi',
+    todoLabel: 'Görevler {done}/{total}'
+  },
+  capsuleRow: {
+    groupAria: 'Oturum durumu',
+    detailAria: '{label} ayrıntıları',
+    openSubagentAria: '{name} alt ajanını aç',
+    stopSubagentAria: '{name} durdur',
+    subagentFallback: 'alt ajan',
+    stop: 'Durdur',
+    viewAllFiles: 'Tüm dosyaları görüntüle',
+    subagentDirectory: 'Alt ajan dizini · {count} ›'
+  },
+  floatingBall: {
+    closeReminderAria: 'Hatırlatıcıyı kapat',
+    byTheWay: 'Kısa not',
+    reviseBody: '"{name}" düzeltme için geri gönderildi. Geri bildirimi inceleyin.',
+    viewReviseComment: 'Geri bildirimi gör',
+    dismiss: 'Şimdi değil',
+    askAiExplain: 'Nasıl düzeltileceğini AI ile incele',
+    quickAskAria: 'Hızlı soru',
+    quickAskTip: 'Hızlı soru · paneli açmadan',
+    ariaGray: 'Yapay Zeka Asistanı (model yapılandırılmadı)',
+    ariaOpen: 'Yapay Zeka Asistanını aç',
+    positionSaved: 'Konum kaydedildi'
+  },
+  statPanel: {
+    whyPrefix: 'Neden yanıt yok: '
+  },
+  turnBlock: {
+    tableScrollHint: ' · ←→ Yatay kaydır',
+    mermaidRenderError: 'Diyagram oluşturulamadı; kaynak korundu'
+  }
+};

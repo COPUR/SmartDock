@@ -15,8 +15,10 @@ import {
   SUPPORTED_LOCALES,
   applyLocale,
   assertSupportedLocale,
+  getLanguage,
   isSupportedLocale,
   resolveLocale,
+  resolveRouteTitle,
   translate
 } from '@/lang/runtime';
 import zh_CN from '@/lang/zh_CN';
@@ -206,7 +208,12 @@ describe('SMD-18 locale registry, parity, and fail-closed validation', () => {
     const second = applyLocale(LanguageEnum.tr_TR);
     expect(first).toBe(LanguageEnum.tr_TR);
     expect(second).toBe(LanguageEnum.tr_TR);
+    expect(getLanguage()).toBe(LanguageEnum.tr_TR);
     expect(document.documentElement.lang).toBe('tr-TR');
+    expect(resolveRouteTitle('dashboard')).toBe(tr_TR.route.dashboard);
+    expect(resolveRouteTitle('route.document')).toBe(tr_TR.route.document);
+    expect(resolveRouteTitle('Custom Title')).toBe('Custom Title');
+    expect(resolveRouteTitle('')).toBe('');
   });
 
   it('maintains 100% recursive key parity, placeholder parity, and zero Han in en_US/tr_TR across all modular namespaces', () => {
@@ -342,6 +349,7 @@ describe('SMD-18 static CJK UI literal & CSS content pseudo-element guard', () =
 
     const cssHits = scanCssContentForHardcodedHan(sampleVue, 'Sample.vue');
     expect(cssHits.map((h) => h.line)).toEqual([13]);
+    expect(scanCssContentForHardcodedHan(".a::after { content: '横滑'; }", 'Sample.scss').map((h) => h.line)).toEqual([1]);
 
     // Idempotency: re-running yields identical output
     expect(scanSourceForHardcodedHan(sampleVue, 'Sample.vue')).toEqual(uiHits);

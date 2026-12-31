@@ -5,7 +5,7 @@
         <el-card shadow="hover">
           <template #header>
             <Monitor style="width: 1em; height: 1em; vertical-align: middle" />
-            <span style="vertical-align: middle">基本信息</span>
+            <span style="vertical-align: middle">{{ t('monitor.cache.basicInfoTitle') }}</span>
           </template>
 
           <div class="el-table el-table--enable-row-hover el-table--medium ui-table cache-info">
@@ -13,25 +13,25 @@
               <tbody>
                 <tr>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">Redis版本</div>
+                    <div class="cell">{{ t('monitor.cache.redisVersion') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.info" class="cell">{{ cache.info.redis_version }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">运行模式</div>
+                    <div class="cell">{{ t('monitor.cache.runMode') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div v-if="cache.info" class="cell">{{ cache.info.redis_mode === 'standalone' ? '单机' : '集群' }}</div>
+                    <div v-if="cache.info" class="cell">{{ cache.info.redis_mode === 'standalone' ? t('monitor.cache.modeStandalone') : t('monitor.cache.modeCluster') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">端口</div>
+                    <div class="cell">{{ t('monitor.cache.port') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.info" class="cell">{{ cache.info.tcp_port }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">客户端数</div>
+                    <div class="cell">{{ t('monitor.cache.clients') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.info" class="cell">{{ cache.info.connected_clients }}</div>
@@ -39,25 +39,25 @@
                 </tr>
                 <tr>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">运行时间(天)</div>
+                    <div class="cell">{{ t('monitor.cache.uptimeDays') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.info" class="cell">{{ cache.info.uptime_in_days }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">使用内存</div>
+                    <div class="cell">{{ t('monitor.cache.usedMemory') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.info" class="cell">{{ cache.info.used_memory_human }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">累计CPU(秒)</div>
+                    <div class="cell">{{ t('monitor.cache.cpuSeconds') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.info" class="cell">{{ (parseFloat(cache.info.used_cpu_sys) + parseFloat(cache.info.used_cpu_user)).toFixed(2) }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">内存配置</div>
+                    <div class="cell">{{ t('monitor.cache.memoryConfig') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.info" class="cell">{{ cache.info.maxmemory_human }}</div>
@@ -65,25 +65,25 @@
                 </tr>
                 <tr>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">AOF是否开启</div>
+                    <div class="cell">{{ t('monitor.cache.aofEnabled') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div v-if="cache.info" class="cell">{{ cache.info.aof_enabled === '0' ? '否' : '是' }}</div>
+                    <div v-if="cache.info" class="cell">{{ cache.info.aof_enabled === '0' ? t('monitor.cache.boolNo') : t('monitor.cache.boolYes') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">RDB是否成功</div>
+                    <div class="cell">{{ t('monitor.cache.rdbStatus') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div v-if="cache.info" class="cell">{{ cache.info.rdb_last_bgsave_status === 'ok' ? '成功' : '失败' }}</div>
+                    <div v-if="cache.info" class="cell">{{ cache.info.rdb_last_bgsave_status === 'ok' ? t('monitor.cache.statusOk') : t('monitor.cache.statusFail') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">Key数量</div>
+                    <div class="cell">{{ t('monitor.cache.keyCount') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.dbSize" class="cell">{{ cache.dbSize }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
-                    <div class="cell">网络入口/出口</div>
+                    <div class="cell">{{ t('monitor.cache.networkIo') }}</div>
                   </td>
                   <td class="el-table__cell is-leaf">
                     <div v-if="cache.info" class="cell">
@@ -101,7 +101,7 @@
         <el-card shadow="hover">
           <template #header>
             <Histogram style="width: 1em; height: 1em; vertical-align: middle" />
-            <span style="vertical-align: middle">命令统计</span>
+            <span style="vertical-align: middle">{{ t('monitor.cache.commandStatsTitle') }}</span>
           </template>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <div ref="commandstats" style="height: 420px" />
@@ -112,19 +112,19 @@
       <el-col :xs="24" :sm="12" class="card-box">
         <el-card shadow="hover">
           <template #header>
-            <Odometer style="width: 1em; height: 1em; vertical-align: middle" /> <span style="vertical-align: middle">内存信息</span>
+            <Odometer style="width: 1em; height: 1em; vertical-align: middle" /> <span style="vertical-align: middle">{{ t('monitor.cache.memoryInfoTitle') }}</span>
           </template>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <!-- 2026-10-30 题2（方案A）：没设内存上限（maxmemory=0）就不画指针表盘——永远贴 0 的图比没有图更误导 -->
             <div v-if="hasMemoryLimit" ref="usedmemory" style="height: 420px" />
             <div v-else-if="cache.info" class="mem-nolimit">
-              <p class="mem-nolimit__label">内存用量</p>
+              <p class="mem-nolimit__label">{{ t('monitor.cache.memoryUsageLabel') }}</p>
               <p class="mem-nolimit__value">{{ cache.info.used_memory_human || '—' }}</p>
-              <p class="mem-nolimit__hint">Redis 没设内存上限（maxmemory 为 0B），没有可比的「满格」基准，所以这里只给读数。配了上限后刷新本页会换成占比表盘。</p>
+              <p class="mem-nolimit__hint">{{ t('monitor.cache.noMemoryLimitHint') }}</p>
             </div>
             <div v-else class="mem-nolimit">
-              <p class="mem-nolimit__label">内存信息</p>
-              <p class="mem-nolimit__hint">暂时取不到 Redis 内存信息，请稍后刷新页面重试。</p>
+              <p class="mem-nolimit__label">{{ t('monitor.cache.memoryInfoTitle') }}</p>
+              <p class="mem-nolimit__hint">{{ t('monitor.cache.memoryUnavailableHint') }}</p>
             </div>
           </div>
         </el-card>
@@ -138,6 +138,7 @@ import { getCache } from '@/api/monitor/cache';
 import * as echarts from 'echarts';
 import { CacheVO } from '@/api/monitor/cache/types';
 import { useChartTokens } from '@/utils/chart-theme';
+import { i18n, translate as t } from '@/lang/runtime';
 
 const cache = ref<Partial<CacheVO>>({});
 const commandstats = ref();
@@ -191,7 +192,7 @@ const renderCharts = () => {
   /* 一条命令都没有时别画空坐标系：画布上留一句人话（Q8 回归席 P2-3） */
   if (!top.length) {
     commandstatsIns.setOption(
-      { graphic: [{ type: 'text', left: 'center', top: 'middle', style: { text: '还没有命令统计', fill: ct.value.faint, fontSize: 13 } }] },
+      { graphic: [{ type: 'text', left: 'center', top: 'middle', style: { text: t('monitor.cache.noCommandStats'), fill: ct.value.faint, fontSize: 13 } }] },
       true
     );
     return;
@@ -206,7 +207,12 @@ const renderCharts = () => {
         formatter: (params: any) => {
           const it = Array.isArray(params) ? params[0] : params;
           const v = Number(it?.value) || 0;
-          return `${it?.name}<br/>调用 ${v} 次（占 ${((v / total) * 100).toFixed(1)}%，全量 ${commandTotal.value} 次）`;
+          return t('monitor.cache.commandTooltip', {
+            name: it?.name,
+            count: v,
+            pct: ((v / total) * 100).toFixed(1),
+            total: commandTotal.value
+          });
         }
       },
       grid: { left: 4, right: 64, top: 6, bottom: 6, containLabel: true },
@@ -227,7 +233,7 @@ const renderCharts = () => {
       },
       series: [
         {
-          name: '命令',
+          name: t('monitor.cache.commandSeriesName'),
           type: 'bar',
           barMaxWidth: 14,
           data: top.map((x) => Number(x.value) || 0),
@@ -240,8 +246,8 @@ const renderCharts = () => {
             color: ct.value.muted,
             formatter: (p: any) => {
               const v = Number(p.value) || 0;
-              if (v >= 1e8) return `${(v / 1e8).toFixed(2)}亿`;
-              if (v >= 1e4) return `${(v / 1e4).toFixed(1)}万`;
+              if (v >= 1e8) return t('monitor.cache.unitHundredMillion', { val: (v / 1e8).toFixed(2) });
+              if (v >= 1e4) return t('monitor.cache.unitTenThousand', { val: (v / 1e4).toFixed(1) });
               return String(v);
             }
           },
@@ -264,11 +270,11 @@ const renderCharts = () => {
       color: ct.value.series,
       textStyle: { color: ct.value.faint },
       tooltip: {
-        formatter: '{b} <br/>' + usedMemoryText.value + ' / 上限 ' + maxMemoryText.value
+        formatter: '{b} <br/>' + usedMemoryText.value + t('monitor.cache.memoryTooltipLimitPrefix') + maxMemoryText.value
       },
       series: [
         {
-          name: '内存',
+          name: t('monitor.cache.memorySeriesName'),
           type: 'gauge',
           min: 0,
           // 量程跟 maxmemory 走，读数与量程统一换算成 MB——比例才是真实占比
@@ -278,7 +284,7 @@ const renderCharts = () => {
           title: { color: ct.value.muted },
           // 刻度按 GB 读数，避免 819.2/1638.4 这类 MB 数字排满一圈
           axisLabel: { color: ct.value.faint, formatter: (v: number) => (v >= 1024 ? `${Math.round(v / 1024)}G` : `${Math.round(v)}M`) },
-          data: [{ value: usedMemoryMb.value, name: '已用' }]
+          data: [{ value: usedMemoryMb.value, name: t('monitor.cache.memoryUsedGaugeName') }]
         }
       ]
     },
@@ -292,7 +298,7 @@ const resizeCharts = () => {
 };
 
 const getList = async () => {
-  proxy?.$modal.loading('正在加载缓存监控数据，请稍候！');
+  proxy?.$modal.loading(t('monitor.cache.loadingText'));
   let res: any = null;
   try {
     res = await getCache();
@@ -306,7 +312,7 @@ const getList = async () => {
   renderCharts();
 };
 
-watch(() => ct.value, renderCharts);
+watch(() => [ct.value, i18n.global.locale.value], renderCharts);
 
 onMounted(() => {
   getList();

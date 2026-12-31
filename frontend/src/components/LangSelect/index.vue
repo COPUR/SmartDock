@@ -1,33 +1,41 @@
 <template>
   <el-dropdown trigger="click" @command="handleLanguageChange">
-    <div class="lang-select--style">
+    <div class="lang-select--style" :aria-label="t('navbar.language')">
       <svg-icon icon-class="language" />
     </div>
     <template #dropdown>
       <el-dropdown-menu>
-        <el-dropdown-item :disabled="appStore.language === 'zh_CN'" command="zh_CN"> 中文 </el-dropdown-item>
-        <el-dropdown-item :disabled="appStore.language === 'en_US'" command="en_US"> English </el-dropdown-item>
+        <el-dropdown-item
+          v-for="item in localeOptions"
+          :key="item.value"
+          :disabled="appStore.language === item.value"
+          :command="item.value"
+        >
+          {{ item.label }}
+        </el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
 </template>
 
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
+import { ElMessage } from 'element-plus';
+import { LanguageEnum } from '@/enums/LanguageEnum';
+import { LANGUAGE_DISPLAY_NAMES, SUPPORTED_LOCALES, applyLocale, translate as t } from '@/lang/runtime';
 import { useAppStore } from '@/store/modules/app';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 
 const appStore = useAppStore();
-const { locale } = useI18n();
 
-const message: any = {
-  zh_CN: '切换语言成功！',
-  en_US: 'Switch Language Successful!'
-};
-const handleLanguageChange = (lang: any) => {
-  locale.value = lang;
-  appStore.changeLanguage(lang);
-  ElMessage.success(message[lang] || '切换语言成功！');
+const localeOptions = SUPPORTED_LOCALES.map((code) => ({
+  value: code,
+  label: LANGUAGE_DISPLAY_NAMES[code]
+}));
+
+const handleLanguageChange = (lang: LanguageEnum) => {
+  const applied = applyLocale(lang);
+  appStore.changeLanguage(applied);
+  ElMessage.success(t('navbar.switchLanguageSuccess'));
 };
 </script>
 
