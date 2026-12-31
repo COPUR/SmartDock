@@ -89,6 +89,18 @@ jobs:
           rm -f /tmp/gitleaks.tar.gz
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      - name: Ensure byte-buddy agent jar for backend tests
+        if: steps.changes.outputs.backend == 'true'
+        run: |
+          jar="$HOME/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar"
+          if [ -f "$jar" ] && ! jar tf "$jar" >/dev/null 2>&1; then
+            rm -f "$jar"
+          fi
+          if [ ! -f "$jar" ]; then
+            mvn -B -f backend/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get -Dartifact=net.bytebuddy:byte-buddy-agent:1.17.8
+          fi
+          jar tf "$jar" >/dev/null
+
       - name: Run SmartDock local-first PR CI gate
         env:
           CI_BASE_REF: ${{ github.event.pull_request.base.sha }}
