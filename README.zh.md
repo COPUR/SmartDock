@@ -419,6 +419,17 @@ npm run dev
 - [后端架构详解](docs/backend-architecture.md) ｜ [前端架构详解](docs/frontend-architecture.md) ｜ [后端开发手册](docs/backend-dev-manual.html) ｜ [前端开发手册](docs/frontend-dev-manual.html)
 - [基线 SQL 说明](backend/script/sql/baseline/README.md) ｜ [前端开发说明](frontend/README.md) ｜ [NOTICE](NOTICE)
 
+## 计划中：存储灵活性
+
+> **状态：已计划，尚未实现。** 以下内容是设计草案中定义的目标；当前版本的对象存储仍使用 MinIO。详见[存储迁移草案（v_sketch）](docs/storage-migration/v_sketch.md)。
+
+- **与厂商无关的 S3 存储端口：** 在同一个 S3 兼容端口后可选择后端：SeaweedFS（默认）、RustFS、Garage、Ceph RGW、MinIO 分支（Silo）/ MinIO ELS 以及 AWS S3。过渡期间现有 MinIO 继续可用。
+- **能力矩阵：** 用矩阵记录各后端支持的特性（Object Lock、版本控制、presign、multipart、通知、bucket 策略）；不支持的特性优雅降级，并在启动时输出警告。
+- **按 bucket / 用途划分的存储 profile：** 不同 bucket 可以同时存放在不同后端上。
+- **按 bucket 的临时迁移端口：** 双写（dual-write）、读穿透回退（read-through fallback）、回填（backfill）、经验证的切换（cutover）以及一项设置即可回滚。
+- **地址独立：** 数据库中以 profile + key 寻址对象，而不是保存完整 URL。
+- **测试计划：** 每个 PR 运行针对 SeaweedFS 的契约测试，每晚运行覆盖所有后端的矩阵测试。
+
 ## 许可
 
 Apache License 2.0，详见 [LICENSE](LICENSE)。基础框架来自 [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus) 5.6.1（MIT），AI 运行时基于 [AgentScope (Java)](https://github.com/agentscope-ai/agentscope-java) 2.1.0-beta2（官方 `io.agentscope` 坐标），模型访问基于 [Spring AI](https://spring.io/projects/spring-ai) 1.1.5。

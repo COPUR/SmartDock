@@ -419,6 +419,17 @@ Daha fazla bilgi: [Mimari Tasarım](docs/architecture.tr.md) | [Yakınlaştırı
 - [Arka Uç Mimarisi Detayları](docs/backend-architecture.tr.md) | [Ön Uç Mimarisi Detayları](docs/frontend-architecture.tr.md) | [Arka Uç Geliştirme El Kitabı](docs/backend-dev-manual.tr.html) | [Ön Uç Geliştirme El Kitabı](docs/frontend-dev-manual.tr.html)
 - [Temel SQL Açıklamaları](backend/script/sql/baseline/README.tr.md) | [Ön Uç Geliştirme Açıklamaları](frontend/README.tr.md) | [NOTICE](NOTICE)
 
+## Planlanan: Depolama esnekliği
+
+> **Durum: planlandı, henüz uygulanmadı.** Aşağıdakiler tasarım taslağında tanımlanan hedeflerdir; mevcut sürüm nesne depolama için MinIO kullanmaya devam eder. Ayrıntılar: [Depolama geçişi taslağı (v_sketch)](docs/storage-migration/v_sketch.md).
+
+- **Satıcıdan bağımsız S3 depolama portu:** tek bir S3 uyumlu port üzerinden seçilebilir arka uçlar: SeaweedFS (varsayılan), RustFS, Garage, Ceph RGW, MinIO çatalları (Silo) / MinIO ELS ve AWS S3. Geçiş süresince mevcut MinIO çalışmaya devam eder.
+- **Yetenek matrisi:** her arka ucun desteklediği özellikler (Object Lock, sürümleme, presign, multipart, bildirimler, bucket politikası) bir matriste tutulur; desteklenmeyen özellikler sorunsuz şekilde düşürülür (graceful degradation) ve başlangıçta uyarı olarak günlüğe yazılır.
+- **Bucket / amaç başına depolama profilleri:** farklı bucket'lar aynı anda farklı arka uçlarda barınabilir.
+- **Bucket başına geçici geçiş portu:** çift yazma (dual-write), okuma sırasında kaynağa geri dönüş (read-through fallback), geri doldurma (backfill), doğrulanmış geçiş (cutover) ve tek ayarla geri alma (rollback).
+- **Adres bağımsızlığı:** nesneler veritabanında tam URL yerine profil + anahtar ile adreslenir.
+- **Test planı:** her PR'da SeaweedFS'e karşı sözleşme testi, gecelik olarak tüm arka uçları kapsayan matris.
+
 ## Lisans
 
 Apache License 2.0; ayrıntılar için bkz. [LICENSE](LICENSE). Temel çatı [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus) 5.6.1 (MIT) projesinden alınmıştır; yapay zekâ çalışma zamanı [AgentScope (Java)](https://github.com/agentscope-ai/agentscope-java) 2.1.0-beta2 (resmî `io.agentscope` koordinatları), model erişimi ise [Spring AI](https://spring.io/projects/spring-ai) 1.1.5 tabanlıdır.
