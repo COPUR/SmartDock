@@ -41,7 +41,7 @@ docker compose up -d --build
 | 服务 | 镜像 | 说明 |
 |---|---|---|
 | postgres | postgres:18-alpine（钉 digest） | 数据卷挂载于 `/var/lib/postgresql`（PostgreSQL 18 主版本目录布局）；数据目录为空时首次启动自动执行挂进 initdb 的基线：00 扩展 + 01..04（基线原文）+ 06/07 + 08（全部增量迁移合并）。**05 演示数据默认不执行**（要演示时手工 `psql -f`，见 `deploy/README.md`）。起来以后跑一次 `./scripts/verify-schema.sh`，表齐不齐以它为准 |
-| redis | redis:7-alpine | 会话/幂等/限流，AOF 开启（AOF：Redis 的追加式持久化文件，重启不丢已写入数据）|
+| redis | redis:8-alpine（钉 digest） | 会话/幂等/限流，AOF 开启（AOF：Redis 的追加式持久化文件，重启不丢已写入数据；详见 `docs/decisions/redis-8-feature-adoption.md`）|
 | minio | pgsty/minio（钉 digest）| 附件对象存储；9000 API / 9001 管理台仅绑 127.0.0.1；浏览器附件走 nginx `/oss/` 只读代理（不裸露 9000）|
 | backend | 自建（JDK21）| 8080；数据源/Redis/加密钥匙/JWT 全走环境变量注入 |
 | frontend | nginx:1.27-alpine | ${HTTP_PORT:-80}；等保（网络安全等级保护测评的安全加固口径）加固头 + 登录限流 + SSE 直通代理 + `/oss/` 只读代理 |
@@ -347,7 +347,7 @@ Windows 上的 JVM 用系统自带的 Unicode 接口读写文件名，`LANG` / `
 ## 6. 裸机部署（不用 Docker）
 
 1. PostgreSQL 18：建空库后按序执行 `backend/script/sql/baseline/` 的七个 SQL（01→07；05 为可选演示数据，默认不加载，要演示时再手工执行）；
-2. Redis 7：设置 requirepass；
+2. Redis 8：设置 requirepass；
 3. 启动：
    ```bash
    LANG=C.UTF-8 LC_ALL=C.UTF-8 java -Duser.timezone=GMT+8 \

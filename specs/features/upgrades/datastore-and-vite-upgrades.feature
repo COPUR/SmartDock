@@ -22,3 +22,22 @@ Feature: Datastore and toolchain upgrades behind a feature-adoption gate
     Given an ephemeral "postgres:18-alpine" instance initialized strictly from the eight production "deploy/sql/initdb/" SQL scripts
     When "deploy/sql/verify-schema.sql" and "RunLedgerRealDbTest" execute against the PostgreSQL 18 database
     Then zero schema discrepancies are reported and all realdb persistence assertions pass
+
+  @SMD-39 @redis-8
+  Scenario: Redis 7 to 8 release-notes diff and feature-adoption gate pass in CI
+    Given tri-lingual Redis 8 feature-adoption records exist under "docs/decisions/" and are indexed in "docs/decisions/README"
+    When "scripts/check_redis8_adoption.py" runs directly and through "scripts/ci_gate.py"
+    Then the verifier confirms evaluated decisions for "HEXPIRE", "io-threads", built-in data structures (JSON/Vector/Bloom), "Redisson" 3.52.0 ("RLock", "RRateLimiter"), and "appendonly" / "BGSAVE" upgrade guidance
+    And confirms "deploy/docker-compose.yml", "backend/script/docker/docker-compose.yml", "docs/deploy", and "README" consistently target Redis 8 with immutable "@sha256:" pinning
+
+  @SMD-39 @redis-8 @fail-closed
+  Scenario: Redis 8 feature-adoption verifier fails closed on incomplete records or legacy Redis 7 configuration
+    Given "scripts/check_redis8_adoption.py" validates a candidate repository tree
+    When the adoption record omits an evaluated capability or a Compose manifest keeps "redis:7" or drops "@sha256:" pinning
+    Then the verifier exits with a non-zero status code and lists each violation
+
+  @SMD-39 @redis-8 @realredis
+  Scenario: Live Redis 8 container satisfies Redisson cache, distributed lock, rate-limit, and refresh-token rotation verification
+    Given an ephemeral "redis:8-alpine" container running with "--requirepass" and "--appendonly yes"
+    When Redisson 3.52.0 executes cache, "RLock", "RRateLimiter", and refresh-token rotation integration checks against Redis 8
+    Then all assertions pass with zero errors and verified Redisson compatibility

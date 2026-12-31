@@ -15,7 +15,7 @@
 
 **Who it is for**: business teams turning SOPs into skills ｜ operations asking who is active and where users drop off ｜ admins managing permissions, cost and audit ｜ developers integrating their own business systems.
 
-**How to try**: both options first build locally (JDK 21 / Maven 3.8+ / Node.js ≥ 20.19) and need PostgreSQL 17 + Redis 7 (started by containers in the Docker option); log in with your own model key → [Quick start](#quick-start).
+**How to try**: both options first build locally (JDK 21 / Maven 3.8+ / Node.js ≥ 20.19) and need PostgreSQL 17 + Redis 8 (started by containers in the Docker option); log in with your own model key → [Quick start](#quick-start).
 
 > This is an English summary. The **Chinese [README.zh.md](README.zh.md) is authoritative** for commands, safety details, and documentation.
 
@@ -65,14 +65,14 @@ The two routes have different isolation:
 
 There are three things to get running, in order:
 
-1. **Database**: PostgreSQL 17 (stores data) and Redis 7 (cache / sessions) — both are required.
+1. **Database**: PostgreSQL 17 (stores data) and Redis 8 (cache / sessions) — both are required.
 2. **Backend**: connects to the database and listens on 8090.
 3. **Frontend**: open the page in a browser (port 80 for Docker, 5188 for native), complete first-run setup and add a model key.
 
 Pick one of two ways depending on your machine:
 
 - **You have Docker** (Linux / macOS, or Windows 10/11 + WSL2 + Docker Desktop) → use **Option 1**: PostgreSQL, Redis, MinIO, backend and frontend all run in containers; you do not install PostgreSQL / Redis yourself.
-- **No Docker** (Windows 10/11, or Linux / macOS / WSL2) → use **Option 2**: install PostgreSQL 17, Redis 7, JDK / Maven / Node yourself first.
+- **No Docker** (Windows 10/11, or Linux / macOS / WSL2) → use **Option 2**: install PostgreSQL 17, Redis 8, JDK / Maven / Node yourself first.
 
 What differs between the two options:
 
@@ -143,7 +143,7 @@ On first start PostgreSQL runs the initialization SQL automatically (`deploy/sql
 Confirm these 4 things first:
 
 1. **PostgreSQL 17 is running**, `psql --version` prints a version, and you know a superuser password (the template uses `postgres`; Homebrew / Linux installs often default to your own system user — if there is no `postgres` role, replace `-U postgres` below with your superuser). Step 1 uses it to create the database and the `pg_trgm` extension.
-2. **Redis 7 is reachable** (local port 6379 or remote); the defaults below assume local `127.0.0.1:6379` with no password. Windows has no official native Redis 7 build: connect to a remote Redis or install a compatible service.
+2. **Redis 8 is reachable** (local port 6379 or remote); the defaults below assume local `127.0.0.1:6379` with no password. Windows has no official native Redis 8 build: connect to a remote Redis or install a compatible service.
 3. **JDK 21, Maven 3.8+ and Node.js ≥ 20.19** are installed and on PATH (`java -version`, `mvn -v`, `node -v` all print output).
 4. Run from the **repository root**. On Windows use PowerShell and add PostgreSQL's bin directory to PATH (e.g. `C:\Program Files\PostgreSQL\17\bin`); on Linux / macOS / WSL2 use bash.
 
@@ -315,7 +315,7 @@ Two independent engines run in one process: business systems feed events to the 
 - **One request**: ingress → model decorator chain → ReAct tool loop → tool execution / confirmation card → AGUI/SSE stream; decorators and permission gates apply to the same request.
 - **Writes**: read-only tools run directly; in default “Ask” mode write tools stop at a confirmation card; cancelling keeps the draft and every step is audited.
 - **Sandbox (off by default)**: scripts run in one-off containers; only a super administrator can enable it after a three-step check. The local Docker route has no network, read-only root, non-root, dropped capabilities and no privilege escalation; the OpenSandbox service route is non-root with capabilities reset and resource limits but has no network isolation or read-only root — see [sandbox.en.md](docs/sandbox.en.md).
-- **Stack**: Spring Boot 3.5 / Java 21 / PostgreSQL 17 / Redis 7; Vue 3.5 / Vite / Element Plus / TypeScript; AgentScope 2.1.0-beta2 and Spring AI 1.1.5.
+- **Stack**: Spring Boot 3.5 / Java 21 / PostgreSQL 17 / Redis 8; Vue 3.5 / Vite / Element Plus / TypeScript; AgentScope 2.1.0-beta2 and Spring AI 1.1.5.
 
 <p align="center">
   <a href="docs/images/capability-map.png"><img src="docs/images/capability-map.png" width="100%" alt="SmartDock capability map and ecosystem: left rail shows interaction channels, protocols and deployment modes; the centre shows the two engines — assistant interaction, six-layer model chain, skills, memory, files and tool ecosystem, plus profile events, identity, scoring, segments, review and analytics — over the platform baseline and built-in demo; right rail shows model providers, tool extensions and optional Docker capabilities; bottom shows data storage, security governance and integration paths"></a>
@@ -347,7 +347,7 @@ See [architecture.en.md](docs/architecture.en.md), [diagrams.en.html](docs/diagr
 | Backend | Java 21, Spring Boot 3.5.14, Spring AI 1.1.5, AgentScope 2.1.0-beta2 (official BOM) |
 | Framework | Sa-Token, MyBatis-Plus, Redisson, Hutool, SnailJob |
 | Frontend | Vue 3.5, TypeScript, Element Plus, Vite, Pinia, ECharts |
-| Data | PostgreSQL 17, Redis 7, MinIO (optional) |
+| Data | PostgreSQL 17, Redis 8, MinIO (optional) |
 | Base | RuoYi-Vue-Plus 5.6.1 (MIT) |
 
 Core modules: `ruoyi-admin` (composition root), `ruoyi-assistant` (agent runtime), `ruoyi-assistant-spi` (tool SPI contract), `ruoyi-ai-billing`, `ruoyi-profile-engine`, `ruoyi-mission` (built-in demo), `ruoyi-system` / `ruoyi-file-security` / `ruoyi-risk` / `ruoyi-job` (platform base).

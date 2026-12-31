@@ -23,6 +23,7 @@ To understand "why a given convention works this way" rather than "which version
 | 2026-10-28 | [Capabilities Page "Still Feels Cluttered": Four Root Causes + Five Multiple-Choice Questions](20261028-caps-mess-board.en.html) | Assistant Management page information architecture |
 | 2026-10-28 | [How to Fix the Capabilities Page: Recommendations and Before/After Comparisons](20261028-caps-best-design-board.en.html) (7 questions, with 15 before-and-after visuals) | Same as above, including role-based switching and above-the-fold health check |
 | 2026-12-31 | [PostgreSQL 17 -> 18 Release-Notes Diff and Feature-Adoption Record](postgresql-18-feature-adoption.en.md) | PostgreSQL 18 upgrade, async I/O, UUIDv7 deferral rationale, `/var/lib/postgresql` volume migration |
+| 2027-01-01 | [Redis 7 -> 8 Release-Notes Diff and Feature-Adoption Record](redis-8-feature-adoption.en.md) | Redis 8 upgrade, `HEXPIRE`/`io-threads`/built-in module decisions, Redisson 3.52.0 compatibility verification |
 
 ## How to Read
 

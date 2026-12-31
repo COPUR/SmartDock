@@ -15,7 +15,7 @@
 
 **Kimler için**: SOP'leri beceriye dönüştürmek isteyen iş birimi üyeleri | Kimin aktif olduğunu ve nerede takıldığını görmek isteyen operasyon ekipleri | Yetkileri, maliyetleri ve denetimi yöneten yöneticiler | İş sistemlerini entegre etmek isteyen geliştiriciler.
 
-**Nasıl denenir**: Her iki kurulum yönteminde de önce yerel makinede paketleme yapılır (JDK 21 / Maven 3.8+ / Node.js ≥ 20.19), buna ek olarak PostgreSQL 17 + Redis 7 gerekir (Docker yönteminde konteynerlerle başlatılır); başlattıktan sonra kendi model API anahtarınızla giriş yapıp hemen kullanabilirsiniz → [Hızlı Başlangıç](#hızlı-başlangıç).
+**Nasıl denenir**: Her iki kurulum yönteminde de önce yerel makinede paketleme yapılır (JDK 21 / Maven 3.8+ / Node.js ≥ 20.19), buna ek olarak PostgreSQL 17 + Redis 8 gerekir (Docker yönteminde konteynerlerle başlatılır); başlattıktan sonra kendi model API anahtarınızla giriş yapıp hemen kullanabilirsiniz → [Hızlı Başlangıç](#hızlı-başlangıç).
 
 ## Pratik Yetenekler
 
@@ -116,14 +116,14 @@ Profilleme ve davranış analizi ayrıntıları için bkz. [Kullanıcı Profille
 
 Kurulum sırasıyla yalnızca üç adımdan oluşur:
 
-1. **Veritabanlarını hazırlayın**: PostgreSQL 17 (veri depolama) ve Redis 7 (önbellek / oturum); ikisi de zorunludur.
+1. **Veritabanlarını hazırlayın**: PostgreSQL 17 (veri depolama) ve Redis 8 (önbellek / oturum); ikisi de zorunludur.
 2. **Arka ucu başlatın**: Veritabanlarına bağlanır ve 8090 portunu dinler.
 3. **Ön ucu başlatın**: Tarayıcıdan sayfayı açın (Docker yönteminde 80, yerel kurulumda 5188), ilk kurulum adımlarını tamamlayın ve model API anahtarınızı girin.
 
 Makinenize göre iki yöntemden birini seçin:
 
 - **Docker varsa** (Linux / macOS veya Windows 10/11 + WSL2 + Docker Desktop) → "Yöntem 1"e bakın: veritabanı, Redis, MinIO, arka uç ve ön uç konteynerlerle ayağa kalkar; ayrıca PostgreSQL / Redis kurmanıza gerek kalmaz.
-- **Docker yoksa** (Windows 10/11 veya Linux / macOS / WSL2) → "Yöntem 2"ye bakın: önce PostgreSQL 17, Redis 7 ve JDK / Maven / Node bileşenlerini kendiniz kurun.
+- **Docker yoksa** (Windows 10/11 veya Linux / macOS / WSL2) → "Yöntem 2"ye bakın: önce PostgreSQL 17, Redis 8 ve JDK / Maven / Node bileşenlerini kendiniz kurun.
 
 İki yöntem arasındaki yetenek farkları:
 
@@ -193,7 +193,7 @@ docker compose logs backend | grep "Started DromaraApplication"
 Önce şu 4 maddeyi doğrulayın:
 
 1. **PostgreSQL 17 çalışıyor**, `psql --version` komutu çıktı veriyor ve bir süper kullanıcının parolasını biliyorsunuz (şablon varsayılan olarak `postgres` kullanır; Homebrew / Linux kurulumlarında yaygın varsayılan mevcut sistem kullanıcı adınızdır—`postgres` rolü yoksa aşağıdaki komutlarda geçen `-U postgres` ifadesini kendi süper kullanıcınızla değiştirin). 1. adımda veritabanını ve `pg_trgm` eklentisini oluşturmak için bu hesap kullanılacaktır.
-2. **Redis 7 erişilebilir durumda** (yerel 6379 veya uzak sunucu); aşağıda varsayılan olarak yerel `127.0.0.1:6379` ve parolasız bağlantı esas alınmıştır. Windows için resmi yerel Redis 7 sürümü yoktur: uzak bir Redis sunucusuna bağlanın veya uyumlu bir servis kurun.
+2. **Redis 8 erişilebilir durumda** (yerel 6379 veya uzak sunucu); aşağıda varsayılan olarak yerel `127.0.0.1:6379` ve parolasız bağlantı esas alınmıştır. Windows için resmi yerel Redis 8 sürümü yoktur: uzak bir Redis sunucusuna bağlanın veya uyumlu bir servis kurun.
 3. **JDK 21, Maven 3.8+ ve Node.js ≥ 20.19** kurulu ve PATH içinde yer alıyor (`java -version`, `mvn -v` ve `node -v` komutlarının hepsi çıktı veriyor).
 4. **Depo kök dizininde** çalışıyorsunuz. Windows'ta PowerShell kullanın ve PostgreSQL bin dizinini PATH'e ekleyin (ör. `C:\Program Files\PostgreSQL\17\bin`); Linux / macOS / WSL2 üzerinde bash kullanın.
 
@@ -405,7 +405,7 @@ Daha fazla bilgi: [Mimari Tasarım](docs/architecture.tr.md) | [Yakınlaştırı
 | Arka Uç | Java 21, Spring Boot 3.5.14, Spring AI 1.1.5, AgentScope 2.1.0-beta2 (resmî BOM) |
 | Çatılar | Sa-Token, MyBatis-Plus, Redisson, Hutool, SnailJob |
 | Ön Uç | Vue 3.5, TypeScript, Element Plus, Vite, Pinia, ECharts |
-| Veri | PostgreSQL 17, Redis 7, MinIO (isteğe bağlı) |
+| Veri | PostgreSQL 17, Redis 8, MinIO (isteğe bağlı) |
 | Temel | RuoYi-Vue-Plus 5.6.1 (MIT) |
 
 Çekirdek modüller: `ruoyi-admin` (başlatma toplayıcısı), `ruoyi-assistant` (ajan çalışma zamanı), `ruoyi-assistant-spi` (araç SPI sözleşmesi), `ruoyi-ai-billing` (faturalandırma), `ruoyi-profile-engine` (profil motoru), `ruoyi-mission` (yerleşik görev demosu), `ruoyi-system` / `ruoyi-file-security` / `ruoyi-risk` / `ruoyi-job` (platform altyapısı).

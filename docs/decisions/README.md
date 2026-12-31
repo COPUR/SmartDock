@@ -21,6 +21,7 @@
 | 2026-10-28 | [能力页「还是有点乱」：四条病根 + 五道选择题](20261028-caps-mess-board.html) | 助手管理页信息架构 |
 | 2026-10-28 | [能力页怎么修：推荐与前后对比](20261028-caps-best-design-board.html)（7 题，附 15 张前后对比图） | 同上，含按角色切换与首屏体检 |
 | 2026-12-31 | [PostgreSQL 17 -> 18 发行说明差异与特性采纳记录](postgresql-18-feature-adoption.md) | PostgreSQL 18 升级、异步 I/O、UUIDv7 取舍、`/var/lib/postgresql` 数据目录迁移 |
+| 2027-01-01 | [Redis 7 -> 8 发行说明差异与特性采纳记录](redis-8-feature-adoption.md) | Redis 8 升级、`HEXPIRE`/`io-threads`/内置数据结构取舍、Redisson 3.52.0 兼容性验证 |
 
 ## 怎么读
 
