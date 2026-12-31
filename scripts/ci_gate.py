@@ -440,7 +440,10 @@ def run_verify_stage(
             cwd=repo_root / "backend",
         )
         if proc.returncode != 0:
-            return StageResult("verify", False, f"backend maven test failed (exit {proc.returncode})")
+            tail = " | ".join((proc.stdout + "
+" + proc.stderr).strip().splitlines()[-12:])
+            tail = tail.replace("|", "/")
+            return StageResult("verify", False, f"backend maven test failed (exit {proc.returncode}): {tail[:1500]}")
         ran.append("backend")
 
     if frontend_changed and (repo_root / "frontend").is_dir():
