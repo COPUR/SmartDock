@@ -78,7 +78,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     path: '/agent',
     component: () => import('@/views/smartdock/agent/index.vue'),
     hidden: true,
-    meta: { title: '智能体工作台', noCache: true },
+    meta: { title: 'shell.route.agentWorkspace', noCache: true },
     // 批 A Q3（2026-11-14 拍板案1）：自动化收编为子路由——URL 不变（可刷新可分享），
     // 但渲染发生在工作台主区槽内（AssistantWorkspace 的 router-view），左栏/顶栏原地不动，
     // 不出面包屑、不出「返回工作台」。设置页维持顶层（A3 拍板：整页跳转）。
@@ -87,13 +87,13 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: 'automation',
         component: () => import('@/views/smartdock/agent/automation/index.vue'),
         hidden: true,
-        meta: { title: '自动化', noCache: true }
+        meta: { title: 'shell.route.automation', noCache: true }
       },
       {
         path: 'automation/:id',
         component: () => import('@/views/smartdock/agent/automation/edit.vue'),
         hidden: true,
-        meta: { title: '自动化 · 编辑', noCache: true }
+        meta: { title: 'shell.route.automationEdit', noCache: true }
       },
       // 平台转向（2026-12-14，Q3 / Q12）：业务模块目录与部署形态也是工作台主区子路由——
       // 业务模块 / 部署形态仍在工作台主区渲染；2026-12-15 左栏极简化后业务模块入口回企业后台，部署形态仍在设置页
@@ -101,34 +101,34 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: 'modules',
         component: () => import('@/views/smartdock/agent/modules/index.vue'),
         hidden: true,
-        meta: { title: '业务模块', noCache: true }
+        meta: { title: 'shell.route.businessModules', noCache: true }
       },
       {
         path: 'deployment',
         component: () => import('@/views/smartdock/agent/deployment/index.vue'),
         hidden: true,
-        meta: { title: '部署形态', noCache: true }
+        meta: { title: 'shell.route.deploymentMode', noCache: true }
       },
       // 平台转向 STEP 3：扩展市场
       {
         path: 'market',
         component: () => import('@/views/smartdock/agent/market/index.vue'),
         hidden: true,
-        meta: { title: '扩展市场', noCache: true }
+        meta: { title: 'shell.route.extensionMarket', noCache: true }
       },
       // 专家模式一期（2026-12-21 工单 C）：专家中心（列表 + 召唤），渲染在工作台主区 router-view 内
       {
         path: 'experts',
         component: () => import('@/views/smartdock/agent/experts/index.vue'),
         hidden: true,
-        meta: { title: '专家', noCache: true }
+        meta: { title: 'shell.route.experts', noCache: true }
       },
       // 平台转向 B4/F4：待审收件箱（文件安全模块关着也保留；入口按 fileReview:list 权限显隐）
       {
         path: 'review-inbox',
         component: () => import('@/views/smartdock/agent/reviewInbox/index.vue'),
         hidden: true,
-        meta: { title: '待审文件', noCache: true }
+        meta: { title: 'shell.route.reviewInbox', noCache: true }
       },
       // 平台转向 Q12：能力中心同一份页面挂第二个地址——左栏「技能 / 工具 / MCP / 审计」就地换主区，
       // 不跳回旧后台；旧后台的 /ai/assistant-caps（菜单动态路由）原样不动。meta.agentChild 让页面按主区高度自滚
@@ -137,7 +137,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/smartdock/assistant/caps/index.vue'),
         beforeEnter: (to) => legacySettingsRedirect('/agent/caps', to.query) ?? true,
         hidden: true,
-        meta: { title: '能力中心', noCache: true, agentChild: true }
+        meta: { title: 'shell.route.capabilityCenter', noCache: true, agentChild: true }
       }
     ]
   },
@@ -146,7 +146,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     path: '/bootstrap',
     component: () => import('@/views/bootstrap/index.vue'),
     hidden: true,
-    meta: { title: '首次启动' }
+    meta: { title: 'shell.route.firstBootstrap' }
   },
   // 工作台设置（2026-11-05 拍板 A3）：左栏点「设置」整页跳到这里（真路由：地址变、
   // 浏览器返回可用），技能/工具/审计都收在这一页；不套业务壳、不新增业务菜单。
@@ -155,7 +155,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     path: '/agent/settings',
     component: () => import('@/views/smartdock/agent/settings.vue'),
     hidden: true,
-    meta: { title: '工作台设置', noCache: true }
+    meta: { title: 'shell.route.workspaceSettings', noCache: true }
   },
   {
     path: '/401',
@@ -174,7 +174,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/error/403.vue'),
         // 与 403.vue 正文同口径：前端无法区分「无权」与「不存在」，页头不做确定性断言
         //（终审席位④ P2-1：旧值「无访问权限」与双口径正文打架，AI 助手浮层还会复述页头）
-        meta: { title: '页面不可用' }
+        meta: { title: 'shell.route.pageUnavailable' }
       }
     ]
   },
@@ -189,7 +189,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: '/index',
         component: () => import('@/views/index.vue'),
         name: 'Index',
-        meta: { title: '首页', icon: 'dashboard', affix: true }
+        meta: { title: 'shell.route.dashboard', icon: 'dashboard', affix: true }
       }
     ]
   },
@@ -203,7 +203,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: 'profile',
         component: () => import('@/views/system/user/profile/index.vue'),
         name: 'Profile',
-        meta: { title: '个人中心', icon: 'user' }
+        meta: { title: 'shell.route.personalCenter', icon: 'user' }
       }
     ]
   },
@@ -222,7 +222,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: ':id',
         component: () => import('@/views/smartdock/mission/detail.vue'),
         name: 'MissionDetail',
-        meta: { title: '任务详情', activeMenu: '/smartdock/mission' }
+        meta: { title: 'shell.route.missionDetail', activeMenu: '/smartdock/mission' }
       }
     ]
   },
@@ -236,7 +236,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: ':source/:subjectId',
         component: () => import('@/views/smartdock/profile/detail.vue'),
         name: 'ProfileDetail',
-        meta: { title: '画像详情', activeMenu: '/insight/profile' }
+        meta: { title: 'shell.route.profileDetail', activeMenu: '/insight/profile' }
       }
     ]
   },
@@ -299,7 +299,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: '',
         component: () => import('@/views/smartdock/audit/index.vue'),
         name: 'DirectReviewTask',
-        meta: { title: '审核事项' }
+        meta: { title: 'shell.route.reviewTask' }
       }
     ]
   },

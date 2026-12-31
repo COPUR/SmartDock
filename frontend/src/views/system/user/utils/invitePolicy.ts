@@ -1,15 +1,20 @@
 import type { UserInviteStatus } from '@/api/system/user/types';
+import i18n from '@/lang';
 
 /** 邀请记录状态 → 文字徽章（状态用文字标识，不只靠颜色） */
-const INVITE_STATUS_META: Record<UserInviteStatus, { label: string; tagType: ElTagType }> = {
-  PENDING: { label: '待使用', tagType: 'warning' },
-  USED: { label: '已使用', tagType: 'success' },
-  EXPIRED: { label: '已过期', tagType: 'info' },
-  REVOKED: { label: '已撤销', tagType: 'danger' }
+const INVITE_STATUS_META: Record<UserInviteStatus, { labelKey: string; tagType: ElTagType }> = {
+  PENDING: { labelKey: 'system.user.invite.statusPending', tagType: 'warning' },
+  USED: { labelKey: 'system.user.invite.statusUsed', tagType: 'success' },
+  EXPIRED: { labelKey: 'system.user.invite.statusExpired', tagType: 'info' },
+  REVOKED: { labelKey: 'system.user.invite.statusRevoked', tagType: 'danger' }
 };
 
 export function inviteStatusMeta(status: string): { label: string; tagType: ElTagType } {
-  return INVITE_STATUS_META[status as UserInviteStatus] ?? { label: status || '未知', tagType: 'info' };
+  const entry = INVITE_STATUS_META[status as UserInviteStatus];
+  if (entry) {
+    return { label: String(i18n.global.t(entry.labelKey)), tagType: entry.tagType };
+  }
+  return { label: status || String(i18n.global.t('system.user.invite.statusUnknown')), tagType: 'info' };
 }
 
 /** 只有待使用的邀请可以撤销；已使用/已过期/已撤销都不再给操作 */

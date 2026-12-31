@@ -1,3 +1,8 @@
+import { shellZhCN } from '@/lang/modules/shell.zh_CN';
+import { authZhCN } from '@/lang/modules/auth.zh_CN';
+import { layoutZhCN } from '@/lang/modules/layout.zh_CN';
+import { systemZhCN } from '@/lang/modules/system.zh_CN';
+
 export default {
   // 路由国际化
   route: {
@@ -134,6 +139,7 @@ export default {
   },
   // 导航栏国际化
   navbar: {
+    search: '搜索',
     full: '全屏',
     language: '语言',
     dashboard: '首页',
@@ -144,5 +150,9 @@ export default {
     layoutSetting: '布局设置',
     personalCenter: '个人中心',
     logout: '退出登录'
-  }
+  },
+  shell: shellZhCN,
+  auth: authZhCN,
+  layout: layoutZhCN,
+  system: systemZhCN
 };

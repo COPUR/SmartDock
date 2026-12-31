@@ -4,10 +4,11 @@ import { getToken } from '@/utils/auth';
 import { tansParams, blobValidate } from '@/utils/ruoyi';
 import cache from '@/plugins/cache';
 import { HttpStatus } from '@/enums/RespEnum';
-import { errorCode } from '@/utils/errorCode';
+import { errorCode, getErrorMessage } from '@/utils/errorCode';
 import { LoadingInstance } from 'element-plus/es/components/loading/src/loading';
 import FileSaver from 'file-saver';
 import { getLanguage } from '@/lang';
+import { translate } from '@/lang/runtime';
 import { encryptBase64, encryptWithAes, generateAesKey, decryptWithAes, decryptBase64 } from '@/utils/crypto';
 import { encrypt, decrypt } from '@/utils/jsencrypt';
 import router from '@/router';
@@ -102,7 +103,7 @@ service.interceptors.request.use(
         const s_time = sessionObj.time; // 请求时间
         const interval = 500; // 间隔时间(ms)，小于此时间视为重复提交
         if (s_data === requestObj.data && requestObj.time - s_time < interval && s_url === requestObj.url) {
-          const message = '数据正在处理，请勿重复提交';
+          const message = translate('shell.request.repeatSubmit');
           console.warn(`[${s_url}]: ` + message);
           return Promise.reject(new Error(message));
         } else {
@@ -159,7 +160,7 @@ service.interceptors.response.use(
     // F3(2026-09-16): 后端原话优先——此前字典文案(如 403"当前操作没有权限")盖掉后端
     // 定制原因(如"您不是该链路的上级,无权催办"), 用户不知道被拦的真实原因;
     // 后端未给 msg 时仍回落字典/默认文案
-    const msg = res.data.msg || errorCode[code] || errorCode['default'];
+    const msg = res.data.msg || errorCode[code] || getErrorMessage('default');
     // 二进制数据则直接返回
     if (res.request.responseType === 'blob' || res.request.responseType === 'arraybuffer') {
       // 六审回修（k3 P2）：后端报错时 body 是 JSON 不是文件——原样返回会把错误 JSON 当
@@ -172,7 +173,7 @@ service.interceptors.response.use(
           // 仅业务错误形状（带 code 且 code != 200）走统一错误道；
           // 成功 JSON 导出（顶层无 code/msg，如导出我的数据 / 成员离场导出）原样返回 blob
           if (isBusinessErrorBody(rsp)) {
-            const errMsg = rsp.msg || errorCode[rsp.code] || errorCode['default'];
+            const errMsg = rsp.msg || errorCode[rsp.code] || getErrorMessage('default');
             if (!silentCode(Number(rsp.code) || 500)) {
               ElMessage.error(errMsg);
             }
@@ -192,9 +193,9 @@ service.interceptors.response.use(
       // prettier-ignore
       if (!isRelogin.show) {
         isRelogin.show = true;
-        ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
-          confirmButtonText: '重新登录',
-          cancelButtonText: '取消',
+        ElMessageBox.confirm(translate('shell.request.sessionExpired'), translate('shell.request.systemPrompt'), {
+          confirmButtonText: translate('shell.request.relogin'),
+          cancelButtonText: translate('shell.request.cancel'),
           type: 'warning'
         }).then(() => {
           isRelogin.show = false;
@@ -217,7 +218,7 @@ service.interceptors.response.use(
           isRelogin.show = false;
         });
       }
-      return Promise.reject('无效的会话，或者会话已过期，请重新登录。');
+      return Promise.reject(translate('shell.request.invalidSession'));
     } else if (code === HttpStatus.SERVER_ERROR) {
       if (!silentCode(code)) {
         ElMessage({ message: msg, type: 'error' });
@@ -261,11 +262,11 @@ service.interceptors.response.use(
     if (error.response?.data?.msg) {
       message = error.response.data.msg;
     } else if (message == 'Network Error') {
-      message = '后端接口连接异常';
+      message = translate('shell.request.networkError');
     } else if (message.includes('timeout')) {
-      message = '系统接口请求超时';
+      message = translate('shell.request.timeout');
     } else if (message.includes('Request failed with status code')) {
-      message = '系统接口' + message.substr(message.length - 3) + '异常';
+      message = translate('shell.request.statusError', { code: message.substr(message.length - 3) });
     }
     // 静默请求（轮询）不弹错——调用方自行处置；silentCodes 同时匹配 HTTP 状态码（如 403）
     if (!isSilentCode((error.config as any)?.custom, Number(error.response?.status ?? 0))) {
@@ -276,7 +277,7 @@ service.interceptors.response.use(
 );
 // 通用下载方法
 export function download(url: string, params: any, fileName: string) {
-  downloadLoadingInstance = ElLoading.service({ text: '正在下载数据，请稍候', background: 'rgba(0, 0, 0, 0.7)' });
+  downloadLoadingInstance = ElLoading.service({ text: translate('shell.request.downloading'), background: 'rgba(0, 0, 0, 0.7)' });
   // prettier-ignore
   return service.post(url, params, {
       transformRequest: [
@@ -300,9 +301,9 @@ export function download(url: string, params: any, fileName: string) {
         const rspObj = parseJsonBodyText(resText);
         if (rspObj === undefined) {
           // 非 JSON 文本：沿用原有兜底提示
-          ElMessage.error('下载文件出现错误，请联系管理员！');
+          ElMessage.error(translate('shell.request.downloadError'));
         } else if (isBusinessErrorBody(rspObj)) {
-          const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default'];
+          const errMsg = errorCode[rspObj.code] || rspObj.msg || getErrorMessage('default');
           ElMessage.error(errMsg);
         } else {
           // 成功导出的 JSON 文件（无 code/msg 或 code=200）：按文件正常保存
@@ -312,7 +313,7 @@ export function download(url: string, params: any, fileName: string) {
       downloadLoadingInstance.close();
     }).catch((r: any) => {
       console.error(r);
-      ElMessage.error('下载文件出现错误，请联系管理员！');
+      ElMessage.error(translate('shell.request.downloadError'));
       downloadLoadingInstance.close();
     });
 }

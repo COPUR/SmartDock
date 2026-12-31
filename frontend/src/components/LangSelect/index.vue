@@ -5,8 +5,9 @@
     </div>
     <template #dropdown>
       <el-dropdown-menu>
-        <el-dropdown-item :disabled="appStore.language === 'zh_CN'" command="zh_CN"> 中文 </el-dropdown-item>
-        <el-dropdown-item :disabled="appStore.language === 'en_US'" command="en_US"> English </el-dropdown-item>
+        <el-dropdown-item :disabled="appStore.language === 'zh_CN'" command="zh_CN">简体中文</el-dropdown-item>
+        <el-dropdown-item :disabled="appStore.language === 'en_US'" command="en_US">English</el-dropdown-item>
+        <el-dropdown-item :disabled="appStore.language === 'tr_TR'" command="tr_TR">Türkçe</el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
@@ -15,19 +16,16 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/store/modules/app';
+import { applyLocale } from '@/lang';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 
 const appStore = useAppStore();
-const { locale } = useI18n();
+const { t } = useI18n();
 
-const message: any = {
-  zh_CN: '切换语言成功！',
-  en_US: 'Switch Language Successful!'
-};
-const handleLanguageChange = (lang: any) => {
-  locale.value = lang;
-  appStore.changeLanguage(lang);
-  ElMessage.success(message[lang] || '切换语言成功！');
+const handleLanguageChange = (lang: string) => {
+  const next = applyLocale(lang);
+  appStore.changeLanguage(next);
+  ElMessage.success(t('shell.languageSwitched'));
 };
 </script>
 

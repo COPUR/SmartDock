@@ -21,7 +21,7 @@
       class="dcs-ops-metrics"
       :class="{ 'dcs-ops-metrics--trio': metrics.length === 3 }"
       :style="metrics.length === 3 ? { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } : undefined"
-      aria-label="页面概览"
+      :aria-label="t('shell.common.pageOverview')"
     >
       <article v-for="metric in metrics" :key="metric.label" class="dcs-ops-metric" :class="`dcs-ops-metric--${metric.tone || 'primary'}`">
         <span class="dcs-ops-metric__label">{{ metric.label }}</span>
@@ -33,6 +33,8 @@
 </template>
 
 <script setup lang="ts">
+import { translate as t } from '@/lang/runtime';
+
 export interface OperationsMetric {
   label: string;
   value: string | number;

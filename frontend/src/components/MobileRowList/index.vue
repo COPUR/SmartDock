@@ -1,8 +1,8 @@
 <template>
-  <div v-if="loading && !list.length" class="ui-empty dcs-mobile-empty"><p class="ui-empty__title">加载中…</p></div>
+  <div v-if="loading && !list.length" class="ui-empty dcs-mobile-empty"><p class="ui-empty__title">{{ t('shell.common.loading') }}</p></div>
   <div v-else-if="!list.length" class="ui-empty dcs-mobile-empty">
     <slot name="empty">
-      <p class="ui-empty__title">{{ emptyText }}</p>
+      <p class="ui-empty__title">{{ resolvedEmptyText }}</p>
       <p v-if="emptyHint" class="ui-empty__hint">{{ emptyHint }}</p>
     </slot>
   </div>
@@ -29,6 +29,7 @@
  * 第一行=主体 + 状态徽章，第二行=关键字段，行尾=操作。样式走 dcs-list-cards.scss。</p>
  */
 import { computed } from 'vue';
+import { translate as t } from '@/lang/runtime';
 
 const props = withDefaults(
   defineProps<{
@@ -41,8 +42,10 @@ const props = withDefaults(
     /** 加载中：没有行时不显示「暂无数据」，避免首帧误导 */
     loading?: boolean;
   }>(),
-  { rowKey: 'id', emptyText: '暂无数据', emptyHint: '', loading: false },
+  { rowKey: 'id', emptyText: '', emptyHint: '', loading: false },
 );
+
+const resolvedEmptyText = computed(() => props.emptyText || t('shell.common.noData'));
 
 /** 数据源可能是 undefined（页面首次渲染时还没取到列表），一律兜成空数组，避免整页白屏 */
 const list = computed<any[]>(() => (Array.isArray(props.rows) ? props.rows : []));

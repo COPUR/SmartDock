@@ -52,6 +52,14 @@ describe('SMD-17 locale foundation (zh_CN, en_US, tr_TR)', () => {
     expect(report.missingByLocale).toEqual({ zh_CN: [], en_US: [], tr_TR: [] });
     expect(report.emptyByLocale).toEqual({ zh_CN: [], en_US: [], tr_TR: [] });
 
+    const brokenReport = verifyLocaleParity({
+      zh_CN: { a: '好', b: '看' },
+      en_US: { a: 'Good', b: '   ' },
+      tr_TR: { a: 'İyi' }
+    });
+    expect(brokenReport.missingByLocale).toEqual({ zh_CN: [], en_US: [], tr_TR: ['b'] });
+    expect(brokenReport.emptyByLocale).toEqual({ zh_CN: [], en_US: ['b'], tr_TR: [] });
+
     const leafKeys = collectLeafKeys(zh_CN);
     expect(leafKeys.length).toBeGreaterThan(200);
     for (const ns of ['route.', 'login.', 'register.', 'navbar.', 'shell.', 'auth.', 'layout.', 'system.']) {
@@ -124,6 +132,8 @@ describe('SMD-17 dynamic localization for errors, routes, and system helpers', (
     expect(getErrorMessage('403').toLowerCase()).toContain('permission');
     expect(getErrorMessage(404).toLowerCase()).toContain('not found');
     expect(getErrorMessage(undefined).toLowerCase()).toContain('administrator');
+    expect(errorCode.default.toLowerCase()).toContain('administrator');
+    expect(errorCode['999']).toBeUndefined();
 
     applyLocale(LanguageEnum.tr_TR);
     expect(errorCode['401']).not.toMatch(HAN_CHAR_RE);
@@ -209,6 +219,17 @@ describe('SMD-17 static CJK UI literal guard', () => {
     ].join('\n');
 
     expect(scanSourceForHardcodedHan(clean, 'src/demo/Clean.vue')).toEqual([]);
+
+    const regexAndApostrophe = [
+      '<template><p>User\'s profile</p></template>',
+      '<script setup lang="ts">',
+      'const re = /^[^<>"\'|\\\\]+$/;',
+      '// 正则后面的中文注释必须被忽略',
+      'const leaked = "未翻译提示";',
+      '</script>'
+    ].join('\n');
+    const regexFindings = scanSourceForHardcodedHan(regexAndApostrophe, 'src/demo/RegexCase.vue');
+    expect(regexFindings.map((f) => f.line)).toEqual([5]);
   });
 
   it('passes with zero unexternalized Han UI literals across every SMD-17 localized scope file and is idempotent', () => {

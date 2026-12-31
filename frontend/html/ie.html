@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en-US">
   <head>
     <meta charset="UTF-8" />
-    <title>请升级您的浏览器</title>
+    <title>Please upgrade your browser</title>
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="renderer" content="webkit" />
     <base target="_blank" />
@@ -204,39 +204,181 @@
         background-position: 0 -170px;
         margin-left: -27px;
       }
+      .lang-switcher {
+        text-align: right;
+        margin-bottom: 16px;
+      }
+      .lang-switcher button {
+        margin-left: 8px;
+        padding: 4px 10px;
+        border: 1px solid #d0d7de;
+        background: #fff;
+        color: #24292f;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .lang-switcher button.is-active {
+        border-color: #0072c6;
+        color: #0072c6;
+        font-weight: 600;
+      }
     </style>
   </head>
   <body style="margin-top: 50px">
-    <h1>请升级您的浏览器，以便我们更好的为您提供服务！</h1>
-    <p>您正在使用 Internet Explorer 的早期版本（IE11以下版本或使用该内核的浏览器）。这意味着在升级浏览器前，您将无法访问此网站。</p>
-    <hr />
-    <h2>请注意：微软公司对Windows XP 及 Internet Explorer 早期版本的支持已经结束</h2>
-    <p>
-      自 2016 年 1 月 12 日起，Microsoft 不再为 IE 11
-      以下版本提供相应支持和更新。没有关键的浏览器安全更新，您的电脑可能易受有害病毒、间谍软件和其他恶意软件的攻击，它们可以窃取或损害您的业务数据和信息。请参阅
-      <a href="https://www.microsoft.com/zh-cn/WindowsForBusiness/End-of-IE-support"
-        >微软对 Internet Explorer 早期版本的支持将于 2016 年 1 月 12 日结束的说明</a
-      >
-      。
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" data-lang="zh_CN">简体中文</button>
+      <button type="button" data-lang="en_US">English</button>
+      <button type="button" data-lang="tr_TR">Türkçe</button>
+    </div>
+    <h1 data-i18n="heading">Please upgrade your browser for a better experience.</h1>
+    <p data-i18n="intro">
+      You are using an older version of Internet Explorer (earlier than IE 11 or a browser using its engine). You will not be able to access this site until you upgrade your browser.
     </p>
     <hr />
-    <h2>您可以选择更先进的浏览器</h2>
-    <p>推荐使用以下浏览器的最新版本。如果您的电脑已有以下浏览器的最新版本则直接使用该浏览器访问即可。</p>
+    <h2 data-i18n="eolTitle">Notice: Support for Windows XP and older versions of Internet Explorer has ended</h2>
+    <p>
+      <span style="display: inline; font-size: inherit; line-height: inherit" data-i18n="eolPrefix">
+        Since January 12, 2016, Microsoft no longer provides security updates or technical support for older versions of Internet Explorer. Without critical browser security updates, your computer may be vulnerable to malware that can compromise your business data. See
+      </span>
+      <a id="eol-link" href="https://www.microsoft.com/en-us/WindowsForBusiness/End-of-IE-support" data-i18n="eolLink">
+        Microsoft's Internet Explorer End-of-Support notice
+      </a>
+      <span style="display: inline; font-size: inherit; line-height: inherit" data-i18n="eolSuffix">.</span>
+    </p>
+    <hr />
+    <h2 data-i18n="recTitle">Choose a modern browser</h2>
+    <p data-i18n="recIntro">We recommend installing or opening the latest version of one of the following browsers:</p>
     <ul class="browser">
       <li class="browser-chrome">
-        <a href="https://www.google.cn/chrome/browser/desktop/index.html?hl=zh-CN&standalone=1"> 谷歌浏览器<span>Google Chrome</span></a>
+        <a id="link-chrome" href="https://www.google.com/chrome/">
+          <b data-i18n="chromeName">Google Chrome</b><span>Google Chrome</span>
+        </a>
       </li>
       <li class="browser-firefox">
-        <a href="https://www.mozilla.org/zh-CN/firefox/new/"> 火狐浏览器<span>Mozilla Firefox</span></a>
+        <a id="link-firefox" href="https://www.mozilla.org/firefox/new/">
+          <b data-i18n="firefoxName">Mozilla Firefox</b><span>Mozilla Firefox</span>
+        </a>
       </li>
       <li class="browser-ie">
-        <a href="https://windows.microsoft.com/zh-cn/internet-explorer/download-ie"> IE 11 浏览器<span>Internet Explorer</span></a>
+        <a id="link-edge" href="https://www.microsoft.com/edge">
+          <b data-i18n="edgeName">Microsoft Edge</b><span>Microsoft Edge</span>
+        </a>
       </li>
       <li class="browser-360">
-        <a href="http://se.360.cn/"> 360安全浏览器<span>360 Chrome</span></a>
+        <a id="link-360" href="https://se.360.cn/">
+          <b data-i18n="browser360Name">360 Secure Browser</b><span>360 Chrome</span>
+        </a>
       </li>
       <div class="clean"></div>
     </ul>
     <hr />
+    <script>
+      (function () {
+        var COPY = {
+          en_US: {
+            htmlLang: 'en-US',
+            docTitle: 'Please upgrade your browser',
+            heading: 'Please upgrade your browser for a better experience.',
+            intro:
+              'You are using an older version of Internet Explorer (earlier than IE 11 or a browser using its engine). You will not be able to access this site until you upgrade your browser.',
+            eolTitle: 'Notice: Support for Windows XP and older versions of Internet Explorer has ended',
+            eolPrefix:
+              'Since January 12, 2016, Microsoft no longer provides security updates or technical support for older versions of Internet Explorer. Without critical browser security updates, your computer may be vulnerable to malware that can compromise your business data. See ',
+            eolLink: "Microsoft's Internet Explorer End-of-Support notice",
+            eolSuffix: '.',
+            eolHref: 'https://www.microsoft.com/en-us/WindowsForBusiness/End-of-IE-support',
+            recTitle: 'Choose a modern browser',
+            recIntro: 'We recommend installing or opening the latest version of one of the following browsers:',
+            chromeName: 'Google Chrome',
+            firefoxName: 'Mozilla Firefox',
+            edgeName: 'Microsoft Edge',
+            browser360Name: '360 Secure Browser'
+          },
+          tr_TR: {
+            htmlLang: 'tr-TR',
+            docTitle: 'L\u00fctfen taray\u0131c\u0131n\u0131z\u0131 y\u00fckseltin',
+            heading: 'Daha iyi bir deneyim i\u00e7in l\u00fctfen taray\u0131c\u0131n\u0131z\u0131 y\u00fckseltin.',
+            intro:
+              'Internet Explorer\u2019\u0131n eski bir s\u00fcr\u00fcm\u00fcn\u00fc (IE 11 \u00f6ncesi veya bu motoru kullanan bir taray\u0131c\u0131y\u0131) kullan\u0131yorsunuz. Taray\u0131c\u0131n\u0131z\u0131 y\u00fckseltene kadar bu siteye eri\u015femezsiniz.',
+            eolTitle: 'Uyarı: Windows XP ve eski Internet Explorer s\u00fcr\u00fcmleri i\u00e7in destek sona erdi',
+            eolPrefix:
+              '12 Ocak 2016 tarihinden beri Microsoft, Internet Explorer\u2019\u0131n eski s\u00fcr\u00fcmleri i\u00e7in g\u00fcvenlik g\u00fcncellemesi veya destek sa\u011flamamaktad\u0131r. Kritik g\u00fcvenlik g\u00fcncellemeleri olmadan bilgisayar\u0131n\u0131z zararl\u0131 yaz\u0131l\u0131mlara kar\u015f\u0131 savunmas\u0131z kalabilir. Ayrıntılar i\u00e7in: ',
+            eolLink: 'Microsoft Internet Explorer destek sonu duyurusu',
+            eolSuffix: '.',
+            eolHref: 'https://www.microsoft.com/tr-tr/WindowsForBusiness/End-of-IE-support',
+            recTitle: 'Modern bir taray\u0131c\u0131 se\u00e7in',
+            recIntro: 'A\u015fa\u011f\u0131daki taray\u0131c\u0131lardan birinin en g\u00fcncel s\u00fcr\u00fcm\u00fcn\u00fc kullanman\u0131z\u0131 \u00f6neririz:',
+            chromeName: 'Google Chrome',
+            firefoxName: 'Mozilla Firefox',
+            edgeName: 'Microsoft Edge',
+            browser360Name: '360 G\u00fcvenli Taray\u0131c\u0131'
+          },
+          zh_CN: {
+            htmlLang: 'zh-CN',
+            docTitle: '\u8bf7\u5347\u7ea7\u60a8\u7684\u6d4f\u89c8\u5668',
+            heading: '\u8bf7\u5347\u7ea7\u60a8\u7684\u6d4f\u89c8\u5668\uff0c\u4ee5\u4fbf\u6211\u4eec\u66f4\u597d\u5730\u4e3a\u60a8\u63d0\u4f9b\u670d\u52a1\uff01',
+            intro:
+              '\u60a8\u6b63\u5728\u4f7f\u7528 Internet Explorer \u7684\u65e9\u671f\u7248\u672c\uff08IE11\u4ee5\u4e0b\u7248\u672c\u6216\u4f7f\u7528\u8be5\u5185\u6838\u7684\u6d4f\u89c8\u5668\uff09\u3002\u8fd9\u610f\u5473\u7740\u5728\u5347\u7ea7\u6d4f\u89c8\u5668\u524d\uff0c\u60a8\u5c06\u65e0\u6cd5\u8bbf\u95ee\u6b64\u7f51\u7ad9\u3002',
+            eolTitle: '\u8bf7\u6ce8\u610f\uff1a\u5fae\u8f6f\u516c\u53f8\u5bf9 Windows XP \u53ca Internet Explorer \u65e9\u671f\u7248\u672c\u7684\u652f\u6301\u5df2\u7ecf\u7ed3\u675f',
+            eolPrefix:
+              '\u81ea 2016 \u5e74 1 \u6708 12 \u65e5\u8d77\uff0cMicrosoft \u4e0d\u518d\u4e3a IE 11 \u4ee5\u4e0b\u7248\u672c\u63d0\u4f9b\u76f8\u5e94\u652f\u6301\u548c\u66f4\u65b0\u3002\u6ca1\u6709\u5173\u952e\u7684\u6d4f\u89c8\u5668\u5b89\u5168\u66f4\u65b0\uff0c\u60a8\u7684\u7535\u8111\u53ef\u80fd\u6613\u53d7\u6709\u5bb3\u75c5\u6bd2\u3001\u95f4\u8c0d\u8f6f\u4ef6\u548c\u5176\u4ed6\u6076\u610f\u8f6f\u4ef6\u7684\u653b\u51fb\u3002\u8bf7\u53c2\u9605 ',
+            eolLink: '\u5fae\u8f6f\u5bf9 Internet Explorer \u65e9\u671f\u7248\u672c\u7684\u652f\u6301\u7ed3\u675f\u8bf4\u660e',
+            eolSuffix: '\u3002',
+            eolHref: 'https://www.microsoft.com/zh-cn/WindowsForBusiness/End-of-IE-support',
+            recTitle: '\u60a8\u53ef\u4ee5\u9009\u62e9\u66f4\u5148\u8fdb\u7684\u6d4f\u89c8\u5668',
+            recIntro: '\u63a8\u8350\u4f7f\u7528\u4ee5\u4e0b\u6d4f\u89c8\u5668\u7684\u6700\u65b0\u7248\u672c\u3002\u5982\u679c\u60a8\u7684\u7535\u8111\u5df2\u6709\u4ee5\u4e0b\u6d4f\u89c8\u5668\u7684\u6700\u65b0\u7248\u672c\u5219\u76f4\u63a5\u4f7f\u7528\u8be5\u6d4f\u89c8\u5668\u8bbf\u95ee\u5373\u53ef\u3002',
+            chromeName: '\u8c37\u6b4c\u6d4f\u89c8\u5668',
+            firefoxName: '\u706b\u72d0\u6d4f\u89c8\u5668',
+            edgeName: 'Microsoft Edge',
+            browser360Name: '360\u5b89\u5168\u6d4f\u89c8\u5668'
+          }
+        };
+
+        function resolveLang(raw) {
+          var v = String(raw || '').toLowerCase();
+          if (v.indexOf('tr') === 0) return 'tr_TR';
+          if (v.indexOf('zh') === 0) return 'zh_CN';
+          return 'en_US';
+        }
+
+        function applyLang(langKey) {
+          var dict = COPY[langKey] || COPY.en_US;
+          document.documentElement.setAttribute('lang', dict.htmlLang);
+          document.title = dict.docTitle;
+          var nodes = document.querySelectorAll('[data-i18n]');
+          for (var i = 0; i < nodes.length; i++) {
+            var key = nodes[i].getAttribute('data-i18n');
+            if (key && dict[key]) nodes[i].textContent = dict[key];
+          }
+          var eolLink = document.getElementById('eol-link');
+          if (eolLink) eolLink.setAttribute('href', dict.eolHref);
+          var btns = document.querySelectorAll('[data-lang]');
+          for (var j = 0; j < btns.length; j++) {
+            btns[j].className = btns[j].getAttribute('data-lang') === langKey ? 'is-active' : '';
+          }
+        }
+
+        var stored = '';
+        try {
+          stored = localStorage.getItem('language') || '';
+        } catch (e) {
+          stored = '';
+        }
+        applyLang(resolveLang(stored || navigator.language || 'en_US'));
+
+        var buttons = document.querySelectorAll('[data-lang]');
+        for (var k = 0; k < buttons.length; k++) {
+          buttons[k].onclick = function () {
+            var next = this.getAttribute('data-lang');
+            try {
+              localStorage.setItem('language', next);
+            } catch (e) {
+              /* ignore storage failure */
+            }
+            applyLang(next);
+          };
+        }
+      })();
+    </script>
   </body>
 </html>

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layoutZhCN } from '@/lang/modules/layout.zh_CN';
+import { layoutEnUS } from '@/lang/modules/layout.en_US';
+import { layoutTrTR } from '@/lang/modules/layout.tr_TR';
 
 /**
  * 平台转向 Q4 修订（2026-12-14）：色板只属于智能体工作台——接线守卫。
@@ -109,9 +112,13 @@ describe('色板选择器只在智能体设置页', () => {
     expect(drawer).not.toContain('色板');
     expect(drawer).not.toContain('updateThemePalette');
     expect(drawer).not.toContain('setPalette(');
-    // 转向前那两句原文还在
-    expect(drawer).toContain('浅色看表省力，深色夜间护眼；只换明暗，不动皮肤。');
-    expect(drawer).toContain('选择会保存在本机浏览器，下次打开自动生效。');
+    // 转向前那两句原文已外置到 layout.appearance 国际化模块，中文文案与英文/土耳其文翻译齐备
+    expect(drawer).toContain("t('layout.appearance.themeHint')");
+    expect(drawer).toContain("t('layout.appearance.footnote')");
+    expect(layoutZhCN.appearance.themeHint).toBe('浅色看表省力，深色夜间护眼；只换明暗，不动皮肤。');
+    expect(layoutZhCN.appearance.footnote).toBe('选择会保存在本机浏览器，下次打开自动生效。');
+    expect(layoutEnUS.appearance.themeHint.length).toBeGreaterThan(0);
+    expect(layoutTrTR.appearance.themeHint.length).toBeGreaterThan(0);
   });
 
   it('智能体设置页：左栏有「外观」行，主区用主题三选一（跟随系统 / 浅色 / 深色）', () => {

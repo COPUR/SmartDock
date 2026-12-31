@@ -1,8 +1,8 @@
 <template>
   <div v-loading="noticeStore.state.loading" class="layout-navbars-breadcrumb-user-news">
     <div class="head-box">
-      <div class="head-box-title">消息通知</div>
-      <div class="head-box-btn" @click="handleReadAll">全部已读</div>
+      <div class="head-box-title">{{ t('layout.notice.title') }}</div>
+      <div class="head-box-btn" @click="handleReadAll">{{ t('layout.notice.markAllRead') }}</div>
     </div>
     <div class="content-box">
       <template v-if="newsList.length > 0">
@@ -12,28 +12,30 @@
             <div class="content-box-msg">{{ getNoticeContent(item) }}</div>
             <div class="content-box-time">{{ getNoticeTime(item) }}</div>
           </div>
-          <el-tag v-if="isRead(item)" type="success" size="small" class="read">已读</el-tag>
-          <el-tag v-else type="danger" size="small" class="read">未读</el-tag>
+          <el-tag v-if="isRead(item)" type="success" size="small" class="read">{{ t('layout.notice.read') }}</el-tag>
+          <el-tag v-else type="danger" size="small" class="read">{{ t('layout.notice.unread') }}</el-tag>
         </div>
       </template>
-      <el-empty v-else description="暂无消息" />
+      <el-empty v-else :description="t('layout.notice.empty')" />
     </div>
     <div class="foot-box foot-announcement" v-hasPermi="['smartdock:announcement:list']" @click="goAnnouncement">
       <svg-icon icon-class="notification" class="foot-icon" />
-      <span>公告</span>
-      <span v-if="announcementUnread > 0" class="foot-badge">{{ announcementUnread > 99 ? '99+' : announcementUnread }} 条未读</span>
-      <span v-else class="foot-muted">全部已读</span>
+      <span>{{ t('layout.notice.announcement') }}</span>
+      <span v-if="announcementUnread > 0" class="foot-badge">{{ t('layout.notice.unreadCount', { count: announcementUnread > 99 ? '99+' : announcementUnread }) }}</span>
+      <span v-else class="foot-muted">{{ t('layout.notice.allRead') }}</span>
       <span class="foot-arrow" aria-hidden="true">→</span>
     </div>
-    <div v-if="newsList.length > 0" class="foot-box" @click="goNoticeCenter">查看全部消息</div>
+    <div v-if="newsList.length > 0" class="foot-box" @click="goNoticeCenter">{{ t('layout.notice.viewAll') }}</div>
   </div>
 </template>
 
 <script setup lang="ts" name="layoutBreadcrumbUserNews">
+import { useI18n } from 'vue-i18n';
 import { useNoticeStore, NoticeItem } from '@/store/modules/notice';
 import { useAnnouncementStore } from '@/store/modules/announcement';
 import { getNoticeContent, getNoticeKey, getNoticeTime, getNoticeTitle, isNoticeUnread, isPersistedNotice } from '@/store/modules/notice-helpers';
 
+const { t } = useI18n();
 const router = useRouter();
 const noticeStore = useNoticeStore();
 const announcementStore = useAnnouncementStore();

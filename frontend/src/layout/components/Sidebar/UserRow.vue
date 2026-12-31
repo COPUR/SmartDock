@@ -15,7 +15,7 @@
       <button
         type="button"
         class="sidebar-user__row"
-        :aria-label="`工作区面板，当前账号${nickname}${canSwitch ? '，单位' + unitName : ''}`"
+        :aria-label="workspacePanelAriaLabel"
         aria-haspopup="menu"
         :aria-expanded="panelOpen"
       >
@@ -23,8 +23,8 @@
         <span v-else class="sidebar-user__avatar sidebar-user__avatar--text" :style="avatarTint" aria-hidden="true">{{ initial }}</span>
         <span class="sidebar-user__text">
           <b class="sidebar-user__name">
-            {{ nickname || '当前账号' }}
-            <span v-if="canSwitch && unitName" class="sidebar-user__name-unit">· {{ switching ? '切换中…' : unitName }}</span>
+            {{ nickname || t('layout.sidebar.currentAccount') }}
+            <span v-if="canSwitch && unitName" class="sidebar-user__name-unit">· {{ switching ? t('layout.sidebar.switching') : unitName }}</span>
           </b>
           <span class="sidebar-user__meta">{{ meta }}</span>
         </span>
@@ -34,22 +34,29 @@
         <el-dropdown-menu>
           <!-- ══ 单位段：超管且多单位才有；普通成员整段不渲染 ══ -->
           <template v-if="canSwitch">
-            <li role="presentation" class="sidebar-user__sec">单位</li>
-            <li v-if="!ready" role="presentation" class="sidebar-user__hint">单位加载中…</li>
+            <li role="presentation" class="sidebar-user__sec">{{ t('layout.sidebar.unitSection') }}</li>
+            <li v-if="!ready" role="presentation" class="sidebar-user__hint">{{ t('layout.sidebar.unitLoading') }}</li>
             <li v-else-if="loadFailed" role="presentation" class="sidebar-user__hint">
-              <el-dropdown-item command="__retry" class="sidebar-user__retry">单位加载失败，点击重试</el-dropdown-item>
+              <el-dropdown-item command="__retry" class="sidebar-user__retry">{{ t('layout.sidebar.unitLoadFailed') }}</el-dropdown-item>
             </li>
             <template v-else>
               <!-- 单位 ≥5 才给搜索框：小部署不显冗余 -->
               <li v-if="tenants.length >= 5" role="presentation" class="sidebar-user__search">
                 <el-icon class="sidebar-user__search-ic"><Search /></el-icon>
-                <input ref="searchRef" v-model="keyword" type="text" class="sidebar-user__search-input" placeholder="搜索单位…" aria-label="搜索单位" />
+                <input
+                  ref="searchRef"
+                  v-model="keyword"
+                  type="text"
+                  class="sidebar-user__search-input"
+                  :placeholder="t('layout.sidebar.searchUnitPlaceholder')"
+                  :aria-label="t('layout.sidebar.searchUnitAria')"
+                />
               </li>
               <!-- 当前单位：灰底墨字锚定「你在哪」，不可点；默认单位跟灰字「默认」 -->
               <li role="presentation" class="sidebar-user__current">
                 <span class="sidebar-user__tile" :style="tileTint(currentKey)" aria-hidden="true">{{ tileChar }}</span>
                 <span class="sidebar-user__current-name">{{ unitName }}</span>
-                <span v-if="isDefaultTenant" class="sidebar-user__suffix">默认</span>
+                <span v-if="isDefaultTenant" class="sidebar-user__suffix">{{ t('layout.sidebar.defaultBadge') }}</span>
               </li>
               <el-dropdown-item
                 v-for="item in filteredOptions"
@@ -61,19 +68,19 @@
                 <span class="sidebar-user__tile" :style="tileTint(String(item.tenantId))" aria-hidden="true">{{ tileCharOf(item.companyName) }}</span>
                 <span class="sidebar-user__opt">{{ item.companyName }}</span>
               </el-dropdown-item>
-              <li v-if="!filteredOptions.length" role="presentation" class="sidebar-user__empty">没有其它匹配的单位</li>
-              <el-dropdown-item command="__manage" class="sidebar-user__manage">单位管理</el-dropdown-item>
+              <li v-if="!filteredOptions.length" role="presentation" class="sidebar-user__empty">{{ t('layout.sidebar.noMatchingUnit') }}</li>
+              <el-dropdown-item command="__manage" class="sidebar-user__manage">{{ t('layout.sidebar.unitManage') }}</el-dropdown-item>
             </template>
             <li role="presentation" class="sidebar-user__hr"></li>
           </template>
 
           <!-- ══ 账号段：动作与顶栏头像菜单共用 useAccountMenu ══ -->
-          <li v-if="canSwitch" role="presentation" class="sidebar-user__sec">账号</li>
-          <el-dropdown-item v-if="showProfile" command="profile">个人中心</el-dropdown-item>
-          <el-dropdown-item v-if="showLayout" command="layout">布局设置</el-dropdown-item>
-          <el-dropdown-item command="feedback">反馈问题</el-dropdown-item>
+          <li v-if="canSwitch" role="presentation" class="sidebar-user__sec">{{ t('layout.sidebar.accountSection') }}</li>
+          <el-dropdown-item v-if="showProfile" command="profile">{{ t('navbar.personalCenter') }}</el-dropdown-item>
+          <el-dropdown-item v-if="showLayout" command="layout">{{ t('navbar.layoutSetting') }}</el-dropdown-item>
+          <el-dropdown-item command="feedback">{{ t('layout.account.feedback') }}</el-dropdown-item>
           <li role="presentation" class="sidebar-user__hr"></li>
-          <el-dropdown-item command="logout" class="sidebar-user__logout">退出登录</el-dropdown-item>
+          <el-dropdown-item command="logout" class="sidebar-user__logout">{{ t('navbar.logout') }}</el-dropdown-item>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
@@ -111,24 +118,30 @@ const {
   refresh,
   switchTo
 } = useTenantSwitch();
-const { showLayout, showProfile, goProfile, logout } = useAccountMenu();
+const { showLayout, showProfile, goProfile, logout, t } = useAccountMenu();
 
 const nickname = computed(() => userStore.nickname);
 const avatar = computed(() => userStore.avatar);
 const initial = computed(() => (nickname.value || '?').slice(0, 1).toUpperCase());
 // 角色用现有角色码翻译：超管 admin，其余统一叫「成员」，不臆造岗位名
-const roleLabel = computed(() => (userStore.roles.includes('superadmin') ? '管理员' : '成员'));
+const roleLabel = computed(() => (userStore.roles.includes('superadmin') ? t('layout.sidebar.roleAdmin') : t('layout.sidebar.roleMember')));
 // 昵称本身就叫「管理员」时不再重复角色，避免出现「管理员 · 管理员 · 演示单位」
 const roleText = computed(() => (roleLabel.value === nickname.value ? '' : roleLabel.value));
 // 单行副文字：超管=角色（单位已在主行小字常驻）；成员=角色+单位名
 const meta = computed(() => (canSwitch.value ? roleText.value : [roleText.value, tenantName.value].filter(Boolean).join(' · ')));
 
 // 行内单位显示名：优先租户列表里的当前单位，加载前退回工作区名称，不编造
-const unitName = computed(() => currentTenant.value?.companyName || tenantName.value || '当前单位');
-// 色块字取单位名首字（按码点取，emoji 不劈半；去空白；拉丁转大写）；空名退「单」
+const unitName = computed(() => currentTenant.value?.companyName || tenantName.value || t('layout.sidebar.currentUnit'));
+const workspacePanelAriaLabel = computed(() =>
+  t('layout.sidebar.workspacePanelAria', {
+    nickname: nickname.value,
+    unitPart: canSwitch.value ? t('layout.sidebar.workspacePanelUnitSuffix', { unit: unitName.value }) : ''
+  })
+);
+// 色块字取单位名首字（按码点取，emoji 不劈半；去空白；拉丁转大写）；空名退回退字符
 const tileCharOf = (name?: string) => {
   const first = [...(name || '').trim()][0];
-  return first ? first.toUpperCase() : '单';
+  return first ? first.toUpperCase() : t('layout.sidebar.unitFallbackChar');
 };
 const tileChar = computed(() => tileCharOf(currentTenant.value?.companyName || tenantName.value));
 // 当前单位色块用的键：默认单位固定取第 0 号浅色相（青），其余按租户 id 稳定哈希

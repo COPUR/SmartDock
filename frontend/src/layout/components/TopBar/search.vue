@@ -1,13 +1,13 @@
 <template>
   <div class="layout-search-dialog">
-    <el-dialog v-model="state.isShowSearch" destroy-on-close width="92%" top="12vh" title="搜索">
+    <el-dialog v-model="state.isShowSearch" destroy-on-close width="92%" top="12vh" :title="t('layout.search.dialogTitle')">
       <div class="layout-search-dialog__content">
         <el-autocomplete
           ref="layoutMenuAutocompleteRef"
           v-model="state.menuQuery"
           class="layout-search-dialog__autocomplete"
           :fetch-suggestions="menuSearch"
-          placeholder="搜索"
+          :placeholder="t('layout.search.placeholder')"
           :fit-input-width="true"
           @select="onHandleSelect"
         >
@@ -27,10 +27,14 @@
 </template>
 
 <script setup lang="ts" name="layoutBreadcrumbSearch">
+import { useI18n } from 'vue-i18n';
+import { resolveRouteTitle } from '@/lang';
 import { getNormalPath } from '@/utils/ruoyi';
 import { isHttp } from '@/utils/validate';
 import { usePermissionStore } from '@/store/modules/permission';
 import { RouteRecordRaw } from 'vue-router';
+
+const { t } = useI18n();
 type Router = Array<{
   path: string;
   icon: string;
@@ -90,7 +94,7 @@ const generateRoutes = (routes: RouteRecordRaw[], basePath = '', prefixTitle: st
         title: [...prefixTitle]
       };
       if (r.meta && r.meta.title) {
-        data.title = [...data.title, r.meta.title];
+        data.title = [...data.title, resolveRouteTitle(r.meta.title)];
         if (r.redirect !== 'noRedirect') {
           // only push the routes with title
           // special case: need to exclude parent router without redirect

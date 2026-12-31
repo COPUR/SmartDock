@@ -4,11 +4,11 @@
       <span v-for="n in skeletonRows" :key="n" class="ui-liststate__bar" />
     </div>
     <div v-else-if="error" class="ui-liststate__panel ui-liststate__panel--error" role="alert">
-      <p class="ui-liststate__title">加载失败</p>
-      <p class="ui-liststate__hint">{{ typeof error === 'string' ? error : errorText }}</p>
-      <el-button type="primary" plain @click="emit('retry')">重试</el-button>
+      <p class="ui-liststate__title">{{ t('shell.common.loadFailed') }}</p>
+      <p class="ui-liststate__hint">{{ typeof error === 'string' ? error : resolvedErrorText }}</p>
+      <el-button type="primary" plain @click="emit('retry')">{{ t('shell.common.retry') }}</el-button>
     </div>
-    <el-empty v-else-if="empty" class="ui-liststate__panel" :description="emptyText" :image-size="80">
+    <el-empty v-else-if="empty" class="ui-liststate__panel" :description="resolvedEmptyText" :image-size="80">
       <slot name="empty-action" />
     </el-empty>
     <slot v-else />
@@ -16,7 +16,10 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(
+import { computed } from 'vue';
+import { translate as t } from '@/lang/runtime';
+
+const props = withDefaults(
   defineProps<{
     loading?: boolean;
     error?: boolean | string;
@@ -29,11 +32,14 @@ withDefaults(
     loading: false,
     error: false,
     empty: false,
-    emptyText: '暂无数据',
-    errorText: '请求没有成功，请检查网络或权限后重试。',
+    emptyText: '',
+    errorText: '',
     skeletonRows: 5
   }
 );
+
+const resolvedEmptyText = computed(() => props.emptyText || t('shell.common.noData'));
+const resolvedErrorText = computed(() => props.errorText || t('shell.common.loadFailedHint'));
 
 const emit = defineEmits<{ retry: [] }>();
 </script>

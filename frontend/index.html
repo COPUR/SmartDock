@@ -266,9 +266,34 @@
         <div id="loader"></div>
         <div class="loader-section section-left"></div>
         <div class="loader-section section-right"></div>
-        <div class="load_title">正在加载系统资源，请耐心等待</div>
+        <div id="loader-title" class="load_title">Loading system resources, please wait...</div>
       </div>
     </div>
+    <script>
+      (function () {
+        try {
+          var messages = {
+            zh_CN: { lang: 'zh-CN', text: '\u6b63\u5728\u52a0\u8f7d\u7cfb\u7edf\u8d44\u6e90\uff0c\u8bf7\u8010\u5fc3\u7b49\u5f85' },
+            en_US: { lang: 'en-US', text: 'Loading system resources, please wait...' },
+            tr_TR: { lang: 'tr-TR', text: 'Sistem kaynaklar\u0131 y\u00fckleniyor, l\u00fctfen bekleyin...' }
+          };
+          var stored = '';
+          try {
+            stored = localStorage.getItem('language') || '';
+          } catch (e) {
+            stored = '';
+          }
+          var raw = (stored || navigator.language || 'zh_CN').toLowerCase();
+          var key = raw.indexOf('tr') === 0 ? 'tr_TR' : raw.indexOf('en') === 0 ? 'en_US' : 'zh_CN';
+          var chosen = messages[key] || messages.zh_CN;
+          document.documentElement.setAttribute('lang', chosen.lang);
+          var el = document.getElementById('loader-title');
+          if (el) el.textContent = chosen.text;
+        } catch (e) {
+          /* fallback to default loading message */
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
