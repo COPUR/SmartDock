@@ -32,7 +32,7 @@
 
 ```
 <仓库根目录>/                  # 单仓：前端 + 后端（= 当前 Git 工作树根，见文首「工作区与路径口径」）
-├── backend/                  # 后端 (Spring Boot 3.5 + Java 21 + PostgreSQL 17, RuoYi-Vue-Plus 5.6.1 底座)
+├── backend/                  # 后端 (Spring Boot 3.5 + Java 21 + PostgreSQL 18, RuoYi-Vue-Plus 5.6.1 底座)
 │   └── AGENTS.md             # 后端详细规则 ← 改后端前必读
 ├── frontend/                 # 前端 (Vue 3 + Vite + Element Plus + TypeScript, Node>=20.19)
 │   └── AGENTS.md             # 前端详细规则 ← 改前端前必读
@@ -104,7 +104,7 @@
 - **AI 助手**（`ruoyi-assistant` + `ruoyi-assistant-spi`）：AgentScope 管主链，Spring AI 只管后台任务
 - **多任务采集 demo**（内置 demo 模块）：保留任务/待办/审计最小闭环
 
-技术栈：Spring Boot 3.5 / Java 21 / PostgreSQL 17 / MyBatis-Plus / Sa-Token / Redisson + Vue 3 / Vite / Element Plus / Pinia / TypeScript。
+技术栈：Spring Boot 3.5 / Java 21 / PostgreSQL 18 / MyBatis-Plus / Sa-Token / Redisson + Vue 3 / Vite / Element Plus / Pinia / TypeScript。
 
 ## SmartDock 领域概念速查（防新会话重蹈覆辙）
 

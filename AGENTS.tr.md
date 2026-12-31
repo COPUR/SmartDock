@@ -21,7 +21,7 @@ Bu belge, yaygın yapay zeka kodlama hatalarını azaltmak amacıyla AI kodlama 
 
 ```
 D:\Git\git-gitee\smart-dock\   # Tek depo: ön uç + arka uç (açık kaynak)
-├── backend/                  # Arka uç (Spring Boot 3.5 + Java 21 + PostgreSQL 17, RuoYi-Vue-Plus 5.6.1 tabanı)
+├── backend/                  # Arka uç (Spring Boot 3.5 + Java 21 + PostgreSQL 18, RuoYi-Vue-Plus 5.6.1 tabanı)
 │   └── AGENTS.md             # Ayrıntılı arka uç kuralları <- arka uç değiştirmeden önce okuyun
 ├── frontend/                 # Ön uç (Vue 3 + Vite + Element Plus + TypeScript, Node>=20.19)
 │   └── AGENTS.md             # Ayrıntılı ön uç kuralları <- ön uç değiştirmeden önce okuyun
@@ -93,7 +93,7 @@ Temel alt sistemler:
 - **AI Asistanı** (`ruoyi-assistant` + `ruoyi-assistant-spi`): Ana zinciri AgentScope yönetir, Spring AI yalnızca arka plan görevlerini yürütür
 - **Çoklu Görev Veri Toplama Demosu** (yerleşik demo modülü): Görev/yapılacaklar/denetim için asgari kapalı döngüyü korur
 
-Teknoloji yığını: Spring Boot 3.5 / Java 21 / PostgreSQL 17 / MyBatis-Plus / Sa-Token / Redisson + Vue 3 / Vite / Element Plus / Pinia / TypeScript.
+Teknoloji yığını: Spring Boot 3.5 / Java 21 / PostgreSQL 18 / MyBatis-Plus / Sa-Token / Redisson + Vue 3 / Vite / Element Plus / Pinia / TypeScript.
 
 ## SmartDock Alan Kavramları Hızlı Başvuru (Yeni Oturumlarda Aynı Hataları Önlemek İçin)
 

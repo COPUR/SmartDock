@@ -42,7 +42,7 @@ Orchestrated services:
 
 | Service | Image | Description |
 |---|---|---|
-| postgres | postgres:17-alpine | On first startup with an empty data directory, automatically executes the baseline mounted into initdb: 00 extensions + 01..04 (original baseline) + 06/07 + 08 (all incremental migrations merged). **05 demo data is not executed by default** (for demos, manually run `psql -f`; see `deploy/README.md`). Once up, run `./scripts/verify-schema.sh` once—use it as the source of truth for whether all tables are present |
+| postgres | postgres:18-alpine (digest-pinned) | Mounts data at `/var/lib/postgresql` (PostgreSQL 18 major-version layout); on first startup with an empty data directory, automatically executes the baseline mounted into initdb: 00 extensions + 01..04 (original baseline) + 06/07 + 08 (all incremental migrations merged). **05 demo data is not executed by default** (for demos, manually run `psql -f`; see `deploy/README.en.md`). Once up, run `./scripts/verify-schema.sh` once—use it as the source of truth for whether all tables are present |
 | redis | redis:7-alpine | Sessions / idempotency / rate limiting, with AOF enabled (AOF: Redis Append-Only File persistence, preserving written data across restarts) |
 | minio | pgsty/minio (digest-pinned) | Attachment object storage; 9000 API / 9001 console bound only to 127.0.0.1; browser attachments go through the nginx `/oss/` read-only proxy (port 9000 is not exposed) |
 | backend | Custom-built (JDK 21) | 8080; data source / Redis / encryption keys / JWT are all injected via environment variables |
@@ -343,7 +343,7 @@ missing even one will cause false successes such as "confirmation card on A, rep
 
 ## 6. Bare-Metal Deployment (Without Docker)
 
-1. PostgreSQL 17: Create an empty database and execute the seven SQL scripts in `backend/script/sql/baseline/` in order (01→07; 05 is optional demo data, not loaded by default—run it manually only when needed for demos);
+1. PostgreSQL 18: Create an empty database and execute the seven SQL scripts in `backend/script/sql/baseline/` in order (01→07; 05 is optional demo data, not loaded by default—run it manually only when needed for demos);
 2. Redis 7: Configure requirepass;
 3. Start:
    ```bash
@@ -374,7 +374,7 @@ Manual steps (without the script):
 
 - Backend: Re-run `mvn package`, then run `docker compose up -d --build backend`;
 - Frontend: Re-run `npm run build:prod`, then run `docker compose up -d --build frontend` (`dist/` is baked into the image; see `deploy/frontend/Dockerfile`);
-- Database: All schema changes after this baseline must be added as incremental `NNN_*.sql` scripts and executed in order;
+- Database: All schema changes after this baseline must be added as incremental `NNN_*.sql` scripts and executed in order; when upgrading an existing PostgreSQL 17 container across major versions to PostgreSQL 18 (whose container mount moves from `/var/lib/postgresql/data` to `/var/lib/postgresql`), first export a verified backup on PG17 via `scripts/backup.sh`, archive the old `data/postgres` directory, start the new `postgres:18-alpine` container, and restore via `scripts/restore-db.sh --yes --recreate` (`pg_restore` workflow; see `docs/decisions/postgresql-18-feature-adoption.en.md`);
 - Upgrading an existing database (with existing accounts): Skip `/bootstrap`, and no `SMARTDOCK_BOOTSTRAP_TOKEN` configuration is needed; module toggles and deployment mode are backfilled by `2026-12-14_platform_pivot_module_gate.sql` based on existing licenses and accounts (owner is set to the first enabled super admin, or the lowest user_id if none exists). After upgrading, review them once in the Enterprise Admin Console under "Platform Operations → Platform Settings → Business Modules" and under Workspace Settings → Deployment Mode;
 - Demo data: `05_demo_data.optional.sql` is not loaded automatically by default for either new or existing databases; run `psql -f` manually when needed for a demo (see `deploy/README.md` for the command);
 - Rollback: With pinned image tags and persistent data volumes, `docker compose down` (without `-v`) rolls back safely; `scripts/upgrade.sh --rollback` restores the previous jar/dist and performs `restore-db.sh --yes --recreate` on the database.

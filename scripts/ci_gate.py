@@ -478,6 +478,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"container digest check failed (exit {proc.returncode})")
         ran.append("container-digests")
 
+    pg18_script = repo_root / "scripts" / "check_pg18_adoption.py"
+    if pg18_script.is_file():
+        proc = _run_cmd([sys.executable, str(pg18_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"pg18 adoption check failed (exit {proc.returncode})")
+        ran.append("pg18-adoption")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 

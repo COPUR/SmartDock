@@ -34,8 +34,8 @@ def _import_ci_gate():
 
 def _write_valid_fixture_repo(root: pathlib.Path) -> None:
     """Populate a minimal valid repository tree satisfying all PG18 adoption checks."""
-    (root / "deploy" / "scripts").mkdir(parents=True)
-    (root / "docs" / "decisions").mkdir(parents=True)
+    (root / "deploy" / "scripts").mkdir(parents=True, exist_ok=True)
+    (root / "docs" / "decisions").mkdir(parents=True, exist_ok=True)
 
     (root / "deploy" / "docker-compose.yml").write_text(
         f"""

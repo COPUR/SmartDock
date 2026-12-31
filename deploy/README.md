@@ -1,7 +1,7 @@
 # SmartDock 部署包
 
 本部署包 = **单机 Docker Compose 五件套（postgres / redis / minio / backend / frontend）+ 可选 OpenSandbox 沙箱 + 一套可重复执行的安装/升级/备份/清理/移除脚本 + 安装说明**（文档转换工人 `converter` 是可选 profile，默认不起）。
-本项目用 **PostgreSQL 17**；前端网关不含 monitor / warm-flow 两段。
+本项目用 **PostgreSQL 18**；前端网关不含 monitor / warm-flow 两段。
 
 ## 目录
 

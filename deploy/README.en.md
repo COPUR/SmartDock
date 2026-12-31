@@ -3,7 +3,7 @@
 # SmartDock Deployment Package
 
 This deployment package = **single-host Docker Compose five-service stack (postgres / redis / minio / backend / frontend) + optional OpenSandbox sandbox + a set of repeatable install/upgrade/backup/cleanup/uninstall scripts + installation guide** (the document conversion worker `converter` is an optional profile, not started by default).
-This project uses **PostgreSQL 17**; the frontend gateway does not include the monitor / warm-flow route segments.
+This project uses **PostgreSQL 18**; the frontend gateway does not include the monitor / warm-flow route segments.
 
 ## Table of Contents
 

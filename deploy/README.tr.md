@@ -3,7 +3,7 @@
 # SmartDock Dağıtım Paketi
 
 Bu dağıtım paketi = **tek sunuculu Docker Compose beşli yığını (postgres / redis / minio / backend / frontend) + isteğe bağlı OpenSandbox sandbox ortamı + tekrar çalıştırılabilir kurulum/yükseltme/yedekleme/temizleme/kaldırma betikleri seti + kurulum kılavuzu** (belge dönüştürme işçisi `converter` isteğe bağlı bir profile olup varsayılan olarak başlatılmaz).
-Bu proje **PostgreSQL 17** kullanır; ön uç ağ geçidi monitor / warm-flow yönlendirme bölümlerini içermez.
+Bu proje **PostgreSQL 18** kullanır; ön uç ağ geçidi monitor / warm-flow yönlendirme bölümlerini içermez.
 
 ## İçindekiler
 
