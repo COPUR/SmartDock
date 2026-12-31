@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SmartDock documentation i18n link, anchor, UI-string, Mermaid, and safety-warning gate (SMD-44).
 
-Validates README.en.md, README.tr.md, docs/diagrams.en.html, docs/diagrams.tr.html,
+Validates README.md (Turkish), README.en.md, docs/diagrams.en.html, docs/diagrams.tr.html,
 interactive decision boards, architecture diagrams/blank lines, and safety warnings.
 """
 
@@ -189,7 +189,7 @@ def check_readme_specific_rules(repo_root: pathlib.Path) -> list[str]:
         en_text = en_path.read_text(encoding="utf-8")
         if "(all in Chinese)" in en_text:
             errors.append("README.en.md: stale '(all in Chinese)' note must be removed")
-    tr_path = repo_root / "README.tr.md"
+    tr_path = repo_root / "README.md"
     if tr_path.is_file():
         tr_text = tr_path.read_text(encoding="utf-8")
         for m in IMG_TAG_RE.finditer(tr_text):
@@ -198,9 +198,9 @@ def check_readme_specific_rules(repo_root: pathlib.Path) -> list[str]:
             src_m = SRC_ATTR_RE.search(tag)
             src_val = src_m.group(1) if src_m else "<unknown>"
             if not alt_m or not alt_m.group(1).strip():
-                errors.append(f"README.tr.md: missing alt text on image {src_val}")
+                errors.append(f"README.md: missing alt text on image {src_val}")
             elif CJK_RE.search(alt_m.group(1)):
-                errors.append(f"README.tr.md: untranslated CJK alt text on image {src_val}")
+                errors.append(f"README.md: untranslated CJK alt text on image {src_val}")
     return errors
 
 
@@ -288,15 +288,15 @@ def run_all_checks(repo_root: pathlib.Path) -> list[str]:
             repo_root,
             "README.en.md",
             lang="en",
-            allowed_other_lang_targets={"README.md", "README.tr.md"},
+            allowed_other_lang_targets={"README.md", "README.zh.md"},
         )
     )
     errors.extend(
         check_file_links(
             repo_root,
-            "README.tr.md",
+            "README.md",
             lang="tr",
-            allowed_other_lang_targets={"README.md", "README.en.md"},
+            allowed_other_lang_targets={"README.zh.md", "README.en.md"},
         )
     )
     errors.extend(

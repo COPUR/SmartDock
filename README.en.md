@@ -1,4 +1,4 @@
-<p align="right"><a href="README.md">中文</a> | <b>English</b> | <a href="README.tr.md">Türkçe</a></p>
+<p align="right"><a href="README.md">Türkçe</a> | <b>English</b> | <a href="README.zh.md">中文</a></p>
 
 <h1 align="center">
   <img src="docs/images/hero-r7.png" alt="SmartDock: bring your AI assistant into the business systems you already run. Open-source agent workbench with real data queries, real workflows, and approval before writes" width="100%">
@@ -8,7 +8,7 @@
   <b><a href="#quick-start">Three-step quick start →</a></b> ｜
   <a href="#script-sandbox-off-by-default">Script sandbox (off by default)</a> ｜
   <a href="docs/project-summary.en.html">Current version overview</a> ｜
-  <a href="README.md">Chinese (authoritative)</a>
+  <a href="README.zh.md">Chinese (authoritative)</a>
 </p>
 
 **SmartDock is an open-source agent workbench** for real data and real workflows: Markdown skills launch with one click, tool calls stay visible, and write operations wait for confirmation before execution. A reusable user-profile and behavior-analytics engine ships in the same process. Apache-2.0.
@@ -17,7 +17,7 @@
 
 **How to try**: both options first build locally (JDK 21 / Maven 3.8+ / Node.js ≥ 20.19) and need PostgreSQL 17 + Redis 7 (started by containers in the Docker option); log in with your own model key → [Quick start](#quick-start).
 
-> This is an English summary. The **Chinese [README.md](README.md) is authoritative** for commands, safety details, and documentation.
+> This is an English summary. The **Chinese [README.zh.md](README.zh.md) is authoritative** for commands, safety details, and documentation.
 
 ## What it does
 
@@ -363,7 +363,7 @@ Core modules: `ruoyi-admin` (composition root), `ruoyi-assistant` (agent runtime
 
 ## Documentation & license
 
-- Chinese [README.md](README.md) (source of truth) ｜ [Current version overview](docs/project-summary.en.html)
+- Chinese [README.zh.md](README.zh.md) (source of truth) ｜ [Current version overview](docs/project-summary.en.html)
 - [Architecture](docs/architecture.en.md) ｜ [Agent engine](docs/agent-engine.en.md) ｜ [Profile engine](docs/profile-engine.en.md) ｜ [Deployment](docs/deploy.en.md) ｜ [Sandbox](docs/sandbox.en.md) ｜ [Design decisions](docs/design-decisions.en.md) ｜ [Roadmap](docs/roadmap.en.md)
 
 Apache License 2.0 — see [LICENSE](LICENSE). Built on RuoYi-Vue-Plus 5.6.1 (MIT), AgentScope (Java) 2.1.0-beta2 (official BOM), and Spring AI 1.1.5.

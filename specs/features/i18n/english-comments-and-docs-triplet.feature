@@ -17,7 +17,7 @@ Feature: SmartDock docs PR 6 rework
     And executable commands are unchanged
 
   Scenario: Visible UI strings and alt texts are translated
-    Given the three interactive HTML pages and README.tr.md
+    Given the three interactive HTML pages and the Turkish README.md
     When a reader opens them
     Then lightbox strings, badges and image alt texts are in the page language
 

@@ -9,7 +9,7 @@
 
 ## Kurulum (Boş Veritabanına Tek Seferde Kurulum)
 
-Sıfırdan kurulumlarda öncelikle depo kök dizinindeki [README](../../../../README.tr.md) dosyasının "Hızlı Başlangıç" bölümünü izleyin: `deploy/sql/initdb/` altındaki `00` uzantısını, `01..04`, `06/07` ve `08_migrations.sql` betiklerini çalıştırın (05 demo verisi varsayılan olarak atlanır). Bu dizindeki `01..07` yetkili temel kaynak olup `deploy/sql/initdb/` içindeki aynı adlı dosyalarla tutarlı tutulur.
+Sıfırdan kurulumlarda öncelikle depo kök dizinindeki [README](../../../../README.md) dosyasının "Hızlı Başlangıç" bölümünü izleyin: `deploy/sql/initdb/` altındaki `00` uzantısını, `01..04`, `06/07` ve `08_migrations.sql` betiklerini çalıştırın (05 demo verisi varsayılan olarak atlanır). Bu dizindeki `01..07` yetkili temel kaynak olup `deploy/sql/initdb/` içindeki aynı adlı dosyalarla tutarlı tutulur.
 
 Bu dizinden manuel kurulum yapacaksanız sıra aşağıdaki gibidir:
 

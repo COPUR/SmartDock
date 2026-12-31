@@ -14,7 +14,7 @@ Bu belge, "bu kod tabanını okuyup anlamak" isteyen geliştiricilere yönelikti
 
 [Bu şema net görünmüyor mu? Yakınlaştırarak görüntüleyin →](diagrams.tr.html#architecture)
 
-Yukarıdaki şema modül düzeyinde bir görünümdür (iki motor + yerleşik demo + platform bileşenleri + veri ve dış servisler); [README](../README.tr.md)
+Yukarıdaki şema modül düzeyinde bir görünümdür (iki motor + yerleşik demo + platform bileşenleri + veri ve dış servisler); [README](../README.md)
 içindeki resmi sistem mimarisi şeması (`images/architecture-system.png`) portları, bağlantı türlerini ve bileşen açıklamalarını tek bir çizimde toplar; kodu okurken bunu esas alın.
 
 Aşağıda aynı katmanlı yapının depodaki yerleşimi gösterilmektedir:

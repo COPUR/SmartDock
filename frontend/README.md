@@ -12,6 +12,6 @@ npm test           # vitest（200 用例）
 npm run build:prod # 产物 dist/
 ```
 
-登录账号见仓库根 [README.md](../README.md)。本前端基于
+登录账号见仓库根 [README.md](../README.zh.md)。本前端基于
 [RuoYi-Vue-Plus](https://github.com/dromara/RuoYi-Vue-Plus)（MIT）前端裁剪重整，
 许可与署名见根目录 [NOTICE](../NOTICE) 与本目录 `LICENSE.txt`。
