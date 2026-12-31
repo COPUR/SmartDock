@@ -28,7 +28,7 @@
 Yerel bir klasör seçip kopyasını yükleyerek bir proje oluşturun: sağdaki dosya paneli proje dosyalarını listeler; sohbette asistandan bunları işlemesini (özetleme, dosya düzenleme, çıktı üretme) istersiniz ve sonuçlar bu projenin oturum klasörüne geri yazılarak sağdaki dosya panelinden önizlenir veya indirilir. Orijinal klasörünüz değiştirilmez.
 
 <p align="center">
-  <img src="docs/images/screenshots/01-workspace-files.gif" width="760" alt="Gerçek dosya işleme akışı: yerel klasör seçip kopyasını yükleyerek proje oluşturma, sohbette asistana dosyaları işletme ve sonuçları oturum klasörüne yazıp sağ dosya panelinde önizleme veya indirme">
+  <img src="docs/images/screenshots/01-workspace-files.tr.gif" width="760" alt="Gerçek dosya işleme akışı: yerel klasör seçip kopyasını yükleyerek proje oluşturma, sohbette asistana dosyaları işletme ve sonuçları oturum klasörüne yazıp sağ dosya panelinde önizleme veya indirme">
   <br><sub>Ekranda gerçekleşen akış: Proje seçimi → Sohbette asistana işleme talimatı → Sonuçların oturum klasörüne dönmesi → Sağdaki dosya panelinde önizleme / indirme; orijinal klasöre dokunulmaz.</sub>
 </p>
 
@@ -39,7 +39,7 @@ Projeler ve dosya paneli açıklamaları için bkz. [Kullanım Kılavuzu](docs/u
 "Görevler" modülünü açtıktan sonra "Bekleyen işlerim neler?" diye sorduğunuzda model, iş sorgulama aracını çağırır ve yanıtı akış halinde (streaming) verir; araç adımları, geçen süre ve kredi tüketimi baştan sona görünür.
 
 <p align="center">
-  <img src="docs/images/screenshots/02-workspace-ask.gif" width="760" alt="Gerçek çalışma alanı soru-cevap kaydı: 'Bekleyen işlerim neler?' sorusu sorulduğunda asistan beklemedeki işler aracını çağırır, şu anda bekleyen iş olmadığını yanıtlar ve araç adımları ile kredi tüketimini gösterir">
+  <img src="docs/images/screenshots/02-workspace-ask.tr.gif" width="760" alt="Gerçek çalışma alanı soru-cevap kaydı: 'Bekleyen işlerim neler?' sorusu sorulduğunda asistan beklemedeki işler aracını çağırır, şu anda bekleyen iş olmadığını yanıtlar ve araç adımları ile kredi tüketimini gösterir">
   <br><sub>Ekranda gerçekleşen akış (demo veritabanı kaydı): Soru sorma → Bekleyen iş sorgulama aracını çağırma → Şu anda bekleyen iş olmadığını yanıtlama → Araç adımlarını genişletme.</sub>
 </p>
 
@@ -50,7 +50,7 @@ Gerçekleme ve entegrasyon yöntemi için bkz. [Ajan Motoru](docs/agent-engine.t
 Bir beceri, bir `SKILL.md` dosyasıdır: `description` katalogda yerleşik tutulur, gövde metni ise yalnızca ihtiyaç duyulduğunda okunur; Yetenek Merkezi'nde düzenlediğinizde bir sonraki sohbet turunda doğrudan devreye girer.
 
 <p align="center">
-  <img src="docs/images/screenshots/03-workspace-skill.gif" width="760" alt="Gerçek beceri kartı kullanımı: 'Haftalık Rapor Yaz' kartına tıklandığında giriş kutusu beceri istemiyle otomatik doldurulur ancak kullanıcı adına gönderilmez">
+  <img src="docs/images/screenshots/03-workspace-skill.tr.gif" width="760" alt="Gerçek beceri kartı kullanımı: 'Haftalık Rapor Yaz' kartına tıklandığında giriş kutusu beceri istemiyle otomatik doldurulur ancak kullanıcı adına gönderilmez">
   <br><sub>Ekranda gerçekleşen akış: "Haftalık Rapor Yaz" beceri kartına tıklama → Giriş kutusuna tam istemin otomatik doldurulması; gönderme tuşu yine kullanıcıya bırakılır.</sub>
 </p>
 
@@ -61,7 +61,7 @@ Beceri biçimi, üç katmanlı yükleme ve rol/kiracı çift geçiş kontrolü i
 Varsayılan "Önce Sor" modunda yazma araçları, veritabanına kalıcı kayıt yapmadan önce durarak bu adımın neyi değiştireceğini belirten bir onay kartı çıkarır; iptal edildiğinde değişiklik oluşmaz, onaylandığında ise işlem yürütülür ve denetim kaydı bırakılır. Örnekteki görev oluşturma işlemi için önce "Görevler" modülünün açılması gerekir.
 
 <p align="center">
-  <img src="docs/images/screenshots/04-workspace-hitl.png" width="100%" alt="Yazma işlemi onay kartı: görev taslağı oluşturulurken onay beklemek için durur, onaylandığında gerçek verinin değişeceğini belirtir ve İptal ile Yürütmeyi Onayla düğmelerini sunar">
+  <img src="docs/images/screenshots/04-workspace-hitl.tr.png" width="100%" alt="Yazma işlemi onay kartı: görev taslağı oluşturulurken onay beklemek için durur, onaylandığında gerçek verinin değişeceğini belirtir ve İptal ile Yürütmeyi Onayla düğmelerini sunar">
   <br><sub>Ekranda gerçekleşen akış: Görev taslağı oluşturma isteği → Onay bekleme → İptal / Yürütmeyi Onayla düğmeleriyle birlikte "Bu işlemi yürütmek istediğinizden emin misiniz?" kartının belirmesi.</sub>
 </p>
 
@@ -72,7 +72,7 @@ Varsayılan "Önce Sor" modunda yazma araçları, veritabanına kalıcı kayıt 
 Görevi tek cümleyle açıklayın ve bir zaman seçin; zamanı geldiğinde yalnızca salt okunur araçlarla tek bir tur çalışır, sonuçlar bildirimlere ve oturuma düşer. Yazma işlemleri yürütülmez, hata durumunda nedeni sayfada görülebilir ve üst üste 3 başarısız çalışmada görev otomatik olarak devre dışı bırakılır.
 
 <p align="center">
-  <img src="docs/images/screenshots/05-workspace-automation.gif" width="760" alt="Gerçek otomasyon akışı: 'Haftalık Rapor Yaz' şablonundan yeni otomasyon oluşturulduğunda form görev açıklamasını ve her Cuma 17:00 zamanlamasını otomatik doldurur">
+  <img src="docs/images/screenshots/05-workspace-automation.tr.gif" width="760" alt="Gerçek otomasyon akışı: 'Haftalık Rapor Yaz' şablonundan yeni otomasyon oluşturulduğunda form görev açıklamasını ve her Cuma 17:00 zamanlamasını otomatik doldurur">
   <br><sub>Ekranda gerçekleşen akış: Otomasyon sayfası → "Haftalık Rapor Yaz" şablonuna tıklama → Yeni oluşturma formunda açıklama, çalışma saati ve sonraki beş çalışma tarihinin otomatik doldurulması.</sub>
 </p>
 
@@ -106,7 +106,7 @@ Dosyaları oturum klasörüne koyup asistana "bunu betikle çalıştır" deyin: 
 "Profilleme" modülü açıldığında iş aksiyonları olaya dönüşür; oturum yeniden oluşturma, sayfa ve yol analizi, huni (funnel), elde tutma (retention), aktiflik ve özel analizler yapılabilir. Profilleme tarafında ise yapılandırılan boyutlara göre puanlama, segmentasyon ve düşük puan incelemesi hesaplanır; her hesaplamada anlık görüntü (snapshot) saklanır.
 
 <p align="center">
-  <img src="docs/images/screenshots/06-profile-analytics.png" width="100%" alt="Veri Analizi Merkezi gerçek arayüzü: son 30 gün aralığında üstte altı metrik kartı ve kullanım eğilimi çizgi grafiği, solda profilleme ve analiz gezinme menüsü">
+  <img src="docs/images/screenshots/06-profile-analytics.tr.png" width="100%" alt="Veri Analizi Merkezi gerçek arayüzü: son 30 gün aralığında üstte altı metrik kartı ve kullanım eğilimi çizgi grafiği, solda profilleme ve analiz gezinme menüsü">
   <br><sub>Ekranda gerçekleşen akış: Veri Analizi Merkezi "Kullanım Özeti" sayfası; haftalık aktif kullanıcıları, aktif kullanıcı sayısını, tek sayfadan hemen çıkma oranını, ortalama kalma süresini ve kullanım eğilimlerini gösterir (demo verisi).</sub>
 </p>
 
