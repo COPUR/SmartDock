@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loginLocationText, osDisplayName } from './onlineDisplay';
+import zhMonitor from '@/lang/modules/monitor.zh_CN';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const page = fs.readFileSync(path.join(HERE, 'index.vue'), 'utf8').replace(/\r\n/g, '\n');
@@ -36,7 +37,7 @@ describe('Q4.28 在线用户展示兜底', () => {
 describe('Q7.1 在线用户 390 横滑提示', () => {
   it('表格上方有统一横滑提示与右侧渐隐', () => {
     expect(page).toContain('mobile-scroll-hint');
-    expect(page).toContain('← 左右滑动查看全部列 →');
+    expect(page).toContain(`{{ t('monitor.mobileScrollHint') }}`);
     expect(page).toContain('mobile-table-fade');
   });
 });

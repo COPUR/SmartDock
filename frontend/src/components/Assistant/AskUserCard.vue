@@ -5,13 +5,13 @@
     class="dcs-ask"
     tabindex="0"
     role="dialog"
-    aria-label="助手需要你选择"
+    :aria-label="t('workspace.askUser.dialogAria')"
     @mouseenter="snoozeOnce"
     @keydown="onKeydown"
   >
     <div class="ask-head">
       <div class="ask-title">
-        <span class="ask-chip">{{ q?.header || '请选择' }}</span>
+        <span class="ask-chip">{{ q?.header || t('workspace.askUser.defaultChip') }}</span>
         <span class="ask-question card-title">{{ q?.question }}</span>
       </div>
       <div class="ask-tools">
@@ -19,14 +19,14 @@
           v-if="showCountdown"
           type="button"
           class="ask-count"
-          title="停止倒计时"
+          :title="t('workspace.askUser.stopCountdownTitle')"
           @click.stop="snoozeOnce"
         >
-          {{ countdownSeconds }}秒
+          {{ t('workspace.askUser.countdownSeconds', { seconds: countdownSeconds }) }}
         </button>
-        <button type="button" class="ask-arrow" :disabled="idx === 0" aria-label="上一题" @click="prev">◀</button>
+        <button type="button" class="ask-arrow" :disabled="idx === 0" :aria-label="t('workspace.askUser.prevQuestionAria')" @click="prev">◀</button>
         <span class="ask-n">{{ idx + 1 }} / {{ total }}</span>
-        <button type="button" class="ask-arrow" :disabled="idx === total - 1" aria-label="下一题" @click="next">▶</button>
+        <button type="button" class="ask-arrow" :disabled="idx === total - 1" :aria-label="t('workspace.askUser.nextQuestionAria')" @click="next">▶</button>
       </div>
     </div>
 
@@ -67,8 +67,8 @@
             class="ask-input"
             :disabled="busy"
             maxlength="200"
-            placeholder="输入你的回答..."
-            :aria-label="`${q?.header ?? ''}：其它补充`"
+            :placeholder="t('workspace.askUser.otherPlaceholder')"
+            :aria-label="t('workspace.askUser.otherAria', { header: q?.header ?? '' })"
             @focus="onOtherFocus"
             @input="onOtherInput"
             @keydown="onOtherKeydown"
@@ -78,13 +78,13 @@
     </div>
 
     <div class="ask-foot">
-      <span class="ask-hint"><span class="ask-i">i</span>使用 Tab / 上下键选择，回车或空格选中</span>
+      <span class="ask-hint"><span class="ask-i">i</span>{{ t('workspace.askUser.keyboardHint') }}</span>
       <div class="ask-btns">
-        <button class="ask-ignore" type="button" title="不用回答这一问（助手会按稳妥默认继续）" :disabled="busy" @click="submit('cancel')">
-          忽略
+        <button class="ask-ignore" type="button" :title="t('workspace.askUser.ignoreTitle')" :disabled="busy" @click="submit('cancel')">
+          {{ t('workspace.askUser.ignore') }}
         </button>
         <button class="ask-go" type="button" :class="{ busy }" :disabled="busy" @click="primary">
-          {{ idx < total - 1 ? '继续' : '提交' }}
+          {{ idx < total - 1 ? t('workspace.askUser.continue') : t('workspace.askUser.submit') }}
         </button>
       </div>
     </div>
@@ -102,7 +102,10 @@
  */
 import type { AssistantAskUserAnswer, AssistantAskUserCard } from '@/api/smartdock/assistant';
 import { answerAskUser, snoozeAskUser } from '@/api/smartdock/assistant';
+import { translate as t } from '@/lang/runtime';
 import CardShell from './CardShell.vue';
+
+const EXPIRED_ERROR_RE = /\u5931\u6548|\u8d85\u65f6|\u6392\u961f|expired|timeout|queued/i;
 
 interface AskUserDone {
   id: string;
@@ -186,7 +189,7 @@ function snoozeOnce() {
   void snoozeAskUser(props.threadId, props.card.id).catch((e) => {
     // 卡已失效（已答/已超时）：立刻收卡，别留一张点了也没用的死卡；网络类失败保留本地停表
     const msg = (e as { message?: string })?.message ?? '';
-    if (/失效|超时|排队/.test(msg)) {
+    if (EXPIRED_ERROR_RE.test(msg)) {
       submitted = true;
       emit('done', { id: props.card.id, outcome: 'cancelled', answers: [] });
     }
@@ -350,10 +353,10 @@ async function submit(action: 'answer' | 'cancel' | 'skip') {
     submitted = true;
     emit('done', { id: props.card.id, outcome, answers: action === 'cancel' ? [] : answers });
   } catch (e) {
-    const msg = (e as { message?: string })?.message || '网络异常，稍后再试（超时前仍可提交）';
+    const msg = (e as { message?: string })?.message || t('workspace.askUser.networkError');
     errText.value = msg;
     busy.value = false;
-    if (action !== 'answer' || msg.includes('失效') || msg.includes('超时') || msg.includes('排队')) {
+    if (action !== 'answer' || EXPIRED_ERROR_RE.test(msg)) {
       submitted = true;
       emit('done', { id: props.card.id, outcome: action === 'answer' ? 'cancelled' : outcome, answers: [] });
     }

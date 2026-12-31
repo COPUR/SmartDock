@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhSandbox from '@/lang/modules/sandbox.zh_CN';
+import enSandbox from '@/lang/modules/sandbox.en_US';
+import trSandbox from '@/lang/modules/sandbox.tr_TR';
 
 /**
  * 被挡记录管理台统计卡接线守卫（2026-12-18，OCR P1 回修）：
@@ -27,11 +30,18 @@ describe('被挡记录管理台统计卡', () => {
     const card = read('src/views/smartdock/agent/runtime/BlockedCapabilityStats.vue');
     expect(card).toContain('getBlockedCapabilityStats');
     expect(card).toContain('normalizeBlockedCapabilityStats');
-    expect(card).toContain('今日');
-    expect(card).toContain('本租户今日');
-    expect(card).toContain('按天');
-    expect(card).toContain('按租户');
-    expect(card).toContain('被挡记录没读出来');
+    expect(card).toContain("t('sandbox.blocked.titleToday')");
+    expect(card).toContain("t('sandbox.blocked.titleTenantToday')");
+    expect(card).toContain("t('sandbox.blocked.byDayHeading')");
+    expect(card).toContain("t('sandbox.blocked.byTenantHeading')");
+    expect(card).toContain("t('sandbox.blocked.loadFailedTitle')");
+    expect(zhSandbox.blocked.titleToday).toBe('今日');
+    expect(zhSandbox.blocked.titleTenantToday).toBe('本租户今日');
+    expect(zhSandbox.blocked.byDayHeading).toBe('按天');
+    expect(zhSandbox.blocked.byTenantHeading).toBe('按租户');
+    expect(zhSandbox.blocked.loadFailedTitle).toBe('被挡记录没读出来');
+    expect(enSandbox.blocked.loadFailedTitle.length).toBeGreaterThan(0);
+    expect(trSandbox.blocked.loadFailedTitle.length).toBeGreaterThan(0);
     expect(card).not.toContain('needText');
     expect(card).not.toContain('need_text');
     // WS-07：嵌入设置页时隐藏卡片内刷新按钮（企业后台默认仍显示）；对外暴露 refresh
@@ -46,8 +56,8 @@ describe('被挡记录管理台统计卡', () => {
     expect(card).toContain('compact: false');
     expect(card).toContain("import { ASSISTANT_ADMIN_PATH } from '@/router'");
     expect(card).toContain("router.push({ path: ASSISTANT_ADMIN_PATH, query: { tab: 'runtime' } })");
-    expect(card).toContain('近 {{ statDays }} 天被挡');
-    expect(card).toContain('去企业后台看明细 ↗');
+    expect(card).toContain("t('sandbox.blocked.compactRecent', { days: statDays })");
+    expect(card).toContain("t('sandbox.blocked.compactAdminLink')");
     expect(card).toContain('bcs-compact-line');
     // 共用组件不直接删内容：完整模式的三个数字框与按天/按租户明细仍在
     expect(card).toContain('bcs-metrics');

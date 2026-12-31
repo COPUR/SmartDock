@@ -1,42 +1,47 @@
 <template>
-  <el-dialog v-model="visible" title="试运行结果 · 本次不执行" width="480px" append-to-body>
+  <el-dialog v-model="visible" :title="t('monitor.budget.dialogTitle')" width="480px" append-to-body>
     <div v-loading="loading" class="pv-body">
       <template v-if="data">
         <template v-if="billingOff">
-          <p class="pv-tip">{{ BILLING_OFF_BUDGET_TEXT }}</p>
+          <p class="pv-tip">{{ billingOffText }}</p>
         </template>
         <template v-else>
           <div class="pv-line">
-            <span>估算依据</span>
+            <span>{{ t('monitor.budget.estimateBasisLabel') }}</span>
             <b>{{ estimateText }}</b>
           </div>
           <div class="pv-line">
-            <span>本周已用 / 预算</span>
-            <b>{{ data.weeklyBudget > 0 ? `${data.weeklyUsed} / ${data.weeklyBudget} 积分` : `本周已用 ${data.weeklyUsed} 积分 · 未设预算` }}</b>
+            <span>{{ t('monitor.budget.weeklyUsedBudgetLabel') }}</span>
+            <b>{{
+              data.weeklyBudget > 0
+                ? t('monitor.budget.weeklyWithBudget', { used: data.weeklyUsed, budget: data.weeklyBudget })
+                : t('monitor.budget.weeklyNoBudget', { used: data.weeklyUsed })
+            }}</b>
           </div>
           <div class="pv-line">
-            <span>单次预算</span>
-            <b>{{ data.perRunBudget > 0 ? `${data.perRunBudget} 积分` : '未设单次上限' }}</b>
+            <span>{{ t('monitor.budget.perRunBudgetLabel') }}</span>
+            <b>{{ data.perRunBudget > 0 ? t('monitor.budget.perRunCredits', { budget: data.perRunBudget }) : t('monitor.budget.perRunUnlimited') }}</b>
           </div>
           <div class="pv-line">
-            <span>结论</span>
+            <span>{{ t('monitor.budget.conclusionLabel') }}</span>
             <b :class="data.wouldBlock ? 'pv-warn' : 'pv-ok'">{{ data.reasonText }}</b>
           </div>
-          <p class="pv-tip">不调用模型、不扣费、不产生运行记录；实际扣费以结算为准。</p>
+          <p class="pv-tip">{{ t('monitor.budget.dryRunNote') }}</p>
         </template>
       </template>
-      <div v-else-if="failed" class="pv-tip">预估没读出来，关掉重试即可；这不代表预算有问题。</div>
+      <div v-else-if="failed" class="pv-tip">{{ t('monitor.budget.loadFailedTip') }}</div>
     </div>
     <template #footer>
-      <el-button @click="visible = false">关闭</el-button>
+      <el-button @click="visible = false">{{ t('monitor.budget.closeBtn') }}</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { translate as t } from '@/lang/runtime';
 import type { AutomationBudgetPreview } from '@/api/smartdock/assistant/automation';
-import { BILLING_OFF_BUDGET_TEXT, isBillingOff } from './budgetState';
+import { getBillingOffBudgetText, isBillingOff } from './budgetState';
 
 /** 试运行结果弹窗（列表行与详情页共用；Q1 板三态文案由后端 reasonText 提供） */
 const props = defineProps<{
@@ -55,6 +60,7 @@ const visible = computed({
 
 /** Q4-1：计费关闭时不展示假 0 的估算/预算行 */
 const billingOff = computed(() => isBillingOff(props.data));
+const billingOffText = computed(() => getBillingOffBudgetText());
 
 /**
  * 估算依据一句话。估到 0 分两种情况：这次运行真没消耗，或运行早于两层账本、
@@ -64,9 +70,9 @@ const billingOff = computed(() => isBillingOff(props.data));
 const estimateText = computed(() => {
   const d = props.data;
   if (!d) return '';
-  if (!d.hasHistory) return '还没有成功运行记录（按 0 积分估）';
-  if (d.estimatedCredits === 0) return '最近一次成功运行（没查到消耗记录，按 0 积分估）';
-  return `最近一次成功运行（约 ${d.estimatedCredits} 积分）`;
+  if (!d.hasHistory) return t('monitor.budget.noHistoryEstimate');
+  if (d.estimatedCredits === 0) return t('monitor.budget.zeroCreditEstimate');
+  return t('monitor.budget.recentEstimate', { credits: d.estimatedCredits });
 });
 </script>
 

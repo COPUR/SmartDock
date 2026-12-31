@@ -1,19 +1,19 @@
 <template>
   <div class="app-container ops-shell">
     <OperationsPageHeader
-      eyebrow="画像引擎"
-      title="引擎运维"
-      subtitle="画像引擎的运维都收在这一页：回放重算与数据保留、引擎健康巡检、协议格式与测试发送。动作全部留痕可查。"
+      :eyebrow="t('profile.ops.eyebrow')"
+      :title="t('profile.ops.title')"
+      :subtitle="t('profile.ops.subtitle')"
     />
 
     <el-tabs v-model="tab" class="ops-tabs">
-      <el-tab-pane label="数据运维" name="ops">
+      <el-tab-pane :label="t('profile.ops.tabOps')" name="ops">
         <OpsPane />
       </el-tab-pane>
-      <el-tab-pane v-if="checkPermi(['profile:health:query'])" label="引擎健康" name="health" lazy>
+      <el-tab-pane v-if="checkPermi(['profile:health:query'])" :label="t('profile.ops.tabHealth')" name="health" lazy>
         <HealthPane />
       </el-tab-pane>
-      <el-tab-pane v-if="checkPermi(['profile:engine:query'])" label="引擎管理" name="admin" lazy>
+      <el-tab-pane v-if="checkPermi(['profile:engine:query'])" :label="t('profile.ops.tabAdmin')" name="admin" lazy>
         <AdminPane />
       </el-tab-pane>
     </el-tabs>
@@ -26,6 +26,7 @@ import HealthPane from './ops/HealthPane.vue';
 import AdminPane from './ops/AdminPane.vue';
 import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
 import { checkPermi } from '@/utils/permission';
+import { translate as t } from '@/lang/runtime';
 
 // 三页合一(2026-10-27 画像方向重构第一批): 数据运维/引擎健康/引擎管理并为一个「引擎运维」页,
 // 后两个 tab 按原页面权限串显隐(权限菜单 12002/11989 已转隐藏按钮挂在本页 12001 下)

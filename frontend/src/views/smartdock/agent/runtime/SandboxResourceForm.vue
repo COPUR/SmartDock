@@ -1,16 +1,16 @@
 <template>
-  <div class="srf" aria-label="沙箱资源参数">
-    <div v-if="loading && !loaded" class="srf-state">正在读取资源参数…</div>
+  <div class="srf" :aria-label="t('sandbox.resourceForm.ariaLabel')">
+    <div v-if="loading && !loaded" class="srf-state">{{ t('sandbox.resourceForm.loading') }}</div>
     <div v-else-if="error && !loaded" class="srf-error" role="alert">
-      <b>资源参数没读出来</b>
+      <b>{{ t('sandbox.resourceForm.loadErrorTitle') }}</b>
       <p>{{ error }}</p>
-      <el-button size="small" @click="loadConfig">重试</el-button>
+      <el-button size="small" @click="loadConfig">{{ t('sandbox.resourceForm.retry') }}</el-button>
     </div>
     <template v-else>
-      <p class="srf-note">只对新建沙箱生效；运行中的沙箱保持启动时配置。</p>
+      <p class="srf-note">{{ t('sandbox.resourceForm.appliesToNewNote') }}</p>
       <div class="srf-form">
         <label class="srf-field">
-          <span>CPU（核）</span>
+          <span>{{ t('sandbox.resourceForm.cpuLabel') }}</span>
           <el-input-number
             v-model="form.cpu"
             :min="SANDBOX_LIMITS.cpu.min"
@@ -18,41 +18,41 @@
             :step="1"
             :precision="0"
             :disabled="disabled"
-            aria-label="CPU 核数"
+            :aria-label="t('sandbox.resourceForm.cpuAria')"
           />
         </label>
         <label class="srf-field">
-          <span>内存（MiB）</span>
+          <span>{{ t('sandbox.resourceForm.memoryLabel') }}</span>
           <el-input-number
             v-model="form.memoryMiB"
             :min="SANDBOX_LIMITS.memoryMiB.min"
             :max="SANDBOX_LIMITS.memoryMiB.max"
             :step="128"
             :disabled="disabled"
-            aria-label="内存上限 MiB"
+            :aria-label="t('sandbox.resourceForm.memoryAria')"
           />
         </label>
         <label class="srf-field">
-          <span>磁盘上限（MiB）</span>
+          <span>{{ t('sandbox.resourceForm.diskLabel') }}</span>
           <el-input-number
             v-model="form.diskWatchdogMiB"
             :min="SANDBOX_LIMITS.diskWatchdogMiB.min"
             :max="SANDBOX_LIMITS.diskWatchdogMiB.max"
             :step="128"
             :disabled="disabled"
-            aria-label="磁盘上限 MiB"
+            :aria-label="t('sandbox.resourceForm.diskAria')"
           />
-          <small class="srf-field-note">以上是软上限：容器环境可能另有更严的限制。</small>
+          <small class="srf-field-note">{{ t('sandbox.resourceForm.diskNote') }}</small>
         </label>
       </div>
-      <p v-if="errors.length" class="srf-error-line" role="alert">{{ errors.join('；') }}</p>
+      <p v-if="errors.length" class="srf-error-line" role="alert">{{ errors.join(t('sandbox.resourceForm.errorJoiner')) }}</p>
       <p v-if="error && loaded" class="srf-error-line" role="alert">{{ error }}</p>
       <div class="srf-actions">
         <el-button v-if="!disabled" size="small" type="primary" plain :loading="saving" @click="onSave">
-          保存参数
+          {{ t('sandbox.resourceForm.saveBtn') }}
         </el-button>
-        <span v-else class="srf-note">只读：参数由平台管理员修改</span>
-        <span v-if="!disabled" class="srf-note">只对新建沙箱生效</span>
+        <span v-else class="srf-note">{{ t('sandbox.resourceForm.readonlyNote') }}</span>
+        <span v-if="!disabled" class="srf-note">{{ t('sandbox.resourceForm.appliesToNewShort') }}</span>
       </div>
     </template>
   </div>
@@ -66,6 +66,7 @@
  */
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
+import { translate as t } from '@/lang/runtime';
 import { getSandboxConfig, saveSandboxConfig } from '@/api/smartdock/assistant/runtime';
 import {
   DEFAULT_SANDBOX_CONFIG,
@@ -107,7 +108,7 @@ async function loadConfig() {
     loaded.value = true;
   } catch (e: any) {
     if (my !== seq) return;
-    error.value = String(e?.message || '资源参数读取失败');
+    error.value = String(e?.message || t('sandbox.resourceForm.loadFailedFallback'));
   } finally {
     if (my === seq) loading.value = false;
   }
@@ -130,9 +131,9 @@ async function onSave() {
         : { ...checked.value };
     applyConfig(next);
     loaded.value = true;
-    ElMessage.success('已保存，只对新建沙箱生效');
+    ElMessage.success(t('sandbox.resourceForm.saveSuccess'));
   } catch (e: any) {
-    if (my === seq) error.value = String(e?.message || '资源参数保存失败');
+    if (my === seq) error.value = String(e?.message || t('sandbox.resourceForm.saveFailedFallback'));
   } finally {
     if (my === seq) saving.value = false;
   }

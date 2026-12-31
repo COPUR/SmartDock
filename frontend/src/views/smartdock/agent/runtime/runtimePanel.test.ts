@@ -260,12 +260,12 @@ describe('Q17 实时指标解析与轮询/失败保留', () => {
 
   it('WS-07 资源参数块（企业后台复用）同步去掉 watchdog / 非硬配额 / 保存后只对新建', () => {
     const form = fs.readFileSync(path.join(HERE, 'SandboxResourceForm.vue'), 'utf8');
-    expect(form).toContain('磁盘上限（MiB）');
-    expect(form).toContain('aria-label="磁盘上限 MiB"');
+    expect(form).toContain("t('sandbox.resourceForm.diskLabel')");
+    expect(form).toContain(`:aria-label="t('sandbox.resourceForm.diskAria')"`);
     expect(form).not.toContain('watchdog 软上限');
     expect(form).not.toContain('非硬配额');
-    expect(form).toContain('以上是软上限');
-    expect(form).toContain('只对新建沙箱生效');
+    expect(form).toContain("t('sandbox.resourceForm.diskNote')");
+    expect(form).toContain("t('sandbox.resourceForm.appliesToNewShort')");
     expect(form).not.toContain('保存后只对新建沙箱生效');
   });
 

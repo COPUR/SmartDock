@@ -1,3 +1,9 @@
+import workspace from './modules/workspace.en_US';
+import wallet from './modules/wallet.en_US';
+import sandbox from './modules/sandbox.en_US';
+import market from './modules/market.en_US';
+import monitor from './modules/monitor.en_US';
+import profile from './modules/profile.en_US';
 import { shellEnUS } from '@/lang/modules/shell.en_US';
 import { authEnUS } from '@/lang/modules/auth.en_US';
 import { layoutEnUS } from '@/lang/modules/layout.en_US';
@@ -162,5 +168,11 @@ export default {
   shell: shellEnUS,
   auth: authEnUS,
   layout: layoutEnUS,
-  system: systemEnUS
+  system: systemEnUS,
+  workspace,
+  wallet,
+  sandbox,
+  market,
+  monitor,
+  profile,
 };

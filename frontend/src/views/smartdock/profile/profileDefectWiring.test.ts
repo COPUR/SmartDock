@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhProfile from '@/lang/modules/profile.zh_CN';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const read = (file: string) => fs.readFileSync(path.join(HERE, file), 'utf8').replace(/\r\n/g, '\n');
@@ -156,7 +157,8 @@ describe('Q4.13 / Q4.18 引擎运维', () => {
 
   it('ops.vue 页头副标题改协议格式', () => {
     const tpl = templateOf(read('ops.vue'));
-    expect(tpl).toContain('协议格式与测试发送');
+    expect(tpl).toContain("t('profile.ops.subtitle')");
+    expect(zhProfile.ops.subtitle).toContain('协议格式与测试发送');
     expect(tpl).not.toContain('协议 Schema 与测试发送');
   });
 });

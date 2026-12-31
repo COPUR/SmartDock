@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhWorkspace from '@/lang/modules/workspace.zh_CN';
+import enWorkspace from '@/lang/modules/workspace.en_US';
+import trWorkspace from '@/lang/modules/workspace.tr_TR';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const read = (name: string) => fs.readFileSync(path.resolve(HERE, name), 'utf8');
@@ -105,7 +108,10 @@ describe('TurnBlock 对话卡片接线守卫', () => {
     expect(src).toContain('makeInstallToken');
     expect(src).toContain('onBeforeUnmount');
     expect(src).toContain('aria-busy');
-    expect(src).toContain('安装 ≠ 授权执行');
+    expect(src).toContain("t('workspace.skillInstall.boundaryNotice')");
+    expect(zhWorkspace.skillInstall.boundaryNotice).toContain('安装 ≠ 授权执行');
+    expect(enWorkspace.skillInstall.boundaryNotice.length).toBeGreaterThan(0);
+    expect(trWorkspace.skillInstall.boundaryNotice.length).toBeGreaterThan(0);
     expect(src).toContain('installButtonText');
   });
 

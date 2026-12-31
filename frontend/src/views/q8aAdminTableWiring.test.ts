@@ -76,12 +76,22 @@ const COLUMN_LABEL_KEYS: Record<string, string> = {
   备注: 'shell.common.remark',
   创建时间: 'shell.common.createTime',
   系统内置: 'system.config.builtIn',
-  操作: 'shell.common.actions'
+  操作: 'shell.common.actions',
+  会话编号: 'monitor.online.colSessionId',
+  登录名称: 'monitor.online.colLoginName',
+  登录时间: 'monitor.online.colLoginTime',
+  设备类型: 'monitor.online.colDeviceType',
+  所属部门: 'monitor.online.colDept',
+  主机: 'monitor.online.colHost',
+  登录地点: 'monitor.online.colLocation',
+  操作系统: 'monitor.online.colOs',
+  浏览器: 'monitor.online.colBrowser'
 };
 
 function colByLabel(cols: string[], label: string): string {
   const key = COLUMN_LABEL_KEYS[label];
-  const hit = cols.find((tag) => tag.includes(`label="${label}"`) || (key !== undefined && tag.includes(`:label="t('${key}')"`)));
+  const keys = [key, ...(label === '操作' ? ['monitor.online.colActions'] : [])].filter((k) => k !== undefined);
+  const hit = cols.find((tag) => tag.includes(`label="${label}"`) || keys.some((k) => tag.includes(`:label="t('${k}')"`)));
   expect(hit, `找不到列「${label}」`).toBeTruthy();
   return hit!;
 }

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zhWorkspace from '@/lang/modules/workspace.zh_CN';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel: string) => fs.readFileSync(path.join(HERE, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -55,7 +56,7 @@ describe('Q1 首页卡片统一：5 套主题走 homeCardView，副标题改实�
   });
 
   it('卡片保留不可用原因、aria/title 文案与点击/悬停预填接线', () => {
-    expect(cardsTpl).toContain('暂不可用 · {{ s.disabledReason }}');
+    expect(cardsTpl).toContain("t('workspace.agent.unavailablePrefix', { reason: s.disabledReason })");
     expect(cardsTpl).toContain('@click="pick(s)"');
     expect(cardsTpl).toContain('@mouseenter="onCardEnter(s)"');
     expect(cardsTpl).toContain('@mouseleave="onCardLeave(s)"');
@@ -63,9 +64,11 @@ describe('Q1 首页卡片统一：5 套主题走 homeCardView，副标题改实�
   });
 
   it('副标题改成实话：@ 引用任务、/ 调技能，不再说 @ 带文件', () => {
-    expect(template).toContain('选一张卡，或直接说要做的事；@ 引用任务、/ 调技能。卡片只帮填进输入框，不会自动发送。');
+    expect(template).toContain("t('workspace.agent.heroSubtitle')");
+    expect(zhWorkspace.agent.heroSubtitle).toBe('选一张卡，或直接说要做的事；@ 引用任务、/ 调技能。卡片只帮填进输入框，不会自动发送。');
     expect(template).not.toContain('@ 带文件');
-    expect(template).toContain('今天帮你做点什么');
+    expect(template).toContain("t('workspace.agent.heroTitle')");
+    expect(zhWorkspace.agent.heroTitle).toBe('今天帮你做点什么');
   });
 
   it('卡片只填进输入框、不自动发送；技能库入口保留', () => {
@@ -91,7 +94,8 @@ describe('Q1 首页卡片统一：5 套主题走 homeCardView，副标题改实�
 describe('C6 共用逻辑不回退（v9 权限 / 三态 / 预填）', () => {
   it('权限守卫与无权限说明仍在', () => {
     expect(vue).toContain('canUseAssistant');
-    expect(vue).toContain('当前账号没有使用 AI 助手的权限——找管理员开通后再试。');
+    expect(vue).toContain("t('workspace.agent.noAssistantPermission')");
+    expect(zhWorkspace.agent.noAssistantPermission).toBe('当前账号没有使用 AI 助手的权限——找管理员开通后再试。');
     expect(vue).toContain('v-if="canUseAssistant && visibleCards.length"');
   });
   it('加载骨架屏 / 失败重试 / 空态仍在', () => {

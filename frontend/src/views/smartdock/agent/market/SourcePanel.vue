@@ -8,52 +8,52 @@
   >
     <div class="mkt-src">
       <div class="mkt-src-head">
-        <b class="mkt-src-title">来源管理</b>
-        <button class="mkt-src-btn" type="button" @click="openAdd"><IconSpan name="plus" :size="13" /> 添加来源</button>
-        <button class="mkt-src-x" type="button" aria-label="关闭来源管理" @click="close"><IconSpan name="x" :size="14" /></button>
+        <b class="mkt-src-title">{{ t('market.sources.title') }}</b>
+        <button class="mkt-src-btn" type="button" @click="openAdd"><IconSpan name="plus" :size="13" /> {{ t('market.sources.addBtn') }}</button>
+        <button class="mkt-src-x" type="button" :aria-label="t('market.sources.closeAria')" @click="close"><IconSpan name="x" :size="14" /></button>
       </div>
-      <p class="mkt-src-hint">扩展从这些来源读目录。官方源随版本更新；自定义源删了也不动已经安装的扩展。</p>
+      <p class="mkt-src-hint">{{ t('market.sources.hint') }}</p>
 
-      <div v-if="loading" class="mkt-src-loading" aria-label="正在读取来源">
+      <div v-if="loading" class="mkt-src-loading" :aria-label="t('market.sources.loadingAria')">
         <div v-for="i in 3" :key="i" class="mkt-src-skel" />
       </div>
 
       <div v-else-if="error" class="mkt-src-state">
-        <b>来源没读出来</b>
-        <button class="mkt-src-btn" type="button" @click="load">重试</button>
+        <b>{{ t('market.sources.loadErrorTitle') }}</b>
+        <button class="mkt-src-btn" type="button" @click="load">{{ t('market.sources.retry') }}</button>
       </div>
 
       <div v-else-if="sources.length === 0" class="mkt-src-state">
-        <b>还没有任何来源</b>
-        <p>点「添加来源」把清单接进来。</p>
+        <b>{{ t('market.sources.emptyTitle') }}</b>
+        <p>{{ t('market.sources.emptyHint') }}</p>
       </div>
 
-      <table v-else class="mkt-src-table" aria-label="扩展来源">
+      <table v-else class="mkt-src-table" :aria-label="t('market.sources.tableAria')">
         <thead>
           <tr>
-            <th>名称</th>
-            <th>类型</th>
-            <th>扩展数</th>
-            <th>时间</th>
-            <th>操作</th>
+            <th>{{ t('market.sources.colName') }}</th>
+            <th>{{ t('market.sources.colType') }}</th>
+            <th>{{ t('market.sources.colCount') }}</th>
+            <th>{{ t('market.sources.colTime') }}</th>
+            <th>{{ t('market.sources.colActions') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="s in sources" :key="s.id">
-            <td data-label="名称">{{ s.name }}</td>
-            <td data-label="类型">
-              <span class="mkt-src-badge" :class="s.kind === 'OFFICIAL' ? 'official' : ''">{{ s.kind === 'OFFICIAL' ? '官方' : '自定义' }}</span>
+            <td :data-label="t('market.sources.colName')">{{ s.name }}</td>
+            <td :data-label="t('market.sources.colType')">
+              <span class="mkt-src-badge" :class="s.kind === 'OFFICIAL' ? 'official' : ''">{{ s.kind === 'OFFICIAL' ? t('market.sources.typeOfficial') : t('market.sources.typeCustom') }}</span>
               <!-- 官方源随版本走，不给删：一句人话说明原因，不摆一枚永远点不了的灰按钮 -->
               <template v-if="s.kind === 'OFFICIAL'">
-                <span class="mkt-src-badge builtin">内置</span>
-                <span class="mkt-src-why" title="官方源随版本更新，不能删除">官方源随版本更新，<br class="mkt-src-br" />不能删除</span>
+                <span class="mkt-src-badge builtin">{{ t('market.sources.badgeBuiltin') }}</span>
+                <span class="mkt-src-why" :title="t('market.sources.officialReasonTitle')">{{ t('market.sources.officialReasonLine1') }}<br class="mkt-src-br" />{{ t('market.sources.officialReasonLine2') }}</span>
               </template>
             </td>
-            <td data-label="扩展数">{{ s.extensionCount }}</td>
-            <td data-label="时间">{{ s.updatedAt || '—' }}</td>
-            <td data-label="操作">
+            <td :data-label="t('market.sources.colCount')">{{ s.extensionCount }}</td>
+            <td :data-label="t('market.sources.colTime')">{{ s.updatedAt || '—' }}</td>
+            <td :data-label="t('market.sources.colActions')">
               <button v-if="s.kind !== 'OFFICIAL'" class="mkt-src-btn danger" type="button" :disabled="busyId === s.id" @click="onDelete(s)">
-                {{ busyId === s.id ? '删除中…' : '删除' }}
+                {{ busyId === s.id ? t('market.sources.deleting') : t('market.sources.deleteBtn') }}
               </button>
               <span v-else class="mkt-src-dash" aria-hidden="true">—</span>
             </td>
@@ -64,7 +64,7 @@
       <!-- 添加来源：名称 + 清单 JSON（可从本地 .json 文件读入，不上传到别处） -->
       <el-dialog
         :model-value="addVisible"
-        title="添加来源"
+        :title="t('market.sources.addDialogTitle')"
         width="min(520px, 94vw)"
         append-to-body
         :close-on-click-modal="false"
@@ -76,28 +76,28 @@
       >
         <div class="mkt-src-form">
           <label class="mkt-src-field">
-            <span class="mkt-src-label">名称（必填，不超过 64 个字）</span>
-            <input v-model="form.name" class="mkt-src-input" type="text" maxlength="64" placeholder="例如：团队自建" />
+            <span class="mkt-src-label">{{ t('market.sources.nameLabel') }}</span>
+            <input v-model="form.name" class="mkt-src-input" type="text" maxlength="64" :placeholder="t('market.sources.namePlaceholder')" />
           </label>
           <label class="mkt-src-field">
-            <span class="mkt-src-label">清单 JSON（必填）</span>
+            <span class="mkt-src-label">{{ t('market.sources.manifestLabel') }}</span>
             <textarea
               v-model="form.manifest"
               class="mkt-src-textarea"
               rows="8"
-              placeholder="清单格式与官方目录一致；单个清单不超过 200KB"
+              :placeholder="t('market.sources.manifestPlaceholder')"
             ></textarea>
           </label>
           <div class="mkt-src-fileline">
-            <button class="mkt-src-btn" type="button" @click="pickFile">从本地 .json 文件读入</button>
-            <span class="mkt-src-filehint">只读进上面的文本框，不会上传到别处。</span>
+            <button class="mkt-src-btn" type="button" @click="pickFile">{{ t('market.sources.pickFileBtn') }}</button>
+            <span class="mkt-src-filehint">{{ t('market.sources.pickFileHint') }}</span>
             <input ref="fileInput" class="mkt-src-file" type="file" accept=".json,application/json" @change="onFile" />
           </div>
         </div>
         <template #footer>
           <div class="mkt-src-foot">
-            <button class="mkt-src-btn" type="button" @click="closeAdd">取消</button>
-            <button class="mkt-src-btn dark" type="button" :disabled="adding" @click="onAdd">{{ adding ? '添加中…' : '添加' }}</button>
+            <button class="mkt-src-btn" type="button" @click="closeAdd">{{ t('market.sources.cancelBtn') }}</button>
+            <button class="mkt-src-btn dark" type="button" :disabled="adding" @click="onAdd">{{ adding ? t('market.sources.addingBtn') : t('market.sources.submitAddBtn') }}</button>
           </div>
         </template>
       </el-dialog>
@@ -113,6 +113,7 @@
  */
 import { ref, watch, onBeforeUnmount, onMounted, computed } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { translate as t } from '@/lang/runtime';
 import IconSpan from '@/components/Assistant/IconSpan.vue';
 import { addMarketSource, deleteMarketSource, getMarketSources, type MarketSource } from '@/api/smartdock/market';
 
@@ -173,9 +174,9 @@ function close() {
 /* ---------- 删除自定义源 ---------- */
 async function onDelete(source: MarketSource) {
   try {
-    await ElMessageBox.confirm(`删除来源「${source.name}」？已经安装的扩展会保留，只是不能再从它更新。`, '来源管理', {
-      confirmButtonText: '删除',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('market.sources.deleteConfirm', { name: source.name }), t('market.sources.title'), {
+      confirmButtonText: t('market.sources.deleteBtn'),
+      cancelButtonText: t('market.sources.cancelBtn'),
       confirmButtonClass: 'el-button--danger',
       type: 'warning'
     });
@@ -185,7 +186,7 @@ async function onDelete(source: MarketSource) {
   busyId.value = source.id;
   try {
     await deleteMarketSource(source.id);
-    ElMessage.success('来源已删除');
+    ElMessage.success(t('market.sources.deleteSuccess'));
     await load();
     emit('changed'); // 目录里「来源已删除」的口径要跟着变
   } catch {
@@ -221,7 +222,7 @@ function onFile(event: Event) {
   input.value = ''; // 允许重复选同一个文件
   if (!file) return;
   if (file.size > MANIFEST_MAX_BYTES) {
-    ElMessage.error('清单超过 200KB，请精简后再选');
+    ElMessage.error(t('market.sources.fileTooLarge'));
     return;
   }
   const reader = new FileReader();
@@ -229,7 +230,7 @@ function onFile(event: Event) {
     form.value.manifest = String(reader.result ?? '');
   };
   reader.onerror = () => {
-    ElMessage.error('文件没读出来，换个文件再试');
+    ElMessage.error(t('market.sources.fileReadError'));
   };
   reader.readAsText(file);
 }
@@ -238,25 +239,25 @@ async function onAdd() {
   const name = form.value.name.trim();
   const manifest = form.value.manifest.trim();
   if (!name) {
-    ElMessage.warning('给来源起个名字');
+    ElMessage.warning(t('market.sources.nameRequired'));
     return;
   }
   if (name.length > 64) {
-    ElMessage.warning('名称不超过 64 个字');
+    ElMessage.warning(t('market.sources.nameTooLong'));
     return;
   }
   if (!manifest) {
-    ElMessage.warning('清单 JSON 不能为空');
+    ElMessage.warning(t('market.sources.manifestRequired'));
     return;
   }
   if (new Blob([manifest]).size > MANIFEST_MAX_BYTES) {
-    ElMessage.error('清单超过 200KB，请精简后再提交');
+    ElMessage.error(t('market.sources.manifestTooLarge'));
     return;
   }
   adding.value = true;
   try {
     await addMarketSource(name, manifest);
-    ElMessage.success('来源已添加');
+    ElMessage.success(t('market.sources.addSuccess'));
     closeAdd();
     await load();
     emit('changed');
@@ -522,7 +523,7 @@ async function onAdd() {
     border-bottom: 0;
   }
   .mkt-src-table td::before {
-    content: attr(data-label) '：';
+    content: attr(data-label) ': ';
     color: var(--s-mut);
   }
 }

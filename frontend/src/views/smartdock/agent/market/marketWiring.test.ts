@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MARKET_PATH, activeNavKey, agentSubviewLabel } from '../agentNav';
+import zhMarket from '@/lang/modules/market.zh_CN';
+import enMarket from '@/lang/modules/market.en_US';
+import trMarket from '@/lang/modules/market.tr_TR';
 
 /**
  * 工单 F3 §5：扩展市场的接线守卫（读源码断言；node 环境没有 DOM，.vue 里的接线测不了行为）。
@@ -46,11 +49,16 @@ describe('扩展市场接线', () => {
   });
 
   it('声明式边界文案：市场只上架技能包/连接器/主题，不提供可执行或 UI 代码插件运行时', () => {
-    for (const rel of ['views/smartdock/agent/market/index.vue', 'views/smartdock/agent/market/MarketDetailDrawer.vue']) {
-      const source = read(rel);
-      expect(source, rel).toContain('声明式资产');
-      expect(source, rel).toContain('不提供可执行或 UI 代码插件运行时');
+    const indexSrc = read('views/smartdock/agent/market/index.vue');
+    const drawerSrc = read('views/smartdock/agent/market/MarketDetailDrawer.vue');
+    expect(indexSrc).toContain("t('market.page.subtitle')");
+    expect(drawerSrc).toContain("t('market.detail.boundary')");
+    for (const copy of [zhMarket.page.subtitle, zhMarket.detail.boundary]) {
+      expect(copy).toContain('声明式资产');
+      expect(copy).toContain('不提供可执行或 UI 代码插件运行时');
     }
+    expect(enMarket.page.subtitle.length).toBeGreaterThan(0);
+    expect(trMarket.detail.boundary.length).toBeGreaterThan(0);
   });
 });
 
@@ -68,7 +76,10 @@ describe('F-2 / F-5 前后端契约对齐（读源码断言）', () => {
 
   it('F-5 连接器详情把「地址」改叫「服务主机」，值只给协议 + 主机', () => {
     const source = read('views/smartdock/agent/market/MarketDetailDrawer.vue');
-    expect(source).toContain('<dt>服务主机</dt>');
+    expect(source).toContain("<dt>{{ t('market.detail.serviceHost') }}</dt>");
+    expect(zhMarket.detail.serviceHost).toBe('服务主机');
+    expect(enMarket.detail.serviceHost.length).toBeGreaterThan(0);
+    expect(trMarket.detail.serviceHost.length).toBeGreaterThan(0);
     expect(source).not.toContain('<dt>地址</dt>');
     const types = read('api/smartdock/market/types.ts');
     expect(types).toContain('只给「协议 + 主机（有端口带端口）」');

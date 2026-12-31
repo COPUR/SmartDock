@@ -1,6 +1,6 @@
 <template>
-  <span class="scap" :title="current ? `进行中：${current}` : '本会话任务清单'">
-    <IconSpan name="clipboard" :size="12" /> 待办 {{ done }}/{{ total }}
+  <span class="scap" :title="current ? t('workspace.statusCapsule.inProgressTitle', { current }) : t('workspace.statusCapsule.defaultTitle')">
+    <IconSpan name="clipboard" :size="12" /> {{ t('workspace.statusCapsule.todoLabel', { done, total }) }}
   </span>
 </template>
 
@@ -9,6 +9,7 @@
  * Q11-3 状态胶囊（2026-12-11 批 3）：输入框上方的待办汇总，只显示真实计数。
  * 没有数据源时调用方整颗不画；胶囊是信息条，不假装可点。
  */
+import { translate as t } from '@/lang/runtime';
 import IconSpan from './IconSpan.vue';
 
 defineProps<{ done: number; total: number; current?: string }>();
