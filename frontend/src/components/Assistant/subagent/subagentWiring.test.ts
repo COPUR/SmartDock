@@ -234,7 +234,7 @@ describe('WP-E 约束：只读子会话无输入/无停止；摘要行永不展�
     expect(memberDrawer).toContain(':error="detailError"');
   });
   it('活动胶囊（statusCapsules）label「活跃中」/ 新「子智能体」胶囊 / 目录计数', () => {
-    expect(statusCapsules).toContain("label: '活跃中'");
+    expect(statusCapsules).toContain("label: tt('活跃中')");
     expect(statusCapsules).toContain("label: '子智能体'");
     expect(statusCapsules).toContain('directoryCount');
     expect(capsuleRow).toContain("'open-subagent': [runId: string]");

@@ -101,7 +101,7 @@ describe('Q10-17 服务端未读同步接线', () => {
     const groups = fnBody(ws, 'const agentGroups = computed', '/* 项目工作区 F3');
     expect(groups).toContain("taskFilter.value === 'unread'");
     expect(groups).toContain('filterUnreadConversations(act)');
-    expect(ws).toContain("taskFilter === 'unread' ? '没有未读任务'");
+    expect(ws).toContain("taskFilter === 'unread' ? tt('没有未读任务')");
   });
 
   it('未读计数/筛选走纯函数模块 conversationSync.ts', () => {

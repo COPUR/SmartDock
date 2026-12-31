@@ -286,7 +286,7 @@ describe('AssistantWorkspace：上传编排（目录选择 → 弹框 → 上传
 
 describe('FolderProjectTree：分组标题 / 懒加载 / 草稿行 / 已归档区 / 信息卡', () => {
   it('分组标题「项目」+ 折叠 + ＋ 上传文件夹（不再有第二个「任务列表」标题；项目计数板上文字没写，不落地）', () => {
-    expect(tree).toContain('<span class="fpt-title">项目</span>');
+    expect(tree).toContain("<span class=\"fpt-title\">{{ tt('项目') }}</span>");
     expect(tree).not.toContain('fpt-count');
     expect(tree).toContain('@click="emit(\'upload-folder\', null)"');
     expect(tree).toContain('const groupOpen = ref(true);');
@@ -386,9 +386,9 @@ describe('FolderProjectRow：32px 行 + 固定槽位三操作 + Teleport 菜单'
   it('更多菜单 Teleport 到 body、fixed、五项齐全（更改项目图标 / 重命名 / 上传文件夹 / 置顶·取消置顶 / 归档·恢复）', () => {
     expect(row).toContain('<Teleport to="body">');
     expect(row).toContain('position: fixed;');
-    expect(row).toContain('>更改项目图标</button>');
-    expect(row).toContain('>重命名</button>');
-    expect(row).toContain('>上传文件夹</button>');
+    expect(row).toContain(">更改项目图标</button>");
+    expect(row).toContain(">重命名</button>");
+    expect(row).toContain(">{{ tt('上传文件夹') }}</button>");
     expect(row).toContain("{{ folder.pinned ? '取消置顶' : '置顶' }}");
     expect(row).toContain("{{ folder.archived ? '恢复' : '归档' }}");
   });

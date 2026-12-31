@@ -121,7 +121,7 @@ describe('ComposerFolderBar.vue 接线守卫', () => {
   it('触发按钮可访问性：aria-haspopup / aria-expanded / aria-label 含当前项目名', () => {
     expect(src).toContain('aria-haspopup="menu"');
     expect(src).toContain(':aria-expanded="props.pickerOpen"');
-    expect(src).toContain('aria-label="选择项目"');
+    expect(src).toContain(":aria-label=\"tt('选择项目')\"");
     expect(src).toContain(':aria-label="`选择项目（当前：${folderName}）`"');
     expect(src).toContain('选择项目');
   });

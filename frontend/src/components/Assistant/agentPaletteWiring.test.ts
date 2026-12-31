@@ -23,7 +23,7 @@ describe('Q7 左栏搜索行与面板挂载', () => {
     expect(newAt).toBeGreaterThan(-1);
     expect(searchAt).toBeGreaterThan(newAt);
     expect(navAt).toBeGreaterThan(searchAt);
-    expect(tpl).toContain('>搜索</span>');
+    expect(tpl).toContain(">{{ tt('搜索') }}</span>");
     expect(tpl).toContain('{{ paletteKeyLabel }}');
   });
 
