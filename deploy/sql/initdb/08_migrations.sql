@@ -8280,6 +8280,310 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_asst_expert_team_run_running
     WHERE status = 'running';
 
 COMMIT;
+-- ===================== 20261225_demo_mode.sql =====================
+-- 演示模式（简化板 v2.0，2026-12-25 回执）增量迁移：参数行 + 演示成员角色与收窄授权 + 演示账号与专属额度
+-- 0 条表结构变更（不改任何表/字段/索引）；全部语句幂等、可重复执行。
+-- 说明：
+--   1) demo.enabled 总开关行默认 false：系统设置页网页改 true/false 立即生效（走 ISysConfigService 缓存刷新），不重启后端；
+--   2) 演示成员角色 demo_member（role_id=9100000101）按下方显式 menu_id 白名单授权，不授系统管理/平台运营/自动化/能力中心；
+--   3) 演示账号 demo（user_id=9100000004）直接由本迁移幂等创建——库里存的是一串随机口令的 BCrypt 哈希（明文已丢弃、无人知道，
+--      访客只走 /auth/demo/login 不验密码；管理员要手工登可在「用户管理」重置密码）。口令本身绝不写进 SQL / git。
+
+BEGIN;
+
+-- 1) 总开关参数（默认关）
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark)
+VALUES (2125500000000000001, '000000', '演示模式开关', 'demo.enabled', 'false', 'N', NULL, 1, now(), NULL, NULL,
+        '演示模式总开关：true 开（登录页显示「进入演示」横条），false 关（隐藏入口、拒绝演示登录）；在系统设置页拨动开关即改此项，不用重启')
+ON CONFLICT (tenant_id, config_key) DO NOTHING;
+
+-- 2) 演示成员角色（del_flag 固定 '0'；pwd_change_required 只对 sys_user 有意义，且 '0' 同时兼容 boolean 与 char 列）
+INSERT INTO public.sys_role (role_id, tenant_id, role_name, role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly, status, del_flag, create_dept, create_by, create_time, remark)
+VALUES (9100000101, '000000', '演示成员', 'demo_member', 9, '5', 'f', 'f', '0', '0', (SELECT d.dept_id FROM public.sys_dept d WHERE d.tenant_id = '000000' AND d.status = '0' ORDER BY d.dept_id LIMIT 1), 1, now(), '演示模式专用角色：画像与分析只读、任务中心基础、AI 助手会话；不能改登录方式')
+ON CONFLICT (role_id) DO NOTHING;
+
+-- 3) 收窄该角色的菜单与权限（先删该角色旧授权再按显式 menu_id 白名单插，不用 perms 反查以免误带 9001/12075）
+DELETE FROM public.sys_role_menu WHERE role_id = 9100000101;
+
+-- 2026-12-28 Q5：11928（后台记忆）改为租户配置页，不再授予演示成员（与 20261228_memory_menu_split.sql 一致）
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT 9100000101, m.menu_id FROM public.sys_menu m
+WHERE m.menu_id = ANY(ARRAY[12000,11986,9070,11979,11980,11981,9000,9005,9020,9040,11930,11920,11921,12060,12081,9150,11960]::bigint[]) AND m.status = '0'
+ON CONFLICT DO NOTHING;
+
+-- 若 user_id=9100000004 曾被软删占坑（且当前没有同名活跃 demo），先复活该行为正常 demo，避免主键冲突被静默跳过
+UPDATE public.sys_user SET del_flag = '0', status = '0', user_name = 'demo', pwd_change_required = '0', update_time = now()
+WHERE user_id = 9100000004 AND del_flag <> '0' AND tenant_id = '000000'
+  AND NOT EXISTS (SELECT 1 FROM public.sys_user x WHERE x.tenant_id = '000000' AND x.user_name = 'demo' AND x.del_flag = '0');
+
+-- 4) 演示账号本体（user_id=9100000004；已存在同名账号时不重复建，不覆盖已有密码）
+INSERT INTO public.sys_user (user_id, tenant_id, dept_id, user_name, nick_name, user_type, email, phonenumber, sex, avatar, password, status, del_flag, create_dept, create_by, create_time, pwd_change_required, remark)
+SELECT 9100000004, '000000', (SELECT d.dept_id FROM public.sys_dept d WHERE d.tenant_id = '000000' AND d.status = '0' ORDER BY d.dept_id LIMIT 1),
+       'demo', '演示账号', 'sys_user', 'demo@smartdock.example', NULL, '0', NULL, '$2b$10$/l0DQbQi7E9wwQPJxBgkZeW5H002d3UIK5CvFt3/4nr5nV5fMZHZy',
+       '0', '0', (SELECT d.dept_id FROM public.sys_dept d WHERE d.tenant_id = '000000' AND d.status = '0' ORDER BY d.dept_id LIMIT 1), 1, now(), '0',
+       '演示模式共用账号：访客一键进入，不能改密码/手机号/邮箱/第三方绑定；数据每天 04:00 自动复原'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_user u WHERE u.tenant_id = '000000' AND u.user_name = 'demo' AND u.del_flag = '0')
+  AND EXISTS (SELECT 1 FROM public.sys_role r WHERE r.role_id = 9100000101 AND r.del_flag = '0')
+ON CONFLICT (user_id) DO NOTHING;
+
+INSERT INTO public.sys_user_role (user_id, role_id)
+SELECT u.user_id, 9100000101 FROM public.sys_user u
+WHERE u.tenant_id = '000000' AND u.user_name = 'demo' AND u.del_flag = '0'
+  AND EXISTS (SELECT 1 FROM public.sys_role r WHERE r.role_id = 9100000101 AND r.del_flag = '0')
+ON CONFLICT DO NOTHING;
+
+-- 5) 专属额度覆盖：30 回合/天 + 10 次联网搜索/天（仅 demo 用户）
+INSERT INTO public.assistant_user_quota (id, tenant_id, user_id, round_limit_override, websearch_limit_override, unlimited, disabled, create_dept, create_by, create_time, update_by, update_time)
+SELECT 2125500000000000101, u.tenant_id, u.user_id, 30, 10, 0, '0', (SELECT d.dept_id FROM public.sys_dept d WHERE d.tenant_id = '000000' AND d.status = '0' ORDER BY d.dept_id LIMIT 1), 1, now(), 1, now()
+FROM public.sys_user u
+WHERE u.tenant_id = '000000' AND u.user_name = 'demo' AND u.del_flag = '0'
+ON CONFLICT (tenant_id, user_id) DO UPDATE SET round_limit_override = 30, websearch_limit_override = 10, disabled = '0', unlimited = 0, update_time = now();
+
+COMMIT;
+-- ===================== 20261226_admin_menu_refactor.sql =====================
+-- ============================================================
+-- 2026-12-26 企业后台菜单重排（平台运营 / 系统 / 风控 / AI 助手）
+-- 对应拍板：2026-12-26 admin-menu-refactor（全部按推荐）
+-- 终态要点：
+--   1) 平台运营(6)：删 12071/12072 中间目录，10 个页面平铺直挂 6；
+--      12073 按钮改挂 12074；隐藏页 9068=90 / 9096=100。
+--   2) 风控中心(9080)：删文字分隔 11910，11900 自动处置转可见，8 页 order 10..80。
+--   3) AI 助手(11930)：11920 / 12081 转隐藏并写入口remark；11928/12063/11927 可见 10/20/30。
+--   4) 系统(1)：12075 改名部署形态并隐藏；107 保留入口 remark；三个分组恢复为
+--      M / path='#' / component='ParentView' 可折叠容器，子页挂回组下（9+8+3 可见页）。
+--   5) 顶层顺序：平台运营 10 / 风控 20 / 画像 30 / AI 40 / 任务 50 / 系统 60。
+--   6) 角色授权：移动页/容器持有者补父节点；成员角色(5) 旧路由授权保持不动
+--      （侧栏 6 页由前端 memberNav 过滤，旧会话/记忆/能力中心地址仍可直达）。
+-- 可重复执行：全部为幂等 UPDATE / DELETE / INSERT ... SELECT ... NOT EXISTS。
+-- 基线同步：baseline/02_reference.sql 的 20261226_ADMIN_MENU_START 块、
+--           baseline/04_role_menu.sql 末尾 2026-12-26 段；SysMenuStructureTest 校验同步。
+-- ============================================================
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+-- 1) 顶层模块顺序
+UPDATE public.sys_menu SET order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 6;
+UPDATE public.sys_menu SET order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9080;
+UPDATE public.sys_menu SET order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12000;
+UPDATE public.sys_menu SET order_num = 40, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11930;
+UPDATE public.sys_menu SET order_num = 50, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9000;
+UPDATE public.sys_menu SET order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 1;
+
+-- 2) 平台运营(6)：10 个页面平铺直挂 6，删除 12071/12072 中间目录
+UPDATE public.sys_menu SET parent_id = 6, order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 121;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 122;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12074;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 40, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9060;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 50, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9066;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9069;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 70, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11940;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 80, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9067;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 90, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9068;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 100, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9096;
+-- 业务模块开关按钮 12073 改挂 12074，order 避开 12074 下其他子项，module_key 保持 core
+UPDATE public.sys_menu SET parent_id = 12074, order_num = 99, module_key = 'core', update_time = CURRENT_TIMESTAMP WHERE menu_id = 12073;
+
+-- 3) 风控中心(9080)：删除 11910 风控配置，页面直接挂 9080，11900 自动处置转可见
+UPDATE public.sys_menu SET parent_id = 9080, update_time = CURRENT_TIMESTAMP WHERE menu_id IN (9082, 9086, 11911);
+UPDATE public.sys_menu SET visible = '0', order_num = 50,
+  remark = 'L3/L4 可逆安全处置', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11900;
+UPDATE public.sys_menu SET order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9081;
+UPDATE public.sys_menu SET order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9085;
+UPDATE public.sys_menu SET order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9007;
+UPDATE public.sys_menu SET order_num = 40, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9091;
+UPDATE public.sys_menu SET order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9082;
+UPDATE public.sys_menu SET order_num = 70, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9086;
+UPDATE public.sys_menu SET order_num = 80, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11911;
+
+-- 4) AI 助手(11930)：11920 会话 / 12081 数据保留说明转隐藏并补入口 remark
+UPDATE public.sys_menu SET visible = '1', order_num = 40,
+  remark = '入口菜单=11930（AI 助手→记忆/能力中心/管理；旧会话地址仍可直达）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 11920;
+UPDATE public.sys_menu SET visible = '1', order_num = 70,
+  remark = '入口菜单=11930（AI 助手；账号菜单与工作台帮助另有入口）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 12081;
+UPDATE public.sys_menu SET order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11928;
+UPDATE public.sys_menu SET order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12063;
+UPDATE public.sys_menu SET order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11927;
+UPDATE public.sys_menu SET order_num = 50,
+  remark = '转换工人 / 队列 / 最近任务（Docker 转换运行时第一期）；入口菜单=11927（管理→文档转换）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 11997;
+UPDATE public.sys_menu SET order_num = 60,
+  remark = '/ai/assistant-admin；助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)；入口菜单=12063（能力中心→打开完整审计）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 11936;
+
+-- 5) 系统(1)：12075 更名部署形态并隐藏；107 补入口 remark；三组恢复 M 可折叠容器
+UPDATE public.sys_menu SET menu_name = '部署形态', visible = '1', order_num = 1,
+  remark = '入口菜单=1（头像菜单→部署形态；原系统设置入口仍保留）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 12075;
+UPDATE public.sys_menu SET visible = '1', order_num = 2,
+  remark = '入口菜单=9150（公告→发布 / 管理；旧地址 /system/notice 保留）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 107;
+UPDATE public.sys_menu SET order_num = 3, update_time = CURRENT_TIMESTAMP WHERE menu_id = 133;
+UPDATE public.sys_menu SET order_num = 4, update_time = CURRENT_TIMESTAMP WHERE menu_id = 131;
+UPDATE public.sys_menu SET order_num = 5, update_time = CURRENT_TIMESTAMP WHERE menu_id = 130;
+
+UPDATE public.sys_menu SET menu_name = '后台管理', menu_type = 'M', parent_id = 1, order_num = 10,
+  path = '#', component = 'ParentView', query_param = NULL, perms = '', visible = '0', status = '0',
+  icon = '#', module_key = 'core',
+  remark = '2026-12-26：侧栏可折叠分组（后台管理），子页挂组下', update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 12070;
+UPDATE public.sys_menu SET menu_name = '运行监控', menu_type = 'M', parent_id = 1, order_num = 20,
+  path = '#', component = 'ParentView', query_param = NULL, perms = '', visible = '0', status = '0',
+  icon = '#', module_key = 'core',
+  remark = '2026-12-26：侧栏可折叠分组（运行监控），子页挂组下', update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 2;
+UPDATE public.sys_menu SET menu_name = '支持与反馈', menu_type = 'M', parent_id = 1, order_num = 30,
+  path = '#', component = 'ParentView', query_param = NULL, perms = '', visible = '0', status = '0',
+  icon = '#', module_key = 'core',
+  remark = '2026-12-26：侧栏可折叠分组（支持与反馈），子页挂组下', update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 9180;
+
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 11, update_time = CURRENT_TIMESTAMP WHERE menu_id = 100;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 12, update_time = CURRENT_TIMESTAMP WHERE menu_id = 101;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 13, update_time = CURRENT_TIMESTAMP WHERE menu_id = 102;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 14, update_time = CURRENT_TIMESTAMP WHERE menu_id = 103;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 15, update_time = CURRENT_TIMESTAMP WHERE menu_id = 104;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 16, update_time = CURRENT_TIMESTAMP WHERE menu_id = 105;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 17, update_time = CURRENT_TIMESTAMP WHERE menu_id = 106;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 18, update_time = CURRENT_TIMESTAMP WHERE menu_id = 118;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 19, update_time = CURRENT_TIMESTAMP WHERE menu_id = 123;
+
+UPDATE public.sys_menu SET parent_id = 2, order_num = 21, update_time = CURRENT_TIMESTAMP WHERE menu_id = 500;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 22, update_time = CURRENT_TIMESTAMP WHERE menu_id = 501;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 23, update_time = CURRENT_TIMESTAMP WHERE menu_id = 109;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 24, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12010;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 25, update_time = CURRENT_TIMESTAMP WHERE menu_id = 113;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 26, update_time = CURRENT_TIMESTAMP WHERE menu_id = 117;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 27, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12001;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 28, update_time = CURRENT_TIMESTAMP WHERE menu_id = 120;
+
+UPDATE public.sys_menu SET parent_id = 9180, order_num = 31, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9150;
+UPDATE public.sys_menu SET parent_id = 9180, order_num = 32, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9160;
+UPDATE public.sys_menu SET parent_id = 9180, order_num = 33, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9170;
+
+-- 6) 删除被替换的中间目录 / 文字分隔菜单行（角色绑定在下面角色段先补后删）
+DELETE FROM public.sys_menu WHERE menu_id IN (12071, 12072);
+DELETE FROM public.sys_menu WHERE menu_id = 11910;
+
+-- ============================================================
+-- 角色授权（与 baseline/04_role_menu.sql 末尾 2026-12-26 段同步）
+-- ============================================================
+
+-- 7) 平台运营：任何持有被移动页/旧容器/按钮的角色补授父节点 6（先补后删旧绑定）
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 6
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (12071, 12072, 121, 122, 12074, 9060, 9066, 9069, 11940, 9067, 9068, 9096, 12073)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 6)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 6)
+ON CONFLICT DO NOTHING;
+
+-- 8) 系统三组恢复可折叠容器：持有组内任一直属子页的角色补对应组 M id 与祖先 1
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 12070
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (100, 101, 102, 103, 104, 105, 106, 118, 123)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 12070)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 12070)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 2
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (500, 501, 109, 12010, 113, 117, 12001, 120)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 2)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 2)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 9180
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (9150, 9160, 9170)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 9180)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 9180)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 1
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (12075, 107, 133, 131, 130, 12070, 2, 9180, 100, 101, 102, 103, 104, 105, 106, 118, 123, 500, 501, 109, 12010, 113, 117, 12001, 120, 9150, 9160, 9170)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 1)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 1)
+ON CONFLICT DO NOTHING;
+
+-- 9) 风控：持有 11910 或 9082/9086/11911 的角色补授 9080
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 9080
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (11910, 9082, 9086, 11911)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 9080)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 9080)
+ON CONFLICT DO NOTHING;
+
+-- 10) AI 助手：持有 11920/12081 的角色补授 11930
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 11930
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (11920, 12081)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 11930)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 11930)
+ON CONFLICT DO NOTHING;
+
+-- 11) 公告权限：107 通知公告 + 9150 公告 确保超管/租户管理员/平台管理员拥有（成员不授 107）
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT 1, m.menu_id
+FROM (VALUES (107), (9150)) AS m(menu_id)
+WHERE EXISTS (SELECT 1 FROM public.sys_role a WHERE a.role_id = 1)
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = 1 AND x.menu_id = m.menu_id);
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT r.role_id, m.menu_id
+FROM public.sys_role r
+CROSS JOIN (VALUES (107), (9150)) AS m(menu_id)
+WHERE r.role_key IN ('admin', 'tenant_admin', 'platform_admin')
+  AND r.del_flag = '0'
+  AND r.status = '0'
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = r.role_id AND x.menu_id = m.menu_id)
+ON CONFLICT DO NOTHING;
+
+-- 12) 成员角色(5)：旧路由授权保持不动（拍板 Q7-1 / Q5-1）
+--     Q7-1：工作台已经能做的会话、记忆、能力中心不在侧栏重复，但旧地址仍可直达；
+--     因此不删除成员已有的 11920（会话）/ 11928（记忆）/ 12063（能力中心）及其父 11930。
+--     成员侧栏只显示 6 页由前端 memberNav.ts 过滤实现；本迁移也不新增 107 / 12081 等管理页授权。
+--     2026-12-28 Q5 更新：11928 已改为租户记忆管理页并由 20261228_memory_menu_split.sql 从成员角色收回；本段为当时口径。
+
+-- 13) 删除被删菜单 12071/12072/11910 的遗留角色绑定
+DELETE FROM public.sys_role_menu WHERE menu_id IN (12071, 12072, 11910);
+
+-- 14) 平台管理员角色(8) 照抄超管(1) 此刻全部授权（含新增的 107/6/8 链路）
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT r.role_id, x.menu_id
+FROM public.sys_role r
+CROSS JOIN (SELECT DISTINCT menu_id FROM public.sys_role_menu WHERE role_id = 1) x
+WHERE r.role_key = 'platform_admin' AND r.del_flag = '0'
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu y WHERE y.role_id = r.role_id AND y.menu_id = x.menu_id)
+ON CONFLICT DO NOTHING;
+
+-- 15) 租户套餐 menu_ids 同步（终审 P1）：剔除被删菜单 12071/12072/11910，
+--     按套餐里持有的子页补齐新父节点/祖先，避免新建租户或同步套餐后丢页面或产生孤儿绑定。
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE((
+  SELECT string_agg(DISTINCT x, ',')
+  FROM (
+    SELECT trim(unnest(string_to_array(COALESCE(p.menu_ids, ''), ','))) AS x
+    UNION ALL SELECT '6'     WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['121','122','12074','9060','9066','9069','11940','9067','9068','9096','12073']
+    UNION ALL SELECT '12070' WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['100','101','102','103','104','105','106','118','123']
+    UNION ALL SELECT '2'     WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['500','501','109','12010','113','117','12001','120']
+    UNION ALL SELECT '9180'  WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['9150','9160','9170']
+    UNION ALL SELECT '9080'  WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['9081','9085','9007','9091','11900','9082','9086','11911']
+    UNION ALL SELECT '11930' WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['11920','12081','11928','12063','11927','11997','11936']
+    UNION ALL SELECT '1'     WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['12075','107','133','131','130','12070','2','9180','100','101','102','103','104','105','106','118','123','500','501','109','12010','113','117','12001','120','9150','9160','9170']
+  ) u
+  WHERE x <> '' AND x NOT IN ('12071', '12072', '11910')
+), '')
+WHERE COALESCE(p.menu_ids, '') <> '';
+
+COMMIT;
 -- ===================== 20261226_assistant_answer_preference.sql =====================
 -- 2026-12-26 设置页「回答偏好」（2026-12-25 智能体工作台体验板 顺手必修 6）DDL：
 --   assistant_user_pref 新增 1 列 answer_preference（用户自填的回答风格/格式偏好，最多 200 字）
@@ -8317,5 +8621,1181 @@ ALTER TABLE public.assistant_user_pref
     ADD COLUMN IF NOT EXISTS answer_preference character varying(200) DEFAULT '' NOT NULL;
 
 COMMENT ON COLUMN public.assistant_user_pref.answer_preference IS '回答偏好：用户自填的风格/格式说明（最多 200 字，空串=默认风格），写进主助手系统提示词';
+
+COMMIT;
+-- ===================== 20261227_assistant_conversation_read.sql =====================
+-- 2026-12-27 智能体工作台对齐 ZCode · Q6 归档时间 + Q10 已读时间 DDL：
+--   assistant_conversation 新增 archived_at（Q6 归档排序 / 恢复清空）与 last_read_at（Q10 未读判定）
+--   工单只指定三份 20261227_*.sql，故 Q6 与 Q10 两列合并在本迁移（baseline/01_schema.sql 已同步）。
+--
+-- 覆盖清单（与 baseline/01_schema.sql 同步）：
+--   assistant_conversation 新增：
+--     archived_at timestamp without time zone  归档时间；归档时写当前时间，恢复时清空
+--     last_read_at timestamp without time zone 最近已读时间；Q10 未读判定用
+--   回填：
+--     既有 status='ARCHIVED' 且 archived_at IS NULL 的行回填 COALESCE(update_time, create_time)
+--
+-- 可重复执行：ADD COLUMN IF NOT EXISTS；COMMENT ON 幂等；回填只命中 archived_at IS NULL，
+--   重跑不会覆盖已有归档时间。不删除/不改名/不改既有列类型。
+-- 方言：PostgreSQL 17。
+--
+-- 影响面预检查（只读；执行前跑，记录结果）：
+--   SELECT column_name, data_type, is_nullable
+--     FROM information_schema.columns
+--    WHERE table_schema = 'public' AND table_name = 'assistant_conversation'
+--      AND column_name IN ('archived_at', 'last_read_at');
+--   SELECT count(*) FILTER (WHERE status = 'ARCHIVED' AND archived_at IS NULL) AS to_backfill,
+--          count(*) AS total_rows
+--     FROM public.assistant_conversation;
+--   -- 执行后复核：预期 to_backfill = 0，且 ARCHIVED 行 archived_at 非空
+--   SELECT count(*) FILTER (WHERE status = 'ARCHIVED' AND archived_at IS NULL) AS still_missing,
+--          count(*) FILTER (WHERE status = 'ARCHIVED' AND archived_at IS NOT NULL) AS archived_filled
+--     FROM public.assistant_conversation;
+--
+-- 锁影响：PostgreSQL 11+ ADD COLUMN 无 DEFAULT 为元数据级操作；回填 UPDATE 会写存量 ARCHIVED 行，
+--   SET LOCAL lock_timeout = '3s' 等锁超过 3 秒直接失败（可重复执行，重跑即可）。
+--
+-- 回滚（仅删本迁移新增列；本批不执行）：
+--   ALTER TABLE public.assistant_conversation DROP COLUMN IF EXISTS archived_at;
+--   ALTER TABLE public.assistant_conversation DROP COLUMN IF EXISTS last_read_at;
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+ALTER TABLE public.assistant_conversation
+    ADD COLUMN IF NOT EXISTS archived_at timestamp without time zone;
+
+ALTER TABLE public.assistant_conversation
+    ADD COLUMN IF NOT EXISTS last_read_at timestamp without time zone;
+
+-- 存量已归档会话回填归档时间：优先 update_time（最后一次写入时间），缺失回落 create_time
+UPDATE public.assistant_conversation
+SET archived_at = COALESCE(update_time, create_time)
+WHERE status = 'ARCHIVED' AND archived_at IS NULL;
+
+COMMENT ON COLUMN public.assistant_conversation.archived_at IS '归档时间（Q6 归档管理：归档时写入，恢复时清空；按归档时间排序）';
+COMMENT ON COLUMN public.assistant_conversation.last_read_at IS '最近已读时间（Q10 未读：最后消息晚于已读时间且最后一轮为后台自动轮次才算未读）';
+
+COMMIT;
+-- ===================== 20261227_assistant_conversation_share.sql =====================
+-- 2026-12-27 智能体工作台对齐 ZCode · Q8-S 会话分享（assistant_conversation_share）DDL：
+--   新增分享记录表：一条记录=一个公开只读/可导入链接
+--
+-- 覆盖清单（与 baseline/01_schema.sql 同步）：
+--   assistant_conversation_share 新表：
+--     id / tenant_id / owner_user_id / conversation_id / title / token / permission /
+--     turn_indexes / expires_at / revoked_at / last_access_time / access_count / create_time
+--     主键 PRIMARY KEY (id)；CHECK (permission IN ('view', 'import'))
+--   新索引：
+--     uk_asst_conv_share_token（token 全局唯一）
+--     idx_asst_conv_share_owner（tenant_id, owner_user_id, create_time DESC, id DESC）
+--
+-- 可重复执行：CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS / COMMENT ON 幂等。
+--   不删除/不改名/不改既有表。
+-- 方言：PostgreSQL 17。
+--
+-- 影响面预检查（只读；执行前跑，记录结果）：
+--   SELECT to_regclass('public.assistant_conversation_share') AS share_table;
+--   SELECT indexname FROM pg_indexes
+--    WHERE schemaname = 'public' AND tablename = 'assistant_conversation_share';
+--   -- 执行后复核：预期表存在且两个索引存在
+--   SELECT count(*) AS share_rows FROM public.assistant_conversation_share;
+--
+-- 锁影响：新表创建/建索引只锁新表，不影响既有会话表；SET LOCAL lock_timeout = '3s' 防阻塞。
+--
+-- 回滚（仅删本迁移新增对象；本批不执行）：
+--   DROP TABLE IF EXISTS public.assistant_conversation_share;
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+CREATE TABLE IF NOT EXISTS public.assistant_conversation_share (
+    id bigint NOT NULL,
+    tenant_id character varying(20) NOT NULL,
+    owner_user_id bigint NOT NULL,
+    conversation_id bigint NOT NULL,
+    title character varying(200) NOT NULL,
+    token character varying(64) NOT NULL,
+    permission character varying(16) NOT NULL,
+    turn_indexes text,
+    expires_at timestamp without time zone,
+    revoked_at timestamp without time zone,
+    last_access_time timestamp without time zone,
+    access_count integer DEFAULT 0,
+    create_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT assistant_conversation_share_pkey PRIMARY KEY (id),
+    CONSTRAINT assistant_conversation_share_permission_check CHECK (permission IN ('view', 'import'))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_asst_conv_share_token ON public.assistant_conversation_share USING btree (token);
+CREATE INDEX IF NOT EXISTS idx_asst_conv_share_owner ON public.assistant_conversation_share USING btree (tenant_id, owner_user_id, create_time DESC, id DESC);
+
+COMMENT ON TABLE public.assistant_conversation_share IS '会话分享记录（Q8-S）：一条记录=一个公开只读/可导入链接；撤销写 revoked_at，删除为物理删；token 全局唯一';
+COMMENT ON COLUMN public.assistant_conversation_share.id IS '分享记录 id（雪花主键）';
+COMMENT ON COLUMN public.assistant_conversation_share.tenant_id IS '租户 id（多租户隔离）';
+COMMENT ON COLUMN public.assistant_conversation_share.owner_user_id IS '分享创建者（会话归属用户）';
+COMMENT ON COLUMN public.assistant_conversation_share.conversation_id IS '被分享的会话 id';
+COMMENT ON COLUMN public.assistant_conversation_share.title IS '分享标题（快照；导入后新会话标题=原标题+（来自分享））';
+COMMENT ON COLUMN public.assistant_conversation_share.token IS '32 位随机分享 token（唯一索引，公开访问只按 token 查）';
+COMMENT ON COLUMN public.assistant_conversation_share.permission IS '访问权限：view=仅查看，import=可导入继续';
+COMMENT ON COLUMN public.assistant_conversation_share.turn_indexes IS '选中的回合编号 JSON 数组文本；NULL/空=全部已完成回合';
+COMMENT ON COLUMN public.assistant_conversation_share.expires_at IS '过期时间；NULL=永久有效';
+COMMENT ON COLUMN public.assistant_conversation_share.revoked_at IS '撤销时间；非空=已撤销失效';
+COMMENT ON COLUMN public.assistant_conversation_share.last_access_time IS '最近一次访问时间';
+COMMENT ON COLUMN public.assistant_conversation_share.access_count IS '累计访问/导入次数';
+COMMENT ON COLUMN public.assistant_conversation_share.create_time IS '创建时间';
+
+COMMIT;
+-- ===================== 20261227_assistant_message_superseded.sql =====================
+-- 2026-12-27 智能体工作台对齐 ZCode · Q8-E 消息回退（append-only superseded_at）DDL：
+--   assistant_message 新增 1 列 superseded_at（退出当前对话时间；非空=已被编辑退出，行不物理删）
+--
+-- 覆盖清单（与 baseline/01_schema.sql 同步）：
+--   assistant_message 新增：
+--     superseded_at timestamp without time zone  空=有效消息；非空=历史回放/最新读取/分享均不再返回
+--
+-- 可重复执行：ADD COLUMN IF NOT EXISTS；COMMENT ON 幂等。不删除/不改名/不改既有列类型，
+--   存量行保持 NULL（既有消息行为不变）；回退走 UPDATE 标记，不物理删除任何消息。
+-- 方言：PostgreSQL 17。
+--
+-- 影响面预检查（只读；执行前跑，记录结果）：
+--   SELECT column_name, data_type, is_nullable
+--     FROM information_schema.columns
+--    WHERE table_schema = 'public' AND table_name = 'assistant_message'
+--      AND column_name = 'superseded_at';
+--   SELECT count(*) AS assistant_message_rows FROM public.assistant_message;
+--   -- 执行后复核：预期所有存量行 superseded_at IS NULL
+--   SELECT count(*) FILTER (WHERE superseded_at IS NOT NULL) AS superseded_rows,
+--          count(*) AS total_rows
+--     FROM public.assistant_message;
+--
+-- 锁影响：PostgreSQL 11+ ADD COLUMN 无 DEFAULT 为元数据级操作、不重写表；仍取
+--   ACCESS EXCLUSIVE 锁至 COMMIT。assistant_message 可能较大，SET LOCAL lock_timeout = '3s'
+--   等锁超过 3 秒直接失败（可重复执行，重跑即可）。
+--
+-- 回滚（仅删本迁移新增列；本批不执行）：
+--   ALTER TABLE public.assistant_message DROP COLUMN IF EXISTS superseded_at;
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+ALTER TABLE public.assistant_message
+    ADD COLUMN IF NOT EXISTS superseded_at timestamp without time zone;
+
+COMMENT ON COLUMN public.assistant_message.superseded_at IS '退出当前对话时间（Q8-E append-only 回退：非空=已被编辑退出，历史回放/最新读取/分享不再返回，行不物理删除）';
+
+COMMIT;
+-- ===================== 20261227_automation_interval.sql =====================
+-- 2026-12-27 Q5（智能体工作台对齐 ZCode）自动化调度补间隔 DDL：
+--   automation 新增 2 列 + 放宽日程类型约束：
+--     schedule_interval     integer  「每 N」的 N（1–200）；仅间隔类型有值，每天 / 每周 / 内置为 NULL
+--     schedule_anchor_date  date     天 / 周 / 月 / 年的节奏锚点日（新建 = 当天；改了调度 = 改的那天）；
+--                                     分钟 / 小时是固定格子、每天 / 每周 / 内置不用，均为 NULL
+--   ck_automation_schedule 放宽为 DAILY / WEEKLY / BUILTIN + MINUTE / HOUR / DAY / WEEK / MONTH / YEAR，
+--     并要求间隔类型必须带 1–200 的间隔（应用层已校验，这里兜底：写不进「算不出下次」的行）。
+--
+-- 覆盖清单（与 baseline/01_schema.sql 同步；deploy/sql/initdb 由 DeploySqlSyncTest 钉着）：
+--   automation 新增：schedule_interval integer、schedule_anchor_date date
+--   automation 约束：ck_automation_schedule 删旧建新（同名）
+--
+-- 可重复执行：ADD COLUMN IF NOT EXISTS；约束 DROP IF EXISTS 后 ADD。不删除/不改名/不改既有列类型，
+--   不回填存量行（存量行都是 DAILY / WEEKLY / BUILTIN，升级后行为与升级前一致）。
+-- 方言：PostgreSQL 17。
+--
+-- 影响面预检查（只读；执行前跑，记录结果）：
+--   SELECT column_name, data_type FROM information_schema.columns
+--    WHERE table_schema = 'public' AND table_name = 'automation' AND column_name LIKE 'schedule%'
+--    ORDER BY ordinal_position;
+--   SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'ck_automation_schedule';
+--   -- 存量行的类型分布：预期只有 DAILY / WEEKLY / BUILTIN，否则新约束建不起来
+--   SELECT schedule_type, count(*) FROM public.automation GROUP BY 1;
+--   SELECT count(*) AS automation_rows FROM public.automation;
+--   -- 执行后复核：预期两列已存在、约束定义含 'MINUTE'、行数不变
+--
+-- 锁影响：ADD COLUMN（无 DEFAULT）与 ADD CONSTRAINT 校验存量行都取 ACCESS EXCLUSIVE 锁至 COMMIT；
+--   automation 表行数很小（每人最多 5 条 + 每租户 1 条内置），无低峰窗口要求。
+--   SET LOCAL lock_timeout = '3s'：等锁超过 3 秒直接失败（可重复执行，重跑即可）。
+--
+-- 回滚（仅删本迁移新增对象；回滚前先把间隔类型的行改回每天或停用，否则旧约束建不回去）：
+--   ALTER TABLE public.automation DROP CONSTRAINT IF EXISTS ck_automation_schedule;
+--   ALTER TABLE public.automation ADD CONSTRAINT ck_automation_schedule
+--     CHECK (((schedule_type)::text = ANY ((ARRAY['DAILY'::character varying, 'WEEKLY'::character varying, 'BUILTIN'::character varying])::text[])));
+--   ALTER TABLE public.automation DROP COLUMN IF EXISTS schedule_anchor_date;
+--   ALTER TABLE public.automation DROP COLUMN IF EXISTS schedule_interval;
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+ALTER TABLE public.automation
+    ADD COLUMN IF NOT EXISTS schedule_interval integer;
+ALTER TABLE public.automation
+    ADD COLUMN IF NOT EXISTS schedule_anchor_date date;
+
+ALTER TABLE public.automation
+    DROP CONSTRAINT IF EXISTS ck_automation_schedule;
+ALTER TABLE public.automation
+    ADD CONSTRAINT ck_automation_schedule CHECK (
+        ((schedule_type)::text = ANY ((ARRAY['DAILY'::character varying, 'WEEKLY'::character varying, 'BUILTIN'::character varying, 'MINUTE'::character varying, 'HOUR'::character varying, 'DAY'::character varying, 'WEEK'::character varying, 'MONTH'::character varying, 'YEAR'::character varying])::text[]))
+        AND (
+            ((schedule_type)::text = ANY ((ARRAY['DAILY'::character varying, 'WEEKLY'::character varying, 'BUILTIN'::character varying])::text[]))
+            OR (schedule_interval IS NOT NULL AND schedule_interval >= 1 AND schedule_interval <= 200)
+        )
+    );
+
+COMMENT ON COLUMN public.automation.schedule_interval IS '「每 N」的 N（1–200）：仅间隔类型 MINUTE/HOUR/DAY/WEEK/MONTH/YEAR 有值，每天/每周/内置为 NULL';
+COMMENT ON COLUMN public.automation.schedule_anchor_date IS '天/周/月/年间隔的节奏锚点日（新建=当天；改了调度=改的那天）；分钟/小时是固定格子，每天/每周/内置不用，均为 NULL';
+
+COMMIT;
+-- ===================== 20261227_menu_names_icons.sql =====================
+-- ============================================================
+-- 2026-12-27 菜单改名与图标补齐（板 Q8 N-01 / N-02）
+-- 只改 menu_name 与 icon：不改 perms、path、menu_id、parent_id，旧地址与角色授权照旧。
+-- 改名（3 处）：
+--   11927「管理」        → 「AI 助手管理」
+--    9091「内容安全词库」→ 「敏感词库」
+--   11911「内容机检」    → 「机检开关」
+-- 图标补齐（12 处；共用图标组只保留 1 个页面用原图标，其余换成当前无人使用的语义图标）：
+--   9070 用户画像       user     → people
+--   11981 画像分群      peoples  → user-group
+--   11979 画像工作室    edit     → magic
+--   9007 文件审核       upload   → shield
+--   122  租户套餐管理   form     → shopping
+--   9170 反馈中心       email    → chat
+--   9040 数据看板       chart    → data-line
+--   11980 画像 RFM      chart    → rate
+--   11940 积分套餐      money    → coin
+--   11927 AI 助手管理   tool     → ai-brain
+--   9160 更新日志       log      → documentation
+--   9086 白名单         lock     → checkbox
+-- 终态：49 个可见 C 页面各用不同图标（49 个图标，0 处共用）。
+-- 可重复执行：全部为幂等 UPDATE，按 menu_id 定位稳定库已有行，不插不删。
+-- 基线同步：baseline/02_reference.sql 的 20261227_MENU_NAMES_ICONS_START 块；
+--           SysMenuStructureTest 校验同步与可重复执行。
+-- ============================================================
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+-- 1) 菜单改名（只改 menu_name）
+UPDATE public.sys_menu SET menu_name = 'AI 助手管理', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11927;
+UPDATE public.sys_menu SET menu_name = '敏感词库', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9091;
+UPDATE public.sys_menu SET menu_name = '机检开关', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11911;
+
+-- 2) 图标补齐（拆开共用图标，每页一个）
+UPDATE public.sys_menu SET icon = 'people', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9070;
+UPDATE public.sys_menu SET icon = 'user-group', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11981;
+UPDATE public.sys_menu SET icon = 'magic', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11979;
+UPDATE public.sys_menu SET icon = 'shield', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9007;
+UPDATE public.sys_menu SET icon = 'shopping', update_time = CURRENT_TIMESTAMP WHERE menu_id = 122;
+UPDATE public.sys_menu SET icon = 'chat', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9170;
+UPDATE public.sys_menu SET icon = 'data-line', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9040;
+UPDATE public.sys_menu SET icon = 'rate', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11980;
+UPDATE public.sys_menu SET icon = 'coin', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11940;
+UPDATE public.sys_menu SET icon = 'ai-brain', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11927;
+UPDATE public.sys_menu SET icon = 'documentation', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9160;
+UPDATE public.sys_menu SET icon = 'checkbox', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9086;
+
+COMMIT;
+
+-- ============================================================
+-- 逆操作（回滚用，默认注释不执行；需要回滚时取消注释后执行）
+-- 把名字与图标改回旧值；只改 menu_name / icon，不碰权限与授权。
+-- ============================================================
+-- BEGIN;
+-- SET LOCAL lock_timeout = '3s';
+-- -- 1) 名字改回旧值
+-- UPDATE public.sys_menu SET menu_name = '管理', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11927;
+-- UPDATE public.sys_menu SET menu_name = '内容安全词库', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9091;
+-- UPDATE public.sys_menu SET menu_name = '内容机检', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11911;
+-- -- 2) 图标改回旧值
+-- UPDATE public.sys_menu SET icon = 'user', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9070;
+-- UPDATE public.sys_menu SET icon = 'peoples', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11981;
+-- UPDATE public.sys_menu SET icon = 'edit', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11979;
+-- UPDATE public.sys_menu SET icon = 'upload', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9007;
+-- UPDATE public.sys_menu SET icon = 'form', update_time = CURRENT_TIMESTAMP WHERE menu_id = 122;
+-- UPDATE public.sys_menu SET icon = 'email', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9170;
+-- UPDATE public.sys_menu SET icon = 'chart', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9040;
+-- UPDATE public.sys_menu SET icon = 'chart', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11980;
+-- UPDATE public.sys_menu SET icon = 'money', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11940;
+-- UPDATE public.sys_menu SET icon = 'tool', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11927;
+-- UPDATE public.sys_menu SET icon = 'log', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9160;
+-- UPDATE public.sys_menu SET icon = 'lock', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9086;
+-- COMMIT;
+-- ===================== 20261227_ui_fix_changelog.sql =====================
+-- ============================================================
+-- 2026-12-27 更新日志：企业后台 + 工作台界面缺陷清零（板 20261227-ui-defect-audit v1.1）
+-- 可重复执行：按 version 唯一索引防重（ON CONFLICT (version) WHERE del_flag='0' DO NOTHING）
+-- 基线说明：更新日志条目自 v1.11.3 起由增量迁移 / 页面发布维护，baseline 不收录。
+-- 回滚：DELETE FROM dcs_changelog WHERE log_id=2026122712000000001 AND version='v1.16.2';
+-- ============================================================
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+INSERT INTO public.dcs_changelog
+    (log_id, version, title, items, target_tenants, status, publish_time,
+     create_dept, create_by, create_time, update_by, update_time, del_flag)
+VALUES
+    (2026122712000000001,
+     'v1.16.2',
+     '企业后台与工作台体验清理：46 处界面缺陷修复、文案人话化、菜单图标区分',
+     '[{"type":"fix","text":"后台和工作台的 46 处界面小毛病修掉了：设置页空列表按钮能点、知识库连接能取消、删除确认默认停在「取消」、手机窄屏下角色/租户套餐/风控规则/页签不再被截；我的消息能看全文，悬浮助手球不再压住最后一行。"},{"type":"optimize","text":"首页和文案更贴近使用者：成员首页换成「从这里开始」三件事，后台页头统一为标题加一行说明；数据源显示名改为「业务事件」，扩展市场版本号与更新日志一致，菜单和侧栏图标区分开，页面标签页标题跟着页面变。"},{"type":"optimize","text":"密钥与计费页更好认：钥匙圆点改中性色并用文字说明状态，最后一把钥匙有不可删提示，危险按钮统一红色；用量与成本、账户与账单的指标卡与空态文案整理一致。"}]'::text,
+     '["000000"]'::text,
+     '1',
+     CURRENT_TIMESTAMP,
+     NULL, 1, CURRENT_TIMESTAMP, NULL, NULL, '0')
+ON CONFLICT (version) WHERE del_flag = '0' DO NOTHING;
+
+COMMIT;
+-- ===================== 20261228_expert_kb_changelog.sql =====================
+-- ============================================================
+-- 2026-12-28 更新日志：专家、知识库与专门领域正式化（板 20261228-expert-kb-formal v1.17.0）
+-- 可重复执行：按 version 唯一索引防重（ON CONFLICT (version) WHERE del_flag='0' DO NOTHING）
+-- 基线说明：更新日志条目自 v1.11.3 起由增量迁移 / 页面发布维护，baseline 不收录。
+-- 回滚：DELETE FROM dcs_changelog WHERE log_id=2026122812000000001 AND version='v1.17.0';
+-- ============================================================
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+INSERT INTO public.dcs_changelog
+    (log_id, version, title, items, target_tenants, status, publish_time,
+     create_dept, create_by, create_time, update_by, update_time, del_flag)
+VALUES
+    (2026122812000000001,
+     'v1.17.0',
+     '专家包扩充与来源分级、知识库检索引用可查、审慎专家拒绝硬答',
+     '[{"type":"new","text":"专家包新增 4 个专家包（金融与财务、企业管理、文档与办公、计划与项目管理），另有 3 个包升级到新版本（产品与需求、研究与调研、健康与医疗）；每个包都附了验收记录（10 道验收题 + 7 项基础自检）。"},{"type":"optimize","text":"专家包加了来源分级（官方精选 / 社区验证 / 自导入），详情里能看到来源仓库和分级；健康与医疗、社工与个案、金融与财务三个审慎领域会写明免责声明与禁止事项，安装前需要确认。"},{"type":"new","text":"知识库页新增「检索与引用」区：可查看最近检索记录、问题文本、命中条数、延迟和结果（日志保留 90 天）；新装或升级后的审慎专家必须绑定知识库，知识库不可用时直接拒绝回答，不再硬答（存量审慎专家暂不改变行为）。"}]'::text,
+     '["000000"]'::text,
+     '1',
+     CURRENT_TIMESTAMP,
+     NULL, 1, CURRENT_TIMESTAMP, NULL, NULL, '0')
+ON CONFLICT (version) WHERE del_flag = '0' DO NOTHING;
+
+COMMIT;
+-- ===================== 20261228_expert_kb_formal.sql =====================
+-- 2026-12-28 专家、知识库与专门领域正式化 DDL（板 20261228-expert-kb-formal W5）：
+--   三张既有表增量列 + 来源分级回填 + 知识库调用日志保留期索引；
+--   不新增表、不改既有列类型、不碰白名单历史表、不建外键/序列。
+--
+-- 覆盖清单（与 baseline/01_schema.sql 同步；deploy/sql/initdb 副本由主代理同步）：
+--   assistant_expert_package 新增列：
+--     certification varchar(16) NOT NULL DEFAULT 'self'
+--       CHECK ck_asst_expert_package_certification：official|verified|self
+--     存量回填：source_kind='builtin' 且 certification='self' 的行置 'official'（zip 保持 self）
+--   assistant_subagent_def 新增列：
+--     kb_enforced char(1) NOT NULL DEFAULT '0'
+--       CHECK ck_asst_subagent_def_kb_enforced：'0'|'1'
+--     1=审慎专家强制绑定知识库且知识库不可用时拒绝回答（failurePolicy=BLOCK）；存量默认 0
+--   kb_call_log 新增列：
+--     query_text varchar(200)（可空；截断后的问题文本，去换行/控制字符；旧行 NULL；保留 90 天）
+--   kb_call_log 新增索引：
+--     idx_kb_call_log_time (create_time)（90 天保留期清理用）
+--
+-- 可重复执行：ADD COLUMN IF NOT EXISTS；CHECK 约束在 DO block 内按 pg_constraint 判存在后添加；
+--   回填 UPDATE 带 certification='self' 谓词（第二次执行 0 行）；CREATE INDEX IF NOT EXISTS；COMMENT ON 幂等。
+--   不插入业务数据，不删除/不改名/不改既有列类型，不碰白名单历史表。
+-- 方言：PostgreSQL 17。
+--
+-- 影响面预检查（只读；执行前跑，记录结果）：
+--   SELECT column_name, data_type, character_maximum_length, is_nullable, column_default
+--     FROM information_schema.columns
+--    WHERE table_schema='public'
+--      AND ((table_name='assistant_expert_package' AND column_name='certification')
+--        OR (table_name='assistant_subagent_def' AND column_name='kb_enforced')
+--        OR (table_name='kb_call_log' AND column_name='query_text'))
+--    ORDER BY table_name, column_name;
+--   SELECT source_kind, count(*) AS rows FROM public.assistant_expert_package GROUP BY source_kind ORDER BY source_kind;
+--   SELECT count(*) AS builtin_will_backfill FROM public.assistant_expert_package WHERE source_kind = 'builtin';
+--   SELECT count(*) AS subagent_def_rows FROM public.assistant_subagent_def;
+--   SELECT indexname FROM pg_indexes WHERE schemaname='public' AND indexname='idx_kb_call_log_time';
+--
+-- 锁影响：ADD COLUMN 带常量默认值在 PostgreSQL 11+ 为元数据操作、不重写表，毫秒级，但取 ACCESS EXCLUSIVE
+--   锁并持有到 COMMIT；期间 assistant_expert_package / assistant_subagent_def / kb_call_log 读写排队。
+--   三表行数很少（专家包每租户每包 1 行；kb_call_log 为检索账本），建议低峰窗口执行。
+--   事务开头 SET LOCAL lock_timeout = '3s'（与既有迁移同口径）：等锁超过 3 秒直接失败，核实无长事务后重跑。
+--   索引为普通 CREATE INDEX（非 CONCURRENTLY，可在事务内执行）；若 kb_call_log 存量大，可把建索引段
+--   单独拆出改 CONCURRENTLY 执行，本文件不在线上高峰跑。
+--
+-- 交付后回滚（仅在需要撤销本迁移且已备份后执行；会丢失新增列数据与回填分级）：
+--   DROP INDEX IF EXISTS public.idx_kb_call_log_time;
+--   ALTER TABLE public.assistant_subagent_def DROP CONSTRAINT IF EXISTS ck_asst_subagent_def_kb_enforced;
+--   ALTER TABLE public.assistant_subagent_def DROP COLUMN IF EXISTS kb_enforced;
+--   ALTER TABLE public.assistant_expert_package DROP CONSTRAINT IF EXISTS ck_asst_expert_package_certification;
+--   ALTER TABLE public.assistant_expert_package DROP COLUMN IF EXISTS certification;
+--   ALTER TABLE public.kb_call_log DROP COLUMN IF EXISTS query_text;
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+-- 1. assistant_expert_package 增来源分级列（默认 self；旧内置包在第 4 步回填 official）
+ALTER TABLE public.assistant_expert_package
+    ADD COLUMN IF NOT EXISTS certification character varying(16) DEFAULT 'self'::character varying NOT NULL;
+
+-- 2. assistant_subagent_def 增审慎专家知识库强制列（默认 0=存量/非审慎不强制）
+ALTER TABLE public.assistant_subagent_def
+    ADD COLUMN IF NOT EXISTS kb_enforced character(1) DEFAULT '0'::bpchar NOT NULL;
+
+-- 3. kb_call_log 增截断问题文本列（可空；旧行 NULL）
+ALTER TABLE public.kb_call_log
+    ADD COLUMN IF NOT EXISTS query_text character varying(200);
+
+-- 4. 存量回填：builtin 来源包分级=official；zip 保持默认 self（幂等：第二次执行影响 0 行）
+UPDATE public.assistant_expert_package
+SET certification = 'official'
+WHERE source_kind = 'builtin'
+  AND certification = 'self';
+
+-- 5. CHECK 约束（按约束名判存在；重复执行跳过）
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+         WHERE conname = 'ck_asst_expert_package_certification'
+           AND conrelid = 'public.assistant_expert_package'::regclass
+    ) THEN
+        ALTER TABLE public.assistant_expert_package
+            ADD CONSTRAINT ck_asst_expert_package_certification
+            CHECK (certification IN ('official', 'verified', 'self'));
+    END IF;
+END $$;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+         WHERE conname = 'ck_asst_subagent_def_kb_enforced'
+           AND conrelid = 'public.assistant_subagent_def'::regclass
+    ) THEN
+        ALTER TABLE public.assistant_subagent_def
+            ADD CONSTRAINT ck_asst_subagent_def_kb_enforced
+            CHECK (kb_enforced IN ('0', '1'));
+    END IF;
+END $$;
+
+-- 6. kb_call_log 保留期清理查询索引（create_time 单列，清理任务按时间删）
+CREATE INDEX IF NOT EXISTS idx_kb_call_log_time
+    ON public.kb_call_log USING btree (create_time);
+
+-- 7. 中文注释（与 baseline/01_schema.sql 终态一致；重复执行幂等）
+COMMENT ON TABLE public.assistant_expert_package IS '专家包（租户级已装包）：唯一键 (tenant_id, package_id)；重复安装/更新修改本行并切换 current_version，不新增行；certification 记来源分级';
+COMMENT ON COLUMN public.assistant_expert_package.certification IS '来源分级：official=官方精选，verified=社区验证，self=自导入；旧内置包回填 official，ZIP 自导入保持 self';
+COMMENT ON COLUMN public.assistant_subagent_def.kb_enforced IS '审慎专家知识库强制标记：1=审慎专家必须绑定知识库且知识库不可用时拒绝回答（failurePolicy=BLOCK），0=不强制（存量默认 0）';
+COMMENT ON TABLE public.kb_call_log IS '外接知识库检索调用账本（append-only）：存截断后的 query_text 与 query_hash，不存回答/片段/凭据；保留 90 天';
+COMMENT ON COLUMN public.kb_call_log.query_hash IS '检索 query 的 SHA-256 哈希（与 query_text 并存；旧行 query_text 为 NULL 时仅哈希可查）';
+COMMENT ON COLUMN public.kb_call_log.query_text IS '检索问题文本（截断 200 字、去换行/控制字符后写入；可空，旧行 NULL；不存回答/片段/凭据；保留 90 天）';
+
+COMMIT;
+-- ===================== 20261228_memory_menu_split.sql =====================
+-- ============================================================
+-- 2026-12-28 企业后台「记忆」菜单拆分（拍板 Q5 方案 1）
+-- 1) 菜单 11928「记忆」从个人记忆页改为租户长期记忆管理页：
+--    component: smartdock/assistant/memory/index -> smartdock/assistant/memory/TenantMemoryAdmin
+--    perms:     smartdock:assistant:use -> smartdock:assistant:config
+--    path 保持 memory（URL /ai/memory）；remark 更新为租户长期记忆设置。
+-- 2) 角色授权：持 11927（AI 助手管理）的角色幂等补授 11928（含租户管理员角色 6）；
+--    角色 6 显式保留 11928；收回不持 11927 且非角色 6 的普通成员角色（角色 5、演示成员 9100000101 等）对 11928 的绑定。
+-- 3) 租户套餐 menu_ids：含 11927 的套餐保留/补齐 11928，不含 11927 的套餐移除 11928。
+-- 可重复执行：UPDATE 按 menu_id 定位；INSERT 带 NOT EXISTS/ON CONFLICT；DELETE 条件幂等；套餐重建用 string_agg(DISTINCT)。
+-- 基线同步：baseline/02_reference.sql 的 20261228_MEMORY_MENU_START 块；
+--           baseline/04_role_menu.sql 末尾的 20261228_MEMORY_ROLE_MENU_START 块。
+-- SysMenuStructureTest 校验基线/迁移同步、幂等与逆操作。
+-- 锁影响：只改 sys_menu / sys_role_menu / sys_tenant_package 三张元数据小表，短事务；建议低峰执行。
+-- ============================================================
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+-- 1) 菜单 11928 终态
+UPDATE public.sys_menu
+SET component = 'smartdock/assistant/memory/TenantMemoryAdmin',
+    perms = 'smartdock:assistant:config',
+    remark = '租户长期记忆设置（长期记忆总开关/自动记/自动整理）',
+    update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 11928;
+
+-- 2) 角色授权：持 11927（AI 助手管理）的角色幂等补授 11928
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 11928
+FROM public.sys_role_menu rm
+WHERE rm.menu_id = 11927
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 11928)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 11928)
+ON CONFLICT DO NOTHING;
+
+-- 3) 角色 6（租户管理员）显式保留 11928
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT 6, 11928
+WHERE EXISTS (SELECT 1 FROM public.sys_role r WHERE r.role_id = 6)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 11928)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = 6 AND x.menu_id = 11928)
+ON CONFLICT DO NOTHING;
+
+-- 4) 收回不持 11927 且非角色 6 的普通成员角色（角色 5 成员、演示成员 9100000101 等）对 11928 的绑定
+DELETE FROM public.sys_role_menu rm
+USING public.sys_role r
+WHERE r.role_id = rm.role_id
+  AND rm.menu_id = 11928
+  AND rm.role_id <> 6
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 11927);
+
+-- 5) 租户套餐 menu_ids：含 11927 的套餐保留/补齐 11928，不含 11927 的套餐移除 11928
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE((
+  SELECT string_agg(DISTINCT x, ',')
+  FROM (
+    SELECT trim(unnest(string_to_array(COALESCE(p.menu_ids, ''), ','))) AS x
+    UNION ALL SELECT '11928' WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') LIKE '%,11927,%'
+  ) u
+  WHERE x <> ''
+    AND (x <> '11928' OR (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') LIKE '%,11927,%')
+), '')
+WHERE COALESCE(p.menu_ids, '') <> '';
+
+COMMIT;
+
+-- ============================================================
+-- 逆操作（回滚用，默认注释不执行；需要回滚时取消注释后执行）
+-- 说明：
+--   1) 菜单 11928 恢复为原个人记忆页（component / perms / remark 改回旧值）；
+--   2) 恢复角色 5（成员）对 11928 的绑定；演示成员角色 9100000101 当前白名单（20261225 起）不含 11928，不再无条件补回，
+--      若执行前备份显示演示角色原有 11928，请按备份恢复；
+--   3) 收回本次按 11927 派生给其它角色的 11928（角色 6 原有绑定保留；若该角色执行前原本就有 11928，请按执行前备份核对）；
+--   4) 套餐 menu_ids：含 11927 的套餐补回 11928；不含 11927 的套餐历史值无法从当前数据反推，
+--      如需精确回滚请用执行前备份的 sys_tenant_package 快照恢复。
+-- ============================================================
+-- BEGIN;
+-- SET LOCAL lock_timeout = '3s';
+-- -- 1) 菜单恢复旧值
+-- UPDATE public.sys_menu SET component = 'smartdock/assistant/memory/index', perms = 'smartdock:assistant:use', remark = '本人记忆(试点期空态)', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11928;
+-- -- 2) 恢复角色 5 与演示成员对 11928 的绑定
+-- INSERT INTO public.sys_role_menu (role_id, menu_id)
+-- SELECT 5, 11928
+-- WHERE EXISTS (SELECT 1 FROM public.sys_role r WHERE r.role_id = 5)
+--   AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 11928)
+--   AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = 5 AND x.menu_id = 11928)
+-- ON CONFLICT DO NOTHING;
+-- -- 3) 收回本次派生给持 11927 角色的 11928（角色 6 保留）
+-- DELETE FROM public.sys_role_menu rm
+-- USING public.sys_role r
+-- WHERE r.role_id = rm.role_id
+--   AND rm.menu_id = 11928
+--   AND rm.role_id <> 6
+--   AND EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 11927);
+-- -- 4) 套餐 menu_ids：含 11927 的补回 11928（其余套餐请按执行前备份恢复）
+-- UPDATE public.sys_tenant_package p
+-- SET menu_ids = (
+--   SELECT string_agg(DISTINCT x, ',')
+--   FROM (
+--     SELECT trim(unnest(string_to_array(COALESCE(p.menu_ids, ''), ','))) AS x
+--     UNION ALL SELECT '11928' WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') LIKE '%,11927,%'
+--   ) u
+--   WHERE x <> ''
+-- )
+-- WHERE COALESCE(p.menu_ids, '') <> '';
+-- COMMIT;
+-- ===================== 20261229_credit_first_pricing.sql =====================
+-- ============================================================
+-- 2026-12-29 积分优先定价（拍板 20261229-credit-pricing-board v2.0 方案 A）
+-- 独立积分价目：不填人民币单价也能在积分模式下按积分价选模型/扣分；
+-- 老模型未填积分价时继续按旧人民币价换算兜底（1 元 = 100 积分）。
+-- 可重复执行：ADD COLUMN IF NOT EXISTS + COMMENT；不回填旧数据。
+-- 回滚：DROP COLUMN IF EXISTS 五个新列（旧逻辑不读取这些列，可直接回退）
+-- ============================================================
+
+BEGIN;
+
+ALTER TABLE public.ai_config ADD COLUMN IF NOT EXISTS credit_pricing_mode character varying(16);
+ALTER TABLE public.ai_config ADD COLUMN IF NOT EXISTS credit_input_per_million numeric(14,6);
+ALTER TABLE public.ai_config ADD COLUMN IF NOT EXISTS credit_cached_input_per_million numeric(14,6);
+ALTER TABLE public.ai_config ADD COLUMN IF NOT EXISTS credit_output_per_million numeric(14,6);
+ALTER TABLE public.ai_config ADD COLUMN IF NOT EXISTS credit_per_call numeric(12,4);
+
+COMMENT ON COLUMN public.ai_config.credit_pricing_mode IS '积分定价方式：TOKEN=按量（每百万 token 积分）/ PER_CALL=按次积分 / FREE=免费；空=未填，按旧人民币价换算';
+COMMENT ON COLUMN public.ai_config.credit_input_per_million IS '按量积分价：输入 每百万 token 扣多少积分（credit_pricing_mode=TOKEN 时必填）';
+COMMENT ON COLUMN public.ai_config.credit_cached_input_per_million IS '按量积分价：缓存输入 每百万 token 扣多少积分（可空，空则同输入价）';
+COMMENT ON COLUMN public.ai_config.credit_output_per_million IS '按量积分价：输出 每百万 token 扣多少积分（credit_pricing_mode=TOKEN 时必填）';
+COMMENT ON COLUMN public.ai_config.credit_per_call IS '按次积分价：每次调用扣多少积分（credit_pricing_mode=PER_CALL 时必填）';
+
+COMMIT;
+-- ===================== 20261229_pages_defect_audit_01_menu_remark.sql =====================
+-- ============================================================
+-- 2026-12-29 页面缺陷巡查 · 批 A · Q2.3
+-- 写操作审计隐藏页（sys_menu 11936）的 activeMenu 入口改为有效可见叶子
+--   /ai/assistant-admin（11927「管理」，visible='0' 且非改道目标）。
+-- remark 约定：以 "/" 开头时，SysMenuServiceImpl.extractActiveMenu 直接取路径，
+-- 取到「；」/「入口菜单=」/ 空白为止；后续说明保留给 G5 门禁（入口菜单=12063 仍须存在）。
+--
+-- 幂等：WHERE remark IS DISTINCT FROM 新值；重复执行 0 行、不改 update_time。
+-- 回滚：
+--   UPDATE public.sys_menu SET remark = '助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)；入口菜单=12063（能力中心→打开完整审计）',
+--     update_time = CURRENT_TIMESTAMP WHERE menu_id = 11936;
+-- ============================================================
+
+BEGIN;
+
+UPDATE public.sys_menu
+SET remark = '/ai/assistant-admin；助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)；入口菜单=12063（能力中心→打开完整审计）',
+    update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 11936
+  AND remark IS DISTINCT FROM '/ai/assistant-admin；助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)；入口菜单=12063（能力中心→打开完整审计）';
+
+COMMIT;
+-- ===================== 20261229_pages_defect_audit_02_reference_data.sql =====================
+-- ============================================================
+-- 2026-12-29 页面缺陷巡查 · 批 B/D · Q4.2 / Q4.9 / Q4.10 / Q8.6 / Q8.9 / Q8.5
+-- 参考数据与种子口径修正（仅改展示文案/占位，不改业务逻辑与登录依赖）：
+--   Q4.2  risk_rule GLOBAL 行英文描述 → 中文「全部事件总分兜底定级」
+--   Q4.9  sys_config 英文 remark → 中文；sys.user.initPassword 的 remark 去掉明文 123456
+--         （config_value 保持 123456 不动：账号初始化/重置密码校验依赖，改坏登录）
+--   Q4.10 sys_client 明文演示密钥 pc123/app123 → 占位 ******（client_id 不变；登录只按 client_id 查客户端）
+--   Q8.6  sensitive_word 4 条备注去「演示:」/「演示词条」
+--   Q8.9  ai_doc_domain 两条备注 + ai_model_price 一条备注去「快刀批 Q9」（不改历史 migration 2026-10-20_assistant_9req_quickfix.sql）
+--   Q8.5  sys_tenant 000000 的 license_number='0' → NULL（页面按未填写展示）
+--
+-- 幂等：全部条件带旧值匹配 / IS DISTINCT FROM；重复执行 0 行。
+-- 回滚（逐项还原旧值）：
+--   UPDATE public.risk_rule SET description='Global aggregate risk policy' WHERE rule_id=9500000000006 AND description='全部事件总分兜底定级';
+--   UPDATE public.ai_doc_domain SET remark='MiniMax 国内站 API（快刀批 Q9）' WHERE domain_id=2110200000000000001 AND remark='MiniMax 国内站 API';
+--   UPDATE public.ai_doc_domain SET remark='MiniMax 国内站开放平台（快刀批 Q9）' WHERE domain_id=2110200000000000002 AND remark='MiniMax 国内站开放平台';
+--   UPDATE public.ai_model_price SET remark='MiniMax 国内站定价种子（快刀批 Q9）；人民币计价是硬约束——计费链 CNY 闸会过滤非 CNY 行' WHERE price_id=900000000000003105 AND remark='MiniMax 国内站定价种子；人民币计价是硬约束——计费链 CNY 闸会过滤非 CNY 行';
+--   UPDATE public.sensitive_word SET remark='演示词条' WHERE word_id=2074080062421913601 AND remark='通用词条';
+--   UPDATE public.sensitive_word SET remark='演示: 营销诈骗类拦截' WHERE word_id=1910000000701 AND remark='营销诈骗类拦截';
+--   UPDATE public.sensitive_word SET remark='演示: 命中转人工复核' WHERE word_id=1910000000702 AND remark='命中转人工复核';
+--   UPDATE public.sensitive_word SET remark='演示: 命中打码' WHERE word_id=1910000000703 AND remark='命中打码';
+--   UPDATE public.sys_client SET client_secret='pc123' WHERE id=1 AND client_secret='******';
+--   UPDATE public.sys_client SET client_secret='app123' WHERE id=2 AND client_secret='******';
+--   UPDATE public.sys_config SET remark='初始化密码 123456' WHERE config_key='sys.user.initPassword' AND remark='初始化密码（默认值，页面不显示明文）';
+--   （stuck.warn.hours / stuck.remind.max.count / attachment.compare.max-mb / assistant.* 三条原文见 02_reference.sql 旧种子）
+--   UPDATE public.sys_tenant SET license_number='0' WHERE tenant_id='000000' AND license_number IS NULL;
+-- ============================================================
+
+BEGIN;
+
+-- Q4.2 风控 GLOBAL 规则描述中文化
+UPDATE public.risk_rule
+SET description = '全部事件总分兜底定级'
+WHERE rule_id = 9500000000006
+  AND description = 'Global aggregate risk policy';
+
+-- Q8.9 识别域名备注去掉内部批次尾注（历史 migration 保持原样，只修库内现值 + baseline）
+UPDATE public.ai_doc_domain
+SET remark = 'MiniMax 国内站 API'
+WHERE domain_id = 2110200000000000001
+  AND remark = 'MiniMax 国内站 API（快刀批 Q9）';
+
+UPDATE public.ai_doc_domain
+SET remark = 'MiniMax 国内站开放平台'
+WHERE domain_id = 2110200000000000002
+  AND remark = 'MiniMax 国内站开放平台（快刀批 Q9）';
+
+UPDATE public.ai_model_price
+SET remark = 'MiniMax 国内站定价种子；人民币计价是硬约束——计费链 CNY 闸会过滤非 CNY 行'
+WHERE price_id = 900000000000003105
+  AND remark = 'MiniMax 国内站定价种子（快刀批 Q9）；人民币计价是硬约束——计费链 CNY 闸会过滤非 CNY 行';
+
+-- Q8.6 敏感词演示备注去演示字样（保留业务含义）
+UPDATE public.sensitive_word
+SET remark = '通用词条'
+WHERE word_id = 2074080062421913601
+  AND remark = '演示词条';
+
+UPDATE public.sensitive_word
+SET remark = '营销诈骗类拦截'
+WHERE word_id = 1910000000701
+  AND remark = '演示: 营销诈骗类拦截';
+
+UPDATE public.sensitive_word
+SET remark = '命中转人工复核'
+WHERE word_id = 1910000000702
+  AND remark = '演示: 命中转人工复核';
+
+UPDATE public.sensitive_word
+SET remark = '命中打码'
+WHERE word_id = 1910000000703
+  AND remark = '演示: 命中打码';
+
+-- Q4.10 客户端演示密钥改占位（不改 client_id；前端与验收脚本用 client_id 登录，不校验 client_secret）
+UPDATE public.sys_client
+SET client_secret = '******'
+WHERE id IN (1, 2)
+  AND client_secret IN ('pc123', 'app123');
+
+-- Q4.9 sys_config 英文 remark 改中文（config_value 一律不动）
+UPDATE public.sys_config
+SET remark = '初始化密码（默认值，页面不显示明文）'
+WHERE config_key = 'sys.user.initPassword'
+  AND remark = '初始化密码 123456';
+
+UPDATE public.sys_config
+SET remark = '停滞预警阈值默认值（小时）；任务级配置可覆盖'
+WHERE config_key = 'stuck.warn.hours'
+  AND remark = 'Stuck warn threshold default; mission stuck_threshold_hours overrides';
+
+UPDATE public.sys_config
+SET remark = '停滞预警每人累计上限默认值；0=不限制，任务级配置可覆盖'
+WHERE config_key = 'stuck.remind.max.count'
+  AND remark = 'Stuck warn per-user cumulative cap; 0=unlimited, mission stuck_remind_max_count overrides';
+
+UPDATE public.sys_config
+SET remark = '附件文本对比大小上限（MB，5~50，默认 5）；超过 10MB 的文件走异步队列提取'
+WHERE config_key = 'attachment.compare.max-mb'
+  AND remark = 'Attachment text compare size cap in MB (5~50, default 5); files over 10MB go through async MQ extraction';
+
+UPDATE public.sys_config
+SET remark = '助手租户级并发上限：单个租户在滑动窗口内最多同时活跃的用户数'
+WHERE config_key = 'assistant.max-sessions-per-tenant'
+  AND remark = 'AI assistant admission: max active users per tenant (sliding window)';
+
+UPDATE public.sys_config
+SET remark = '助手全站并发上限：全站在滑动窗口内最多同时活跃的用户数'
+WHERE config_key = 'assistant.max-sessions-global'
+  AND remark = 'AI assistant admission: max active users site-wide (sliding window)';
+
+UPDATE public.sys_config
+SET remark = '助手活跃窗口（分钟）：窗口内无操作的用户自动移出统计'
+WHERE config_key = 'assistant.session-window-minutes'
+  AND remark = 'AI assistant admission: sliding window minutes; idle users leave window automatically';
+
+-- Q8.5 默认租户社会信用代码 '0' → NULL（页面由 WS-C licenseNumberText 显示「未填写」）
+UPDATE public.sys_tenant
+SET license_number = NULL
+WHERE tenant_id = '000000'
+  AND license_number = '0';
+
+COMMIT;
+-- ===================== 20261229_pages_defect_audit_03_notice_archive.sql =====================
+-- ============================================================
+-- 2026-12-29 页面缺陷巡查 · 批 C · Q6.1 / Q6.2 / Q6.3
+-- 历史通知归档（不物理删、保留未读原值、归档不计入消息页未读）：
+--   1) notice 新增 archived 列（'0'=正常展示，'1'=已归档），建 (tenant_id,user_id,archived,read_flag) 索引；
+--   2) 模型健康告警正文里的原始错误 JSON / 错误码改写成现行人话模板：
+--        401 → 接口返回 401（密钥无效或未配置）
+--        404 → 接口返回 404（模型不存在或不可用）
+--        其他错误码 → 接口调用失败（请检查模型配置、密钥与网络）
+--   3) 2026-12-29 12:00 前的历史通知按 (tenant_id, user_id, 类型, 模型) 分区保留最新一条
+--      （模型告警按模型分别保留最新），其余置 archived='1'：钱包对账 49→留 1、低分复核 25→留 1、
+--      模型 9→留 5（每模型 1 条）、额度 4→留 1、摘要 1→留 1；88 条 → 展示 9 条，归档 79 条
+--      （read_flag 全部保持原值 '0'）。
+--      （scratch 演练库有 79 条不同构成：45/19/10/4+1 自动化 → 展示 10 条，归档 69 条）
+--
+-- 幂等：ADD COLUMN IF NOT EXISTS / CREATE INDEX IF NOT EXISTS；内容改写只命中仍含
+--       'AI调用失败:' 的行（三种改写后该字样消失）；归档只处理 archived='0' 且按
+--       (tenant_id, user_id, notice_type, 模型) 排名 >1 的行；重复执行 0 行。
+-- 跨流依赖：WS-F 的 NoticeService.myNotices / unreadCount 查询需加 archived='0' 过滤，
+--       否则归档行仍会出现在消息页（本 SQL 只负责数据标记，不改 Java）。
+-- 回滚：
+--   -- 数据回滚：先恢复 content（需从执行前备份 notice 表恢复原始 JSON 文本），再取消归档：
+--   UPDATE public.notice SET archived='0' WHERE archived='1' AND create_time < TIMESTAMP '2026-12-29 12:00:00';
+--   -- 结构回滚（确认无代码读取 archived 后再执行）：
+--   DROP INDEX IF EXISTS public.idx_notice_user_archived;
+--   ALTER TABLE public.notice DROP COLUMN IF EXISTS archived;
+-- ============================================================
+
+BEGIN;
+
+ALTER TABLE public.notice ADD COLUMN IF NOT EXISTS archived character(1) NOT NULL DEFAULT '0';
+
+COMMENT ON COLUMN public.notice.archived IS '归档标记：0=正常展示；1=已归档（保留 read_flag 原值，不计入消息页未读）';
+
+CREATE INDEX IF NOT EXISTS idx_notice_user_archived
+  ON public.notice USING btree (tenant_id, user_id, archived, read_flag);
+
+-- 模型健康告警：原始错误 JSON / 状态码 → 人话原因（401 密钥无效、404 模型不存在；其余兜底人话）
+UPDATE public.notice
+SET content = regexp_replace(
+                regexp_replace(
+                  regexp_replace(
+                    content,
+                    'AI调用失败: 401 - .*?），期间调用该模型',
+                    '接口返回 401（密钥无效或未配置）），期间调用该模型',
+                    'g'
+                  ),
+                  'AI调用失败: 404 - .*?），期间调用该模型',
+                  '接口返回 404（模型不存在或不可用）），期间调用该模型',
+                  'g'
+                ),
+                'AI调用失败: .*?），期间调用该模型',
+                '接口调用失败（请检查模型配置、密钥与网络）），期间调用该模型',
+                'g'
+              )
+WHERE notice_type = 'MODEL_HEALTH_DOWN'
+  AND content LIKE '%AI调用失败:%'
+  AND create_time < TIMESTAMP '2026-12-29 12:00:00';
+
+-- 历史重复归档：按 (租户, 用户, 类型) 保留各自最新一条；模型告警再按 dedup_key 第 3 段（模型 ID）分别保留最新一条
+WITH ranked AS (
+  SELECT id,
+         ROW_NUMBER() OVER (
+           PARTITION BY tenant_id, user_id, notice_type,
+                        CASE
+                          WHEN notice_type = 'MODEL_HEALTH_DOWN'
+                            THEN split_part(COALESCE(dedup_key, ''), ':', 3)
+                          ELSE ''
+                        END
+           ORDER BY create_time DESC NULLS LAST, id DESC
+         ) AS rn
+  FROM public.notice
+  WHERE archived = '0'
+    AND create_time < TIMESTAMP '2026-12-29 12:00:00'
+)
+UPDATE public.notice n
+SET archived = '1'
+FROM ranked r
+WHERE n.id = r.id
+  AND r.rn > 1;
+
+COMMIT;
+-- ===================== 20261229_pages_defect_audit_04_demo_cleanup.sql =====================
+-- ============================================================
+-- 2026-12-29 页面缺陷巡查 · 批 D · Q8.4 / Q8.12 / Q8.13 / Q8.14
+-- 演示/测试数据清理（先只读确认，全部逻辑打标/发布，不物理删除）：
+--   Q8.4  孤儿钱包 987311（wallet_id=2126145524781346818，sys_tenant 无此租户）：
+--         流水表有 107 条（1 笔充值 10.00 + 106 笔扣费 0.2954，余额 9.7046）、充值订单 0 条。
+--         有流水引用 → 按「打标不删」：tenant_wallet.del_flag='1'，同租户流水 del_flag='1'；
+--         页面与汇总（按 del_flag='0' 过滤）由 3 钱包 → 2 钱包，总余额 2,887.47 → 2,877.77。
+--   Q8.12 更新日志 13 个草稿（v1.11.3–v1.16.0）：逐条只读核对为对外可公开的产品更新文案
+--         （无 dcs/快刀/内网/内部代号），统一发布：status='1'、publish_time=当前时间；
+--         target_tenants 为空数组的补 ["000000"]（v1.11.3 原已含 000000 不动）。
+--         注：直接 SQL 发布不触发 ChangelogService 的站内通知；如需要通知由主代理另行处理。
+--   Q8.13 成员可见的 3 条测试会话：软删 del_flag='2'（ConversationMetaService 同口径）；
+--         消息行保留（audit/历史可追溯）。
+--   Q8.14 文档转换测试任务 source.ppt → source-转PDF.pdf：软删 del_flag='2'。
+--
+-- 幂等：全部带 del_flag='0' / status='0' 条件；重复执行 0 行。
+-- 回滚：
+--   UPDATE public.tenant_wallet SET del_flag='0' WHERE wallet_id=2126145524781346818 AND tenant_id='987311';
+--   UPDATE public.tenant_wallet_ledger SET del_flag='0' WHERE wallet_id=2126145524781346818 AND tenant_id='987311';
+--   UPDATE public.dcs_changelog SET status='0', publish_time=NULL,
+--     target_tenants = CASE WHEN version='v1.11.3' THEN '["000000"]' ELSE '[]' END
+--     WHERE version IN ('v1.11.3','v1.11.4','v1.11.5','v1.11.6','v1.11.7','v1.11.8','v1.11.9','v1.11.10','v1.12.0','v1.13.0','v1.14.0','v1.15.0','v1.16.0')
+--       AND del_flag='0' AND status='1' AND publish_time >= TIMESTAMP '2026-12-29 00:00:00';
+--   UPDATE public.assistant_conversation SET del_flag='0' WHERE id IN (2128661073876791298,2128673458876362753,2128673651927592962) AND del_flag='2';
+--   UPDATE public.assistant_conversion_task SET del_flag='0' WHERE id=2130904569614790657 AND del_flag='2';
+-- ============================================================
+
+BEGIN;
+
+-- Q8.4 孤儿钱包 987311 打标（双重确认：租户不存在且无充值订单；有则不动）
+UPDATE public.tenant_wallet w
+SET del_flag = '1'
+WHERE w.wallet_id = 2126145524781346818
+  AND w.tenant_id = '987311'
+  AND w.del_flag = '0'
+  AND NOT EXISTS (SELECT 1 FROM public.sys_tenant t WHERE t.tenant_id = w.tenant_id)
+  AND NOT EXISTS (SELECT 1 FROM public.wallet_payment_order o WHERE o.wallet_id = w.wallet_id);
+
+UPDATE public.tenant_wallet_ledger l
+SET del_flag = '1'
+WHERE l.tenant_id = '987311'
+  AND l.wallet_id = 2126145524781346818
+  AND l.del_flag = '0'
+  AND NOT EXISTS (SELECT 1 FROM public.sys_tenant t WHERE t.tenant_id = l.tenant_id);
+
+-- Q8.12 更新日志草稿发布（13 个版本；逐条核对为公开产品文案）
+UPDATE public.dcs_changelog
+SET status = '1',
+    publish_time = COALESCE(publish_time, CURRENT_TIMESTAMP),
+    target_tenants = CASE
+      WHEN target_tenants IS NULL OR btrim(target_tenants) = '' OR btrim(target_tenants) = '[]'
+        THEN '["000000"]'
+      ELSE target_tenants
+    END
+WHERE del_flag = '0'
+  AND status = '0'
+  AND version IN (
+    'v1.11.3', 'v1.11.4', 'v1.11.5', 'v1.11.6', 'v1.11.7', 'v1.11.8',
+    'v1.11.9', 'v1.11.10', 'v1.12.0', 'v1.13.0', 'v1.14.0', 'v1.15.0', 'v1.16.0'
+  );
+
+-- Q8.13 测试会话软删（成员 9100000001 名下 3 条；保留 assistant_message 行）
+UPDATE public.assistant_conversation
+SET del_flag = '2',
+    update_time = CURRENT_TIMESTAMP
+WHERE del_flag = '0'
+  AND id IN (2128661073876791298, 2128673458876362753, 2128673651927592962)
+  AND title IN (
+    '请调用 write_file 工具，把下面内容写入 comp',
+    '不要调用任何工具，只回复四个字：收到就好'
+  );
+
+-- Q8.14 文档转换测试任务软删
+UPDATE public.assistant_conversion_task
+SET del_flag = '2',
+    update_time = CURRENT_TIMESTAMP
+WHERE del_flag = '0'
+  AND id = 2130904569614790657
+  AND source_name = 'source.ppt'
+  AND result_path = 'source-转PDF.pdf';
+
+COMMIT;
+-- ===================== 20261229_pages_defect_audit_05_menu_public_naming.sql =====================
+-- ============================================================
+-- 2026-12-29 页面缺陷巡查 · Q4.12 / Q8.3 · 菜单名称与公告管理路由同步
+--   Q4.12 菜单 117「Admin监控」→「应用监控」（与页面 H1 同名）
+--   Q8.3  菜单 107「通知公告」→「公告管理」，path notice → announcement-manage
+--         （旧地址 /system/notice 由前端静态路由重定向到 /system/announcement-manage）
+-- 幂等：WHERE 带旧值 / IS DISTINCT FROM；重复执行 0 行。
+-- 回滚：
+--   UPDATE public.sys_menu SET menu_name='Admin监控', remark='Admin监控菜单' WHERE menu_id=117;
+--   UPDATE public.sys_menu SET menu_name='通知公告', path='notice', remark='通知公告菜单' WHERE menu_id=107;
+-- ============================================================
+
+BEGIN;
+
+UPDATE public.sys_menu
+SET menu_name = '应用监控',
+    remark = '应用监控菜单',
+    update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 117
+  AND (menu_name IS DISTINCT FROM '应用监控' OR remark IS DISTINCT FROM '应用监控菜单');
+
+UPDATE public.sys_menu
+SET menu_name = '公告管理',
+    path = 'announcement-manage',
+    remark = '入口菜单=9150（公告→发布 / 管理；旧地址 /system/notice 重定向）',
+    update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 107
+  AND (menu_name IS DISTINCT FROM '公告管理'
+       OR path IS DISTINCT FROM 'announcement-manage'
+       OR remark IS DISTINCT FROM '入口菜单=9150（公告→发布 / 管理；旧地址 /system/notice 重定向）');
+
+COMMIT;
+-- ===================== 20261229_pages_defect_audit_06_digest_label.sql =====================
+-- ============================================================
+-- 2026-12-29 页面缺陷巡查 · Q5.9 · 历史每日摘要通知口径补齐
+--   发端已把「自动化：昨天运行」改为「自建任务：昨天运行」；
+--   存量可见的 DAILY_DIGEST 通知仍是旧文案，按同一口径改写正文，不改统计口径。
+-- 幂等：只命中含旧文案的行；重复执行 0 行。
+-- 回滚：
+--   UPDATE public.notice SET content = replace(content, '自建任务：昨天运行', '自动化：昨天运行')
+--   WHERE notice_type = 'DAILY_DIGEST' AND content LIKE '%自建任务：昨天运行%';
+-- ============================================================
+
+BEGIN;
+
+UPDATE public.notice
+SET content = replace(content, '自动化：昨天运行', '自建任务：昨天运行')
+WHERE notice_type = 'DAILY_DIGEST'
+  AND content LIKE '%自动化：昨天运行%';
+
+COMMIT;
+-- ===================== 20261229_pages_defect_audit_07_review_corrections.sql =====================
+-- ============================================================
+-- 2026-12-29 页面缺陷巡查 · 终审回修 · 数据面口径修正
+--   1) 菜单 107 remark 改为 activeMenu 可解析写法（入口菜单=9150；旧版写成
+--      「公告管理菜单（入口=9150 ...」导致后端 extractActiveMenu 取不到 activeMenu）
+--   2) sys_config 的 ai.rate.standard-round-cost remark 去掉开发备注「本批只展示，不改扣费」
+-- 幂等：WHERE 带旧值 / IS DISTINCT FROM；重复执行 0 行。
+-- 回滚：
+--   UPDATE public.sys_menu SET remark='公告管理菜单（入口=9150 公告→发布 / 管理；旧地址 /system/notice 重定向）'
+--   WHERE menu_id=107;
+--   UPDATE public.sys_config SET remark='模型倍率 = 一轮成本 ÷ 本值；一轮 = 输入 2 万 token + 输出 800 token，缓存折扣不计。本批只展示，不改扣费'
+--   WHERE config_key='ai.rate.standard-round-cost';
+-- ============================================================
+
+BEGIN;
+
+UPDATE public.sys_menu
+SET remark = '入口菜单=9150（公告→发布 / 管理；旧地址 /system/notice 重定向）',
+    update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 107
+  AND remark IS DISTINCT FROM '入口菜单=9150（公告→发布 / 管理；旧地址 /system/notice 重定向）';
+
+UPDATE public.sys_config
+SET remark = '模型倍率 = 一轮成本 ÷ 本值；一轮 = 输入 2 万 token + 输出 800 token，缓存折扣不计。',
+    update_time = CURRENT_TIMESTAMP
+WHERE config_key = 'ai.rate.standard-round-cost'
+  AND remark IS DISTINCT FROM '模型倍率 = 一轮成本 ÷ 本值；一轮 = 输入 2 万 token + 输出 800 token，缓存折扣不计。';
+
+COMMIT;
+-- ===================== 20261230_pricing_center.sql =====================
+-- ============================================================
+-- 2026-12-30 定价中心 v1.6（拍板 20261230-credit-pricing-center；0 新表 0 新列）
+-- 口径：
+--   1) 套餐：旧 LITE/PRO/MAX 与 BOOST99 置 enabled='0'（保留行，不删）；
+--      新增 BOOST24/BOOST60/BOOST144 三条 1.2 倍价一次性加油包（2000/5000/12000 积分）。
+--   2) 配置种子：sys_config 插入 ai.credit.standard-multiplier = 1.666667
+--      （tenant_id='000000'，只取一层不相乘；仅当键不存在时插入，不覆盖已调过的值）。
+--   3) 菜单：新增 12084「高级设置」M 可折叠容器（收纳旧页 9060/9069）、
+--      12085「定价中心」C、12086「定价管理」F；11940 改名「套餐与加油包」；平台运营(6) 重排。
+--   4) 角色/套餐：超管(1)+platform_admin 授 6/12084/12085/12086/11940/11941；
+--      持有 9060/9069 的角色补 12084/6；启用 tenant_admin 授 6/11940/11941；
+--      sys_tenant_package.menu_ids 含 9060/9069 的补 6/12084，含 11940 的追加 11941。
+-- 可重复执行：UPDATE 按主键定位；INSERT 带 WHERE NOT EXISTS / ON CONFLICT DO NOTHING；
+--   套餐按 plan_code 唯一键冲突忽略；不 UPDATE ai_config 价格（价格重算由应用触发）。
+-- 基线同步：baseline/02_reference.sql 的 20261230_PRICING_CENTER_MENU_START 块（含套餐/配置种子行）、
+--           baseline/04_role_menu.sql 末尾的 20261230_PRICING_CENTER_ROLE_MENU_START 块。
+-- 锁影响：仅改 ai_credit_plan / sys_config / sys_menu / sys_role_menu / sys_tenant_package
+--   五张元数据小表，短事务；建议低峰执行。
+-- 逆操作/回滚：见文件末尾注释块（默认注释不执行；上线后若已改过值/套餐请先按备份核对）。
+-- ============================================================
+
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+-- 1) 旧套餐停售（保留行，仅 enabled 翻转；仅首次执行生效，重放不覆盖事后人工上架，P2-9 回修）
+UPDATE public.ai_credit_plan SET enabled = '0'
+WHERE plan_code IN ('LITE', 'PRO', 'MAX', 'BOOST99')
+  AND NOT EXISTS (SELECT 1 FROM public.ai_credit_plan WHERE plan_code = 'BOOST24');
+
+-- 2) 新增 1.2 倍价一次性加油包（2000/5000/12000 积分）
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user)
+VALUES (210005, 'BOOST24', 'BOOST', '加油包 2000 积分', 24.00, 2000, 0, 5, 0, '1.2 倍价：一次性 2,000 积分，不受 5 小时窗口限制', '1', CURRENT_TIMESTAMP, 0, NULL, NULL)
+ON CONFLICT (plan_code) DO NOTHING;
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user)
+VALUES (210006, 'BOOST60', 'BOOST', '加油包 5000 积分', 60.00, 5000, 0, 5, 0, '1.2 倍价：一次性 5,000 积分，不受 5 小时窗口限制', '1', CURRENT_TIMESTAMP, 0, NULL, NULL)
+ON CONFLICT (plan_code) DO NOTHING;
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user)
+VALUES (210007, 'BOOST144', 'BOOST', '加油包 12000 积分', 144.00, 12000, 0, 5, 0, '1.2 倍价：一次性 12,000 积分，不受 5 小时窗口限制', '1', CURRENT_TIMESTAMP, 0, NULL, NULL)
+ON CONFLICT (plan_code) DO NOTHING;
+
+-- 3) 配置种子：定价中心默认倍率（固定 tenant_id='000000'；只取一层不相乘）
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark)
+SELECT 2126300000000000001, '000000', '定价中心-默认倍率', 'ai.credit.standard-multiplier', '1.666667', 'N', NULL, 1, CURRENT_TIMESTAMP, NULL, NULL, '定价中心默认倍率 K（值必须 ≥1）；生效倍率只取一层（模型覆盖 > 厂商覆盖 > 默认），不相乘'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_config WHERE tenant_id = '000000' AND config_key = 'ai.credit.standard-multiplier');
+
+-- 4) 菜单（与 baseline/02_reference.sql 的 20261230_PRICING_CENTER_MENU_START 块严格同步）
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, module_key, create_dept, create_by, create_time, update_by, update_time, remark)
+SELECT 12084, '高级设置', 6, 100, '#', 'ParentView', NULL, '1', '0', 'M', '0', '0', '', '#', 'core', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '2026-12-30：侧栏可折叠分组（高级设置），收纳旧页 9060 AI 模型与钥匙 / 9069 余额兜底策略'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_menu WHERE menu_id = 12084);
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, module_key, create_dept, create_by, create_time, update_by, update_time, remark)
+SELECT 12085, '定价中心', 6, 40, 'pricing-center', 'pricing/center', NULL, '1', '0', 'C', '0', '0', 'smartdock:pricing:view', 'price-tag', 'billing', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '2026-12-30：平台管理员定价中心（默认/厂商/模型倍率、成本与套餐运营；租户管理员不可见）'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_menu WHERE menu_id = 12085);
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, module_key, create_dept, create_by, create_time, update_by, update_time, remark)
+SELECT 12086, '定价管理', 12085, 1, '', '', NULL, '1', '0', 'F', '0', '0', 'smartdock:pricing:manage', '#', 'billing', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '2026-12-30：定价中心写权限（保存倍率/成本、套餐上下架与发布）'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_menu WHERE menu_id = 12086);
+UPDATE public.sys_menu SET parent_id = 12084, order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9060;
+UPDATE public.sys_menu SET parent_id = 12084, order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9069;
+UPDATE public.sys_menu SET menu_name = '套餐与加油包', parent_id = 6, order_num = 50, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11940;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 121;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 122;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12074;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9066;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 70, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9067;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 80, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9068;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 90, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9096;
+
+-- 5) 角色授权（与 baseline/04_role_menu.sql 末尾的 20261230_PRICING_CENTER_ROLE_MENU_START 块严格同步）
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT 1, m.menu_id
+FROM (VALUES (6), (12084), (12085), (12086), (11940), (11941)) AS m(menu_id)
+WHERE EXISTS (SELECT 1 FROM public.sys_role a WHERE a.role_id = 1)
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = 1 AND x.menu_id = m.menu_id)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT r.role_id, m.menu_id
+FROM public.sys_role r
+CROSS JOIN (VALUES (6), (12084), (12085), (12086), (11940), (11941)) AS m(menu_id)
+WHERE r.role_key = 'platform_admin' AND r.del_flag = '0'
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = r.role_id AND x.menu_id = m.menu_id)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 12084
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (9060, 9069)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 12084)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 12084)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 6
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (9060, 9069)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 6)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 6)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT r.role_id, m.menu_id
+FROM public.sys_role r
+CROSS JOIN (VALUES (6), (11940), (11941)) AS m(menu_id)
+WHERE r.role_key = 'tenant_admin' AND r.del_flag = '0' AND r.status = '0'
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = r.role_id AND x.menu_id = m.menu_id)
+ON CONFLICT DO NOTHING;
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE(p.menu_ids, '') || ',6'
+WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') ~ ',(9060|9069),'
+  AND (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') NOT LIKE '%,6,%';
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE(p.menu_ids, '') || ',12084'
+WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') ~ ',(9060|9069),'
+  AND (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') NOT LIKE '%,12084,%';
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE(p.menu_ids, '') || ',11941'
+WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') LIKE '%,11940,%'
+  AND (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') NOT LIKE '%,11941,%';
+
+COMMIT;
+
+-- ============================================================
+-- 逆操作（回滚用，默认注释不执行；需要回滚时取消注释后按执行前备份核对）
+-- 警告：以下均为示例，不要直接整段复制执行——先按执行前备份快照逐项核对影响行数。
+-- 1) 套餐：删除新增 BOOST24/BOOST60/BOOST144 三行；旧 LITE/PRO/MAX/BOOST99 的 enabled
+--    不要无条件改回 '1'（会重新上架本已停售的档位），请按执行前备份的 ai_credit_plan 快照恢复，
+--    并明确确认 BOOST24/BOOST60/BOOST144 下架后再切换。
+-- 2) 配置：删除 ai.credit.standard-multiplier（若上线后已在定价中心改过值，删除前先备份该行）。
+-- 3) 菜单：9060/9069 挂回 6（order 40/60）；11940 改回「积分套餐」order 70；
+--    121=10 / 122=20 / 12074=30 / 9066=50 / 9067=80 / 9068=90 / 9096=100（2026-12-26 状态）；
+--    删除 12084/12085/12086 及其 sys_role_menu 绑定。
+-- 4) 角色：收回 tenant_admin 的 11941（按 2026-12-16 Q4-1 口径仅 role 1 与 platform_admin 保留 11941）；
+--    12084/12085/12086 授权随菜单删除一并清理。
+-- 5) 租户套餐 menu_ids 中本次追加的 11941 无法与原值区分，按执行前备份的 sys_tenant_package 快照恢复。
+-- ============================================================
+-- BEGIN;
+-- SET LOCAL lock_timeout = '3s';
+-- -- 1) 套餐回滚（先备份再按快照恢复旧档 enabled；不要盲目无条件 UPDATE enabled='1'）
+-- DELETE FROM public.ai_credit_plan WHERE plan_code IN ('BOOST24', 'BOOST60', 'BOOST144');
+-- -- UPDATE public.ai_credit_plan p SET enabled = b.enabled
+-- -- FROM backup_ai_credit_plan b WHERE p.plan_code = b.plan_code AND p.plan_code IN ('LITE', 'PRO', 'MAX', 'BOOST99');
+-- -- 2) 配置回滚
+-- DELETE FROM public.sys_config WHERE tenant_id = '000000' AND config_key = 'ai.credit.standard-multiplier';
+-- -- 3) 菜单回滚（先搬回旧页，再删新菜单）
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 40, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9060;
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9069;
+-- UPDATE public.sys_menu SET menu_name = '积分套餐', parent_id = 6, order_num = 70, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11940;
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 121;
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 122;
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12074;
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 50, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9066;
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 80, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9067;
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 90, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9068;
+-- UPDATE public.sys_menu SET parent_id = 6, order_num = 100, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9096;
+-- DELETE FROM public.sys_role_menu WHERE menu_id IN (12084, 12085, 12086);
+-- DELETE FROM public.sys_menu WHERE menu_id IN (12084, 12085, 12086);
+-- -- 4) 角色回滚：收回 tenant_admin 的 11941（仅 role 1 / platform_admin 保留）
+-- DELETE FROM public.sys_role_menu rm
+-- USING public.sys_role r
+-- WHERE r.role_id = rm.role_id
+--   AND rm.menu_id = 11941
+--   AND r.role_id <> 1
+--   AND r.role_key <> 'platform_admin';
+-- COMMIT;
+-- ===================== 20261231_subagent_default_desc_fix.sql =====================
+-- ============================================================
+-- 2026-12-31 子智能体 UI 细节优化 · Q4 · 内置「通用执行」默认说明错字订正
+--   旧：「通用点子智能体：按父会话工具与权限完成交给你的任务」
+--   新：「通用执行子智能体：按父会话工具与权限完成交给你的任务」
+--   新租户默认值已由 AssistantSubagentDefService 与 baseline/03_identity.sql 改为新文案；
+--   本脚本只订正存量库里描述仍是旧错字的 general-purpose 行：活跃行每个租户至多一行
+--   （唯一索引只管未逻辑删除的行），已逻辑删除、描述仍是旧错字的行一并订正；
+--   管理员改过描述的行不动；只改 description，不动 update_by / update_time
+--   （基线 DDL 与迁移里没有针对该表的触发器）。
+--   文件名排在 20261219_subagent_search*.sql 之后，故「新基线 + 全量迁移重放」终点是新文案。
+-- 幂等：只命中 description 仍等于旧错字的行；重复执行第二遍 0 行。
+-- 回滚（反向 UPDATE，执行第二遍同样 0 行）：
+--   UPDATE public.assistant_subagent_def
+--      SET description = '通用点子智能体：按父会话工具与权限完成交给你的任务'
+--    WHERE slug = 'general-purpose'
+--      AND description = '通用执行子智能体：按父会话工具与权限完成交给你的任务';
+-- ============================================================
+
+BEGIN;
+
+UPDATE public.assistant_subagent_def
+   SET description = '通用执行子智能体：按父会话工具与权限完成交给你的任务'
+ WHERE slug = 'general-purpose'
+   AND description = '通用点子智能体：按父会话工具与权限完成交给你的任务';
 
 COMMIT;

@@ -1,12 +1,9 @@
 <template>
-  <div class="cv-page">
-    <header class="cv-head">
-      <div class="cv-title">
-        <h2>文档转换</h2>
+  <div class="dcs-ops-page cv-page">
+    <OperationsPageHeader title="文档转换" subtitle="转换任务与队列状态">
+      <template #actions>
         <span class="cv-tag" :class="tone">{{ ov?.statusText ?? '加载中' }}</span>
         <span v-if="ov && !ov.queueHealthy" class="cv-tag warn">门铃降级为数据库轮询</span>
-      </div>
-      <div class="cv-actions">
         <el-button
           v-hasPermi="['smartdock:conversion:manage']"
           :disabled="!ov || !ov.enabled || saving"
@@ -15,15 +12,14 @@
           {{ ov?.paused ? '恢复接单' : '暂停接单' }}
         </el-button>
         <el-button :loading="manualLoading" @click="refresh">刷新</el-button>
-      </div>
-    </header>
+      </template>
+    </OperationsPageHeader>
 
     <p v-if="error" class="cv-error">{{ error }}</p>
 
     <template v-if="ov">
       <p v-if="!ov.enabled" class="cv-hint">
-        文档转换默认关闭。管理员按部署文档起转换工人、并把 <code>assistant.conversion.enabled</code>
-        打开后，这里才会显示运行池；服务端不会自动装 Docker、也不会自动拉镜像。
+        文档转换功能未开启。管理员开启文档转换并启动转换服务后，这里才会显示运行池；系统不会自动安装运行所需的容器环境。
       </p>
 
       <section class="cv-stats">
@@ -202,6 +198,7 @@ import {
 } from '@/api/smartdock/assistant/conversion';
 import { fileErrorMessage } from '@/api/smartdock/assistant/fileErrorMessage';
 import { isBusinessErrorCode } from '@/utils/businessError';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
 
 const ov = ref<ConversionAdminVo | null>(null);
 /** 只在手动点「刷新」时转圈：5 秒一轮的自动刷新也转的话，按钮会规律地闪 */
@@ -361,7 +358,6 @@ onBeforeUnmount(() => {
   --cv-busy-bd: #c5d7f8;
   --cv-busy-bg: #f2f6ff;
   --cv-err-fg: #b42318;
-  padding: 16px 20px 40px;
   color: var(--dcs-text-primary);
 }
 
@@ -379,28 +375,6 @@ html.dark .cv-page {
   --cv-busy-bd: #2c4470;
   --cv-busy-bg: #141f3a;
   --cv-err-fg: #ff9a92;
-}
-
-.cv-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-
-  h2 {
-    margin: 0;
-    font-size: var(--dcs-font-2xl);
-    font-weight: 600;
-  }
-}
-
-.cv-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 .cv-tag {
@@ -440,11 +414,6 @@ html.dark .cv-page {
     color: var(--dcs-text-regular);
     background: var(--dcs-bg-fill-light);
   }
-}
-
-.cv-actions {
-  display: flex;
-  gap: 8px;
 }
 
 .cv-hint,

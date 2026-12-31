@@ -1,5 +1,6 @@
 package org.dromara.test.billing;
 
+import org.junit.jupiter.api.AfterAll;
 import com.smartdock.config.WalletReconcileProperties;
 import com.smartdock.domain.AiCreditSubscription;
 import com.smartdock.domain.TenantWallet;
@@ -47,6 +48,8 @@ import static org.mockito.Mockito.when;
  */
 @Tag("local")
 class BillingEntryGateTest {
+    private static org.springframework.context.ApplicationContext previousSpringContext;
+
 
     private static final ZoneId BEIJING = ZoneId.of("Asia/Shanghai");
 
@@ -62,6 +65,7 @@ class BillingEntryGateTest {
         org.mockito.Mockito.when(env.getProperty("tenant.enable")).thenReturn("true");
         org.mockito.Mockito.when(ctx.getEnvironment()).thenReturn(env);
         org.mockito.Mockito.when(ctx.getBean(org.springframework.core.env.Environment.class)).thenReturn(env);
+        previousSpringContext = SpringUtils.getApplicationContext();
         new SpringUtils().setApplicationContext(ctx);
     }
 
@@ -189,4 +193,10 @@ class BillingEntryGateTest {
         verify(alertService).publishReconcileAlert(eq("A"), anyString(), anyString(), any());
         verify(alertService, never()).publishReconcileAlert(eq("B"), anyString(), anyString(), any());
     }
+
+    @AfterAll
+    static void restoreSpringContext() {
+        new org.dromara.common.core.utils.SpringUtils().setApplicationContext(previousSpringContext);
+    }
+
 }

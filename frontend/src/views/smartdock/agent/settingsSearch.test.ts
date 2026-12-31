@@ -29,11 +29,28 @@ describe('设置页搜索索引', () => {
   it('按说明与关键词命中，且不区分大小写', () => {
     expect(filterSettingsSearch('动画').map((e) => e.id)).toContain('motion');
     expect(filterSettingsSearch('DARK').map((e) => e.id)).toContain('theme-mode');
+    expect(filterSettingsSearch('企业后台').map((e) => e.id)).toContain('theme-mode');
+    expect(filterSettingsSearch('5 套').map((e) => e.id)).toContain('theme-mode');
+    expect(filterSettingsSearch('方案三').map((e) => e.id)).toContain('theme-mode');
+    expect(filterSettingsSearch('纸墨').map((e) => e.id)).toContain('theme-mode');
+    expect(filterSettingsSearch('冷白').map((e) => e.id)).toContain('theme-mode');
     expect(filterSettingsSearch('默认密码').map((e) => e.id)).toContain('default-pwd-reminder');
     expect(filterSettingsSearch('mcp').map((e) => e.id)).toContain('cap-mcp');
     expect(filterSettingsSearch('记忆 条数').map((e) => e.id)).toContain('memory-usage');
     expect(filterSettingsSearch('沙箱').map((e) => e.id)).toContain('cap-runtime');
     expect(filterSettingsSearch('过程明细').map((e) => e.id)).toContain('tools-open');
+  });
+
+  it('外观主题条目与 5 张主题卡口径一致：新描述 + 5 套关键词，不再写旧三选一', () => {
+    const entry = SETTINGS_SEARCH_INDEX.find((e) => e.id === 'theme-mode');
+    expect(entry?.section).toBe('appearance');
+    expect(entry?.title).toBe('主题');
+    expect(entry?.desc).toBe('5 套工作台外观主题，只保存本机；企业后台与登录页不跟随');
+    for (const kw of ['theme', '主题', '外观', '深色', '浅色', 'dark', 'light', 'zcode', '原版', '方案一', '方案二', '方案三', '纸墨', '冷白']) {
+      expect(entry?.keywords ?? '').toContain(kw);
+    }
+    expect(entry?.desc).not.toContain('跟随系统');
+    expect(entry?.keywords).not.toContain('跟随系统');
   });
 
   it('无匹配返回空数组；全部入口都在设置壳内分节，不再有离开设置壳的外链', () => {
@@ -98,16 +115,19 @@ describe('设置页搜索索引', () => {
     expect(member).toContain('cap-runtime');
   });
 
-  it('搜索按 canManageModels 过滤：普通成员搜不到模型设置假入口，管理员可见', () => {
-    const noModel = filterSettingsSearch('', SETTINGS_SEARCH_INDEX, { canManageModels: false });
-    expect(noModel.some((e) => e.id === 'model-settings' || e.section === 'model')).toBe(false);
-    expect(filterSettingsSearch('模型设置', SETTINGS_SEARCH_INDEX, { canManageModels: false }).map((e) => e.id)).not.toContain('model-settings');
+  it('Q4-1 有意变更：模型设置是真实可进分节，普通成员（canManageModels=false）搜「模型」也能定位到 model-settings', () => {
+    const memberAll = filterSettingsSearch('', SETTINGS_SEARCH_INDEX, { canManageModels: false });
+    expect(memberAll.some((e) => e.id === 'model-settings' && e.section === 'model')).toBe(true);
+    expect(filterSettingsSearch('模型', SETTINGS_SEARCH_INDEX, { canManageModels: false }).map((e) => e.id)).toContain('model-settings');
+    expect(filterSettingsSearch('模型设置', SETTINGS_SEARCH_INDEX, { canManageModels: false }).map((e) => e.id)).toContain('model-settings');
     expect(filterSettingsSearch('', SETTINGS_SEARCH_INDEX, { canManageModels: true }).map((e) => e.id)).toContain('model-settings');
   });
 
   it('每个本页设置项在设置页/内嵌能力面板里都有 data-set-row 锚点（搜索定位不许落空）', () => {
     const source = fs.readFileSync(path.join(HERE, 'settings.vue'), 'utf8');
     const capSource = fs.readFileSync(path.join(HERE, 'SettingsCapabilityPanel.vue'), 'utf8');
+    // 2026-12-27 对齐 ZCode 板 Q8：分享管理是内嵌面板，锚点在 MySharesPanel.vue 根元素上
+    const sharesSource = fs.readFileSync(path.join(HERE, 'share/MySharesPanel.vue'), 'utf8');
     const hasAnchor = (id: string) => {
       if (id === 'cap-skills' || id === 'cap-tools' || id === 'cap-mcp') {
         // 智能体六项小样：技能 / 工具 / MCP 由设置页动态锚点定位（settings.vue 的 section 分支）
@@ -117,13 +137,14 @@ describe('设置页搜索索引', () => {
         return capSource.includes('const anchorId = computed(() => `cap-${props.section}`)') && capSource.includes(':data-set-row="anchorId"');
       }
       if (id === 'cap-runtime') return source.includes('data-set-row="cap-runtime"');
+      if (id === 'my-shares') return sharesSource.includes('data-set-row="my-shares"');
       return source.includes(`data-set-row="${id}"`);
     };
     const missing = SETTINGS_SEARCH_INDEX.filter((e) => !hasAnchor(e.id)).map((e) => e.id);
     expect(missing).toEqual([]);
   });
 
-  it('部署形态不回设置左栏：左栏只分个人 / 智能体两组，旧管理分节不再进左栏', () => {
+  it('部署形态不回设置左栏：左栏分个人 / 工作区 / 智能体三组（Q4-1），旧管理分节 deployment 不回左栏', () => {
     const source = fs.readFileSync(path.join(HERE, 'settings.vue'), 'utf8');
     expect(source).not.toContain("section: 'deployment'");
     expect(source).not.toContain("to: '/agent/deployment'");
@@ -132,7 +153,7 @@ describe('设置页搜索索引', () => {
     expect(source).toContain('const next = resolveSettingsRouteSection(rawS)');
   });
 
-  it('搜索入口与弹层已接线（按钮 + 弹层 + 定位高亮），并按权限过滤审计/环境/模型', () => {
+  it('搜索入口与弹层已接线（按钮 + 弹层 + 定位高亮），并按权限过滤审计/环境（模型 Q4-1 起全员可见）', () => {
     const source = fs.readFileSync(path.join(HERE, 'settings.vue'), 'utf8');
     expect(source).toContain('class="set-search"');
     expect(source).toContain('class="ss-dialog"');

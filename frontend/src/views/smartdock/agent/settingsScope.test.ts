@@ -123,8 +123,10 @@ describe('左栏按作用域分区（Q5/Q6）', () => {
     // 部署形态仍然可见（只读提示在面板内），标平台级
     const deploy = tenant.items.find((i) => i.section === 'deployment');
     expect(deploy?.platform).toBe(true);
-    // 个人用量与成本（本人）不隐藏
-    expect(nav[0].items.some((i) => i.key === 'usage-self')).toBe(true);
+    // 个人用量与成本入口不隐藏；Q3-6 去作用域后缀 → 成员与管理员都叫「用量与成本」，成员无外链标注
+    const usageSelf = nav[0].items.find((i) => i.key === 'usage-self');
+    expect(usageSelf?.label).toBe('用量与成本');
+    expect(usageSelf?.hint).toBeUndefined();
     // 审计不在左栏/搜索显示（无权限）
     expect(nav.flatMap((g) => g.items).some((i) => i.section === 'audit')).toBe(false);
   });
@@ -257,6 +259,20 @@ describe('用量与成本租户入口权限（与 ai-usage/usage.ts 一致）', 
     const items = nav.flatMap((g) => g.items);
     expect(items.some((i) => i.key === 'tenant-usage' && i.to === '/tenant/ai-usage')).toBe(true);
     expect(items.some((i) => i.key === 'usage-company' && i.to === '/tenant/ai-usage')).toBe(true);
+  });
+
+  it('WS-12 管理员视角个人用量入口叫「用量与成本」并标「将在企业后台打开」', () => {
+    for (const actor of [
+      { ...SUPER },
+      { userId: 22, roles: ['admin'], permissions: ['smartdock:usage:tenant'], mode: 'org' as const },
+      { ...ORG_PLATFORM_ADMIN, mode: 'org' as const }
+    ]) {
+      const nav = buildSettingsNav({ ...actor, runtimeAccess: 'hidden' });
+      const usage = nav.find((g) => g.scope === 'personal')!.items.find((i) => i.key === 'usage-self');
+      expect(usage?.label).toBe('用量与成本');
+      expect(usage?.hint).toBe('将在企业后台打开');
+      expect(usage?.to).toBe('/tenant/ai-usage');
+    }
   });
 });
 

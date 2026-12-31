@@ -9,7 +9,7 @@ export const authEnUS = {
     inviteExpireLine: 'Invite expires at: {expireAt}'
   },
   footer: {
-    copyright: 'Copyright © 2024-2026 SmartDock Demo Deployment. All Rights Reserved.'
+    copyright: 'Copyright © 2024-2026 SmartDock Deployment Operator. All Rights Reserved.'
   },
   scene: {
     tagline: 'User Profiling & AI Assistant Workspace',

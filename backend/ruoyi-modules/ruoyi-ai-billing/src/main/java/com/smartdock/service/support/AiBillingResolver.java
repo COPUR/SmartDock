@@ -26,6 +26,10 @@ import java.math.RoundingMode;
 @RequiredArgsConstructor
 public class AiBillingResolver {
 
+    /** 2026-12-30 定价中心 Q5：套餐到期且余额兜底关闭时的统一阻断话术 */
+    public static final String SUBSCRIPTION_EXPIRED_MESSAGE =
+        "套餐已到期，已停止套餐积分；请续费或购买新套餐；如要继续用钱包余额请先开启余额兜底。";
+
     private final IAiCreditService creditService;
     private final TenantWalletService walletService;
 
@@ -41,15 +45,38 @@ public class AiBillingResolver {
     }
 
     /**
+     * 2026-12-30 定价中心 Q5：到期即停主链判定——仅用于无生效预付层的纯钱包入口。
+     * 到期且余额兜底关 → true（调用方应阻断并提示续费）；兜底开或未到期 → false（走既有纯钱包逻辑）。
+     */
+    public boolean subscriptionExpiredBlocked(String tenantId) {
+        return creditService.subscriptionExpired(tenantId) && !walletFallbackEnabled(tenantId);
+    }
+
+    /**
      * 助手主链进门闸。estimateCredits=本回合估算积分（≥1，按入口快照倍率算）。
      *
      * <p>返回 {@code WALLET_ONLY} 时调用方继续走既有钱包门槛（含欠费地板价）；
      * 返回 {@code PREPAID}/{@code WALLET_FALLBACK} 即放行；{@code blocked=true} 带人话原因。</p>
      */
     public Gate gate(String tenantId, long estimateCredits) {
+        return gate(tenantId, estimateCredits, true);
+    }
+
+    /**
+     * 主链进门闸重载：allowWalletFallback=false 用于「只有积分价、没有人民币价」的模型，
+     * 缺口不能拿钱包余额兜底（结算层也不允许），只能买加油包或等周额度恢复。
+     */
+    public Gate gate(String tenantId, long estimateCredits, boolean allowWalletFallback) {
         String blockedMessage = walletService.walletBlockedMessage(tenantId);
         if (blockedMessage != null) {
             return new Gate(true, blockedMessage, Gate.Source.WALLET_ONLY, 0, 0);
+        }
+        // 2026-12-30 定价中心 Q5：套餐到期即停——到期且兜底关=阻断提示续费；兜底开=按纯钱包走现有逻辑
+        if (creditService.subscriptionExpired(tenantId)) {
+            if (!walletFallbackEnabled(tenantId)) {
+                return new Gate(true, SUBSCRIPTION_EXPIRED_MESSAGE, Gate.Source.WALLET_ONLY, 0, 0);
+            }
+            return new Gate(false, null, Gate.Source.WALLET_ONLY, 0, 0);
         }
         if (!hasPrepaidLayer(tenantId)) {
             return new Gate(false, null, Gate.Source.WALLET_ONLY, 0, 0);
@@ -60,7 +87,7 @@ public class AiBillingResolver {
             return new Gate(false, null, Gate.Source.PREPAID, room, 0);
         }
         long gap = Math.max(0, estimateCredits - room);
-        boolean fallbackOn = walletFallbackEnabled(tenantId);
+        boolean fallbackOn = allowWalletFallback && walletFallbackEnabled(tenantId);
         if (fallbackOn) {
             // 1 积分=1 分钱：缺口积分换成现金就是 gap/100
             BigDecimal need = BigDecimal.valueOf(gap).movePointLeft(2).setScale(4, RoundingMode.HALF_UP);
@@ -73,7 +100,7 @@ public class AiBillingResolver {
                 + " 元不足以支付本回合预计 " + HumanText.money(need) + " 元，请充值后再试。";
             return new Gate(true, msg, Gate.Source.PREPAID, room, gap);
         }
-        return new Gate(true, prepaidExhaustedMessage(s, gap), Gate.Source.PREPAID, room, gap);
+        return new Gate(true, prepaidExhaustedMessage(s, gap, allowWalletFallback), Gate.Source.PREPAID, room, gap);
     }
 
     /**
@@ -86,6 +113,13 @@ public class AiBillingResolver {
         String blockedMessage = walletService.walletBlockedMessage(tenantId);
         if (blockedMessage != null) {
             return BackgroundGate.wallet(FallbackDecision.block(blockedMessage));
+        }
+        // 2026-12-30 定价中心 Q5：套餐到期即停（后台调用同样先拦；兜底开才走钱包判定）
+        if (creditService.subscriptionExpired(tenantId)) {
+            if (!walletFallbackEnabled(tenantId)) {
+                return BackgroundGate.wallet(FallbackDecision.block(SUBSCRIPTION_EXPIRED_MESSAGE));
+            }
+            return BackgroundGate.wallet(walletService.checkSufficientOrFallback(tenantId, serviceCode, estimateCny));
         }
         if (!hasPrepaidLayer(tenantId)) {
             return BackgroundGate.wallet(walletService.checkSufficientOrFallback(tenantId, serviceCode, estimateCny));
@@ -105,6 +139,11 @@ public class AiBillingResolver {
 
     /** 预付费拦截话术：区分「周池用完」与「窗口顶格」，并明确告诉用户余额为什么没被动。 */
     private String prepaidExhaustedMessage(IAiCreditService.CreditSummary s, long gap) {
+        return prepaidExhaustedMessage(s, gap, true);
+    }
+
+    private String prepaidExhaustedMessage(IAiCreditService.CreditSummary s, long gap,
+                                           boolean allowWalletFallback) {
         String base;
         if (s.weeklyRemaining() <= 0) {
             base = "本周期积分已用完（" + s.weeklyCap() + " 积分/周，按订阅起算每 7 天恢复）";
@@ -113,6 +152,9 @@ public class AiBillingResolver {
         } else {
             base = "套餐额度不足（本周期剩 " + s.weeklyRemaining() + " 积分、加油包 "
                 + s.tankBalance() + " 积分，本回合预计还需 " + gap + " 积分）";
+        }
+        if (!allowWalletFallback) {
+            return base + "。当前模型只配置了积分价，不能用钱包余额兜底；请购买加油包或等待周额度恢复。";
         }
         return base + "。余额兜底未开启，当前不会扣钱包余额。三个可选出口：购买加油包、"
             + "开启余额兜底（开启后才扣钱包）、或联系管理员充值。";

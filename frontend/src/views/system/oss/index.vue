@@ -1,5 +1,15 @@
 <template>
-  <div class="p-2">
+  <div class="dcs-ops-page">
+    <OperationsPageHeader title="文件管理" subtitle="文件上传记录与存储配置" />
+    <el-tabs v-model="activeTab" @tab-change="onTabChange">
+      <el-tab-pane label="文件管理" name="files" />
+      <el-tab-pane v-if="canSeeConfig" label="文件配置" name="config" />
+    </el-tabs>
+
+    <template v-if="activeTab === 'config' && canSeeConfig">
+      <oss-config-panel embedded />
+    </template>
+    <template v-else>
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
@@ -66,59 +76,63 @@
         </el-row>
       </template>
 
-      <div class="dcs-ops-table-wrap">
-        <el-table
-          v-if="showTable"
-          v-loading="loading"
-          :data="ossList"
-          border
-          class="ui-table"
-          :header-cell-class-name="handleHeaderClass"
-          @selection-change="handleSelectionChange"
-          @header-click="handleHeaderCLick"
-        >
-          <el-table-column type="selection" width="55" align="center" />
-          <el-table-column v-if="false" label="对象存储主键" align="center" prop="ossId" />
-          <el-table-column label="文件名" align="center" prop="fileName" />
-          <el-table-column label="原名" align="center" prop="originalName" />
-          <el-table-column label="文件后缀" align="center" prop="fileSuffix" />
-          <el-table-column label="文件展示" align="center" prop="url">
-            <template #default="scope">
-              <ImagePreview
-                v-if="previewListResource && checkFileSuffix(scope.row.fileSuffix)"
-                :width="100"
-                :height="100"
-                :src="buildPreviewUrl(scope.row.ossId)"
-                :preview-src-list="[buildPreviewUrl(scope.row.ossId)]"
-              />
-              <span v-if="!checkFileSuffix(scope.row.fileSuffix) || !previewListResource" v-text="scope.row.url" />
+      <p class="mobile-scroll-hint">← 左右滑动查看全部列 →</p>
+      <div class="mobile-table-fade">
+        <div class="dcs-ops-table-wrap">
+          <el-table
+            v-if="showTable"
+            v-loading="loading"
+            :data="ossList"
+            border
+            class="ui-table"
+            :header-cell-class-name="handleHeaderClass"
+            @selection-change="handleSelectionChange"
+            @header-click="handleHeaderCLick"
+          >
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column v-if="false" label="对象存储主键" align="center" prop="ossId" />
+            <el-table-column label="文件名" align="center" prop="fileName" />
+            <el-table-column label="原名" align="center" prop="originalName" />
+            <el-table-column label="文件后缀" align="center" prop="fileSuffix" />
+            <el-table-column label="文件展示" align="center" prop="url">
+              <template #default="scope">
+                <ImagePreview
+                  v-if="previewListResource && checkFileSuffix(scope.row.fileSuffix)"
+                  :width="100"
+                  :height="100"
+                  :src="buildPreviewUrl(scope.row.ossId)"
+                  :preview-src-list="[buildPreviewUrl(scope.row.ossId)]"
+                />
+                <span v-if="!checkFileSuffix(scope.row.fileSuffix) || !previewListResource" v-text="scope.row.url" />
+              </template>
+            </el-table-column>
+            <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
+              <template #default="scope">
+                <span>{{ proxy.parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="上传人" align="center" prop="createByName" />
+            <el-table-column label="服务商" align="center" prop="service" sortable="custom" />
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template #default="scope">
+                <el-tooltip content="下载" placement="top">
+                  <el-button v-hasPermi="['system:oss:download']" link type="primary" icon="Download" @click="handleDownload(scope.row)"></el-button>
+                </el-tooltip>
+                <el-tooltip content="删除" placement="top">
+                  <el-button v-hasPermi="['system:oss:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
+                </el-tooltip>
+              </template>
+            </el-table-column>
+            <template #empty>
+              <div class="ui-empty">暂无文件</div>
             </template>
-          </el-table-column>
-          <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
-            <template #default="scope">
-              <span>{{ proxy.parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="上传人" align="center" prop="createByName" />
-          <el-table-column label="服务商" align="center" prop="service" sortable="custom" />
-          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-            <template #default="scope">
-              <el-tooltip content="下载" placement="top">
-                <el-button v-hasPermi="['system:oss:download']" link type="primary" icon="Download" @click="handleDownload(scope.row)"></el-button>
-              </el-tooltip>
-              <el-tooltip content="删除" placement="top">
-                <el-button v-hasPermi="['system:oss:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
-              </el-tooltip>
-            </template>
-          </el-table-column>
-          <template #empty>
-            <div class="ui-empty">暂无文件</div>
-          </template>
-        </el-table>
+          </el-table>
+        </div>
       </div>
 
       <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
     </el-card>
+    </template>
     <!-- 添加或修改OSS对象存储对话框 -->
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="480px" append-to-body>
       <el-form ref="ossFormRef" :model="form" :rules="rules" label-width="80px">
@@ -141,9 +155,30 @@
 import { listOss, delOss, previewUrl } from '@/api/system/oss';
 import ImagePreview from '@/components/ImagePreview/index.vue';
 import { OssForm, OssQuery, OssVO } from '@/api/system/oss/types';
+import OssConfigPanel from './config.vue';
+import { checkPermi } from '@/utils/permission';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
+import { buildDeleteConfirmMessage } from '../deleteConfirm';
 
 const router = useRouter();
+const route = useRoute();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+
+// Q5-1：文件配置收为文件管理内页签；?tab=config 直达时落在配置页签（没有配置页签权限时仍回文件管理）
+const canSeeConfig = computed(() => checkPermi(['system:ossConfig:list']));
+const resolveTab = (tab: unknown) => (tab === 'config' && canSeeConfig.value ? 'config' : 'files');
+const activeTab = ref(resolveTab(route.query.tab));
+// 旧地址重定向到同组件 + ?tab=config 时实例会复用：query 变了要同步页签，不能只认初始化那一次
+watch(
+  () => route.query.tab,
+  (tab) => {
+    activeTab.value = resolveTab(tab);
+  }
+);
+const onTabChange = (name: string | number) => {
+  const query = name === 'config' ? { ...route.query, tab: 'config' } : Object.fromEntries(Object.entries(route.query).filter(([k]) => k !== 'tab'));
+  router.replace({ path: route.path, query });
+};
 
 const ossList = ref<OssVO[]>([]);
 const showTable = ref(true);
@@ -151,6 +186,7 @@ const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref<Array<string | number>>([]);
+const selectedRows = ref<OssVO[]>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
@@ -240,6 +276,7 @@ function resetQuery() {
 /** 选择条数  */
 function handleSelectionChange(selection: OssVO[]) {
   ids.value = selection.map((item) => item.ossId);
+  selectedRows.value = selection;
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
@@ -288,9 +325,10 @@ const handleOrderChange = (prop: string, order: string) => {
   queryParams.value.isAsc = isAscArr.join(',');
   getList();
 };
-/** 任务日志列表查询 */
+/** 配置管理按钮切到页内「文件配置」页签 */
 const handleOssConfig = () => {
-  router.push('/system/oss-config/index');
+  activeTab.value = 'config';
+  router.replace({ path: route.path, query: { ...route.query, tab: 'config' } });
 };
 /** 文件按钮操作 */
 const handleFile = () => {
@@ -330,7 +368,11 @@ const handlePreviewListResource = async (preview: boolean) => {
 /** 删除按钮操作 */
 const handleDelete = async (row?: OssVO) => {
   const ossIds = row?.ossId || ids.value;
-  await proxy?.$modal.confirm('是否确认删除OSS对象存储编号为"' + ossIds + '"的数据项?');
+  const targets = (row ? [row] : selectedRows.value).map((item) => ({
+    id: item.ossId,
+    name: item.fileName
+  }));
+  await proxy?.$modal.confirm(buildDeleteConfirmMessage('文件', targets));
   loading.value = true;
   await delOss(ossIds).finally(() => (loading.value = false));
   await getList();
@@ -345,5 +387,23 @@ onMounted(() => {
 <style lang="scss" scoped>
 .dcs-ops-table-wrap :deep(.el-table) {
   min-width: 820px;
+}
+
+/* Q7.1：手机档宽表右侧渐隐，提示还有列可横滑 */
+.mobile-table-fade {
+  position: relative;
+}
+
+@media (max-width: 992px) {
+  .mobile-table-fade::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--app-surface));
+  }
 }
 </style>

@@ -19,7 +19,7 @@
 
 ## Pratik Yetenekler
 
-> Yeni kurulumda varsayılan olarak yalnızca temel yetenekler açıktır: beş iş modülü (Profilleme / Faturalandırma / Risk Kontrolü / Görevler / Dosya Güvenliği), betik çalıştırma sandbox'ı ve belge dönüştürme varsayılan olarak kapalıdır; Platform Ayarları üzerinden ihtiyaca göre açılır.
+> Yeni kurulumda varsayılan olarak yalnızca temel yetenekler açıktır: beş iş modülü (Profilleme / Faturalandırma / Risk Kontrolü / Görevler / Dosya Güvenliği), betik çalıştırma sandbox'ı ve belge dönüştürme varsayılan olarak kapalıdır; Kurumsal Yönetim Paneli içinde "Platform Operasyonları → İş Modülleri" bölümünden ihtiyaca göre açılır.
 
 [1 Dosya İşleme](#1-dosya-işleme-bir-proje-seçin-işi-asistana-bırakın) · [2 Sohbette Veri Sorgulama](#2-sohbette-gerçek-veri-sorgulama) · [3 Beceriler](#3-beceriler-tek-tıkla-hazır-istem) · [4 Yazma Öncesi Onay](#4-yazma-işlemlerinde-yürütme-öncesi-onay) · [5 Otomasyon](#5-otomasyon-zamanı-geldiğinde-salt-okunur-tek-tur-çalıştırma) · [6 Betik Çalıştırma (Sandbox, Varsayılan Kapalı)](#6-betik-çalıştırma-sandbox-içinde-çalıştır-bitince-imha-et-varsayılan-kapalı) · [7 Veri Analizi ve Profilleme](#7-veri-analizi-ve-kullanıcı-profilleme)
 
@@ -128,10 +128,10 @@ Makinenize göre iki yöntemden birini seçin:
 İki yöntem arasındaki yetenek farkları:
 
 - Her iki yolda da kullanılabilenler: sohbet, uzmanlar, beceriler, yazma işlemi onay kartları, otomasyon, MCP, oturum klasörü, belge araç kutusu, kullanıcı profilleme ve analiz, Kurumsal Yönetim Paneli.
-- Yeni kurulumda beş iş modülü, betik çalıştırma sandbox'ı ve belge dönüştürme (PPT'den PDF'e vb.) varsayılan olarak kapalıdır ve Platform Ayarları'ndan ihtiyaca göre açılır; PDF / Word / Excel vb. sağ panel önizlemeleri doğrudan kullanılabilir.
+- Yeni kurulumda beş iş modülü, betik çalıştırma sandbox'ı ve belge dönüştürme (PPT'den PDF'e vb.) varsayılan olarak kapalıdır ve Kurumsal Yönetim Paneli içinde "Platform Operasyonları → İş Modülleri" bölümünden ihtiyaca göre açılır; PDF / Word / Excel vb. sağ panel önizlemeleri doğrudan kullanılabilir.
 - Docker yöntemi dahili MinIO konteyneriyle gelir (ekler ve avatarlar için ilk başlatma sonrasında [Dağıtım Kılavuzu](docs/deploy.tr.md) uyarınca yapılandırma gerekir); yerel kurulumda sandbox ve belge dönüştürme varsayılan olarak bulunmaz, gerektiğinde ayrıca Docker kurulup yapılandırılır (Windows yerel arka uç + Docker Desktop uygulaması için bkz. [Sandbox Belgeleri](docs/sandbox.tr.md)); nesne depolama isteğe bağlıdır, kurulmadan da temel özellikler çalışır.
 
-> Model sağlayıcı anahtarları depoda tutulmaz: sistemi başlatıp giriş yaptıktan sonra Kurumsal Yönetim Paneli içinde "Platform Operasyonları → Platform Ayarları → AI Modelleri ve Anahtarlar" bölümünden girilir.
+> Model sağlayıcı anahtarları depoda tutulmaz: sistemi başlatıp giriş yaptıktan sonra Kurumsal Yönetim Paneli içinde "Platform Operasyonları → AI Modelleri ve Anahtarlar" bölümünden girilir.
 
 ### Yöntem 1: Docker Compose (Docker Olduğunda Önerilir)
 
@@ -339,8 +339,8 @@ npm run dev
 
 ### İlk Girişten Sonra (Her İki Yöntemde Aynı)
 
-1. **Gerekli iş modüllerini açın**: Yeni kurulumda beş iş modülünün (Profilleme / Faturalandırma / Risk Kontrolü / Görevler / Dosya Güvenliği) tamamı varsayılan olarak kapalıdır; Kurumsal Yönetim Paneli içinde "Platform Operasyonları → Platform Ayarları → İş Modülleri" sayfasından kullanacaklarınızı açın. "Bekleyen işlerim neler?" sorusunu denemek için "Görevler", veri analizini görmek için "Profilleme" açılmalıdır.
-2. **Model API anahtarını girin**: Kurumsal Yönetim Paneli içinde "Platform Operasyonları → Platform Ayarları → AI Modelleri ve Anahtarlar" bölümünden kendi sağlayıcı API anahtarınızı girin, ardından "Ajan Çalışma Alanı"na dönün.
+1. **Gerekli iş modüllerini açın**: Yeni kurulumda beş iş modülünün (Profilleme / Faturalandırma / Risk Kontrolü / Görevler / Dosya Güvenliği) tamamı varsayılan olarak kapalıdır; Kurumsal Yönetim Paneli içinde "Platform Operasyonları → İş Modülleri" sayfasından kullanacaklarınızı açın. "Bekleyen işlerim neler?" sorusunu denemek için "Görevler", veri analizini görmek için "Profilleme" açılmalıdır.
+2. **Model API anahtarını girin**: Kurumsal Yönetim Paneli içinde "Platform Operasyonları → AI Modelleri ve Anahtarlar" bölümünden kendi sağlayıcı API anahtarınızı girin, ardından "Ajan Çalışma Alanı"na dönün.
 3. **İhtiyaca göre MinIO yapılandırın** (Docker yöntemi): Ekler ve avatarlar için MinIO kullanılacaksa [Dağıtım Kılavuzu](docs/deploy.tr.md) içindeki "İlk Başlatma Sonrası Tek Seferlik Yapılandırma" adımlarına göre `sys_oss_config` ayarını ve kova politikasını güncelleyin.
 4. **İsteğe bağlı demo verisi**: Veritabanı başlatılırken ek olarak `05_demo_data.optional.sql` çalıştırıldıysa doğrudan `admin` / `user001`~`user003` (parola `admin123`) ile giriş yapıp bir demo görevi görebilirsiniz; çalıştırılmadıysa yukarıdaki `/bootstrap` akışıyla kendi hesabınızı oluşturun.
 

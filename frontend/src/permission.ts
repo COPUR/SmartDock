@@ -14,17 +14,27 @@ import { useTagsViewStore } from '@/store/modules/tagsView';
 import { restoreDynamicTenant } from '@/composables/tenantMirror';
 import { ElMessage } from 'element-plus/es';
 import { isAgentPath, landingPath, moduleOfPath, rememberBackendPath } from '@/utils/workspaceNav';
-import { requestRoutePalette } from '@/utils/theme';
+import { requestRoutePalette, syncRoutePalette } from '@/utils/theme';
+import { isKnownAppPath } from '@/router/unmatchedPath';
+import { useDynamicTitle } from '@/utils/dynamicTitle';
 import { BusinessError } from '@/utils/businessError';
+import { legacySettingsRedirect, tenantMemoryRedirect } from './router/settingsRedirects';
 
 NProgress.configure({ showSpinner: false });
 // /agreement/*: 用户协议/隐私政策页(2026-09-07 合规批)——必须免登录可达(未登录可读是合规红线)
 // /bootstrap: 首启建 owner(2026-12-14 平台转向)——空库还没有账号，本来就没法登录
-const whiteList = ['/login', '/register', '/social-callback', '/register*', '/register/*', '/agreement', '/agreement/*', '/bootstrap'];
+// /s/*: 会话分享公开只读页(2026-12-27 对齐 ZCode 板 Q8)——拿到链接的人免登可看；导入要登录，页面内自己引去登录
+const whiteList = ['/login', '/register', '/social-callback', '/register*', '/register/*', '/agreement', '/agreement/*', '/bootstrap', '/s/*'];
 
 const isWhiteList = (path: string) => {
   return whiteList.some((pattern) => isPathMatch(pattern, path));
 };
+
+/** Q5：动态路由里有没有 /ai/memory（无 11928 菜单授权时落 404，应改道工作台设置） */
+function hasMemoryRoute(): boolean {
+  if (typeof router.resolve !== 'function') return true;
+  return router.resolve('/ai/memory').matched.some((r) => r.path !== NOT_FOUND_ROUTE_PATH);
+}
 
 /** 本次登录加进路由表的动态路由的撤销函数；模块开关后要全部撤掉再按新菜单重加 */
 let dynamicRouteRemovers: Array<() => void> = [];
@@ -94,6 +104,13 @@ function prepareModuleStateForLogin(): void {
 
 router.beforeEach(async (to) => {
   NProgress.start();
+  // 一致性 P2-2（Q4 统一到设置）：旧后台能力中心 /ai/assistant-caps 不再保留旧六节管理页，
+  // 统一改道设置对应分节 / 概览页；/agent/caps 的旧深链重定向仍走该路由自己的 beforeEnter。
+  const legacyCaps = legacySettingsRedirect(to.path, to.query);
+  if (legacyCaps) {
+    NProgress.done();
+    return { path: legacyCaps.path, query: legacyCaps.query, replace: true };
+  }
   if (getToken()) {
     to.meta.title && useSettingsStore().setTitle(to.meta.title as string);
     /* has token*/
@@ -103,6 +120,10 @@ router.beforeEach(async (to) => {
     } else if (isWhiteList(to.path)) {
       return true;
     } else {
+      // 板 Q8 N-08：旧隐藏地址（文件配置管理）归到「文件管理 → 文件配置」页签，面包屑与侧栏高亮都落在本页
+      if (to.path === '/system/oss-config/index') {
+        return { path: '/system/oss', query: { ...to.query, tab: 'config' }, replace: true };
+      }
       if (useUserStore().roles.length === 0) {
         isRelogin.show = true;
         // 判断当前用户是否已拉取完user_info信息
@@ -130,6 +151,10 @@ router.beforeEach(async (to) => {
             : undefined;
           if (e instanceof BusinessError && e.code === 403 && bizCode === 'PWD_CHANGE_REQUIRED') {
             NProgress.done();
+            // 2026-12-26 第三轮审查 P2-1：根路径冷启动时首帧脚本可能已按工作台猜过（theme.ts rootAssumedAgent）；
+            // 首轮导航被改密门中止后不会再有成功的 afterEach 去纠正，这里按这次要去的地址重同步一次，
+            // 让改密门回到全局令牌与全局明暗（不在工作台就把首帧猜的 data-palette / data-ws-theme 摘掉）。
+            syncRoutePalette(to.path, useSettingsStore().palette, useSettingsStore().workbenchTheme);
             return false;
           }
           throw e;
@@ -156,10 +181,22 @@ router.beforeEach(async (to) => {
         if (to.path === '/') {
           return { path: landingPath(useUserStore().permissions), replace: true };
         }
+        // Q5：旧后台「记忆」链接 /ai/memory 在动态路由 addRoute 后按权限分流，避免成员被 403/404 截住
+        const memoryRedirect = tenantMemoryRedirect(to.path, useUserStore().permissions, hasMemoryRoute());
+        if (memoryRedirect) {
+          NProgress.done();
+          return { path: memoryRedirect.path, query: memoryRedirect.query, replace: true };
+        }
         return { path: to.path, replace: true, params: to.params, query: to.query, hash: to.hash, name: to.name as string };
       } else {
         if (to.path === '/') {
           return { path: landingPath(useUserStore().permissions), replace: true };
+        }
+        // Q5：已加载角色的成员直达旧 /ai/memory 时改道工作台设置记忆，不到 404→403 分支
+        const memoryRedirect = tenantMemoryRedirect(to.path, useUserStore().permissions, hasMemoryRoute());
+        if (memoryRedirect) {
+          NProgress.done();
+          return { path: memoryRedirect.path, query: memoryRedirect.query, replace: true };
         }
         // 平台转向：旧地址指向已关闭的业务模块 → 落「功能未开启」说明页（403 页按 query.module 换文案与入口）
         const closedModule = await closedModuleOf(to.path);
@@ -169,16 +206,18 @@ router.beforeEach(async (to) => {
         }
         // 批3.5 · 题3（2026-11-03 拍板撤改道）：菜单「AI 助手会话」恢复直达会话页；
         // 进工作台唯一路径 = 顶栏右上「工作台 ▾」下拉。原批3 的 /ai/assistant→/agent 劫持删除。
-        // 批一 P0-3：有登录但导航只命中 404 兜底通配（NOT_FOUND_ROUTE_PATH，与 router/index.ts
-        // 共享常量），说明动态路由表里没有这条路径。后端 getRouters 按权限过滤菜单，前端拿不到
-        // 全量菜单清单，无法区分「系统有但本人无权」与「真不存在」——统一进 /403 说明页
-        // （壳层保留，比整屏 404 温和），页面文案按「不存在或无权」双口径给指引；
-        // 该落地取舍记入施工计划批一节（2026-10-26 施工修订）：计划原文「真不存在仍 404」
-        // 在纯前端约束下不可判定，撤销该半句
+        // 工单5 N-05：有登录但导航只命中 404 兜底通配（NOT_FOUND_ROUTE_PATH，与 router/index.ts 共享常量）。
+        // 后端 getRouters 按权限过滤菜单，前端拿不到全量菜单清单；但应用已知命名空间（后台菜单目录 /
+        // 静态路由前缀 / 旧地址兜底，见 router/unmatchedPath.ts）是稳定的：
+        //   · 命中已知命名空间却没匹配到路由 → 可能是没权限或菜单被关 → 仍进壳层内 /403 说明页；
+        //   · 不在任何已知命名空间里 → 真不存在的网址 → 留在兜底路由渲染 404 页（不改道 /403）。
         const last = to.matched[to.matched.length - 1];
         if (last && last.path === NOT_FOUND_ROUTE_PATH) {
           NProgress.done();
-          return { path: '/403', replace: true };
+          if (isKnownAppPath(to.path)) {
+            return { path: '/403', replace: true };
+          }
+          return true;
         }
         return true;
       }
@@ -204,9 +243,12 @@ router.afterEach((to, _from, failure) => {
   NProgress.done();
   // 平台转向 Q4 修订（2026-12-14）：色板只属于智能体工作台——每次导航后按「去的是不是工作台」发起同步
   //（跨产品那一次等新页面进场前才落地，免得正在淡出的旧页面先变一次色，见 requestRoutePalette）。
+  // 2026-12-26 工作台 5 套主题：同时带上当前工作台主题（data-ws-theme 与 /agent 内的 html.dark 一起同步）。
   // 没走完的导航（被取消 / 重复 / 被改道）不动：改道后的那次导航自己会同步
   if (!failure) {
-    requestRoutePalette(to.path, useSettingsStore().palette);
+    requestRoutePalette(to.path, useSettingsStore().palette, useSettingsStore().workbenchTheme);
+    // 工单5 N-07：标签页标题跟着页面名变（<页面标题> - SmartDock；无页面名回退 SmartDock）
+    useDynamicTitle(typeof to.meta?.title === 'string' ? to.meta.title : '');
   }
   // 平台转向（Q12）：记下最后一次在旧后台停留的页面——从智能体点「进入企业后台」回到这里
   if (getToken() && !isAgentPath(to.path)) {

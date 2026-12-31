@@ -1,5 +1,6 @@
 package com.smartdock.mission.service;
 
+import org.junit.jupiter.api.AfterAll;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -46,6 +47,8 @@ import static org.mockito.Mockito.when;
  */
 @Tag("local")
 class ChangelogOwnerAdminTest {
+    private static org.springframework.context.ApplicationContext previousSpringContext;
+
 
     private static final long OWNER = 7L;
     private static final long MEMBER = 9L;
@@ -62,6 +65,7 @@ class ChangelogOwnerAdminTest {
         // JsonUtils 静态初始化从 SpringUtils 取 ObjectMapper；纯单测没有容器，按 AnalyticsBackfillServiceGateTest 同款注入
         ConfigurableApplicationContext ctx = mock(ConfigurableApplicationContext.class);
         when(ctx.getBean(ObjectMapper.class)).thenReturn(new ObjectMapper());
+        previousSpringContext = SpringUtils.getApplicationContext();
         new SpringUtils().setApplicationContext(ctx);
     }
 
@@ -149,4 +153,10 @@ class ChangelogOwnerAdminTest {
             assertThrows(ServiceException.class, () -> service.add(newBo()));
         }
     }
+
+    @AfterAll
+    static void restoreSpringContext() {
+        new org.dromara.common.core.utils.SpringUtils().setApplicationContext(previousSpringContext);
+    }
+
 }

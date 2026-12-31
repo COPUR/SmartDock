@@ -1,5 +1,6 @@
 package com.smartdock.service.support;
 
+import com.smartdock.aibilling.domain.vo.WalletReconcileRequestIdVo;
 import com.smartdock.config.WalletReconcileProperties;
 import com.smartdock.domain.vo.WalletReconcileChainBreakVo;
 import com.smartdock.domain.vo.WalletReconcileDeductNullVo;
@@ -19,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +28,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -165,7 +168,7 @@ class WalletReconcileJobUnitTest {
             net(SEED_WALLET, "000000", "0.3202", "0.3200")));   // 漂移0.0002
         when(reconcileMapper.selectChainBreaks()).thenReturn(List.of(
             breakRow(2088000000000000001L)));                    // 新断裂(900001)
-        when(reconcileMapper.selectDeductNullByTenant()).thenReturn(List.of(deduct("000000", 1306L)));
+        when(reconcileMapper.selectDeductNullByTenant()).thenReturn(List.of(deduct("000000", 1307L)));
         when(reconcileMapper.selectAssistantUsageLedgerDiff(org.mockito.ArgumentMatchers.any()))
             .thenReturn(List.of());
 
@@ -175,10 +178,43 @@ class WalletReconcileJobUnitTest {
         ArgumentCaptor<Map<String, Object>> extra = ArgumentCaptor.forClass(Map.class);
         verify(walletAlertService).publishReconcileAlert(eq("000000"), eq("钱包对账发现新差异"),
             content.capture(), extra.capture());
-        assertThat(content.getValue()).contains("0.0002").contains("已知基线 0.0001");
-        // extra 计数按租户分桶(批2 拍板Q7-⑤): 000000 只带自己的 1 条余额差额, 不掺 900001 的断裂
-        assertThat(extra.getValue()).containsEntry("balanceDiffs", 1).containsEntry("chainBreaks", 0);
+        assertThat(content.getValue())
+            .startsWith("对账发现以下差异（只提醒，不会自动改账，请核查）：")
+            .contains("0.0002").contains("已登记的历史差额 0.0001")
+            .contains("扣费流水缺少业务单号 1307 条（已登记的历史条数 1306 条）")
+            .doesNotContain("白名单").doesNotContain("只报警不动账")
+            .doesNotContain("DEDUCT").doesNotContain("biz_id");
+        // extra 计数按租户分桶(批2 拍板Q7-⑤): 000000 只带自己的 1 条余额差额 + 1 条空单号漂移, 不掺 900001 的断裂
+        assertThat(extra.getValue()).containsEntry("balanceDiffs", 1).containsEntry("chainBreaks", 0)
+            .containsEntry("deductNullTenants", 1);
         verify(walletAlertService).publishReconcileAlert(eq("900001"), anyString(), anyString(), anyMap());
+    }
+
+    @Test
+    @Tag("dev")
+    void requestIdIssueAlertBodyIsHumanizedNoJargonOrRawError() {
+        when(reconcileMapper.selectWalletNet()).thenReturn(List.of(
+            net(SEED_WALLET, "000000", "0.3201", "0.3200")));
+        when(reconcileMapper.selectChainBreaks()).thenReturn(List.of());
+        when(reconcileMapper.selectDeductNullByTenant()).thenReturn(List.of(deduct("000000", 1306L)));
+        when(reconcileMapper.selectAssistantUsageLedgerDiff(any())).thenReturn(List.of());
+        when(reconcileMapper.selectRequestIdSince()).thenReturn(new Date());
+        when(reconcileMapper.selectCoverageMissing(any())).thenReturn(List.of());
+        when(reconcileMapper.selectRequestIdIssues(any())).thenReturn(List.of(
+            requestIdIssue("000000", "积分 DEDUCT 流水缺 request_id", 2L),
+            requestIdIssue("000000", "同一 request_id 在积分账本重复: req-1", 1L)));
+
+        job().reconcile();
+
+        ArgumentCaptor<String> content = ArgumentCaptor.forClass(String.class);
+        verify(walletAlertService).publishReconcileAlert(eq("000000"), eq("钱包对账发现新差异"),
+            content.capture(), anyMap());
+        assertThat(content.getValue())
+            .contains("积分扣费流水缺请求编号：2 条")
+            .contains("同一请求编号在积分账本重复: req-1：1 条")
+            .doesNotContain("DEDUCT").doesNotContain("request_id").doesNotContain("biz_id")
+            .doesNotContain("dcs").doesNotContain("SLA").doesNotContain("error")
+            .doesNotContain("{\"error\"");
     }
 
     @Test
@@ -249,6 +285,15 @@ class WalletReconcileJobUnitTest {
         WalletReconcileDeductNullVo vo = new WalletReconcileDeductNullVo();
         vo.setTenantId(tenantId);
         vo.setNullBizCount(count);
+        return vo;
+    }
+
+    private WalletReconcileRequestIdVo requestIdIssue(String tenantId, String detail, long count) {
+        WalletReconcileRequestIdVo vo = new WalletReconcileRequestIdVo();
+        vo.setTenantId(tenantId);
+        vo.setKind(detail.contains("缺") ? "NULL_ID" : "DUP");
+        vo.setDetail(detail);
+        vo.setCnt(count);
         return vo;
     }
 }

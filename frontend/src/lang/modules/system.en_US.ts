@@ -1,5 +1,8 @@
 export const systemEnUS = {
   config: {
+    pageTitle: 'Parameter Settings',
+    pageSubtitle: 'Maintain system runtime parameters',
+    entityLabel: 'parameter',
     name: 'Parameter Name',
     namePlaceholder: 'Enter parameter name',
     key: 'Parameter Key',
@@ -19,6 +22,10 @@ export const systemEnUS = {
     deleteConfirm: 'Confirm deleting parameter record(s) with ID "{ids}"?'
   },
   role: {
+    pageTitle: 'Role Management',
+    pageSubtitle: 'Role permissions and member authorization',
+    entityLabel: 'role',
+    authUserSubtitle: 'Add or remove users for this role',
     name: 'Role Name',
     namePlaceholder: 'Enter role name',
     key: 'Permission Key',
@@ -74,6 +81,14 @@ export const systemEnUS = {
     }
   },
   tenant: {
+    pageTitle: 'Tenant Management',
+    pageSubtitle: 'Tenants, packages, and account status',
+    entityLabel: 'tenant',
+    syncDict: 'Sync Tenant Dictionaries',
+    syncConfig: 'Sync Tenant Parameters',
+    packageLoadFailed: 'Package list is temporarily unavailable',
+    packageEmpty: 'No packages yet',
+    goCreatePackage: 'Create a package →',
     id: 'Tenant ID',
     idPlaceholder: 'Enter tenant ID',
     contactUser: 'Contact Person',
@@ -82,8 +97,6 @@ export const systemEnUS = {
     contactPhonePlaceholder: 'Enter contact phone',
     companyName: 'Organization Name',
     companyNamePlaceholder: 'Enter organization name',
-    syncDict: 'Sync Tenant Dictionaries',
-    syncConfig: 'Sync Tenant Parameters',
     creditCode: 'Registration Code',
     creditCodePlaceholder: 'Enter unified registration code',
     expireTime: 'Expiration Time',
@@ -128,6 +141,18 @@ export const systemEnUS = {
     syncConfigConfirm: 'Confirm syncing parameter configurations across all tenants?'
   },
   user: {
+    authRoleSubtitle: 'Assign roles to this account',
+    entityLabel: 'user',
+    moreFilters: 'More Filters',
+    mobileSelect: 'Select',
+    selectAll: 'Select All',
+    deselectAll: 'Deselect All',
+    protectedNotSelectable: 'Protected accounts cannot be selected',
+    selectUserAria: 'Select {name}',
+    notSelectable: 'Not selectable',
+    mobileSelectedCount: '{count} selected',
+    batchDelete: 'Batch Delete',
+    deleteCountSuffix: '{message} ({count} in total)',
     title: 'User Management',
     subtitle: 'Manage accounts, departments, and roles',
     searchDept: 'Search dept',

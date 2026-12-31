@@ -25,7 +25,7 @@
           <span v-if="t.kind === 'review' && reviewTotalCount > 0" class="sp-tab-badge">{{ reviewTotalCount }}</span>
         </button>
         <button
-          v-if="t.closable && t.runId"
+          v-if="t.closable"
           type="button"
           class="sp-tab-x"
           :aria-label="`关闭 ${t.label}`"
@@ -36,6 +36,26 @@
         </button>
       </div>
       <span class="sp-grow" />
+      <span
+        v-if="sandbox"
+        class="sp-sandbox"
+        :class="'is-' + sandbox.tone"
+        :data-sandbox-badge="sandbox.tone"
+        :title="sandbox.title"
+        role="status"
+      >
+        <span class="sp-sandbox-dot" aria-hidden="true"></span>
+        <span class="sp-sandbox-text">{{ sandbox.text }}</span>
+      </span>
+      <button
+        v-if="sandbox?.showSettings"
+        type="button"
+        class="sp-sandbox-go"
+        title="去设置里开启沙箱环境"
+        @click="emit('sandbox-settings')"
+      >
+        去设置
+      </button>
       <button type="button" class="sp-close" title="收起右侧面板" aria-label="收起右侧面板" @click="emit('close')">收起</button>
     </div>
 
@@ -43,8 +63,29 @@
       <div v-show="isFileLike" class="sp-file">
         <slot name="file" :tab="fileTab" />
       </div>
+      <div v-if="activeKind === 'plans'" class="sp-plans" data-testid="plans-directory">
+        <div v-if="planItems.length === 0" class="sp-plan-empty">暂无计划（历史会话不保留计划步骤）</div>
+        <button
+          v-for="p in planItems"
+          :key="p.key"
+          type="button"
+          class="sp-plan-item"
+          :data-plan-key="p.key"
+          @click="openPlanFromDirectory(p)"
+        >
+          <span class="sp-plan-title">{{ p.title || '未命名计划' }}</span>
+          <span class="sp-plan-meta">
+            <span class="sp-plan-status" :class="p.status">{{ planStatusLabel(p.status) }}</span>
+            <span class="sp-plan-sum">{{ planStepsSummary(p) }}</span>
+          </span>
+        </button>
+      </div>
+      <div v-else-if="activeKind === 'plan'" class="sp-plan-detail" data-testid="plan-detail">
+        <plan-card v-if="activePlan" :plan="activePlan" full />
+        <div v-else class="sp-plan-missing">这条计划已不在当前会话里，请回到「计划」目录重新选择。</div>
+      </div>
       <subagent-directory-pane
-        v-if="activeKind === 'directory'"
+        v-else-if="activeKind === 'directory'"
         :running="subagentStore.state.running"
         :ended="subagentStore.state.ended"
         :ended-total="subagentStore.state.endedTotal"
@@ -54,9 +95,14 @@
         :error="subagentStore.state.loadError"
         @open-run="onOpenRun"
         @retry="emit('retry')"
-        @load-more="emit('load-more')"
+        @load-more="emit('load-more', $event)"
       />
-      <subagent-child-view v-else-if="activeKind === 'child' && activeRunId" :run-id="activeRunId" />
+      <subagent-child-view
+        v-else-if="activeKind === 'child' && activeRunId"
+        :run-id="activeRunId"
+        :loading="activeChildLoading"
+        :error="activeChildError"
+      />
     </div>
   </aside>
 </template>
@@ -73,10 +119,24 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SubagentDirectoryPane from './subagent/SubagentDirectoryPane.vue';
 import SubagentChildView from './subagent/SubagentChildView.vue';
+import PlanCard from './PlanCard.vue';
 import { subagentStore, subagentTone } from './subagent/subagentStore';
-import { buildSideTabs, replaceActiveIfHidden, siderTabs } from './subagent/siderTabs';
-import type { SidePaneTab } from './subagent/subagentTypes';
+import {
+  buildSideTabs,
+  replaceActiveIfHidden,
+  siderTabs,
+  type BuildSideTabsOptions,
+  type SideTabEntry
+} from './subagent/siderTabs';
+import {
+  planStatusLabel,
+  planStepsSummary,
+  type PlanDirectoryItem,
+  type PlanDirectoryStep,
+  type PlanStatus
+} from './planDirectory';
 import { filePanel } from './filePanel';
+import type { SandboxBadgeModel } from './filePanel';
 import { collectReviewRounds, reviewFileCount, type ReviewTurnLike } from './reviewGroups';
 
 const props = withDefaults(
@@ -84,14 +144,21 @@ const props = withDefaults(
     turns?: ReviewTurnLike[];
     /** 测试 / 宿主可显式覆盖；不传按视口断点（≥768px 显示目录页签） */
     showDirectory?: boolean;
+    /** Q10-11：会话计划目录（最新在前）；为空时不显示「计划」页签 */
+    plans?: PlanDirectoryItem[];
+    /** 2026-12-28 拍板 Q1 案 1：页签栏紧凑沙箱状态标签；加载中 / 未知为 null（不渲染） */
+    sandbox?: SandboxBadgeModel | null;
   }>(),
-  { showDirectory: undefined }
+  { showDirectory: undefined, sandbox: null }
 );
 
 const emit = defineEmits<{
   close: [];
   retry: [];
-  'load-more': [];
+  /** 目录「再显示」：面板随事件带上的「请求结束」回调（宿主在请求结束时调用它），这里原样转发给宿主 */
+  'load-more': [done: () => void];
+  /** 2026-12-28 拍板 Q1 案 1：沙箱不可用时点「去设置」 */
+  'sandbox-settings': [];
 }>();
 
 const mq =
@@ -116,16 +183,46 @@ const labels = computed<Record<string, string>>(() => {
   return out;
 });
 
-const tabs = computed(() =>
-  buildSideTabs(subagentStore.state.openedRunIds, { showDirectory: dirVisible.value, labels: labels.value })
-);
+const planItems = computed<PlanDirectoryItem[]>(() => props.plans ?? []);
+const tabs = computed(() => {
+  const opts: BuildSideTabsOptions = {
+    showDirectory: dirVisible.value,
+    labels: labels.value,
+    showPlans: planItems.value.length > 0,
+    fileTabs: siderTabs.state.fileTabs,
+    planTabs: siderTabs.state.planTabs
+  };
+  return buildSideTabs(subagentStore.state.openedRunIds, opts);
+});
 const activeKey = computed(() => siderTabs.state.active);
-const activeTab = computed<SidePaneTab>(() => tabs.value.find((t) => t.key === activeKey.value) ?? tabs.value[0]);
+const activeTab = computed<SideTabEntry>(() => tabs.value.find((t) => t.key === activeKey.value) ?? tabs.value[0]);
 const activeKind = computed(() => activeTab.value?.kind ?? 'files');
 const activeRunId = computed(() => (activeTab.value?.kind === 'child' ? activeTab.value.runId ?? '' : ''));
-const isFileLike = computed(() => activeKind.value === 'files' || activeKind.value === 'review');
+const activeChildRun = computed(() => (activeRunId.value ? subagentStore.findRun(activeRunId.value) : undefined));
+const activeChildError = computed(() => (activeRunId.value ? subagentStore.state.detailErrorByRun[activeRunId.value] ?? '' : ''));
+const activeChildLoading = computed(() => !!activeRunId.value && !activeChildRun.value && !activeChildError.value);
+const isFileLike = computed(
+  () => activeKind.value === 'files' || activeKind.value === 'review' || activeKind.value === 'file'
+);
 const fileTab = computed<'files' | 'review'>(() => (activeKind.value === 'review' ? 'review' : 'files'));
 const reviewTotalCount = computed(() => reviewFileCount(collectReviewRounds(props.turns ?? [])));
+const activePlan = computed<{
+  planId?: string;
+  title?: string;
+  steps: PlanDirectoryStep[];
+  status?: PlanStatus;
+} | null>(() => {
+  if (activeKind.value !== 'plan') return null;
+  const key = activeTab.value?.planKey ?? '';
+  const item = planItems.value.find((p) => p.key === key);
+  if (!item) return null;
+  return {
+    planId: item.planId || undefined,
+    title: item.title || '未命名计划',
+    steps: item.steps,
+    status: item.status
+  };
+});
 
 function toneOf(runId: string | undefined): string {
   return subagentTone(subagentStore.findRun(runId)?.color);
@@ -134,12 +231,46 @@ function initialOf(label: string): string {
   return (label || '子').trim().charAt(0) || '子';
 }
 
-function onTabClick(t: SidePaneTab): void {
+/** 让 FilePanel 内部状态与当前激活页签保持一致（文件页签 = 对应路径；文件列表 = 清单态） */
+function syncFilePanelToActive(): void {
+  const t = activeTab.value;
+  if (!t) return;
+  if (t.kind === 'file' && t.path) {
+    const version = t.version ?? null;
+    const same =
+      filePanel.state.open &&
+      filePanel.state.mode === 'saved' &&
+      filePanel.state.path === t.path &&
+      (filePanel.state.version ?? null) === version;
+    if (!same) {
+      filePanel.openSaved({ path: t.path, version });
+    }
+    return;
+  }
   if (t.kind === 'files') {
-    if (!filePanel.state.open || filePanel.state.mode == null) {
+    if (filePanel.state.open && filePanel.state.mode !== 'list') {
       filePanel.openList();
     }
+    return;
+  }
+  if (t.kind === 'review') {
+    if (!filePanel.state.open) {
+      filePanel.openReview();
+    }
+  }
+}
+
+function onTabClick(t: SideTabEntry): void {
+  if (t.kind === 'files') {
     siderTabs.show('files');
+    if (!filePanel.state.open || filePanel.state.mode !== 'list') {
+      filePanel.openList();
+    }
+    return;
+  }
+  if (t.kind === 'file' && t.path) {
+    siderTabs.openFile(t.path, { version: t.version ?? null });
+    syncFilePanelToActive();
     return;
   }
   if (t.kind === 'review') {
@@ -147,6 +278,14 @@ function onTabClick(t: SidePaneTab): void {
       filePanel.openReview();
     }
     siderTabs.show('review');
+    return;
+  }
+  if (t.kind === 'plans') {
+    siderTabs.show('plans');
+    return;
+  }
+  if (t.kind === 'plan' && t.planKey) {
+    siderTabs.openPlan(t.planKey, { label: t.label });
     return;
   }
   if (t.kind === 'directory') {
@@ -158,10 +297,20 @@ function onTabClick(t: SidePaneTab): void {
   }
 }
 
-function closeTab(t: SidePaneTab): void {
-  if (t.runId) {
+function openPlanFromDirectory(p: PlanDirectoryItem): void {
+  if (!p?.key) return;
+  siderTabs.openPlan(p.key, { label: p.title || '计划' });
+}
+
+function closeTab(t: SideTabEntry): void {
+  if (t.kind === 'child' && t.runId) {
     siderTabs.closeChild(t.runId);
+  } else if (t.kind === 'file' && t.path) {
+    siderTabs.closeFileTab(t.path);
+  } else if (t.kind === 'plan' && t.planKey) {
+    siderTabs.closePlanTab(t.planKey);
   }
+  syncFilePanelToActive();
 }
 
 function onOpenRun(runId: string): void {
@@ -175,12 +324,13 @@ watch(
   (visible) => {
     if (!visible && siderTabs.state.active === 'directory') {
       siderTabs.show(replaceActiveIfHidden(siderTabs.state.active, false));
+      syncFilePanelToActive();
     }
   },
   { immediate: true }
 );
 
-// 激活页签不在当前页签列表里（run 被剪枝 / 目录隐藏）：回落文件
+// 激活页签不在当前页签列表里（run 被剪枝 / 目录隐藏 / 计划消失）：回落文件
 watch(
   () => tabs.value.map((t) => t.key).join('|'),
   () => {
@@ -189,14 +339,28 @@ watch(
     }
     // 页签被剪枝 / 目录隐藏 / 切线程后激活键不在列表：回落文件页签
     siderTabs.show('files');
+    syncFilePanelToActive();
   },
   { immediate: true }
 );
 
-// 文件卡 / 确认卡 / 列表打开（openCount 递增）→ 切回文件页签；审查直达由 FilePanel reviewTick 驱动
+// 文件卡 / 确认卡 / 列表打开（openCount 递增）→ 切回文件页签（已保存文件自动开/复用文件页签）；审查直达由 reviewTick 驱动
 watch(
   () => filePanel.state.openCount,
   () => {
+    const st = filePanel.state;
+    if (st.mode === 'saved' && st.path) {
+      siderTabs.openFile(st.path, { version: st.version });
+      return;
+    }
+    const cur = siderTabs.state.active;
+    // 右栏宿主由目录 / 子会话入口用 openList 刚打开时，紧接着切到的页签不能被这里拉回「文件」
+    if (
+      st.mode === 'list' &&
+      (cur === 'directory' || cur === 'plans' || cur.startsWith('plan:') || cur.startsWith('child:'))
+    ) {
+      return;
+    }
     siderTabs.show('files');
   }
 );
@@ -325,6 +489,49 @@ watch(
 .sp-grow {
   flex: 1 1 auto;
 }
+.sp-sandbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 0 4px;
+  color: var(--dcs-text-secondary);
+  font-size: var(--dcs-font-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+.sp-sandbox.is-ok .sp-sandbox-dot {
+  background: var(--dcs-color-success);
+}
+.sp-sandbox.is-off .sp-sandbox-dot {
+  background: var(--dcs-color-warning);
+}
+.sp-sandbox-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--dcs-text-placeholder);
+}
+.sp-sandbox-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-sandbox-go {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--el-color-primary);
+  font: inherit;
+  font-size: var(--dcs-font-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sp-sandbox-go:hover {
+  text-decoration: underline;
+}
 .sp-close {
   flex: none;
   height: 24px;
@@ -356,5 +563,85 @@ watch(
 .sp-file > :deep(*) {
   flex: 1 1 auto;
   min-height: 0;
+}
+.sp-plans {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sp-plan-empty {
+  padding: 20px 8px;
+  text-align: center;
+  color: var(--dcs-text-secondary);
+  font-size: var(--dcs-font-sm);
+}
+.sp-plan-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--dcs-radius-sm);
+  background: transparent;
+  color: var(--dcs-text-primary);
+  font: inherit;
+  font-size: var(--dcs-font-base);
+  text-align: left;
+  cursor: pointer;
+}
+.sp-plan-item:hover {
+  background: var(--dcs-bg-fill-light);
+}
+.sp-plan-item:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: -2px;
+}
+.sp-plan-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.sp-plan-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: var(--dcs-text-secondary);
+  font-size: var(--dcs-font-sm);
+}
+.sp-plan-status {
+  padding: 0 6px;
+  border-radius: var(--dcs-radius-xs);
+  background: var(--dcs-bg-fill-light);
+  color: var(--dcs-text-secondary);
+}
+.sp-plan-status.pending {
+  color: var(--el-color-primary);
+}
+.sp-plan-status.confirmed {
+  color: var(--el-color-success);
+}
+.sp-plan-status.cancelled,
+.sp-plan-status.expired {
+  color: var(--dcs-text-secondary);
+}
+.sp-plan-status.adjusted {
+  color: var(--el-color-warning);
+}
+.sp-plan-detail {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+}
+.sp-plan-missing {
+  padding: 20px 8px;
+  text-align: center;
+  color: var(--dcs-text-secondary);
+  font-size: var(--dcs-font-sm);
 }
 </style>

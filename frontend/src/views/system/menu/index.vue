@@ -1,5 +1,6 @@
 <template>
-  <div class="p-2">
+  <div class="dcs-ops-page">
+    <OperationsPageHeader title="菜单管理" subtitle="后台菜单、按钮权限与入口配置" />
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
@@ -24,21 +25,50 @@
     <el-card shadow="hover">
       <template #header>
         <el-row :gutter="10">
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:menu:add']" type="primary" plain icon="Plus" @click="handleAdd()">新增</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:menu:remove']" type="danger" plain icon="Delete" @click="handleCascadeDelete" :loading="deleteLoading"
-              >级联删除</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="info" plain icon="Sort" @click="handleToggleExpandAll">展开/折叠</el-button>
-          </el-col>
+          <template v-if="!isMobile">
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:menu:add']" type="primary" plain icon="Plus" @click="handleAdd()">新增</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:menu:remove']" type="danger" plain icon="Delete" @click="handleCascadeDelete" :loading="deleteLoading"
+                >级联删除</el-button
+              >
+            </el-col>
+            <el-col :span="1.5">
+              <el-button type="info" plain icon="Sort" @click="handleToggleExpandAll">展开/折叠</el-button>
+            </el-col>
+          </template>
+          <template v-else>
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:menu:add']" type="primary" plain icon="Plus" @click="handleAdd()">新增</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-dropdown trigger="click">
+                <el-button plain type="info">
+                  更多
+                  <el-icon class="el-icon--right"><arrow-down /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item
+                      v-if="checkPermi(['system:menu:remove'])"
+                      icon="Delete"
+                      :disabled="deleteLoading"
+                      @click="handleCascadeDelete"
+                    >
+                      级联删除
+                    </el-dropdown-item>
+                    <el-dropdown-item icon="Sort" @click="handleToggleExpandAll">展开/折叠</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </el-col>
+          </template>
           <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
+      <p class="mobile-scroll-hint">← 左右滑动看更多 →</p>
       <div class="dcs-ops-table-wrap">
         <el-table
           ref="menuTableRef"
@@ -53,31 +83,31 @@
           :load="getChildrenList"
           :expand-change="expandMenuHandle"
         >
-          <el-table-column prop="menuName" label="菜单名称" :show-overflow-tooltip="true" width="160"></el-table-column>
-          <el-table-column prop="icon" label="图标" align="center" width="100">
+          <el-table-column prop="menuName" label="菜单名称" :show-overflow-tooltip="true" min-width="160"></el-table-column>
+          <el-table-column prop="icon" label="图标" align="center" width="80">
             <template #default="scope">
               <svg-icon :icon-class="scope.row.icon" />
             </template>
           </el-table-column>
-          <el-table-column prop="orderNum" label="排序" width="60" align="right" class-name="ui-num"></el-table-column>
-          <el-table-column prop="moduleKey" label="所属" width="100">
+          <el-table-column prop="orderNum" label="排序" width="55" align="right" class-name="ui-num"></el-table-column>
+          <el-table-column prop="moduleKey" label="所属" width="85">
             <template #default="scope">
               {{ moduleKeyLabel(scope.row.moduleKey) }}
             </template>
           </el-table-column>
-          <el-table-column prop="perms" label="权限标识" :show-overflow-tooltip="true"></el-table-column>
-          <el-table-column prop="component" label="组件路径" :show-overflow-tooltip="true"></el-table-column>
+          <el-table-column prop="perms" label="权限标识" :show-overflow-tooltip="true" min-width="150"></el-table-column>
+          <el-table-column prop="component" label="组件路径" :show-overflow-tooltip="true" min-width="150"></el-table-column>
           <el-table-column prop="status" label="状态" width="80">
             <template #default="scope">
               <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" align="center" prop="createTime">
+          <el-table-column label="创建时间" align="center" prop="createTime" width="180" :show-overflow-tooltip="true">
             <template #default="scope">
               <span>{{ scope.row.createTime }}</span>
             </template>
           </el-table-column>
-          <el-table-column fixed="right" label="操作" width="180">
+          <el-table-column fixed="right" label="操作" width="155">
             <template #default="scope">
               <el-tooltip content="修改" placement="top">
                 <el-button v-hasPermi="['system:menu:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)" />
@@ -328,6 +358,8 @@ import { addMenu, cascadeDelMenu, delMenu, getMenu, listMenu, updateMenu } from 
 import { MenuForm, MenuQuery, MenuVO } from '@/api/system/menu/types';
 import { MODULE_KEY_OPTIONS, moduleKeyLabel } from './moduleOptions';
 import { MenuTypeEnum } from '@/enums/MenuTypeEnum';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
+import { checkPermi } from '@/utils/permission';
 
 interface MenuOptionsType {
   menuId: number;
@@ -336,6 +368,9 @@ interface MenuOptionsType {
 }
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { width: viewportWidth } = useWindowSize();
+/** 2026-12-27 M390-03：手机档工具条收成一行 +「更多」下拉；1440 桌面照旧平铺 */
+const isMobile = computed(() => Number(viewportWidth.value ?? 1440) <= 992);
 const { sys_show_hide, sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_show_hide', 'sys_normal_disable'));
 
 const menuList = ref<MenuVO[]>([]);
@@ -600,7 +635,7 @@ onMounted(() => {
 }
 
 .dcs-ops-table-wrap :deep(.el-table) {
-  min-width: 860px;
+  min-width: 1095px;
 }
 
 .menu-module-hint {

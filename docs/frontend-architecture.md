@@ -168,14 +168,15 @@ sequenceDiagram
 
 | 页面族 | 作用 |
 |---|---|
-| `agent` | 智能体工作台（`index.vue`）、工作台设置（`settings.vue`，个人五项 + 智能体六项）、专家中心与我的专家（`experts/`：专家中心、我的专家、新建 / 编辑表单、审核面板、详情弹窗、专家卡；输入框上的「专家 ▾」选择器与头像标签是共用件 `components/Assistant/ExpertPicker.vue` / `ExpertChip.vue`，接口封装 `api/smartdock/assistant/expert.ts`）、自动化（`automation/`）、业务模块（`modules/`）、独立部署形态页（`deployment/`）、扩展市场（`market/`）、待审收件箱（`reviewInbox/`）、MCP（`mcp/`）、深链辅助（`bridge.ts`/`prefill.ts`；专家页「召唤」经 `bridge.ts` 的 `pendingExpert` 带到工作台新任务） |
-| `assistant` | AI 助手管理域：`admin` 运营台、`audit` 动作审计、`memory` 记忆管理、`session` 会话页、`caps` 能力中心页（旧后台菜单 12063 的路由 `/ai/assistant-caps`，六节；工作台设置壳内技能 / 工具 / MCP 在 `/agent/settings?s=…`，子智能体 / 行为与工具同属六项；自动化在 `/agent/automation`，旧 `/agent/caps?s=skills\|tools\|mcp` 重定向到设置壳） |
+| `agent` | 智能体工作台（`index.vue`）、工作台设置（`settings.vue`，个人四项 + 工作区模型设置 + 智能体七项）、专家中心与我的专家（`experts/`：专家中心、我的专家、新建 / 编辑表单、审核面板、详情弹窗、专家卡；输入框上的「专家 ▾」选择器与头像标签是共用件 `components/Assistant/ExpertPicker.vue` / `ExpertChip.vue`，接口封装 `api/smartdock/assistant/expert.ts`）、自动化（`automation/`）、业务模块（`modules/`）、独立部署形态页（`deployment/`）、扩展市场（`market/`）、待审收件箱（`reviewInbox/`）、MCP（`mcp/`）、深链辅助（`bridge.ts`/`prefill.ts`；专家页「召唤」经 `bridge.ts` 的 `pendingExpert` 带到工作台新任务） |
+| `assistant` | AI 助手管理域：`admin` 运营台、`audit` 动作审计、`memory` 记忆管理、`session` 会话页、`caps` 能力中心页（旧后台菜单 12063 的路由 `/ai/assistant-caps` 已统一改道设置分节 / 概览页；工作台设置壳内技能 / 工具 / MCP / 知识库在 `/agent/settings?s=…`，子智能体 / 行为与工具同属六项；自动化在 `/agent/automation`，旧 `/agent/caps?s=skills\|tools\|mcp\|knowledge` 重定向到设置壳） |
 | `profile` | 用户画像：首页、详情、分析、RFM、分群、工作室、合规、运维、审核 |
 | `mission` / `todo` / `audit` / `notice` / `dashboard` | 采集 demo：任务、待办、审核、通知、统计 |
 | `risk` | 风控：仪表盘、事件、规则、白名单、处置、内容配置、敏感词、验证码弹窗 |
 | `fileReview` | 文件审查中心：列表、待审、通过/驳回、配置、安全检测统计/日志 |
 | `account-billing` / `tenant-wallet` / `tenant-wallet-ledger` / `wallet-payment-order` | 账户与账单；旧三个页面已重定向到 `account-billing`，文件仍保留 |
-| `ai-config` / `ai-credit` / `ai-usage` / `ai-doc-domain` | 模型配置、额度套餐、用量、文档域名 |
+| `ai-config` / `ai-credit` / `ai-usage` / `ai-doc-domain` | 模型配置、套餐与加油包（客户页）、用量、文档域名 |
+| `pricing` | 定价中心（平台管理员：三层倍率、成本价、套餐双利润护栏、改价留痕/预约） |
 | `feedback` / `announcement` / `changelog` | 反馈、公告、更新日志 |
 | `service-charge-rule` | 服务费规则 |
 | `support` | 只有共享 `SupportPageHead.vue`，没有独立页面 |
@@ -221,17 +222,18 @@ sequenceDiagram
 | 路由 | 说明 |
 |---|---|
 | `/agent` | 智能体工作台，`views/smartdock/agent/index.vue`，`hidden: true`，**不套业务 Layout**（独立全屏） |
-| `/agent/modules` / `/agent/market` / `/agent/review-inbox` | 工作台主区子路由（`hidden: true`）；扩展市场从左栏进入，部署形态页 `/agent/deployment` 保持独立子路由，业务模块入口在企业后台，待审收件箱只保留深链；企业后台「系统设置」由 `SettingsGateway` 转到 `/agent/deployment`；旧 `/agent/caps?s=skills\|tools\|mcp` 重定向到 `/agent/settings?s=<分节>`（缺省/未知不拦截），`s=automation` 重定向到 `/agent/automation`（`router/settingsRedirects.ts`） |
+| `/agent/modules` / `/agent/market` / `/agent/review-inbox` | 工作台主区子路由（`hidden: true`）；扩展市场从左栏进入，部署形态页 `/agent/deployment` 保持独立子路由，业务模块入口在企业后台，待审收件箱只保留深链；企业后台头像菜单「部署形态」由 `SettingsGateway` 转到 `/agent/deployment`；旧 `/agent/caps?s=skills\|tools\|mcp\|knowledge` 重定向到 `/agent/settings?s=<分节>`（缺省/未知不拦截），`s=automation` 重定向到 `/agent/automation`（`router/settingsRedirects.ts`）；旧后台 `/ai/assistant-caps` 同样由全局守卫改道设置分节 / 概览页（`permission.ts`） |
 | `/agent/settings` | 工作台设置，顶层全屏路由 |
 | `/agent/experts` | 专家中心（专家中心 / 我的专家两个页签、新建与编辑、审核、详情弹窗），`views/smartdock/agent/experts/index.vue`，`hidden: true`，工作台主区子路由；入口是左栏第一行「专家」（`agentNav.ts` 的 `canSeeExperts`：有 `smartdock:assistant:use` 就显示）；成员只看到已共享的专家，没有新建 / 批量 / 状态筛选 / 「我的专家」 |
 | `/bootstrap` | 首启建 owner，未登录可达；空库还没有账号时由登录页引导过来 |
 | 根路径 | 不写 `redirect`，由守卫按 `landingPath` 落 `/agent` 或企业后台 `/index` |
 | `/mission/detail/:id` | 任务详情，`hidden: true` |
 | `/insight/profile-detail/:source/:subjectId` | 画像详情，`hidden: true` |
-| `/review-task` | 审核事项，`hidden: true` |
+| `/review-task` | 审核队列，`hidden: true`，`beforeEnter: requireDirectRoutePerms(['smartdock:audit:audit'])` |
+| `/system/notice` | 旧公告管理地址，`hidden: true`，重定向到 `/system/announcement-manage` |
 | 多条 legacy redirect | `/profile` → `/insight/profile`、`/tenant/tenant-wallet*` → `/tenant/account-billing?tab=...` |
 
-> 注意：静态隐藏路由上虽然写了 `permissions` 字段，但 `permission.ts` 的全局守卫**没有消费它**。实际访问控制靠页面自检 + 后端接口权限。这是代码事实，不是缺陷判断。
+> 注意：静态隐藏路由的访问控制：`/insight/profile-detail/:source/:subjectId`、`/profile-detail/:source/:subjectId` 与 `/review-task` 挂了 `beforeEnter: requireDirectRoutePerms([...])`，无权限直接改道 `/403`；其余静态隐藏路由仍靠页面自检 + 后端接口权限。
 >
 > 平台转向（2026-12-14）：动态路由生成前，后端会剔除本租户关闭的业务模块菜单；用户手里还留着旧地址时，守卫按路径前缀认出所属模块，落到 `/403?module=...` 的「功能未开启」说明页。
 
@@ -416,7 +418,7 @@ sequenceDiagram
 | `app` | `store/modules/app.ts` | 壳层 UI | `sidebarStatus`、`sidebarOpenedMenus`、`size`、`language`、`device`、`locale`；`toggleSideBar`、`setOpenedMenus` |
 | `user` | `store/modules/user.ts` | 登录用户 | `token`、`name`、`userId`、`tenantId`、`avatar`、`roles`、`permissions`；`login`、`getInfo`、`logout` |
 | `permission` | `store/modules/permission.ts` | 动态路由/菜单 | `routes`、`addRoutes`、`defaultRoutes`、`topbarRouters`、`sidebarRouters`；`generateRoutes`、`filterAsyncRouter` |
-| `settings` | `store/modules/settings.ts` | 外观/布局 | `theme`、`themeMode`、`sideTheme`、`dark`、`skin`、`palette`、`tenantPalette`、`navType`、`radiusBase`；`setThemeMode`、`setDark`、`setSkin`、`setPalette`、`applyServerPalette` |
+| `settings` | `store/modules/settings.ts` | 外观/布局 | `theme`、`themeMode`、`sideTheme`、`dark`、`skin`、`palette`、`tenantPalette`、`navType`、`radiusBase`、`workbenchTheme`；`setThemeMode`、`setDark`、`setSkin`、`setPalette`、`applyServerPalette`、`setWorkbenchTheme` |
 | `tagsView` | `store/modules/tagsView.ts` | keep-alive 缓存 | `visitedViews`、`cachedViews`；`addView`、`delView` |
 | `dict` | `store/modules/dict.ts` | 字典缓存 | `Map<string, DictDataOption[]>` |
 | `notice` | `store/modules/notice.ts` | 通知中心 | `notices`、`unreadCount`；`refreshUnreadCount`、`addNotice`、`readAll` |
@@ -438,7 +440,8 @@ sequenceDiagram
 | 助手 | `smartdock-agent-prefs:v1:<tenantId>:<userId>:<scope>` | 八项偏好 |
 | 助手 | `smartdock-agent-drafts:v1:<tenantId>:<userId>:<scope>:<draftScope>` | 草稿（草稿态 `draftScope=draft`，发送后为 threadId） |
 | 助手 | `assistant:pins:<tenantId>:<userId>:<scope>` | 会话置顶 |
-| 外观 | `app-theme-mode` | 主题三选一：`system` / `light` / `dark`（默认浅色）；旧键 `useDarkKey` 只做迁移兼容 |
+| 外观 | `app-theme-mode` | 全局明暗（旧后台 / 登录页用）：`system` / `light` / `dark`（默认浅色）；旧键 `useDarkKey` 只做迁移兼容 |
+| 外观 | `app-ws-theme` | 工作台 5 套主题（仅 `/agent*` 生效）：`orig-light`（默认）/ `orig-dark` / `scheme-1` / `scheme-2` / `scheme-3`；缺失时旧深色迁 `orig-dark`，非法回 `orig-light` |
 | 外观 | `app-palette` | 色板偏好（固定 `zcode`；仅 `/agent*` 挂 `data-palette='zcode'`） |
 | 安全 | `smartdock:pwd-prompt-dismissed` | 默认密码提示条本次登录关闭（sessionStorage） |
 | 安全 | `smartdock:pwd-prompt-never:<userId>` | 默认密码提示条永久关闭（localStorage，按用户隔离；旧单槽键只读兼容） |
@@ -462,7 +465,8 @@ sequenceDiagram
 | 分析 | `api/smartdock/core/analytics.ts` | `/analytics/*` | `AnalyticsController` 等 |
 | 任务/待办/审核 | `api/smartdock/core/task.ts`、`submission.ts`、`notice.ts` | `/task/*`、`/submission/*`、`/audit/*`、`/notice/*` | `TaskController` 等 |
 | 账户与账单 | `api/smartdock/account-billing/*` | `/tenant-wallet/summary` + 旧三组 | `TenantWalletController` 等 |
-| AI 额度 | `api/smartdock/ai-credit/*` | `/ai-credit/*` | `AiCreditController` |
+| 套餐与加油包 | `api/smartdock/ai-credit/*` | `/ai-credit/*` | `AiCreditController` |
+| 定价中心 | `api/pricing/center.ts` | `/pricing-center/*` | `PricingCenterController` |
 | AI 配置/用量 | `api/smartdock/ai/*` | `/ai-config/*`、`/ai-price/*`、`/ai-usage/*` | `AiConfigController` 等 |
 | 风控 | `api/smartdock/risk/*`、`api/smartdock/sensitive-word/*` | `/risk/*`、`/sensitive-word/*`、`/captcha/*` | 8 个 risk Controller |
 | 文件审查 | `api/smartdock/fileReview/*` | `/fileReview/*` | `FileReviewController` |
@@ -505,7 +509,7 @@ flowchart LR
 | `/agent` | 独立全屏路由（不套业务 Layout） | 左会话列表 + 中消息流 + 右状态栏 | 完整工作台：模型、技能、联网、自主权、计划、TODO |
 | 会话管理页 | `views/smartdock/assistant/session/index.vue` | 业务 Layout 内 | 运营/审计视角看会话与消息 |
 
-> 路径说明：`/ai/assistant-admin` 是管理端的常量跳转目标（`router/index.ts:25`，工作台与记忆页用它跳助手管理端），不是会话页 URL；该常量对应哪个页面由 `sys_menu` 菜单数据决定，会话管理页也挂在动态菜单下，前端不写死。
+> 路径说明：`/ai/assistant-admin` 是管理端的常量跳转目标（`router/index.ts:25`，工作台等入口用它跳助手管理端），不是会话页 URL；该常量对应哪个页面由 `sys_menu` 菜单数据决定，会话管理页也挂在动态菜单下，前端不写死。2026-12-28 Q5 起记忆页的租户开关改到后台「记忆」`/ai/memory`，个人记忆页的 `goAdmin()` 也跳这里，不再跳 `/ai/assistant-admin`。
 
 `getAssistant(userId)`（`useAssistant.ts:2761`）按用户 ID 缓存实例：同一用户切三个宿主，消息、草稿、HITL 状态是同一份；换账号得到新实例，不会串台。
 
@@ -746,7 +750,7 @@ flowchart TB
 2. **SVG 样式用 `:style` CSS 对象**，不写 SVG 属性样式（项目铁律）。
 3. 改样式必须视觉验收：先 `getComputedStyle` 断言真实值，再截图原生读图；至少 2 个数据规模回归。
 
-主题应用链：`main.ts` 的 `applyInitialSkin()` 先定皮肤 → `App.vue` setup 同步 `applyThemeMode(settings.dark)` → 子组件 `useChartTokens()` 读 `:root` 变量。顺序错了图表不跟主题。
+主题应用链：`index.html` 内联脚本先剥掉部署前缀（`%BASE_URL%`），再按 `/agent` 路径 + `app-ws-theme` 定首帧明暗（根路径 `/` 冷启动、本机有登录令牌又显式选过主题时先按工作台画）→ `main.ts` 的 `applyInitialSkin()` 先定皮肤，再 `syncRoutePalette` 按 `data-palette` / `data-ws-theme` 定工作台主题（启动这一次不撤首帧脚本对根路径的猜测）→ `App.vue` setup 同步 `applyThemeMode(settings.dark)`（离开 `/agent` 时恢复全局明暗）→ 子组件 `useChartTokens()` 读 `:root` 变量。顺序错了图表不跟主题。
 
 ---
 

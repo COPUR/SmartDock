@@ -12,7 +12,8 @@ export const layoutZhCN = {
   },
   account: {
     feedback: '反馈问题',
-    logoutConfirm: '确定注销并退出系统吗？'
+    logoutConfirm: '确定注销并退出系统吗？',
+    defaultPasswordHint: '账号仍用默认密码 · 去修改',
   },
   settings: {
     title: '菜单导航设置',

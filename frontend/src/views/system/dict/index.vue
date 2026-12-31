@@ -1,5 +1,6 @@
 ﻿<template>
-  <div class="p-2 dict-page">
+  <div class="dcs-ops-page dict-page">
+    <OperationsPageHeader title="字典管理" subtitle="系统字典与字典项维护" />
     <el-row :gutter="16" class="dict-grid">
       <!-- 字典类型 -->
       <el-col :xs="24" :lg="12">
@@ -62,16 +63,16 @@
             >
               <el-table-column type="selection" width="40" align="center" />
               <el-table-column v-if="false" label="字典编号" align="center" prop="dictId" />
-              <el-table-column label="字典名称" align="center" prop="dictName" width="90" :show-overflow-tooltip="true" />
-              <el-table-column label="字典类型" align="center" prop="dictType" min-width="135" :show-overflow-tooltip="true">
+              <el-table-column label="字典名称" align="center" prop="dictName" min-width="100" :show-overflow-tooltip="true" />
+              <el-table-column label="字典类型" align="center" prop="dictType" min-width="130" :show-overflow-tooltip="true">
                 <template #default="scope">
                   <span class="link-type" @click.stop="handleTypeRowClick(scope.row)">{{ scope.row.dictType }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="备注" align="center" prop="remark" min-width="70" :show-overflow-tooltip="true" />
-              <el-table-column label="创建时间" align="center" prop="createTime" width="115">
+              <el-table-column label="备注" align="center" prop="remark" min-width="100" :show-overflow-tooltip="true" />
+              <el-table-column label="创建时间" align="center" prop="createTime" width="140">
                 <template #default="scope">
-                  <span>{{ proxy.parseTime(scope.row.createTime, '{m}-{d} {h}:{i}') }}</span>
+                  <span>{{ proxy.parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                 </template>
               </el-table-column>
               <el-table-column label="操作" fixed="right" align="center" width="85" class-name="small-padding fixed-width">
@@ -162,7 +163,7 @@
             <el-table v-loading="dataLoading" border class="ui-table" :data="dataList" @selection-change="handleDataSelectionChange">
               <el-table-column type="selection" width="40" align="center" />
               <el-table-column v-if="false" label="字典编码" align="center" prop="dictCode" />
-              <el-table-column label="字典标签" align="center" prop="dictLabel" width="80">
+              <el-table-column label="字典标签" align="center" prop="dictLabel" min-width="100">
                 <template #default="scope">
                   <span
                     v-if="
@@ -178,12 +179,12 @@
                   >
                 </template>
               </el-table-column>
-              <el-table-column label="字典键值" align="center" prop="dictValue" width="80" />
+              <el-table-column label="字典键值" align="center" prop="dictValue" width="90" />
               <el-table-column label="字典排序" align="right" class-name="ui-num" prop="dictSort" width="80" />
-              <el-table-column label="备注" align="center" prop="remark" min-width="70" :show-overflow-tooltip="true" />
-              <el-table-column label="创建时间" align="center" prop="createTime" width="115">
+              <el-table-column label="备注" align="center" prop="remark" min-width="100" :show-overflow-tooltip="true" />
+              <el-table-column label="创建时间" align="center" prop="createTime" width="140">
                 <template #default="scope">
-                  <span>{{ proxy.parseTime(scope.row.createTime, '{m}-{d} {h}:{i}') }}</span>
+                  <span>{{ proxy.parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                 </template>
               </el-table-column>
               <el-table-column label="操作" fixed="right" align="center" width="85" class-name="small-padding fixed-width">
@@ -290,6 +291,8 @@ import { listType, getType, delType, addType, updateType, refreshCache } from '@
 import { listData, getData, delData, addData, updateData } from '@/api/system/dict/data';
 import { DictTypeForm, DictTypeQuery, DictTypeVO } from '@/api/system/dict/type/types';
 import { DictDataForm, DictDataQuery, DictDataVO } from '@/api/system/dict/data/types';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
+import { buildDeleteConfirmMessage } from '../deleteConfirm';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
@@ -297,6 +300,7 @@ const typeList = ref<DictTypeVO[]>([]);
 const typeLoading = ref(true);
 const showTypeSearch = ref(true);
 const typeIds = ref<Array<number | string>>([]);
+const selectedTypeRows = ref<DictTypeVO[]>([]);
 const typeSingle = ref(true);
 const typeMultiple = ref(true);
 const typeTotal = ref(0);
@@ -345,6 +349,7 @@ const dataList = ref<DictDataVO[]>([]);
 const dataLoading = ref(false);
 const showDataSearch = ref(true);
 const dataIds = ref<Array<string | number>>([]);
+const selectedDataRows = ref<DictDataVO[]>([]);
 const dataSingle = ref(true);
 const dataMultiple = ref(true);
 const dataTotal = ref(0);
@@ -460,6 +465,7 @@ const handleTypeAdd = () => {
 
 const handleTypeSelectionChange = (selection: DictTypeVO[]) => {
   typeIds.value = selection.map((item) => item.dictId);
+  selectedTypeRows.value = selection;
   typeSingle.value = selection.length != 1;
   typeMultiple.value = !selection.length;
 };
@@ -486,7 +492,11 @@ const submitTypeForm = () => {
 
 const handleTypeDelete = async (row?: DictTypeVO) => {
   const dictIds = row?.dictId || typeIds.value;
-  await proxy?.$modal.confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？');
+  const targets = (row ? [row] : selectedTypeRows.value).map((item) => ({
+    id: item.dictId,
+    name: item.dictName || item.dictType
+  }));
+  await proxy?.$modal.confirm(buildDeleteConfirmMessage('字典类型', targets));
   await delType(dictIds);
   getTypeList();
   proxy?.$modal.msgSuccess('删除成功');
@@ -557,6 +567,7 @@ const handleDataAdd = () => {
 
 const handleDataSelectionChange = (selection: DictDataVO[]) => {
   dataIds.value = selection.map((item) => item.dictCode);
+  selectedDataRows.value = selection;
   dataSingle.value = selection.length != 1;
   dataMultiple.value = !selection.length;
 };
@@ -592,7 +603,11 @@ const handleDataDelete = async (row?: DictDataVO) => {
     return;
   }
   const dictCodes = row?.dictCode || dataIds.value;
-  await proxy?.$modal.confirm('是否确认删除字典编码为"' + dictCodes + '"的数据项？');
+  const targets = (row ? [row] : selectedDataRows.value).map((item) => ({
+    id: item.dictCode,
+    name: item.dictLabel
+  }));
+  await proxy?.$modal.confirm(buildDeleteConfirmMessage('字典数据', targets));
   await delData(dictCodes);
   await getDataList();
   proxy?.$modal.msgSuccess('删除成功');

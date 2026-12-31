@@ -18,7 +18,15 @@ export const shellEnUS = {
     personalCenter: 'Personal Center',
     missionDetail: 'Task Detail',
     profileDetail: 'Profile Detail',
-    reviewTask: 'Review Items'
+    reviewTask: 'Review Items',
+    login: 'Sign In',
+    register: 'Register',
+    userAgreement: 'User Agreement',
+    privacyPolicy: 'Privacy Policy',
+    archive: 'Archive Management',
+    sharedConversation: 'Shared Conversation',
+    sessionExpired: 'Session Expired',
+    pageNotFound: 'Page Not Found',
   },
   errorCode: {
     '401': 'Authentication failed; unable to access system resources',
@@ -83,6 +91,8 @@ export const shellEnUS = {
     hideSearch: 'Hide search',
     showSearch: 'Show search',
     showHideColumns: 'Show / Hide columns',
-    pageOverview: 'Page Overview'
+    pageOverview: 'Page Overview',
+    mobileScrollHint: '← Swipe sideways to see all columns →',
+    mobileScrollMore: '← Swipe sideways to see more →',
   }
 } as const;

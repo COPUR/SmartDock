@@ -16,6 +16,8 @@ Trace: PLT-743 / UC-PLT-743 / PLT-FS-743 / PLT-F-743.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import unicodedata
 from dataclasses import dataclass
 import json
 import os
@@ -176,8 +178,49 @@ def check_notice_integrity(repo_root: pathlib.Path) -> list[str]:
     return errors
 
 
-def check_anonymity_text(text: str, *, source_label: str) -> list[str]:
-    """Scan added diff lines or commit metadata for host paths or personal emails."""
+# Owner identity is stored only as SHA-256 of the normalized form, so the gate
+# can reject it without writing the name or personal email into the repository.
+_OWNER_NAME_SHA256 = frozenset({
+    "896e679dacd0f7e063e404cf4470b7425778fbe5a86a01df720d8eb4c7a891b9",
+})
+_OWNER_EMAIL_SHA256 = frozenset({
+    "50fd5f455e8e621b286366e992ecaae57bee9afb4b011ca524e84a212e1090fa",
+})
+_EMAIL_TOKEN_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_WORD_RE = re.compile(r"[0-9A-Za-z]+")
+UPSTREAM_URL = "https://github.com/ck-ys/SmartDock.git"
+
+
+def _normalize_identity(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text)
+    stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return " ".join(stripped.casefold().split())
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def contains_owner_identity(text: str) -> bool:
+    """True when text contains the owner's name or personal email."""
+    normalized = _normalize_identity(text)
+    words = _WORD_RE.findall(normalized)
+    for i in range(len(words) - 1):
+        pair = words[i] + " " + words[i + 1]
+        if _sha256_text(pair) in _OWNER_NAME_SHA256:
+            return True
+    for email in _EMAIL_TOKEN_RE.findall(text):
+        if _sha256_text(email.casefold()) in _OWNER_EMAIL_SHA256:
+            return True
+    return False
+
+
+def check_anonymity_text(text: str, *, source_label: str, owner_only: bool = False) -> list[str]:
+    """Scan added diff lines or commit metadata for host paths, personal emails, or owner identity.
+
+    owner_only keeps the owner-identity check and skips other contributors' personal emails
+    and host paths. Used for commits that are reachable from the upstream remote.
+    """
     findings: list[str] = []
     for lineno, line in enumerate(text.splitlines(), start=1):
         if source_label == "diff":
@@ -186,10 +229,53 @@ def check_anonymity_text(text: str, *, source_label: str) -> list[str]:
             candidate = line[1:]
         else:
             candidate = line
-        if _HOST_PATH_RE.search(candidate):
+        if not owner_only and _HOST_PATH_RE.search(candidate):
             findings.append(f"{source_label}:{lineno}: local host path detected")
-        if _PERSONAL_EMAIL_RE.search(candidate):
+        if not owner_only and _PERSONAL_EMAIL_RE.search(candidate):
             findings.append(f"{source_label}:{lineno}: personal email detected")
+        if contains_owner_identity(candidate):
+            findings.append(f"{source_label}:{lineno}: owner identity detected")
+    return findings
+
+
+def upstream_reachable_commits(repo_root: pathlib.Path) -> set[str] | None:
+    """Commits reachable from the upstream remote, or None if upstream cannot be resolved."""
+    fetch = _run_cmd(
+        ["git", "fetch", "--no-tags", UPSTREAM_URL, "+refs/heads/*:refs/remotes/upstream/*"],
+        cwd=repo_root,
+    )
+    refs = _run_cmd(["git", "for-each-ref", "--format=%(refname)", "refs/remotes/upstream"], cwd=repo_root)
+    if refs.returncode != 0 or not refs.stdout.strip():
+        if fetch.returncode != 0:
+            return None
+        return None
+    listed = _run_cmd(["git", "rev-list", "--remotes=upstream"], cwd=repo_root)
+    if listed.returncode != 0:
+        return None
+    return set(listed.stdout.split())
+
+
+def check_commit_anonymity(repo_root: pathlib.Path, *, base_ref: str, head_ref: str) -> list[str]:
+    """Scan PR commits. Upstream-reachable commits are checked only for the owner identity."""
+    log_proc = _run_cmd(
+        ["git", "log", "--format=%H%x1f%an <%ae> %cn <%ce> %s", f"{base_ref}..{head_ref}"],
+        cwd=repo_root,
+    )
+    upstream = upstream_reachable_commits(repo_root)
+    if upstream is None:
+        return ["commits: upstream remote could not be resolved"]
+    findings: list[str] = []
+    for lineno, line in enumerate(log_proc.stdout.splitlines(), start=1):
+        if "\x1f" in line:
+            sha, meta = line.split("\x1f", 1)
+        else:
+            sha, meta = "", line
+        owner_only = sha in upstream
+        findings.extend(
+            check_anonymity_text(meta, source_label="commits", owner_only=owner_only)
+        )
+        # keep line numbers stable with the previous commits:N labels
+        _ = lineno
     return findings
 
 
@@ -354,7 +440,11 @@ def run_verify_stage(
             cwd=repo_root / "backend",
         )
         if proc.returncode != 0:
-            return StageResult("verify", False, f"backend maven test failed (exit {proc.returncode})")
+            lines = (proc.stdout + chr(10) + proc.stderr).splitlines()
+            interesting = [ln for ln in lines if ("[ERROR]" in ln or "FAILURE" in ln or "Failed" in ln or "There are test" in ln) and "Sharing is only supported" not in ln]
+            tail = " | ".join(interesting[-20:] or lines[-12:])
+            tail = tail.replace("|", "/")
+            return StageResult("verify", False, f"backend maven test failed (exit {proc.returncode}): {tail[:1500]}")
         ran.append("backend")
 
     if frontend_changed and (repo_root / "frontend").is_dir():
@@ -475,8 +565,8 @@ def run_all_stages(
 
     notice_errors = check_notice_integrity(repo_root)
     diff_text, commit_meta = get_git_diff_and_commits(repo_root, base_ref=base_ref, head_ref=head_ref)
-    anon_errors = check_anonymity_text(diff_text, source_label="diff") + check_anonymity_text(
-        commit_meta, source_label="commits"
+    anon_errors = check_anonymity_text(diff_text, source_label="diff") + check_commit_anonymity(
+        repo_root, base_ref=base_ref, head_ref=head_ref
     )
     hygiene_errors = notice_errors + anon_errors
     results.append(

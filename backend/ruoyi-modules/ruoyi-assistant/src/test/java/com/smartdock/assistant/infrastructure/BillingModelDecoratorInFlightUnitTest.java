@@ -9,6 +9,7 @@ import com.smartdock.domain.AiConfig;
 import com.smartdock.service.IAiModelPriceService;
 import com.smartdock.service.support.AiBillingService;
 import com.smartdock.service.support.TenantWalletService;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -59,8 +60,11 @@ class BillingModelDecoratorInFlightUnitTest {
     @Mock
     private IAiModelPriceService priceService;
 
+        private static org.springframework.context.ApplicationContext previousSpringContext;
+
     @BeforeAll
     static void seedSpringContextForRedisUtils() {
+        previousSpringContext = org.dromara.common.core.utils.SpringUtils.getApplicationContext();
         ConfigurableApplicationContext ctx = mock(ConfigurableApplicationContext.class);
         ConfigurableListableBeanFactory bf = mock(ConfigurableListableBeanFactory.class);
         RedissonClient client = mock(RedissonClient.class);
@@ -106,4 +110,10 @@ class BillingModelDecoratorInFlightUnitTest {
         d.dispose();
         assertThat(ledger.isInFlight("th-2")).as("断连拆链（CANCEL）清零——60s 收割的放行前提").isFalse();
     }
+
+    @AfterAll
+    static void restoreSpringContext() {
+        new org.dromara.common.core.utils.SpringUtils().setApplicationContext(previousSpringContext);
+    }
+
 }

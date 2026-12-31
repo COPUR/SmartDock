@@ -21,7 +21,7 @@
                 v-model="queryParams.keyword"
                 clearable
                 placeholder="成员昵称（模糊）"
-                style="width: 180px"
+                style="width: 160px"
                 @keyup.enter="handleQuery"
                 @clear="handleQuery"
               />
@@ -31,7 +31,7 @@
                 filterable
                 allow-create
                 placeholder="工具"
-                style="width: 170px"
+                style="width: 150px"
                 @change="handleQuery"
               >
                 <el-option v-for="t in TOOL_OPTIONS" :key="t.value" :label="t.label" :value="t.value" />
@@ -40,7 +40,7 @@
                 v-model="queryParams.releaseMode"
                 clearable
                 placeholder="放行方式"
-                style="width: 150px"
+                style="width: 130px"
                 @change="handleQuery"
               >
                 <el-option v-for="[value, label] in RELEASE_OPTIONS" :key="value" :label="label" :value="value" />
@@ -52,10 +52,10 @@
                 range-separator="至"
                 start-placeholder="开始时间"
                 end-placeholder="结束时间"
-                style="width: 340px"
+                style="width: 320px"
                 @change="handleQuery"
               />
-              <el-button type="primary" :icon="Search" @click="handleQuery">查询</el-button>
+              <el-button type="primary" :icon="Search" @click="handleQuery">搜索</el-button>
               <el-button :icon="RefreshLeft" @click="resetQuery">重置</el-button>
               <el-button v-hasPermi="['smartdock:assistant:audit:query']" :icon="Download" :loading="exporting" @click="handleExport">
                 导出 CSV
@@ -65,11 +65,11 @@
 
           <div class="dcs-ops-table-wrap">
             <el-table v-loading="loading" :data="rows" class="ui-table dcs-table-only">
-              <el-table-column label="时间" width="170">
+              <el-table-column label="时间" width="156">
                 <template #default="{ row }">{{ fmtIsoTime(row.createTime) }}</template>
               </el-table-column>
               <!-- Q22-1 跨租户操作留痕：真实操作人 / 登录租户 / 目标租户；旧后端不下发字段时显示占位 -->
-              <el-table-column label="操作人" width="140" show-overflow-tooltip>
+              <el-table-column label="操作人" width="130" show-overflow-tooltip>
                 <template #default="{ row }">
                   <span class="audit-operator">
                     <span>{{ auditOperatorLabel(row) }}</span>
@@ -77,16 +77,16 @@
                   </span>
                 </template>
               </el-table-column>
-              <el-table-column label="登录租户" width="130" show-overflow-tooltip>
+              <el-table-column label="登录租户" width="140" show-overflow-tooltip>
                 <template #default="{ row }">{{ auditLoginTenantLabel(row) }}</template>
               </el-table-column>
-              <el-table-column label="目标租户" width="130" show-overflow-tooltip>
+              <el-table-column label="目标租户" width="140" show-overflow-tooltip>
                 <template #default="{ row }">{{ auditTargetTenantLabel(row) }}</template>
               </el-table-column>
-              <el-table-column label="工具" width="140">
+              <el-table-column label="工具" width="130" show-overflow-tooltip>
                 <template #default="{ row }">{{ toolLabel(row.toolName) }}</template>
               </el-table-column>
-              <el-table-column width="120">
+              <el-table-column width="110">
                 <template #header>
                   放行方式
                   <el-tooltip
@@ -101,12 +101,13 @@
                   <span :class="{ muted: !row.releaseMode }">{{ releaseLabel(row.releaseMode) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="状态" width="90" align="center">
+              <el-table-column label="状态" width="88" align="center">
                 <template #default="{ row }">
                   <el-tag :type="logSt(row.status).type" size="small">{{ logSt(row.status).label }}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="结果摘要" min-width="200" show-overflow-tooltip>
+              <!-- Q7.2：固定列合计 894 + 最小宽 240 = 1134 ≤ 1440 桌面可见宽 1141，表头不越出视口 -->
+              <el-table-column label="结果摘要" min-width="240" show-overflow-tooltip>
                 <template #default="{ row }">{{ row.resultSummary || '—' }}</template>
               </el-table-column>
               <template #empty>
@@ -181,10 +182,10 @@
                 range-separator="至"
                 start-placeholder="开始时间"
                 end-placeholder="结束时间"
-                style="width: 340px"
+                style="width: 320px"
                 @change="handleReportQuery"
               />
-              <el-button type="primary" :icon="Search" @click="handleReportQuery">查询</el-button>
+              <el-button type="primary" :icon="Search" @click="handleReportQuery">搜索</el-button>
               <el-button :icon="RefreshLeft" @click="resetReportQuery">重置</el-button>
               <el-button
                 v-hasPermi="['smartdock:assistant:audit:query']"
@@ -293,6 +294,7 @@ import {
 } from '@/api/smartdock/assistant/retention';
 import { ACT, logSt } from '@/components/Assistant/useAssistant';
 import { fmtIsoTime } from '@/components/Assistant/util';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
 import {
   auditLoginTenantLabel,
   auditOperatorLabel,
@@ -484,6 +486,16 @@ onMounted(() => loadRows());
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.filter-row :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 .audit-state {
   display: flex;

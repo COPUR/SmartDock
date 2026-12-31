@@ -1,6 +1,10 @@
 <template>
-  <div class="p-2">
-    <OperationsPageHeader :title="t('system.user.title')" :subtitle="t('system.user.subtitle')" />
+  <div class="dcs-ops-page">
+    <OperationsPageHeader :title="t('system.user.title')" :subtitle="t('system.user.subtitle')">
+      <template #actions>
+        <el-button v-has-permi="['system:user:add']" type="primary" icon="Plus" @click="handleAdd()">{{ t('system.user.addTitle') }}</el-button>
+      </template>
+    </OperationsPageHeader>
     <el-row :gutter="20">
       <!-- 部门树 -->
       <el-col :lg="4" :xs="24" class="user-dept-col">
@@ -29,34 +33,51 @@
         <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
           <div v-show="showSearch" class="mb-[10px]">
             <el-card shadow="hover">
-              <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+              <!-- 2026-12-26 Q6-1：筛选一条——主条只留登录账号/状态，其余条件收进「更多筛选」 -->
+              <el-form ref="queryFormRef" :model="queryParams" :inline="true" class="ops-filter-form">
                 <!-- 业务批9 Q5(2026-10-14): 搜索区叫法与表单字段统一为"登录账号"(原"用户名称"三处叫法不一) -->
                 <el-form-item :label="t('system.user.loginName')" prop="userName">
                   <el-input v-model="queryParams.userName" :placeholder="t('system.user.loginNamePlaceholder')" clearable @keyup.enter="handleQuery" />
                 </el-form-item>
-                <el-form-item :label="t('system.user.nickName')" prop="nickName">
-                  <el-input v-model="queryParams.nickName" :placeholder="t('system.user.nickNamePlaceholder')" clearable @keyup.enter="handleQuery" />
-                </el-form-item>
-                <el-form-item :label="t('system.user.phone')" prop="phonenumber">
-                  <el-input v-model="queryParams.phonenumber" :placeholder="t('system.user.phonePlaceholder')" clearable @keyup.enter="handleQuery" />
-                </el-form-item>
-
                 <el-form-item :label="t('shell.common.status')" prop="status">
                   <el-select v-model="queryParams.status" :placeholder="t('system.user.statusPlaceholder')" clearable>
                     <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
                   </el-select>
                 </el-form-item>
-                <el-form-item :label="t('shell.common.createTime')">
-                  <el-date-picker
-                    v-model="dateRange"
-                    value-format="YYYY-MM-DD HH:mm:ss"
-                    type="daterange"
-                    range-separator="-"
-                    :start-placeholder="t('shell.common.startDate')"
-                    :end-placeholder="t('shell.common.endDate')"
-                    :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
-                  ></el-date-picker>
-                </el-form-item>
+                <span class="more-filter-trigger-wrap">
+                  <el-popover ref="moreFilterPopoverRef" placement="bottom-start" :width="320" trigger="click">
+                    <template #reference>
+                      <el-button plain :type="moreFilterCount ? 'primary' : ''">
+                        {{ t('system.user.moreFilters') }}<span v-if="moreFilterCount" class="more-filter-badge">{{ moreFilterCount }}</span>
+                      </el-button>
+                    </template>
+                    <div class="more-filter-panel">
+                      <div class="more-filter-grid">
+                        <el-form-item :label="t('system.user.nickName')" prop="nickName" label-position="top">
+                          <el-input v-model="queryParams.nickName" :placeholder="t('system.user.nickNamePlaceholder')" clearable @keyup.enter="handleQuery" />
+                        </el-form-item>
+                        <el-form-item :label="t('system.user.phone')" prop="phonenumber" label-position="top">
+                          <el-input v-model="queryParams.phonenumber" :placeholder="t('system.user.phonePlaceholder')" clearable @keyup.enter="handleQuery" />
+                        </el-form-item>
+                        <el-form-item :label="t('shell.common.createTime')" class="more-filter-date" label-position="top">
+                          <el-date-picker
+                            v-model="dateRange"
+                            value-format="YYYY-MM-DD HH:mm:ss"
+                            type="daterange"
+                            range-separator="-"
+                            :start-placeholder="t('shell.common.startDate')"
+                            :end-placeholder="t('shell.common.endDate')"
+                            :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
+                          ></el-date-picker>
+                        </el-form-item>
+                      </div>
+                      <div class="more-filter-actions">
+                        <el-button @click="resetMoreFilters">{{ t('shell.common.reset') }}</el-button>
+                        <el-button type="primary" @click="applyMoreFilters">{{ t('layout.search.dialogTitle') }}</el-button>
+                      </div>
+                    </div>
+                  </el-popover>
+                </span>
                 <el-form-item>
                   <el-button type="primary" icon="Search" @click="handleQuery">{{ t('shell.common.search') }}</el-button>
                   <el-button icon="Refresh" @click="resetQuery">{{ t('shell.common.reset') }}</el-button>
@@ -68,24 +89,21 @@
 
         <el-card shadow="hover">
           <template #header>
-            <el-row :gutter="10">
-              <el-col :span="1.5">
-                <el-button v-has-permi="['system:user:add']" type="primary" plain icon="Plus" @click="handleAdd()">{{ t('shell.common.add') }}</el-button>
-              </el-col>
-              <el-col :span="1.5">
+            <el-row :gutter="10" class="user-toolbar" :class="{ 'is-mobile-selecting': mobileSelectMode }">
+              <el-col :span="1.5" class="user-toolbar-main">
                 <el-button v-has-permi="['system:user:add']" type="primary" plain icon="UserFilled" @click="openInviteDialog">{{ t('system.user.invite.title') }}</el-button>
               </el-col>
-              <el-col :span="1.5">
+              <el-col :span="1.5" class="user-toolbar-main">
                 <el-button v-has-permi="['system:user:edit']" type="success" plain :disabled="single" icon="Edit" @click="handleUpdate()">
                   {{ t('shell.common.edit') }}
                 </el-button>
               </el-col>
-              <el-col :span="1.5">
+              <el-col :span="1.5" class="user-toolbar-main">
                 <el-button v-has-permi="['system:user:remove']" type="danger" plain :disabled="multiple" icon="Delete" @click="handleDelete()">
                   {{ t('shell.common.delete') }}
                 </el-button>
               </el-col>
-              <el-col :span="1.5">
+              <el-col :span="1.5" class="user-toolbar-main">
                 <el-dropdown class="mt-[1px]">
                   <el-button plain type="info">
                     {{ t('shell.common.more') }}
@@ -101,6 +119,16 @@
                   </template>
                 </el-dropdown>
               </el-col>
+              <!-- Q7 手机档选择模式入口：桌面已有勾选列，只在 ≤992 显示；权限与删除按钮同口径 -->
+              <el-col v-if="!mobileSelectMode" :span="1.5" class="user-mobile-only user-mobile-select-entry">
+                <el-button v-has-permi="['system:user:remove']" plain icon="Select" @click="enterMobileSelectMode">{{ t('system.user.mobileSelect') }}</el-button>
+              </el-col>
+              <el-col v-if="mobileSelectMode" :span="1.5" class="user-mobile-only">
+                <el-button plain @click="exitMobileSelectMode">{{ t('shell.common.cancel') }}</el-button>
+              </el-col>
+              <el-col v-if="mobileSelectMode" :span="1.5" class="user-mobile-only">
+                <el-button plain :disabled="!mobileSelectableCount" @click="toggleMobileSelectAll">{{ mobileAllSelected ? t('system.user.deselectAll') : t('system.user.selectAll') }}</el-button>
+              </el-col>
               <right-toolbar v-model:show-search="showSearch" :columns="columns" :search="true" @query-table="getList"></right-toolbar>
             </el-row>
           </template>
@@ -110,7 +138,7 @@
           <ListState :loading="loading && !userList.length" :error="listError" :empty="false" @retry="getList">
           <div class="dcs-ops-table-wrap">
             <el-table v-loading="loading" class="ui-table dcs-table-only" :data="userList" @selection-change="handleSelectionChange">
-              <el-table-column type="selection" width="50" align="center" :selectable="(row: UserVO) => !isProtectedUser(row)" />
+              <el-table-column type="selection" width="46" align="center" :selectable="(row: UserVO) => !isProtectedUser(row)" />
               <el-table-column v-if="columns[0].visible" key="userId" :label="t('system.user.userId')" align="center" prop="userId" />
               <el-table-column
                 v-if="columns[1].visible"
@@ -118,6 +146,7 @@
                 :label="t('system.user.loginName')"
                 align="center"
                 prop="userName"
+                min-width="96"
                 :show-overflow-tooltip="true"
               />
               <el-table-column
@@ -126,6 +155,7 @@
                 :label="t('system.user.nickName')"
                 align="center"
                 prop="nickName"
+                min-width="96"
                 :show-overflow-tooltip="true"
               />
               <!-- UI八条Q6(2026-09-17): 只显示末级(如"26级")看不出部门归属, 用左侧部门树拼"父级 / 本级"; 树里找不到(数据权限裁剪)回退末级名。
@@ -143,7 +173,7 @@
                 </template>
               </el-table-column>
               <!-- 2026-11-01 视觉评审 ⑤：空值显示「—」，别让整列看着像坏了 -->
-              <el-table-column v-if="columns[4].visible" key="phonenumber" :label="t('system.user.phone')" align="center" prop="phonenumber" width="120">
+              <el-table-column v-if="columns[4].visible" key="phonenumber" :label="t('system.user.phone')" align="center" prop="phonenumber" width="112">
                 <template #default="scope">{{ scope.row.phonenumber || '—' }}</template>
               </el-table-column>
               <el-table-column v-if="columns[5].visible" key="userLevel" :label="t('system.user.level')" align="center" prop="userLevel" width="80">
@@ -152,9 +182,20 @@
                   <span v-else>—</span>
                 </template>
               </el-table-column>
-              <el-table-column v-if="columns[6].visible" key="status" :label="t('shell.common.status')" align="center">
+              <el-table-column v-if="columns[6].visible" key="status" :label="t('shell.common.status')" align="center" min-width="110">
                 <template #default="scope">
-                  <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" :disabled="isProtectedUser(scope.row)" @change="handleStatusChange(scope.row)"></el-switch>
+                  <div class="user-status-cell">
+                    <el-switch
+                      v-model="scope.row.status"
+                      active-value="0"
+                      inactive-value="1"
+                      :disabled="isProtectedUser(scope.row)"
+                      @change="handleStatusChange(scope.row)"
+                    ></el-switch>
+                    <span class="status-text" :class="`status-text--${userStatusMeta(scope.row.status).tone}`">
+                      <span class="status-dot" aria-hidden="true" />{{ userStatusMeta(scope.row.status).label }}
+                    </span>
+                  </div>
                 </template>
               </el-table-column>
 
@@ -164,42 +205,45 @@
                 </template>
               </el-table-column>
 
-              <el-table-column :label="t('shell.common.actions')" fixed="right" width="190" class-name="small-padding fixed-width">
+              <!-- 176 = 单元格内边距 24 + 编辑 34 + 删除 34 + 更多 53 + 两个间距 16 = 161 再留 15：160 时差 1px，「更多」会折到第二行（2026-12-26 真机量的） -->
+              <el-table-column :label="t('shell.common.actions')" width="176" class-name="small-padding fixed-width">
                 <template #default="scope">
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('shell.common.edit')" placement="top">
-                    <el-button v-hasPermi="['system:user:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
-                  </el-tooltip>
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('shell.common.delete')" placement="top">
-                    <el-button v-hasPermi="['system:user:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
-                  </el-tooltip>
-
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('system.user.resetPwd')" placement="top">
-                    <el-button v-hasPermi="['system:user:resetPwd']" link type="primary" icon="Key" @click="handleResetPwd(scope.row)"></el-button>
-                  </el-tooltip>
-
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('system.user.authRole')" placement="top">
-                    <el-button
-                      v-hasPermi="['system:user:edit']"
-                      link
-                      type="primary"
-                      icon="CircleCheck"
-                      @click="handleAuthRole(scope.row)"
-                    ></el-button>
-                  </el-tooltip>
-
-                  <el-tooltip v-if="canTransferRow(scope.row)" :content="t('system.user.transfer.title')" placement="top">
-                    <el-button v-hasPermi="['system:user:edit']" link type="warning" icon="Switch" @click="openTransferDialog()"></el-button>
-                  </el-tooltip>
-
-                  <el-tooltip v-if="!isProtectedUser(scope.row)" :content="t('system.user.cleanupAction')" placement="top">
-                    <el-button
-                      v-hasPermi="['smartdock:assistant:session:manage']"
-                      link
-                      type="warning"
-                      icon="Warning"
-                      @click="openCleanupDialog(scope.row)"
-                    ></el-button>
-                  </el-tooltip>
+                  <div class="user-row-actions">
+                    <template v-if="!isProtectedUser(scope.row)">
+                      <el-button v-hasPermi="['system:user:edit']" link type="primary" @click="handleUpdate(scope.row)">{{ t('shell.common.editShort') }}</el-button>
+                      <el-button v-hasPermi="['system:user:remove']" link type="danger" @click="handleDelete(scope.row)">{{ t('shell.common.delete') }}</el-button>
+                    </template>
+                    <el-dropdown v-if="hasUserRowMoreActions(scope.row)" trigger="click">
+                      <el-button link type="primary">
+                        {{ t('shell.common.more') }}
+                        <el-icon class="el-icon--right"><arrow-down /></el-icon>
+                      </el-button>
+                      <template #dropdown>
+                        <el-dropdown-menu>
+                          <el-dropdown-item
+                            v-if="!isProtectedUser(scope.row) && checkPermi(['system:user:edit'])"
+                            @click="handleAuthRole(scope.row)"
+                            >{{ t('system.user.authRole') }}</el-dropdown-item
+                          >
+                          <el-dropdown-item
+                            v-if="!isProtectedUser(scope.row) && checkPermi(['system:user:resetPwd'])"
+                            @click="handleResetPwd(scope.row)"
+                            >{{ t('system.user.resetPwd') }}</el-dropdown-item
+                          >
+                          <el-dropdown-item
+                            v-if="canTransferRow(scope.row) && checkPermi(['system:user:edit'])"
+                            @click="openTransferDialog()"
+                            >{{ t('system.user.transfer.title') }}</el-dropdown-item
+                          >
+                          <el-dropdown-item
+                            v-if="!isProtectedUser(scope.row) && checkPermi(['smartdock:assistant:session:manage'])"
+                            @click="openCleanupDialog(scope.row)"
+                            >{{ t('system.user.cleanupAction') }}</el-dropdown-item
+                          >
+                        </el-dropdown-menu>
+                      </template>
+                    </el-dropdown>
+                  </div>
                 </template>
               </el-table-column>
               <template #empty>
@@ -208,40 +252,66 @@
             </el-table>
 
             <!-- 2026-11-01 Q3=乙：手机档两行列表，替代 560px 宽表的横滑 -->
-            <mobile-row-list :rows="userList" row-key="userId" :loading="loading" :empty-text="t('system.user.empty')">
-              <template #title="{ row }">{{ row.nickName || row.userName }}</template>
-              <template #badge="{ row }">
-                <el-switch
-                  v-model="row.status"
-                  active-value="0"
-                  inactive-value="1"
-                  :disabled="isProtectedUser(row)"
-                  @change="handleStatusChange(row)"
-                />
-              </template>
-              <template #meta="{ row }">
-                <span>{{ row.userName }}</span>
-                <span v-if="row.phonenumber">{{ row.phonenumber }}</span>
-                <span v-if="row.deptName">{{ deptDisplay(row) }}</span>
-              </template>
-              <template #foot="{ row }">{{ row.createTime }}</template>
-              <template #actions="{ row }">
-                <el-button v-if="!isProtectedUser(row)" v-hasPermi="['system:user:edit']" size="small" @click="handleUpdate(row)">{{ t('shell.common.editShort') }}</el-button>
-                <el-button v-if="!isProtectedUser(row)" v-hasPermi="['system:user:remove']" size="small" type="danger" plain @click="handleDelete(row)">{{ t('shell.common.delete') }}</el-button>
-                <el-button v-if="canTransferRow(row)" v-hasPermi="['system:user:edit']" size="small" type="warning" plain @click="openTransferDialog()"
-                  >{{ t('system.user.transfer.title') }}</el-button
-                >
-                <el-button
-                  v-if="!isProtectedUser(row)"
-                  v-hasPermi="['smartdock:assistant:session:manage']"
-                  size="small"
-                  type="warning"
-                  plain
-                  @click="openCleanupDialog(row)"
-                  >{{ t('system.user.cleanupAction') }}</el-button
-                >
-              </template>
-            </mobile-row-list>
+            <div class="user-mobile-list-wrap" :class="{ 'is-selecting': mobileSelectMode }">
+              <mobile-row-list :rows="userList" row-key="userId" :loading="loading" :empty-text="t('system.user.empty')">
+                <template #title="{ row }">
+                  <span class="user-mobile-title">
+                    <el-checkbox
+                      v-if="mobileSelectMode"
+                      class="user-mobile-check"
+                      :model-value="isMobileUserSelected(mobileSelectedIds, row)"
+                      :disabled="isMobileSelectProtected(row)"
+                      :title="isMobileSelectProtected(row) ? t('system.user.protectedNotSelectable') : ''"
+                      :aria-label="t('system.user.selectUserAria', { name: row.nickName || row.userName })"
+                      @change="handleMobileRowCheck(row, $event === true)"
+                    />
+                    <span class="user-mobile-name">{{ row.nickName || row.userName }}</span>
+                    <span v-if="mobileRoleTags(row).length" class="role-tags mobile-role-tags">
+                      <el-tag v-for="role in mobileRoleTags(row)" :key="role.roleId" effect="plain">{{ role.roleName }}</el-tag>
+                    </span>
+                    <span v-if="mobileSelectMode && isMobileSelectProtected(row)" class="user-mobile-protected-tip">{{ t('system.user.notSelectable') }}</span>
+                  </span>
+                </template>
+                <template #badge="{ row }">
+                  <span class="mobile-status">
+                    <span class="status-text" :class="`status-text--${userStatusMeta(row.status).tone}`">
+                      <span class="status-dot" aria-hidden="true" />{{ userStatusMeta(row.status).label }}
+                    </span>
+                    <el-switch
+                      v-model="row.status"
+                      active-value="0"
+                      inactive-value="1"
+                      :disabled="isProtectedUser(row)"
+                      @change="handleStatusChange(row)"
+                    />
+                  </span>
+                </template>
+                <template #meta="{ row }">
+                  <span>{{ row.userName }}</span>
+                  <span v-if="row.phonenumber">{{ row.phonenumber }}</span>
+                  <span v-if="row.deptName">{{ deptDisplay(row) }}</span>
+                </template>
+                <template #foot="{ row }">{{ row.createTime }}</template>
+                <template #actions="{ row }">
+                  <template v-if="!mobileSelectMode">
+                    <el-button v-if="!isProtectedUser(row)" v-hasPermi="['system:user:edit']" size="small" @click="handleUpdate(row)">{{ t('shell.common.editShort') }}</el-button>
+                    <el-button v-if="!isProtectedUser(row)" v-hasPermi="['system:user:remove']" size="small" type="danger" plain @click="handleDelete(row)">{{ t('shell.common.delete') }}</el-button>
+                    <el-button v-if="canTransferRow(row)" v-hasPermi="['system:user:edit']" size="small" type="warning" plain @click="openTransferDialog()"
+                      >{{ t('system.user.transfer.title') }}</el-button
+                    >
+                    <el-button
+                      v-if="!isProtectedUser(row)"
+                      v-hasPermi="['smartdock:assistant:session:manage']"
+                      size="small"
+                      type="warning"
+                      plain
+                      @click="openCleanupDialog(row)"
+                      >{{ t('system.user.cleanupAction') }}</el-button
+                    >
+                  </template>
+                </template>
+              </mobile-row-list>
+            </div>
           </div>
           </ListState>
 
@@ -252,6 +322,14 @@
             :total="total"
             @pagination="getList"
           />
+
+          <!-- Q7 手机档底部固定条：已选 N 人 + 批量删除；桌面 1440 不显示 -->
+          <div v-if="mobileSelectMode" class="user-mobile-select-bar">
+            <span class="user-mobile-select-count">{{ t('system.user.mobileSelectedCount', { count: mobileSelectedCount }) }}</span>
+            <el-button v-has-permi="['system:user:remove']" type="danger" plain :disabled="mobileSelectedCount === 0" @click="handleMobileBatchDelete">
+              {{ t('system.user.batchDelete') }}
+            </el-button>
+          </div>
         </el-card>
       </el-col>
     </el-row>
@@ -475,11 +553,7 @@
               />
             </el-select>
             <div class="transfer-dialog__hint">
-              {{
-                t('system.user.transfer.candidatesHint', {
-                  fallback: transferDialog.candidatesFallback ? t('system.user.transfer.candidatesFallbackSuffix') : ''
-                })
-              }}
+              {{ t('system.user.transfer.candidatesHint', { fallback: transferDialog.candidatesFallback ? t('system.user.transfer.candidatesFallbackSuffix') : '' }) }}
             </div>
           </el-form-item>
           <el-form-item :label="t('system.user.transfer.confirmAccountLabel')">
@@ -584,6 +658,18 @@ import MobileRowList from '@/components/MobileRowList/index.vue';
 import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
 import ListState from '@/components/ListState/index.vue';
 import { buildLoginNameChangeConfirmMessage, shouldConfirmLoginNameChange } from './utils/userNameChangePolicy';
+import { countUserMoreFilters } from './filterBar';
+import { buildDeleteConfirmMessage } from '../deleteConfirm';
+import { defaultUserColumnVisibility, hasUserRowMoreActions as hasUserRowMoreActionsPolicy, userStatusMeta } from './utils/tablePolicy';
+import {
+  buildMobileBatchDeletePayload,
+  countMobileSelection,
+  isAllMobileSelectableSelected,
+  isMobileUserSelected,
+  mobileRoleTags,
+  selectableMobileUserIds,
+  toggleMobileUserSelection
+} from './utils/mobileSelect';
 import {
   buildInviteLink,
   canShowTransferOwner,
@@ -604,16 +690,38 @@ const ownerUserId = ref<number | string | null>(null);
 const deployment = ref<DeploymentVo | null>(null);
 const isProtectedUser = (row: { userId?: string | number | null }) =>
   row.userId === 1 || (ownerUserId.value != null && String(row.userId) === String(ownerUserId.value));
+/** Q7 手机批量选择额外排除当前登录人：后端删自己会拒绝整批，勾上只会白点一次 */
+const isMobileSelectProtected = (row: { userId?: string | number | null }) =>
+  isProtectedUser(row) || (row.userId != null && String(row.userId) === String(useUserStore().userId ?? ''));
 /** 仅当前部署 owner 在 owner 行看到「转交负责人」入口 */
 const canTransferRow = (row: { userId?: string | number | null }) => {
   return canShowTransferOwner(row, deployment.value, useUserStore().userId);
+};
+/**
+ * 操作列「更多」是否有可见项：四个下拉项的条件与模板逐条对齐。
+ * 「分配角色」只看编辑权限——漏算它，只有编辑权限的自定义角色会整个丢掉这个入口（旧版是独立按钮）。
+ */
+const hasUserRowMoreActions = (row: UserVO) => {
+  const protectedUser = isProtectedUser(row);
+  const canEdit = checkPermi(['system:user:edit']);
+  return hasUserRowMoreActionsPolicy({
+    protectedUser,
+    canAuthRole: !protectedUser && canEdit,
+    canTransfer: canTransferRow(row) && canEdit,
+    canResetPwd: !protectedUser && checkPermi(['system:user:resetPwd']),
+    canCleanup: !protectedUser && checkPermi(['smartdock:assistant:session:manage'])
+  });
 };
 const loading = ref(true);
 // 2026-11-01 Q3=乙：手机档默认收起筛选区（否则表格/行卡要滚过一整屏表单才看得到）
 const showSearch = ref(!window.matchMedia('(max-width: 992px)').matches);
 const ids = ref<Array<number | string>>([]);
+const selectedRows = ref<UserVO[]>([]);
 const single = ref(true);
 const multiple = ref(true);
+/** Q7 手机档选择模式：与桌面勾选列分开维护，进入后隐藏卡片单条按钮、底部批量删除 */
+const mobileSelectMode = ref(false);
+const mobileSelectedIds = ref<Array<number | string>>([]);
 const total = ref(0);
 const dateRange = ref<[string, string]>(['', '']);
 const deptName = ref('');
@@ -641,7 +749,8 @@ const upload = reactive<ImportOption>({
 // 列显隐信息
 // U-04(2026-10-26 拍板A)：表格可用宽 ≈ (视口-侧栏-页边距)×20/24，全列最小合计约 920px，1440 才勉强放下；
 // 更窄档手机号码列会被固定操作列的 sticky 浮层盖成 ~51px 窄条，故 <1440 默认收起 部门/角色/级别 三个低优先列（列设置里可随时开回）
-const narrowViewport = window.innerWidth < 1440;
+// 样板页列宽预算：编号/创建时间/级别默认收起，状态列加宽到 110、操作列只留编辑/删除 + 更多，默认列宽合计 900px
+const columnVisibility = defaultUserColumnVisibility(window.innerWidth);
 const columnLabelKeys = [
   'system.user.userId',
   'system.user.loginName',
@@ -654,18 +763,18 @@ const columnLabelKeys = [
   'system.user.role'
 ] as const;
 const columns = ref<FieldOption[]>([
-  { key: 0, label: t(columnLabelKeys[0]), visible: false, children: [] },
-  { key: 1, label: t(columnLabelKeys[1]), visible: true, children: [] },
-  { key: 2, label: t(columnLabelKeys[2]), visible: true, children: [] },
-  { key: 3, label: t(columnLabelKeys[3]), visible: !narrowViewport, children: [] },
-  { key: 4, label: t(columnLabelKeys[4]), visible: true, children: [] },
-  { key: 5, label: t(columnLabelKeys[5]), visible: !narrowViewport, children: [] },
-  { key: 6, label: t(columnLabelKeys[6]), visible: true, children: [] },
+  { key: 0, label: t('system.user.userId'), visible: columnVisibility.userId, children: [] },
+  { key: 1, label: t('system.user.loginName'), visible: columnVisibility.userName, children: [] },
+  { key: 2, label: t('system.user.nickName'), visible: columnVisibility.nickName, children: [] },
+  { key: 3, label: t('system.user.dept'), visible: columnVisibility.deptName, children: [] },
+  { key: 4, label: t('system.user.phone'), visible: columnVisibility.phonenumber, children: [] },
+  { key: 5, label: t('system.user.level'), visible: columnVisibility.userLevel, children: [] },
+  { key: 6, label: t('shell.common.status'), visible: columnVisibility.status, children: [] },
   // 默认收起：1440 下内容区只有 920px，这一列会把操作列挤出卡片（列设置里可随时打开）
-  { key: 7, label: t(columnLabelKeys[7]), visible: false, children: [] },
+  { key: 7, label: t('shell.common.createTime'), visible: columnVisibility.createTime, children: [] },
   // 业务批9 Q6(2026-10-14 拍板A): 角色列——列表直判谁是管理员/发布人/成员(原只能点编辑弹窗看);
   // 后端分页已按 userIds 聚合 roles; 追加在数组尾部避免重排既有下标绑定
-  { key: 8, label: t(columnLabelKeys[8]), visible: !narrowViewport, children: [] }
+  { key: 8, label: t('system.user.role'), visible: columnVisibility.roleNames, children: [] }
 ]);
 watch(locale, () => {
   columns.value.forEach((col, idx) => {
@@ -675,6 +784,7 @@ watch(locale, () => {
 
 const deptTreeRef = ref<ElTreeInstance>();
 const queryFormRef = ref<ElFormInstance>();
+const moreFilterPopoverRef = ref();
 const userFormRef = ref<ElFormInstance>();
 const uploadRef = ref<ElUploadInstance>();
 const formDialogRef = ref<ElDialogInstance>();
@@ -823,6 +933,20 @@ const rules = computed<ElFormRules>(() => ({
   roleIds: [{ required: true, message: t('system.user.roleRequired'), trigger: 'blur' }]
 }));
 
+/** 已收起的生效条件数量：用户昵称 / 手机号码 / 创建时间（主条已有登录账号+状态） */
+const moreFilterCount = computed(() =>
+  countUserMoreFilters({
+    nickName: queryParams.value.nickName,
+    phonenumber: queryParams.value.phonenumber,
+    dateRange: dateRange.value
+  })
+);
+
+/** Q7 手机档：当前页可勾选 / 已选 / 全选判定，只认当前页仍存在的非受保护用户 */
+const mobileSelectableCount = computed(() => selectableMobileUserIds(userList.value, isMobileSelectProtected).length);
+const mobileSelectedCount = computed(() => countMobileSelection(userList.value, mobileSelectedIds.value, isMobileSelectProtected));
+const mobileAllSelected = computed(() => isAllMobileSelectableSelected(userList.value, mobileSelectedIds.value, isMobileSelectProtected));
+
 /** 通过条件过滤节点  */
 const filterNode = (value: string, data: any) => {
   if (!value) return true;
@@ -840,11 +964,22 @@ watchEffect(
 
 /** 查询用户列表 */
 const listError = ref(false);
+/** Q7 手机档：退出选择模式并清空已选，切换分页 / 刷新后不残留旧 ids（同时清掉桌面勾选态，防取消确认后误删） */
+const resetMobileSelect = () => {
+  mobileSelectMode.value = false;
+  mobileSelectedIds.value = [];
+  ids.value = [];
+  selectedRows.value = [];
+  single.value = true;
+  multiple.value = true;
+};
 /** 清空勾选：表格被空态/错误态卸载时 EP 不会发 selection-change，ids 会留着旧用户导致误删 */
 const clearSelection = () => {
   ids.value = [];
+  selectedRows.value = [];
   single.value = true;
   multiple.value = true;
+  resetMobileSelect();
 };
 const getList = async () => {
   loading.value = true;
@@ -885,10 +1020,16 @@ const deptDisplay = (row: UserVO): string => {
 
 /** 查询部门下拉树结构 */
 const getDeptTree = async () => {
-  const res = await api.deptTreeSelect();
-  deptOptions.value = res.data;
-  buildDeptFlatMap(res.data);
-  enabledDeptOptions.value = filterDisabledDept(res.data);
+  try {
+    const res = await api.deptTreeSelect();
+    deptOptions.value = res.data ?? [];
+    buildDeptFlatMap(deptOptions.value);
+    enabledDeptOptions.value = filterDisabledDept(deptOptions.value);
+  } catch (e) {
+    console.warn('[system/user] failed to load department tree:', e);
+    deptOptions.value = [];
+    enabledDeptOptions.value = [];
+  }
 };
 
 /**
@@ -924,21 +1065,80 @@ const handleQuery = () => {
 const resetQuery = () => {
   dateRange.value = ['', ''];
   queryFormRef.value?.resetFields();
+  // 弹层首次打开前收起项尚未挂载，resetFields 不一定覆盖到，显式清空保证重置完整
+  queryParams.value.nickName = '';
+  queryParams.value.phonenumber = '';
   queryParams.value.pageNum = 1;
   queryParams.value.deptId = undefined;
   deptTreeRef.value?.setCurrentKey(undefined);
   handleQuery();
 };
 
+/** 更多筛选弹层：查询复用主条 handleQuery 并收起弹层 */
+const applyMoreFilters = () => {
+  handleQuery();
+  moreFilterPopoverRef.value?.hide?.();
+};
+
+/** 更多筛选弹层：重置清空全部条件并回到第一页 */
+const resetMoreFilters = () => {
+  resetQuery();
+  moreFilterPopoverRef.value?.hide?.();
+};
+
 /** 删除按钮操作 */
 const handleDelete = async (row?: UserVO) => {
   const userIds = row?.userId || ids.value;
-  const [err] = await to(proxy?.$modal.confirm(t('system.user.deleteConfirm', { ids: userIds })) as any);
+  const targets = (row ? [row] : selectedRows.value).map((item) => ({
+    id: item.userId,
+    name: item.userName || item.nickName
+  }));
+  const confirmMessage = buildDeleteConfirmMessage(t('system.user.entityLabel'), targets);
+  // Q7：批量删除（桌面勾选 / 手机选择模式）确认文案写清人数
+  const confirmWithCount = !row && targets.length ? t('system.user.deleteCountSuffix', { message: confirmMessage, count: targets.length }) : confirmMessage;
+  const [err] = await to(proxy?.$modal.confirm(confirmWithCount) as any);
   if (!err) {
     await api.delUser(userIds);
     await getList();
     proxy?.$modal.msgSuccess(t('shell.common.deleteSuccess'));
   }
+};
+
+/** Q7 手机档：进入选择模式（清空上次残留，工具栏切「取消 / 全选」） */
+const enterMobileSelectMode = () => {
+  mobileSelectedIds.value = [];
+  mobileSelectMode.value = true;
+};
+/** Q7 手机档：退出选择模式，恢复原工具栏与卡片单条按钮 */
+const exitMobileSelectMode = () => {
+  resetMobileSelect();
+};
+/** Q7 手机档：单个勾选（受保护账号由纯函数拦截） */
+const handleMobileRowCheck = (row: UserVO, checked: boolean) => {
+  mobileSelectedIds.value = toggleMobileUserSelection(mobileSelectedIds.value, row, isMobileSelectProtected, checked);
+};
+/** Q7 手机档：全选 / 取消全选（只选当前页可勾选的非受保护用户） */
+const toggleMobileSelectAll = () => {
+  if (mobileAllSelected.value) {
+    mobileSelectedIds.value = [];
+    return;
+  }
+  mobileSelectedIds.value = selectableMobileUserIds(userList.value, isMobileSelectProtected);
+};
+/** Q7 手机档批量删除：写入 ids / selectedRows 后调用无参 handleDelete（沿用同一套确认与请求） */
+const handleMobileBatchDelete = async () => {
+  const payload = buildMobileBatchDeletePayload<UserVO>(userList.value, mobileSelectedIds.value, isMobileSelectProtected);
+  if (!payload.rows.length) return;
+  ids.value = payload.ids;
+  selectedRows.value = payload.rows;
+  single.value = payload.rows.length !== 1;
+  multiple.value = payload.rows.length === 0;
+  await handleDelete();
+  // 取消确认时 handleDelete 不会刷新列表：立刻清掉临时写入的桌面勾选态，避免退出选择模式后残留 ids 误删
+  ids.value = [];
+  selectedRows.value = [];
+  single.value = true;
+  multiple.value = true;
 };
 
 /** 用户状态修改  */
@@ -1060,6 +1260,7 @@ const handleResetPwd = async (row: UserVO) => {
 /** 选择条数  */
 const handleSelectionChange = (selection: UserVO[]) => {
   ids.value = selection.map((item) => item.userId);
+  selectedRows.value = selection;
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 };
@@ -1365,6 +1566,18 @@ async function handleDeptChange(value: number | string) {
 </script>
 
 <style lang="scss" scoped>
+/* 页头一行：标题/副标题与主操作同排，窄屏自动换行 */
+.dcs-ops-page :deep(.dcs-ops-header) {
+  margin-bottom: 12px;
+}
+.dcs-ops-page :deep(.dcs-ops-header__title-row) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 /* 数据权限裁剪后补齐的祖先部门仅作层级展示(disabled): 置灰且不可点(点击行为由 el-tree disabled 拦截) */
 /* 2026-11-01 Q3=乙：手机档部门树占满整屏，先让位给行卡片 */
 @media (max-width: 992px) {
@@ -1377,12 +1590,132 @@ async function handleDeptChange(value: number | string) {
   color: var(--el-text-color-placeholder);
   cursor: not-allowed;
 }
+
+/* 状态用「文字 + 小圆点」，操作列文字按钮 + 更多 */
+.user-status-cell,
+.mobile-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.status-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--app-faint);
+  white-space: nowrap;
+}
+.status-text--success {
+  color: var(--app-success-text, var(--el-color-success));
+}
+.status-text--muted {
+  color: var(--app-faint);
+}
+.status-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.user-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.user-row-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
 /* 业务批9 Q6: 角色列多标签排开(一人多角色时不撑爆行高) */
 .role-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   justify-content: center;
+}
+
+/* Q7 手机档用户管理：角色标签 / 选择模式 / 底部批量删除（桌面 1440 保持原样） */
+.user-mobile-only {
+  display: none;
+}
+.user-mobile-list-wrap {
+  min-width: 0;
+}
+.user-mobile-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--dcs-space-xs) var(--dcs-space-sm);
+  min-width: 0;
+}
+.user-mobile-check {
+  flex: 0 0 auto;
+  height: 22px;
+  margin-right: 0;
+}
+.user-mobile-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mobile-role-tags {
+  justify-content: flex-start;
+}
+.user-mobile-protected-tip {
+  color: var(--dcs-text-secondary);
+  font-size: var(--dcs-font-xs);
+  white-space: nowrap;
+}
+.user-mobile-select-bar {
+  display: none;
+}
+
+@media (max-width: 992px) {
+  .user-mobile-only {
+    display: block;
+  }
+  /* 选择模式下工具栏由「邀请成员 / 修改 / 删除 / 更多」切为「取消 / 全选」，右侧搜索 / 刷新 / 列设置保留 */
+  .user-toolbar.is-mobile-selecting .user-toolbar-main {
+    display: none;
+  }
+  .user-mobile-list-wrap :deep(.dcs-card-title) {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+  .user-mobile-list-wrap.is-selecting {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  .user-mobile-select-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dcs-space-md);
+    /* 右侧给悬浮助手球留位，避免 390 下遮住「批量删除」 */
+    padding: var(--dcs-space-md) calc(var(--dcs-space-lg) + 80px) calc(var(--dcs-space-md) + env(safe-area-inset-bottom, 0px)) var(--dcs-space-lg);
+    border-top: 1px solid var(--dcs-border-color-lighter);
+    background: var(--dcs-bg-card);
+  }
+  .user-mobile-select-count {
+    color: var(--dcs-text-primary);
+    font-size: var(--dcs-font-base);
+    font-weight: 600;
+    white-space: nowrap;
+  }
 }
 
 /* 字典状态标签统一成药丸形（共用 DictTag 渲染的 el-tag 只调形状，不换组件） */
@@ -1497,5 +1830,80 @@ async function handleDeptChange(value: number | string) {
   color: var(--dcs-text-secondary);
   font-size: var(--dcs-font-xs);
   line-height: 1.5;
+}
+
+/* 2026-12-26 Q6-1：筛选一条 + 更多筛选弹层（沿用 --app-* / --dcs-* 令牌） */
+.more-filter-trigger-wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 12px 18px 0;
+}
+.more-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: var(--dcs-pill-radius);
+  background: var(--el-color-primary);
+  color: var(--el-color-white);
+  font-size: var(--dcs-font-xs);
+  line-height: 1;
+}
+.more-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dcs-space-md);
+}
+.more-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dcs-space-md);
+}
+.more-filter-grid :deep(.el-form-item) {
+  margin-bottom: 0;
+  margin-right: 0;
+  min-width: 0;
+}
+.more-filter-grid :deep(.el-select),
+.more-filter-grid :deep(.el-input),
+.more-filter-grid :deep(.el-date-editor) {
+  width: 100%;
+}
+.more-filter-date {
+  grid-column: 1 / -1;
+}
+.more-filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--dcs-space-sm);
+}
+@media (max-width: 640px) {
+  .more-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 576px) {
+  .ops-filter-form :deep(.el-form-item) {
+    display: flex;
+    width: 100%;
+    margin-right: 0;
+  }
+  .ops-filter-form :deep(.el-form-item__content) {
+    flex: 1;
+    min-width: 0;
+  }
+  .ops-filter-form :deep(.el-input),
+  .ops-filter-form :deep(.el-select),
+  .ops-filter-form :deep(.el-date-editor) {
+    width: 100%;
+  }
+  .more-filter-trigger-wrap {
+    width: 100%;
+    margin-right: 0;
+  }
 }
 </style>

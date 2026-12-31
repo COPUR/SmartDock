@@ -9,7 +9,7 @@ export const authZhCN = {
     inviteExpireLine: '邀请有效期至：{expireAt}'
   },
   footer: {
-    copyright: 'Copyright © 2024-2026 SmartDock 演示部署方 All Rights Reserved.'
+    copyright: 'Copyright © 2024-2026 SmartDock 部署运营方 All Rights Reserved.'
   },
   scene: {
     tagline: '用户画像与 AI 助手的工作台',

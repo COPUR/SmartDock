@@ -1,5 +1,8 @@
 export const systemTrTR = {
   config: {
+    pageTitle: 'Parametre Ayarları',
+    pageSubtitle: 'Sistem çalışma parametrelerini yönetin',
+    entityLabel: 'parametre',
     name: 'Parametre Adı',
     namePlaceholder: 'Parametre adını girin',
     key: 'Parametre Anahtarı',
@@ -19,6 +22,10 @@ export const systemTrTR = {
     deleteConfirm: '"{ids}" kimlikli parametre kayıtlarını silmek istediğinizden emin misiniz?'
   },
   role: {
+    pageTitle: 'Rol Yönetimi',
+    pageSubtitle: 'Rol izinleri ve üye yetkilendirme',
+    entityLabel: 'rol',
+    authUserSubtitle: 'Bu role kullanıcı ekleyin veya kaldırın',
     name: 'Rol Adı',
     namePlaceholder: 'Rol adını girin',
     key: 'Yetki Anahtarı',
@@ -74,6 +81,14 @@ export const systemTrTR = {
     }
   },
   tenant: {
+    pageTitle: 'Kiracı Yönetimi',
+    pageSubtitle: 'Kiracılar, paketler ve hesap durumu',
+    entityLabel: 'kiracı',
+    syncDict: 'Kiracı Sözlüklerini Eşitle',
+    syncConfig: 'Kiracı Parametrelerini Eşitle',
+    packageLoadFailed: 'Paket listesi şu anda okunamıyor',
+    packageEmpty: 'Henüz paket yok',
+    goCreatePackage: 'Paket oluştur →',
     id: 'Kiracı Kimliği',
     idPlaceholder: 'Kiracı kimliğini girin',
     contactUser: 'İletişim Kişisi',
@@ -82,8 +97,6 @@ export const systemTrTR = {
     contactPhonePlaceholder: 'İletişim telefonunu girin',
     companyName: 'Kuruluş Adı',
     companyNamePlaceholder: 'Kuruluş adını girin',
-    syncDict: 'Kiracı Sözlüklerini Eşitle',
-    syncConfig: 'Kiracı Parametrelerini Eşitle',
     creditCode: 'Kayıt Numarası',
     creditCodePlaceholder: 'Birleşik kuruluş kayıt numarasını girin',
     expireTime: 'Bitiş Zamanı',
@@ -128,6 +141,18 @@ export const systemTrTR = {
     syncConfigConfirm: 'Tüm kiracı parametre yapılandırmalarını eşitlemek istediğinizden emin misiniz?'
   },
   user: {
+    authRoleSubtitle: 'Bu hesaba rol atayın',
+    entityLabel: 'kullanıcı',
+    moreFilters: 'Daha Fazla Filtre',
+    mobileSelect: 'Seç',
+    selectAll: 'Tümünü Seç',
+    deselectAll: 'Seçimi Kaldır',
+    protectedNotSelectable: 'Korunan hesaplar seçilemez',
+    selectUserAria: '{name} seç',
+    notSelectable: 'Seçilemez',
+    mobileSelectedCount: '{count} seçildi',
+    batchDelete: 'Toplu Sil',
+    deleteCountSuffix: '{message} (toplam {count} kişi)',
     title: 'Kullanıcı Yönetimi',
     subtitle: 'Hesap, bölüm ve rol yönetimi',
     searchDept: 'Bölüm ara',

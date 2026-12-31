@@ -55,7 +55,8 @@ import java.util.function.Function;
  * <p>告警链: 差异 → {@link WalletAlertService#publishReconcileAlert}(事务内) →
  * WalletAlertEvent(WALLET_RECONCILE_MISMATCH) → dcs 侧 WalletAlertNoticeAdapter 同步翻译 →
  * 站内信风险分组。该字面量被 NoticeMapper.xml/NoticeServiceImpl/前端 noticePresentation
- * 硬编码过滤, 禁改字。未处理差异每晚重复告警(有意设计, 对账守卫不静默)。</p>
+ * 硬编码过滤, 禁改字。2026-12-29 Q6.3: 同一差异内容只告一次（去重键按内容摘要，无日期），
+ * 差异变化或新增时才再提醒；正文全部人话，不出现内部口令/原始错误。</p>
  *
  * @author smartdock
  */
@@ -152,39 +153,39 @@ public class WalletReconcileJob {
                 BigDecimal diff = row.getBalanceAmount().subtract(row.getLedgerNet());
                 // 2026-10-30 题4：金额走人话格式化（10.0000 → 10.00；分以下差额保留位数，别报「差 0.00」）
                 addFinding(tenantFindings, tenantBalanceDiffs, row.getTenantId(), String.format(
-                    "钱包 %d 余额 %s 元，与流水净额差 %s 元（已知基线 %s 元）", row.getWalletId(),
+                    "钱包 %d 余额 %s 元，与流水净额差 %s 元（已登记的历史差额 %s 元）", row.getWalletId(),
                     HumanText.money(row.getBalanceAmount()), HumanText.money(diff),
                     HumanText.money(knownBalanceDiffs.getOrDefault(row.getWalletId(), BigDecimal.ZERO))));
             }
             for (WalletReconcileChainBreakVo row : newBreaks) {
                 addFinding(tenantFindings, tenantChainBreaks, row.getTenantId(), String.format(
-                    "流水链断裂：ledger %d 期初 %s 元 ≠ 前笔期末 %s 元", row.getLedgerId(),
+                    "流水链断裂：流水 #%d 期初 %s 元 ≠ 前一笔期末 %s 元", row.getLedgerId(),
                     HumanText.money(row.getBalanceBefore()), HumanText.money(row.getPrevAfter())));
             }
             for (WalletReconcileDeductNullVo row : newDeductNulls) {
                 addFinding(tenantFindings, tenantDeductNulls, row.getTenantId(), String.format(
-                    "DEDUCT 空 biz_id 流水 %d 条（基线 %d 条）", row.getNullBizCount(),
+                    "扣费流水缺少业务单号 %d 条（已登记的历史条数 %d 条）", row.getNullBizCount(),
                     deductBaseline.getOrDefault(row.getTenantId(), 0L)));
             }
             for (WalletReconcileAssistantVo row : assistantDiffs) {
                 addFinding(tenantFindings, tenantAssistantDiffs, row.getTenantId(), String.format(
-                    "助手计费不平：单据 %d 笔 / 漏扣 %d 笔 / 非本币免扣 %d 笔 / 单据合计 %s 元 vs 流水合计 %s 元",
+                    "助手计费不平：单据 %d 笔、漏扣 %d 笔、外币免扣 %d 笔；单据合计 %s 元，流水合计 %s 元",
                     row.getUsageCount(), row.getDeductMissing(),
                     row.getNonCnyExempt() == null ? 0 : row.getNonCnyExempt(),
                     HumanText.money(row.getUsageSum()), HumanText.money(row.getLedgerSum())));
             }
             for (WalletReconcileCoverageVo row : coverageDiffs) {
                 addFinding(tenantFindings, tenantCoverageDiffs, row.getTenantId(), String.format(
-                    "两层覆盖缺口：%d 笔成功调用在积分与钱包两本账都找不到流水（可能两边都没扣）",
+                    "扣费记账缺口：%d 笔成功调用在积分和钱包两边都找不到流水（可能两边都没扣）",
                     row.getMissingCount()));
             }
             for (WalletReconcileRequestIdVo row : idIssues) {
                 addFinding(tenantFindings, tenantIdIssues, row.getTenantId(),
-                    row.getDetail() + "：" + row.getCnt() + " 条");
+                    humanizeRequestIdDetail(row.getDetail()) + "：" + row.getCnt() + " 条");
             }
             tenantFindings.keySet().forEach(tenantId -> walletAlertService.publishReconcileAlert(
                 tenantId, "钱包对账发现新差异",
-                "巡检发现以下白名单外差异(只报警不动账, 请核查):\n" + String.join("\n", tenantFindings.get(tenantId)),
+                "对账发现以下差异（只提醒，不会自动改账，请核查）：\n" + String.join("\n", tenantFindings.get(tenantId)),
                 Map.of("balanceDiffs", tenantBalanceDiffs.getOrDefault(tenantId, 0),
                     "chainBreaks", tenantChainBreaks.getOrDefault(tenantId, 0),
                     "deductNullTenants", tenantDeductNulls.getOrDefault(tenantId, 0),
@@ -296,6 +297,21 @@ public class WalletReconcileJob {
         return rows.stream()
             .filter(row -> row.getMissingCount() != null && row.getMissingCount() > 0)
             .toList();
+    }
+
+    /**
+     * Q6.1: request_id 检查明细兜底人话化——旧模板/SQL 若带内部口令或字段名，进通知前统一替换，
+     * 保证用户看到的是「扣费流水」「请求编号」「业务单号」。SQL 本身也已同步改成人话（双保险）。
+     */
+    static String humanizeRequestIdDetail(String detail) {
+        if (detail == null || detail.isBlank()) {
+            return "流水请求编号异常";
+        }
+        String text = detail.replace("DEDUCT", "扣费")
+            .replace("request_id", "请求编号")
+            .replace("biz_id", "业务单号");
+        // 旧模板里英文词两侧带空格（「积分 DEDUCT 流水」），替换后收拢中文之间的空格
+        return text.replaceAll("(?<=[\\u4e00-\\u9fa5]) +(?=[\\u4e00-\\u9fa5])", "");
     }
 
     /** Q4 检查⑥：null/0 防御性过滤；每条正数异常都要进告警正文。 */

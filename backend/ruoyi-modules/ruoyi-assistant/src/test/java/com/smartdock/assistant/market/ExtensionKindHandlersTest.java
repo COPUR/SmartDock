@@ -11,6 +11,7 @@ import com.smartdock.market.service.ThemeExtensionHandler;
 import com.smartdock.market.mapper.ThemeConfigMapper;
 import org.dromara.common.core.domain.R;
 import org.dromara.system.domain.SysConfig;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -54,8 +56,11 @@ class ExtensionKindHandlersTest {
     private static final String TENANT = "000000";
     private static final Long USER = 1L;
 
+        private static org.springframework.context.ApplicationContext previousSpringContext;
+
     @BeforeAll
     static void seedPureUnitTestInfrastructure() {
+        previousSpringContext = org.dromara.common.core.utils.SpringUtils.getApplicationContext();
         // ThemeExtensionHandler 写完配置行会 CacheUtils.evict（SpringUtils.getBean 起家）——
         // 纯单测塞一个 NoOp 缓存管理器，同画像引擎 ProfileMainViewPageTest 配方
         org.springframework.context.ConfigurableApplicationContext ctx =
@@ -163,7 +168,8 @@ class ExtensionKindHandlersTest {
         verify(mcpConfig, times(1)).save(any());
 
         service.install("theme-warm-paper", TENANT, USER);
-        verify(themeConfigMapper).insertTenantConfig(any(), eq(TENANT), anyString(), anyString(), eq("warm"), any());
+        // Q1.3：主题卡已下架，主题处理器不再写 sys_config
+        verifyNoInteractions(themeConfigMapper);
     }
 
     @Test
@@ -304,44 +310,40 @@ class ExtensionKindHandlersTest {
     }
 
     // ------------------------------------------------------------------
-    // 主题：写 / 删 ui.theme.palette
+    // 主题：Q1.3 下架后装 / 停 / 卸都不再写删 ui.theme.palette
     // ------------------------------------------------------------------
 
     @Test
-    void 主题装_新租户插色板行_已有配置改值() {
+    void 主题装_下架后不再写配置行() {
         ThemeConfigMapper themeConfigMapper = mock(ThemeConfigMapper.class);
-        when(themeConfigMapper.selectTenantConfig(eq(TENANT), anyString())).thenReturn((SysConfig) null);
         ThemeExtensionHandler handler = new ThemeExtensionHandler(themeConfigMapper);
 
         handler.install(themeExt("warm"), TENANT, USER);
 
-        verify(themeConfigMapper).insertTenantConfig(any(), eq(TENANT), anyString(), anyString(), eq("warm"), any());
-        verify(themeConfigMapper, never()).updateTenantConfigValue(anyString(), anyString(), anyString(), any());
-
-        SysConfig existing = new SysConfig();
-        existing.setConfigId(1L);
-        when(themeConfigMapper.selectTenantConfig(eq(TENANT), anyString())).thenReturn(existing);
-        handler.install(themeExt("cool"), TENANT, USER);
-        verify(themeConfigMapper).updateTenantConfigValue(eq("cool"), eq(TENANT), anyString(), any());
+        verifyNoInteractions(themeConfigMapper);
     }
 
     @Test
-    void 主题卸载_删租户色板行_回包默认暖纸() {
+    void 主题启停与卸载_下架后不再删配置行() {
         ThemeConfigMapper themeConfigMapper = mock(ThemeConfigMapper.class);
         ThemeExtensionHandler handler = new ThemeExtensionHandler(themeConfigMapper);
 
+        handler.setEnabled(themeExt("warm"), TENANT, true);
+        handler.setEnabled(themeExt("warm"), TENANT, false);
         handler.uninstall(themeExt("warm"), TENANT);
 
-        verify(themeConfigMapper).deleteTenantConfig(TENANT, "ui.theme.palette");
+        verifyNoInteractions(themeConfigMapper);
     }
 
     @Test
-    void 主题载荷色板名认不出_拒绝安装() {
+    void 主题载荷色板名认不出_下架后不报错也不写配置() {
         ThemeConfigMapper themeConfigMapper = mock(ThemeConfigMapper.class);
         ThemeExtensionHandler handler = new ThemeExtensionHandler(themeConfigMapper);
         SysExtension bad = themeExt("purple");
-        assertThrows(RuntimeException.class, () -> handler.install(bad, TENANT, USER));
-        verify(themeConfigMapper, never()).insertTenantConfig(any(), anyString(), anyString(), anyString(), anyString(), any());
+
+        handler.install(bad, TENANT, USER);
+
+        verifyNoInteractions(themeConfigMapper);
     }
 
     // ------------------------------------------------------------------
@@ -513,4 +515,10 @@ class ExtensionKindHandlersTest {
         when(checker.isSuperAdmin(any())).thenReturn(true);
         return checker;
     }
+
+    @AfterAll
+    static void restoreSpringContext() {
+        new org.dromara.common.core.utils.SpringUtils().setApplicationContext(previousSpringContext);
+    }
+
 }

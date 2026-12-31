@@ -18,7 +18,15 @@ export const shellZhCN = {
     personalCenter: '个人中心',
     missionDetail: '任务详情',
     profileDetail: '画像详情',
-    reviewTask: '审核事项'
+    reviewTask: '审核事项',
+    login: '登录',
+    register: '注册',
+    userAgreement: '用户协议',
+    privacyPolicy: '隐私政策',
+    archive: '归档管理',
+    sharedConversation: '分享的对话',
+    sessionExpired: '登录已过期',
+    pageNotFound: '页面不存在',
   },
   errorCode: {
     '401': '认证失败，无法访问系统资源',
@@ -83,6 +91,8 @@ export const shellZhCN = {
     hideSearch: '隐藏搜索',
     showSearch: '显示搜索',
     showHideColumns: '显示/隐藏列',
-    pageOverview: '页面概览'
+    pageOverview: '页面概览',
+    mobileScrollHint: '← 左右滑动查看全部列 →',
+    mobileScrollMore: '← 左右滑动看更多 →',
   }
 } as const;

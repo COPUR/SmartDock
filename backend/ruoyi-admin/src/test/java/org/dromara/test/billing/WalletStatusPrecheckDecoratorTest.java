@@ -1,5 +1,6 @@
 package org.dromara.test.billing;
 
+import org.junit.jupiter.api.AfterAll;
 import com.smartdock.aibilling.service.BillingGate;
 import com.smartdock.assistant.infrastructure.BillingModelDecorator;
 import com.smartdock.assistant.service.AssistantCostLedger;
@@ -43,6 +44,8 @@ import static org.mockito.Mockito.when;
  */
 @Tag("local")
 class WalletStatusPrecheckDecoratorTest {
+    private static org.springframework.context.ApplicationContext previousSpringContext;
+
 
     private static final String TENANT = "000000";
     private static final long USER = 9100000001L;
@@ -56,6 +59,7 @@ class WalletStatusPrecheckDecoratorTest {
         when(ctx.getBean(RedissonClient.class)).thenReturn(client);
         when(ctx.getBeanFactory()).thenReturn(bf);
         when(bf.getBean(RedissonClient.class)).thenReturn(client);
+        previousSpringContext = SpringUtils.getApplicationContext();
         new SpringUtils().setApplicationContext(ctx);
     }
 
@@ -181,4 +185,10 @@ class WalletStatusPrecheckDecoratorTest {
             any(), any(Long.class), anyBoolean(), any(), any(), anyString(), any(), anyBoolean(), any(),
             any(), any(), anyBoolean());
     }
+
+    @AfterAll
+    static void restoreSpringContext() {
+        new org.dromara.common.core.utils.SpringUtils().setApplicationContext(previousSpringContext);
+    }
+
 }

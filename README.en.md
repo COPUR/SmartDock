@@ -21,7 +21,7 @@
 
 ## What it does
 
-> Fresh installs start with core capabilities only: the five business modules (profile / billing / risk / mission / file security), the script sandbox and document conversion are off by default. Turn them on in Platform Settings when needed.
+> Fresh installs start with core capabilities only: the five business modules (profile / billing / risk / mission / file security), the script sandbox and document conversion are off by default. Turn them on in Enterprise Admin → Platform Operations → Business Modules when needed.
 
 | Capability | What you get | Docs |
 |---|---|---|
@@ -77,10 +77,10 @@ Pick one of two ways depending on your machine:
 What differs between the two options:
 
 - Both support: chat, experts, skills, write-action confirmation, automations, MCP, session folder, document toolbox, user profile & analytics, enterprise admin.
-- The five business modules, script sandbox and document conversion (PPT-to-PDF etc.) are off by default and can be enabled in Platform Settings; right-panel previews for PDF / Word / Excel work directly.
+- The five business modules, script sandbox and document conversion (PPT-to-PDF etc.) are off by default and can be enabled in Enterprise Admin → Platform Operations → Business Modules; right-panel previews for PDF / Word / Excel work directly.
 - The Docker option includes a MinIO container (attachments / avatars need first-run configuration per the [deploy guide](docs/deploy.en.md)). The native option has no sandbox or document conversion by default; install Docker separately and configure it if needed (Windows native backend + Docker Desktop is supported — see [sandbox.en.md](docs/sandbox.en.md)). Object storage is optional — core features work without it.
 
-> Model provider keys are not stored in the repo: after startup and login, enter them at Enterprise Admin → Platform Operations → Platform Settings → AI Models & Keys.
+> Model provider keys are not stored in the repo: after startup and login, enter them at Enterprise Admin → Platform Operations → AI Models & Keys.
 
 ### Option 1: Docker Compose (recommended when you have Docker)
 
@@ -289,8 +289,8 @@ Open `http://localhost:5188`: a fresh database goes to `/bootstrap`, where the t
 
 ### After first login (same for both options)
 
-1. **Enable the business modules you need**: the five business modules (profile / billing / risk / mission / file security) are off by default; enable them at Enterprise Admin → Platform Operations → Platform Settings → Business Modules. The todo example needs **Mission**; analytics needs **Profile**.
-2. **Add a model key**: Enterprise Admin → Platform Operations → Platform Settings → AI Models & Keys; then return to the Agent Workspace.
+1. **Enable the business modules you need**: the five business modules (profile / billing / risk / mission / file security) are off by default; enable them at Enterprise Admin → Platform Operations → Business Modules. The todo example needs **Mission**; analytics needs **Profile**.
+2. **Add a model key**: Enterprise Admin → Platform Operations → AI Models & Keys; then return to the Agent Workspace.
 3. **Configure MinIO if needed** (Docker option): for attachments / avatars, update `sys_oss_config` and the bucket policy per the “one-time post-install configuration” section in the [deploy guide](docs/deploy.en.md).
 4. **Optional demo data**: if you ran `05_demo_data.optional.sql` during database setup, log in as `admin` / `user001`~`user003` (password `admin123`) to see the demo task; otherwise create your own owner via `/bootstrap`.
 

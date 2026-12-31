@@ -25,13 +25,13 @@ describe('设置页技能分节原生列表接线（Q3-1 / Q7-1）', () => {
     expect(src).toContain(':can-manage="canManage"');
     expect(src).toContain(':can-edit-skills="canEditSkillPerm"');
     expect(src).toContain('@changed="load"');
-    expect(src).toContain('<SettingsToolList v-else-if="section === \'tools\'" :rows="filteredTools" />');
+    expect(src).toContain('<SettingsToolList v-show="listVisible && section === \'tools\'" :rows="filteredTools" />');
     expect(src).toContain('<SettingsMcpList');
     expect(src).toContain(':rows="filteredMcp"');
-    // 工具栏按钮按权限与策略显隐（成员没有写按钮）
+    // 工具栏按钮按权限与策略显隐（成员没有写按钮）；MCP 空态隐藏工具栏注册按钮，只留引导卡主按钮（2026-12-27 多审 P2-3）
     expect(src).toContain('v-if="canImportNow"');
     expect(src).toContain('v-if="canCreateNow"');
-    expect(src).toContain('v-if="section === \'mcp\' && canManage"');
+    expect(src).toContain("v-if=\"section === 'mcp' && canManage && totalCount > 0\"");
     expect(src).toContain('const canImportNow = computed(() => canImportSkills(libraryPolicy.value));');
     expect(src).toContain('const canCreateNow = computed(() => canEditSkillPerm.value);');
     // 底部计数与空态文案
@@ -115,11 +115,22 @@ describe('设置页技能分节原生列表接线（Q3-1 / Q7-1）', () => {
     expect(src).toContain('技能尚未安装');
   });
 
+  it('技能说明改由后端 summary 提供，不再按技能 id 写死展示对照表', () => {
+    const src = skillList();
+    expect(src).not.toContain('SKILL_DISPLAY_DESC');
+    expect(src).not.toContain('skillDisplayDesc');
+    expect(src).not.toContain('读写表格（.xlsx），公式重算与数据整理');
+    expect(src).toContain('row.summary || skillDescText(row.description)');
+    expect(src).toContain('detail.summary || skillDescText(detail.description)');
+  });
+
   it('内置通用技能组：标题计数、组说明、默认 5 行、只读脚注与展开/收起按钮（Q3-1 / Q8-1）', () => {
     const src = skillList();
     expect(src).toContain("g.key === 'general'");
-    expect(src).toContain('来自 MIT 许可的开源技能，随应用版本升级；租户不能改正文，只能停用和调最低角色。');
-    expect(src).toContain('只读 · 升级由应用版本带来，租户无需逐个安装');
+    // DSFlash D-13：去作用域词（不写「租户」），说明改任务语言
+    expect(src).toContain('来自 MIT 许可的开源技能，随应用版本升级；不能改正文，只能停用和调最低角色。');
+    expect(src).toContain('只读 · 升级由应用版本带来，无需逐个安装');
+    expect(src).not.toContain('租户');
     expect(src).toContain('查看其余');
     expect(src).toContain('收起');
     expect(src).toContain('type="button"');

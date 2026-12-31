@@ -18,7 +18,15 @@ export const shellTrTR = {
     personalCenter: 'Kişisel Merkez',
     missionDetail: 'Görev Detayı',
     profileDetail: 'Profil Detayı',
-    reviewTask: 'İnceleme Öğeleri'
+    reviewTask: 'İnceleme Öğeleri',
+    login: 'Giriş',
+    register: 'Kayıt',
+    userAgreement: 'Kullanıcı Sözleşmesi',
+    privacyPolicy: 'Gizlilik Politikası',
+    archive: 'Arşiv Yönetimi',
+    sharedConversation: 'Paylaşılan Sohbet',
+    sessionExpired: 'Oturum Süresi Doldu',
+    pageNotFound: 'Sayfa Bulunamadı',
   },
   errorCode: {
     '401': 'Kimlik doğrulama başarısız oldu; sistem kaynaklarına erişilemiyor',
@@ -83,6 +91,8 @@ export const shellTrTR = {
     hideSearch: 'Aramayı gizle',
     showSearch: 'Aramayı göster',
     showHideColumns: 'Sütunları Göster / Gizle',
-    pageOverview: 'Sayfa Özeti'
+    pageOverview: 'Sayfa Özeti',
+    mobileScrollHint: '← Tüm sütunları görmek için yana kaydırın →',
+    mobileScrollMore: '← Daha fazlasını görmek için yana kaydırın →',
   }
 } as const;

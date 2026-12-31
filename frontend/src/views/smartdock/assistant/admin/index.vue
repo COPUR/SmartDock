@@ -3,13 +3,12 @@
     <!-- Q2-1（2026-12-13）：页头 + 顶部六项页签（总览 / 能力与权限 / 规则与预算 / 运行与存储 / 运营与审计 / 智能体与专家）。
          tab 值仍沿用旧 key（overview/caps/rules/runtime/ops/agents），地址参数与权限分支不变。 -->
     <AdminShell
-      title="管理"
+      title="AI 助手管理"
       desc="总览看现状 · 能力看它会什么、谁能用 · 规则定租户的规矩 · 运行与存储看接没接上、文件放哪 · 运营看出过什么事"
     >
       <template #badges>
         <StatusPill v-if="cfg.enabled" tone="ok" text="已开通" />
         <StatusPill v-else tone="muted" text="未开通" />
-        <StatusPill tone="info" text="试点期" />
       </template>
       <template #nav>
         <AdminNav :items="navItems" :model-value="tab" @select="jumpTo" />
@@ -36,11 +35,11 @@
           </ul>
         </SectionCard>
 
-        <!-- 第二块：数字是背景（有权限才看得到用量） -->
+        <!-- 第二块：最近在发生什么（有权限才看得到用量） -->
         <SectionCard
           v-if="checkPermi(['smartdock:assistant:config'])"
           title="最近在发生什么"
-          note="数字是背景：先确认有没有要处理的，再看量级"
+          note="先看要处理的事，再看数量"
         >
           <div class="stat-grid" v-loading="statsLoading">
             <div class="stat-card"><StatTile :value="stats?.conversations ?? '—'" label="会话" /></div>
@@ -59,7 +58,7 @@
             v-if="checkPermi(['smartdock:assistant:config'])"
             class="health-card"
             title="运行健康"
-            :note="`自本次启动累计（${healthSince} 起）· 服务重启后重新计数`"
+            note="本次服务启动以来（重启后重新计数）"
           >
             <div class="health-grid" v-loading="healthLoading">
               <div>
@@ -194,73 +193,31 @@
 
             <!-- 检测卡：沙箱路线保留两栏（缺件 + 这台机器 / 这个服务进程）；本地路线三步各一张卡 -->
             <SectionCard v-if="rtPane === 'sandbox'" title="检测结果" :note="rtHeadNote">
-
-          <!-- 缺件（R9，缺 ≥1 样才出现）：页头说明已换成缺件那句；缺件卡＋「已经能用的」卡照 m9a，摆在两栏上面 -->
-          <div v-if="rtMissing" class="rt-miss">
-            <div class="rt-card">
-              <div class="rt-card-head">
-                <b class="rt-card-ttl">沙箱环境缺 {{ rtMissing.count }} 样</b>
-                <span class="rt-badge">只提醒</span>
+              <!-- Q2.9：主视图只放人话状态；宿主路径、镜像摘要、docker 进程说明与原始报错收进下方「检测详情」折叠区 -->
+              <div class="rt-main-summary">
+                <StatusPill :tone="rtOverview.tone" :text="rtOverview.headline" />
+                <span class="rt-health-summary">{{ rtOverview.summary }}</span>
               </div>
-              <p class="rt-card-note">{{ rtMissing.note }}</p>
-              <div v-for="m in rtMissing.missing" :key="m.key" class="rt-row">
-                <span class="rt-glyph" :class="`rt-glyph-${m.state || 'plain'}`">{{ rowGlyph(m.state) }}</span>
-                <span class="rt-step-txt">
-                  <b>{{ m.label }}</b>
-                  <i>{{ m.value }}</i>
-                </span>
+              <div v-if="rtMissing" class="rt-ready-note">
+                <b>还有 {{ rtMissing.count }} 项可选工具没装：</b>不影响基础对话与文档处理；缺的是{{ rtMissing.missing.map((m) => m.label).join('、') }}，装好对应工具后即可使用。
+                <p class="rt-card-note">已经能用的：{{ (rtMissing?.readyTools ?? []).join(' · ') || '基础对话' }}</p>
               </div>
-              <div class="rt-cmd">
-                <code>{{ rtMissing.command }}</code>
-                <el-button size="small" @click="copyText(rtMissing?.command ?? '', '已复制那条命令')">复制</el-button>
-              </div>
-              <p class="rt-cmd-note">{{ rtMissing.commandNote }}</p>
-            </div>
-            <div class="rt-card">
-              <div class="rt-card-head"><b class="rt-card-ttl">已经能用的</b></div>
-              <p class="rt-ready-txt">{{ (rtMissing?.readyTools ?? []).join(' · ') }}</p>
-            </div>
-          </div>
-
-          <!-- 两栏（照 m1a）：栏一「沙箱服务」是标签—值行；栏二「这个服务进程」行首字形按 rowGlyph -->
-          <div class="rt-cols">
-            <div v-if="rtHostLayer" class="rt-card">
-              <div class="rt-card-head">
-                <b class="rt-card-ttl">{{ rtHostLayer.title }}</b>
-                <span class="rt-badge" :class="`rt-badge-${rtHostLayer.tone || 'muted'}`">{{ rtHostLayer.badge }}</span>
-              </div>
-              <p class="rt-card-note">{{ rtHostLayer.note }}</p>
-              <div class="rt-kvs">
-                <div v-for="row in rtHostLayer.rows" :key="row.key" class="rt-kv">
-                  <!-- 没过 / 没测才画字形（✗ 红 / – 灰）；全好的行不画，照模拟界面 m1a。后端给每一行都带了状态，
-                       以前这一栏只摆「标签—值」，docker 连不上那一行在页面上看不出是 ✗（主审对账 2026-12-08） -->
-                  <span v-if="row.state === 'fail' || row.state === 'skip'" class="rt-glyph" :class="`rt-glyph-${row.state}`">{{ rowGlyph(row.state) }}</span>
-                  <!-- 这一栏只要有一行画了字形，其余行就留同样宽的空位：标签列和值列逐行对齐
-                       （不留位的话「最近检测」那一行比别的行靠左 30px，主审读图 2026-12-08）。全好的状态一个位都不占 -->
-                  <span v-else-if="rtHostHasGlyph" class="rt-glyph rt-glyph-blank" aria-hidden="true"></span>
-                  <span class="rt-k">{{ row.label }}</span>
-                  <span class="rt-v">{{ row.value }}</span>
+              <div class="rt-cols">
+                <div v-for="layer in rtMainLayers" :key="layer.key" class="rt-card" :data-main-layer="layer.key">
+                  <div class="rt-card-head">
+                    <b class="rt-card-ttl">{{ layer.title }}</b>
+                    <span class="rt-badge" :class="`rt-badge-${layer.tone || 'muted'}`">{{ layer.badge }}</span>
+                  </div>
+                  <p class="rt-card-note">{{ layer.note }}</p>
+                  <div class="rt-kvs">
+                    <div v-for="row in layer.rows" :key="row.key" class="rt-kv">
+                      <span v-if="row.state === 'fail' || row.state === 'skip'" class="rt-glyph" :class="`rt-glyph-${row.state}`">{{ rowGlyph(row.state) }}</span>
+                      <span class="rt-k">{{ row.label }}</span>
+                      <span class="rt-v">{{ row.value }}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div v-if="rtProcLayer" class="rt-card">
-              <div class="rt-card-head">
-                <b class="rt-card-ttl">{{ rtProcLayer.title }}</b>
-                <span class="rt-badge" :class="`rt-badge-${rtProcLayer.tone || 'muted'}`">{{ rtProcLayer.badge }}</span>
-              </div>
-              <p class="rt-card-note">{{ rtProcLayer.note }}</p>
-              <div class="rt-rows">
-                <div v-for="row in rtProcLayer.rows" :key="row.key" class="rt-row">
-                  <span class="rt-glyph" :class="`rt-glyph-${row.state || 'plain'}`">{{ rowGlyph(row.state) }}</span>
-                  <span class="rt-step-txt">
-                    <b>{{ row.label }}</b>
-                    <i>{{ row.value }}</i>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
             </SectionCard>
 
             <!-- 本地路线（后端自己直连 Docker）：三步各一张检测卡；失败卡里才展开原始原因 -->
@@ -282,20 +239,51 @@
               </div>
             </SectionCard>
 
-            <!-- 修复卡：卡在哪 → 怎么办（两路线同一套；复制内容只含要加的那几行） -->
+            <!-- Q2.9：检测详情折叠区（默认收起）：保留完整排障信息，不占主视图 -->
+            <SectionCard title="检测详情" note="排查问题时展开看：包含运行路径、镜像版本与原始报错">
+              <div data-runtime-detail class="rt-detail-wrap">
+                <details class="rt-detail-fold">
+                  <summary>展开检测详情</summary>
+                  <div v-if="rtMissing?.command" class="rt-detail-block">
+                    <b>缺件安装命令</b>
+                    <pre>{{ rtMissing.command }}</pre>
+                  </div>
+                  <div v-for="layer in rtDetailLayers" :key="layer.key" class="rt-detail-block">
+                    <b>{{ layer.title }} · {{ layer.badge }}</b>
+                    <p class="rt-card-note">{{ layer.note }}</p>
+                    <div v-for="row in layer.rows" :key="row.key" class="rt-detail-row">
+                      <span>{{ row.label }}</span>
+                      <code>{{ row.value }}</code>
+                    </div>
+                  </div>
+                  <div v-if="rt?.hint" class="rt-detail-block">
+                    <b>{{ rtHintCopy.label }}</b>
+                    <p class="rt-card-note">
+                      <template v-for="(seg, i) in rtHintCopy.lead" :key="i">
+                        <code v-if="typeof seg === 'object'">{{ seg.code }}</code>
+                        <template v-else>{{ seg }}</template>
+                      </template>
+                    </p>
+                  </div>
+                  <div v-if="rtHintLines" class="rt-detail-block">
+                    <b>{{ rtHintCopy.button }}内容（给部署管理员）</b>
+                    <pre>{{ rtHintLines }}</pre>
+                  </div>
+                  <p class="rt-card-note">各路线安全与隔离说明见部署仓库文档 docs/sandbox.md</p>
+                </details>
+              </div>
+            </SectionCard>
+
+            <!-- 修复卡：卡在哪 → 怎么办（两路线同一套；技术说明收进上方检测详情，主卡只留人话与复制入口） -->
             <SectionCard v-if="rt?.hint" title="怎么接上" note="照着改，再点「重新检测」">
               <div class="rt-hint">
                 <div class="rt-hint-top">
                   <p>
                     <b>{{ rtHintCopy.label }}</b>
-                    <template v-for="(seg, i) in rtHintCopy.lead" :key="i">
-                      <code v-if="typeof seg === 'object'">{{ seg.code }}</code>
-                      <template v-else>{{ seg }}</template>
-                    </template>
+                    需要补的配置和操作命令收在上方「检测详情」里，点右边按钮可直接复制要加的那几行。
                   </p>
                   <el-button size="small" @click="copyText(rtHintLines, rtHintCopy.copied)">{{ rtHintCopy.button }}</el-button>
                 </div>
-                <pre>{{ rtHintLines }}</pre>
                 <div class="rt-hint-note">{{ rtHintCopy.note }}</div>
               </div>
               <div v-if="rt?.hint && rtHintCopy.cost" class="rt-warn">
@@ -398,7 +386,7 @@
                 <span>今日完成 <b>{{ cvOv.doneToday }}</b></span>
                 <span :class="{ 'rt-conv-bad': cvOv.failedToday > 0 }">失败 <b>{{ cvOv.failedToday }}</b></span>
               </div>
-              <p v-if="!cvOv.enabled" class="rt-noperm">当前未启用文档转换（assistant.conversion.enabled 关闭），工人池为空是正常的。</p>
+              <p v-if="!cvOv.enabled" class="rt-noperm">文档转换功能未开启，运行池暂时为空；开启后工人上线会自动处理排队任务。</p>
               <p v-else-if="!cvOv.queueHealthy" class="rt-noperm">队列通道不健康，工人已退回数据库轮询。</p>
             </template>
             <p v-else class="rt-noperm">还没读取转换池，点右上「刷新」。</p>
@@ -411,8 +399,8 @@
             <el-button link type="primary" size="small" :loading="wsLoading" @click="loadWorkspaceInfo">刷新</el-button>
           </template>
           <div v-loading="wsLoading">
-            <SettingRow title="存储位置" desc="服务器本地盘">
-              <span class="sadm-val">{{ wsInfo?.basePath ?? '—' }}</span>
+            <SettingRow title="存储位置" desc="助手生成的会话文件保存在服务器本地磁盘，文件本身可正常下载与使用">
+              <span class="sadm-val">服务器本地存储</span>
             </SettingRow>
             <SettingRow title="保留期限" desc="没访问多久自动清理">
               <span class="sadm-val">超过 {{ wsInfo?.retentionDays ?? '—' }} 天没访问自动清理（每天 03:40）</span>
@@ -630,7 +618,7 @@
                   <span class="cap-sub">原因：{{ capCondition(row) }}</span>
                 </div>
                 <span class="risk-badge" :class="row.riskLevel">{{ RISK_LABEL[row.riskLevel] }}</span>
-                <el-button size="small" @click="goRuleMemory(row)">去规则段开启</el-button>
+                <el-button size="small" @click="goRuleMemory(row)">{{ row.toolNames[0] === 'save_memory' ? '去记忆页开启' : row.toolNames[0]?.startsWith('mcp:') ? '去外部服务开启' : '去规则段开启' }}</el-button>
               </div>
             </div>
           </div>
@@ -769,9 +757,9 @@
                  上下文窗口自动算（窗口 − 输出预留 − 缓冲），管理页不再手改；用户侧也无手动入口 -->
             <SettingRow title="自动压缩" desc="按默认模型窗口自动算，对用户完全自动">
               <span class="sadm-val rt-inline-text">
-                到 {{ fmtK(compactionPolicy.triggerTokens) }} tokens 自动打包前文（窗口 {{ fmtK(compactionPolicy.contextWindow) }}<template
+                前文累计到 {{ tokenCountText(compactionPolicy.triggerTokens) }} 字词量时自动打包（可记住的上下文上限 {{ tokenCountText(compactionPolicy.contextWindow) }}<template
                   v-if="!compactionPolicy.derived"
-                  > · 未解析到模型，按 20 万兜底</template
+                  > · 暂未识别模型，按 20 万兜底</template
                 >）
               </span>
               <el-tooltip
@@ -781,42 +769,8 @@
                 <span class="hint-dot">ⓘ</span>
               </el-tooltip>
             </SettingRow>
-            <SettingRow title="长期记忆" desc="开启后用户偏好跨会话生效；各人可在「记忆」页查看和删除自己的记忆">
-              <el-switch v-model="memoryOn" :loading="saving" @change="onMemoryToggle" />
-              <span class="sadm-val">{{ memoryOn ? '已开启' : '未开启' }}</span>
-            </SettingRow>
-            <SettingRow
-              title="回合结束后自动记"
-              desc="开启后，每段有内容的对话结束后会调用模型，把值得长期记住的偏好记下来（解析失败最多再试 1 次；默认开启；长期记忆关闭时不起作用）"
-            >
-              <el-switch
-                v-model="memoryAutoOn"
-                :loading="saving"
-                :disabled="!memoryOn || saving"
-                :title="memoryOn ? '' : '先开长期记忆'"
-                @change="onMemoryAutoToggle"
-              />
-              <span class="sadm-val">{{ !memoryOn ? '先开长期记忆' : memoryAutoOn ? '已开启' : '未开启' }}</span>
-            </SettingRow>
-            <SettingRow
-              title="自动整理"
-              desc="记忆多了以后由系统自动合并重复、归档不常用的；默认只出整理方案不改记忆（首周），可改成自动应用；长期记忆关闭时不起作用"
-            >
-              <el-select
-                v-model="memoryConsolidateMode"
-                size="small"
-                style="width: 168px"
-                :disabled="!memoryOn || saving"
-                :title="memoryOn ? '' : '先开长期记忆'"
-                @change="onMemoryConsolidateChange"
-              >
-                <el-option label="只出不改（推荐）" value="preview" />
-                <el-option label="自动应用" value="auto" />
-              </el-select>
-              <span class="sadm-val">{{ !memoryOn ? '先开长期记忆' : memoryConsolidateMode === 'auto' ? '自动应用' : '只出不改' }}</span>
-            </SettingRow>
-            <!-- 五需求批 R4b / Q7-C：每日摘要——08:00 给发布人推未交摘要通知（复用站内通知+SSE） -->
-            <SettingRow title="每日摘要" desc="每天 08:00 给有进行中任务的发布人推送未交摘要；安静日不打扰">
+            <!-- Q5（2026-12-27）：每日工作摘要——08:00 汇总昨天助手使用与自动化运行，推给租户管理员（复用站内通知+SSE） -->
+            <SettingRow title="每日摘要" desc="每天 08:00 汇总昨天的助手使用与自动化运行情况，推送给管理员；没有新活动时不打扰">
               <el-switch v-model="digestOn" :loading="saving" @change="onDigestToggle" />
               <span class="sadm-val">{{ digestOn ? '已开启' : '未开启' }}</span>
             </SettingRow>
@@ -883,7 +837,7 @@
                         <span class="opt-main">
                           <!-- 业务批4 Q14-A：行首厂商真标（复用 AI 模型与钥匙页 ProviderLogo，未收录降字母徽章） -->
                           <ProviderLogo :provider="o.provider" :size="16" />
-                          {{ o.modelName }}
+                          {{ optionLabel(o) }}
                           <el-tag v-if="o.isDefault === '1'" size="small" effect="plain" class="def-tag">默认</el-tag>
                         </span>
                         <span class="opt-price">{{ optionPrice(o) }}</span>
@@ -913,7 +867,7 @@
               <template #label>
                 <span class="moved-slot-label">后台 AI 默认</span>
               </template>
-              <div class="moved-slot-note">画像/评分/字段生成等后台 AI 的模型与参数，已统一搬到「用户画像 → 画像设置」里管理。</div>
+              <div class="moved-slot-note">画像/评分/字段生成等后台 AI 暂沿用接口默认模型；本页只管助手自己的默认模型。</div>
             </el-descriptions-item>
 
             <!-- 该模型能力（只读带出——Q13: 目录事实, 改动走✎覆盖；方案A: 并入描述列表，操作右对齐收口在虚线分隔下） -->
@@ -927,7 +881,7 @@
               </div>
               <div class="cap-row">
                 <span class="k">上下文窗口</span>
-                <span class="v">{{ capability.contextWindow ? fmtCap(capability.contextWindow) : '目录未收录（按兜底 200K）' }}</span>
+                <span class="v">{{ capability.contextWindow ? tokenCountText(capability.contextWindow) : '目录未收录（按兜底 20 万）' }}</span>
               </div>
               <div class="cap-row">
                 <span class="k">最大输出</span>
@@ -1014,25 +968,39 @@
                   <el-table-column label="模型" min-width="220">
                     <template #default="{ row }">
                       <template v-if="!row.__group">
-                        <span>{{ row.modelName }}</span>
+                        <span>{{ optionLabel(row) }}</span>
                         <el-tag v-if="String(row.configId) === String(modelForm.assistantDefaultConfigId)" size="small" effect="plain" class="def-tag"
                           >默认</el-tag
                         >
                       </template>
                     </template>
                   </el-table-column>
-                  <el-table-column label="单价" width="170">
-                    <template #default="{ row }">
-                      <span v-if="!row.__group">{{ optionPrice(row) }}</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="用户侧" width="150">
+                  <el-table-column label="积分价" width="190">
                     <template #default="{ row }">
                       <template v-if="!row.__group">
-                        <el-tag v-if="userSelectable(row)" size="small" type="success" effect="plain">可选</el-tag>
-                        <el-tooltip v-else content="人民币价格未配置——用户选择器不显示此模型（计费闸只认 ¥ 价）" placement="top">
-                          <el-tag size="small" type="warning" effect="plain">⚠ 未定价不可选</el-tag>
+                        <div class="scope-credit-main">{{ creditPriceMain(row) }}</div>
+                        <div v-if="creditPriceSub(row)" class="scope-cell-sub">{{ creditPriceSub(row) }}</div>
+                      </template>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="人民币价（钱包用）" width="170">
+                    <template #default="{ row }">
+                      <template v-if="!row.__group">
+                        <div class="scope-credit-main">{{ cnyPriceMain(row) }}</div>
+                        <div v-if="cnyPriceSub(row)" class="scope-cell-sub">{{ cnyPriceSub(row) }}</div>
+                      </template>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="用户侧能不能选" width="190">
+                    <template #default="{ row }">
+                      <template v-if="!row.__group">
+                        <el-tag v-if="scopeSelectable(row)" size="small" type="success" effect="plain">可选</el-tag>
+                        <el-tooltip v-else :content="scopeBlockReason(row)" placement="top">
+                          <el-tag size="small" type="warning" effect="plain">{{ scopeBlockLabel(row) }}</el-tag>
                         </el-tooltip>
+                        <div class="scope-cell-sub">
+                          {{ scopeSelectable(row) ? scopeSelectableSub(row) : scopeBlockShort(row) }}
+                        </div>
                       </template>
                     </template>
                   </el-table-column>
@@ -1233,7 +1201,7 @@
             <el-select v-model="quotaQuery.disabledOnly" clearable placeholder="状态" style="width: 130px" @change="loadQuotaPage">
               <el-option label="已禁用" value="1" />
             </el-select>
-            <el-button type="primary" :loading="quotaLoading" @click="loadQuotaPage">查询</el-button>
+            <el-button type="primary" :loading="quotaLoading" @click="loadQuotaPage">搜索</el-button>
             <span class="qo-total">共 {{ quotaTotal }} 人（全量）</span>
           </div>
           <el-table :data="quotaRows" v-loading="quotaLoading">
@@ -1552,7 +1520,7 @@
               style="width: 260px"
               @change="onLogSearch"
             />
-            <el-button type="primary" :loading="logLoading" @click="onLogSearch">查询</el-button>
+            <el-button type="primary" :loading="logLoading" @click="onLogSearch">搜索</el-button>
             <el-button @click="onLogReset">重置</el-button>
           </div>
           <el-table :data="logRows" v-loading="logLoading" size="small">
@@ -1777,7 +1745,7 @@
       </el-alert>
       <el-form label-width="110px">
         <el-form-item label="模型">
-          <el-input :model-value="ovForm.provider + ' · ' + ovForm.modelName" disabled />
+          <el-input :model-value="ovForm.provider + ' · ' + (modelIdDisplayName(ovForm.modelName) || ovForm.modelName)" disabled />
         </el-form-item>
         <el-form-item label="能力类型">
           <el-radio-group v-model="ovForm.tierKind" @change="onTemplateChange">
@@ -1786,7 +1754,7 @@
             <el-radio value="NONE">不支持思考</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="ovForm.tierKind !== 'NONE'" label="原生档位">
+        <el-form-item v-if="ovForm.tierKind !== 'NONE'" label="模型档位">
           <el-select
             v-model="ovForm.tierValues"
             multiple
@@ -1798,7 +1766,7 @@
           >
             <el-option v-for="t in ovForm.tierValues" :key="t" :label="t" :value="t" />
           </el-select>
-          <div class="field-hint">该模型真实支持的原生档位（照官方文档填，如 low / high / max 或 enabled / disabled）</div>
+          <div class="field-hint">该模型官方文档里的档位值（如 low / high / max 或 enabled / disabled）；用户看到的仍是「快速 / 平衡 / 深入」</div>
         </el-form-item>
         <el-form-item v-if="ovForm.tierKind !== 'NONE'" label="语义档映射">
           <div class="sem-rows">
@@ -1864,7 +1832,7 @@
             :min="1000"
             :step="1000"
             :controls="false"
-            placeholder="留空=按兜底 200K"
+            placeholder="留空=按兜底 20 万"
             style="width: 180px"
           />
           <span class="unit-note">token</span>
@@ -1963,8 +1931,6 @@ import { getWorkspaceAdminInfo, type WorkspaceAdminInfoVo } from '@/api/smartdoc
 import { getConversionOverview, type ConversionAdminVo } from '@/api/smartdock/assistant/conversion';
 import { checkRuntime, getRuntime, getSandboxStatus, toggleRuntime, type RuntimeVo, type SandboxStatusVo } from '@/api/smartdock/assistant/runtime';
 import { formatBytes } from '@/components/Assistant/fileCard';
-import { memoryAutoOptionEnabled } from '@/views/smartdock/assistant/memory/memoryView';
-import { memoryConsolidateModeOf } from '@/views/smartdock/assistant/memory/memoryView';
 import { listTenantWallet } from '@/api/smartdock/tenant-wallet';
 // 额度三级管控批（Q21=1）：档位按钮要读本周积分池（周池 ÷ 7 ÷ 在册人数 现算）
 import { getMyCreditSummary } from '@/api/smartdock/ai-credit';
@@ -1988,7 +1954,16 @@ import IconSpan from '@/components/Assistant/IconSpan.vue';
 import { ACT, LOG_ST, logSt } from '@/components/Assistant/useAssistant';
 import { fmtIsoTime } from '@/components/Assistant/util';
 import { applyAssistantName } from '@/components/Assistant/nameState';
-import { SCENES as TS_SCENES, fetchToolScene, sceneRows, type SceneKey, type ToolSceneRow } from './toolScene';
+import { SCENES as TS_SCENES, fetchToolScene, sceneRows, toolBusinessLabel, toolWhyLabel, type SceneKey, type ToolSceneRow } from './toolScene';
+import {
+  creditPriceText,
+  cnyPriceText,
+  modelIdDisplayName,
+  runtimeDetailRows,
+  runtimeMainLayer,
+  thinkingTierSummary,
+  tokenCountText
+} from './displayCopy';
 // 额度三级管控批（Q21=1）：档位现算抽成纯函数，按 0/1/20 人三规模单测（creditTier.test.ts）
 import { computeCreditTiers, creditTierFormulaText } from './creditTier';
 // 运行环境页「怎么接上」那块话：文案抽成纯函数，照拍板示意图 12-2 逐字钉单测（runtimeHint.test.ts）
@@ -2437,70 +2412,6 @@ async function openDisable() {
   void onToggle();
 }
 
-/* ===== 长期记忆开关（二站④ AU-53）：码值串 '1'/'0' 同 enabled 口径 ===== */
-const memoryOn = computed({
-  get: () => cfg.value.memoryEnabled === '1',
-  set: (v: boolean) => {
-    cfg.value.memoryEnabled = v ? '1' : '0';
-  }
-});
-async function onMemoryToggle() {
-  saving.value = true;
-  try {
-    await updateAssistantConfig({ memoryEnabled: cfg.value.memoryEnabled });
-    ElMessage.success(memoryOn.value ? '长期记忆已开启——新会话即生效（进行中的旧会话需重开）' : '长期记忆已关闭');
-  } catch {
-    ElMessage.error('保存失败，请稍后再试');
-    cfg.value.memoryEnabled = memoryOn.value ? '0' : '1';
-  } finally {
-    saving.value = false;
-  }
-}
-
-/* ===== P1 / D14：回合结束后自动记（memoryOptions.auto，默认开；只提交 auto 键，后端合并其余键） ===== */
-const memoryAutoOn = computed({
-  get: () => memoryAutoOptionEnabled(cfg.value.memoryOptions),
-  set: (v: boolean) => {
-    cfg.value.memoryOptions = { ...(cfg.value.memoryOptions ?? {}), auto: v ? '1' : '0' };
-  }
-});
-async function onMemoryAutoToggle() {
-  const want = memoryAutoOn.value;
-  saving.value = true;
-  try {
-    await updateAssistantConfig({ memoryOptions: JSON.stringify({ auto: want ? '1' : '0' }) });
-    cfg.value.memoryOptions = { ...(cfg.value.memoryOptions ?? {}), auto: want ? '1' : '0' };
-    ElMessage.success(want ? '回合结束后自动记已开启' : '回合结束后自动记已关闭');
-  } catch {
-    ElMessage.error('保存失败，请稍后再试');
-    cfg.value.memoryOptions = { ...(cfg.value.memoryOptions ?? {}), auto: want ? '0' : '1' };
-  } finally {
-    saving.value = false;
-  }
-}
-
-/* ===== P3 / D12：自动整理模式（memoryOptions.consolidate，默认 preview；只提交 consolidate 键，后端合并其余键） ===== */
-const memoryConsolidateMode = computed({
-  get: () => memoryConsolidateModeOf(cfg.value.memoryOptions),
-  set: (v: string) => {
-    cfg.value.memoryOptions = { ...(cfg.value.memoryOptions ?? {}), consolidate: v === 'auto' ? 'auto' : 'preview' };
-  }
-});
-async function onMemoryConsolidateChange() {
-  const want = memoryConsolidateMode.value === 'auto' ? 'auto' : 'preview';
-  saving.value = true;
-  try {
-    await updateAssistantConfig({ memoryOptions: JSON.stringify({ consolidate: want }) });
-    cfg.value.memoryOptions = { ...(cfg.value.memoryOptions ?? {}), consolidate: want };
-    ElMessage.success(want === 'auto' ? '自动整理已改为自动应用' : '自动整理已改为只出不改');
-  } catch {
-    ElMessage.error('保存失败，请稍后再试');
-    cfg.value.memoryOptions = { ...(cfg.value.memoryOptions ?? {}), consolidate: want === 'auto' ? 'preview' : 'auto' };
-  } finally {
-    saving.value = false;
-  }
-}
-
 /* ===== 批A-1：压缩策略=只读派生（后端 /config 下发 compaction 块；本页不提供写入口） ===== */
 const compactionPolicy = ref<AssistantCompactionPolicyView>({
   derived: false,
@@ -2508,12 +2419,6 @@ const compactionPolicy = ref<AssistantCompactionPolicyView>({
   triggerTokens: 166000,
   keepMessages: 2
 });
-function fmtK(n?: number | null): string {
-  if (!n || n <= 0) {
-    return '—';
-  }
-  return n >= 1000 ? Math.round(n / 1000) + 'K' : String(n);
-}
 
 /* ===== 每日摘要开关（五需求批 R4b / Q7-C）：码值串 '1'/'0' 同 enabled 口径 ===== */
 const digestOn = computed({
@@ -2526,7 +2431,7 @@ async function onDigestToggle() {
   saving.value = true;
   try {
     await updateAssistantConfig({ digestEnabled: cfg.value.digestEnabled === '1' ? '1' : '0' });
-    ElMessage.success(digestOn.value ? '每日摘要已开启——明早 08:00 起给发布人推送未交摘要' : '每日摘要已关闭');
+    ElMessage.success(digestOn.value ? '每日摘要已开启——明早 08:00 起向管理员推送每日工作摘要' : '每日摘要已关闭');
   } catch {
     ElMessage.error('保存失败，请稍后再试');
     cfg.value.digestEnabled = digestOn.value ? '0' : '1';
@@ -2815,7 +2720,7 @@ const missingDefault = computed(() => {
 const missingDefaultLabel = computed(() => {
   const m = missingDefault.value;
   if (!m) return '';
-  return m.modelName ? `${m.modelName}（已停用）` : '该模型已停用或不可用';
+  return m.modelName ? `${modelIdDisplayName(m.modelName) || m.modelName}（已停用）` : '该模型已停用或不可用';
 });
 
 /** 读停用行的模型名（详情接口要 smartdock:ai:query；普通租户管理员可能没有，失败就退回通用文案） */
@@ -2861,10 +2766,10 @@ const scopeGroupedRows = computed<ScopeRow[]>(() => {
   return out;
 });
 
-/** 组头行整行横跨 4 列（勾选/模型/单价/用户侧），其余列格子隐藏；数据行返回 undefined 走默认 [1,1] */
+/** 组头行整行横跨 5 列（勾选/模型/积分价/人民币价/用户侧），其余列格子隐藏；数据行返回 undefined 走默认 [1,1] */
 function scopeSpanMethod({ row, columnIndex }: { row: ScopeRow; columnIndex: number }): [number, number] | undefined {
   if (row.__group) {
-    return columnIndex === 0 ? [1, 4] : [0, 0];
+    return columnIndex === 0 ? [1, 5] : [0, 0];
   }
   return undefined;
 }
@@ -2978,12 +2883,7 @@ const semanticText = computed(() => {
   const cap = capability.value;
   if (!cap) return '—';
   if (cap.tierKind === 'NONE') return '不支持思考——输入条不显示思考档';
-  const parts = SEM_KEYS.map((s) => {
-    const to = cap.semanticMap?.[s.key];
-    return `${s.label}→${to || '（不可用）'}`;
-  });
-  const native = cap.tierValues?.length ? `（原生档位：${cap.tierValues.join(' / ')}）` : '';
-  return parts.join(' · ') + native;
+  return thinkingTierSummary(cap.semanticMap, SEM_KEYS);
 });
 
 const currentPriceText = computed(() => {
@@ -3008,16 +2908,8 @@ const currentPriceText = computed(() => {
   return `¥${inp ?? '—'} / ¥${out ?? '—'} 每百万 token（输入 / 输出）`;
 });
 
-/** 窗口数→人话（200000→200K, 1000000→1M） */
-function fmtCap(n: number): string {
-  if (n >= 1_000_000 && n % 1_000_000 === 0) return `${n / 1_000_000}M`;
-  if (n >= 1000) return `${Math.round(n / 1000)}K`;
-  return String(n);
-}
-
 function optionLabel(o: AiConfigVO): string {
-  // 方案A 2026-10-11：★ 星号从名称里摘除——默认模型改用下拉行内的「默认」tag 标注（业内惯例）
-  return o.modelName;
+  return modelIdDisplayName(o.modelName) || o.modelName;
 }
 function optionPrice(o: AiConfigVO): string {
   // 超级 E2E 2026-10-10 修复：符号跟价格目录币种走——USD 行显示 $ 而非误导的 ¥
@@ -3122,12 +3014,48 @@ async function onAllowSwitch() {
 /** 勾选集（config_id 字串）；空=不限（全部可换）。保存节流：勾选变化即存 */
 const scopeChecked = ref(new Set<string>());
 const scopeSaving = ref(false);
-function userSelectable(o: AiConfigVO): boolean {
-  // 用户侧可选口径与后端 CNY 闸同源：人民币价 + 按量（FIXED_PER_CALL 也算有价）；
-  // step5 FE-6 回修：补 FIXED_PER_CALL 且按次单价 0 的真免费豁免支
-  //（enforceCnyGate/listAssistantSelectableWithPrice 都有此支，漏掉会把免费模型标"不可选"反向撒谎）
-  const fixedFree = o.billingMode === 'FIXED_PER_CALL' && Number(o.unitPricePerCall ?? 1) === 0;
-  return fixedFree || (o.currency === 'CNY' && (o.inputPricePerMillion != null || o.billingMode === 'FIXED_PER_CALL'));
+function isLegacyFixedFree(o: AiConfigVO): boolean {
+  return o.billingMode === 'FIXED_PER_CALL' && Number(o.unitPricePerCall ?? 1) === 0;
+}
+function scopeSelectable(o: AiConfigVO): boolean {
+  // 2026-12-29 积分优先：状态以服务端双轨判定（有订阅看积分价 / 免费 / 旧人民币价，钱包看人民币价）为准
+  if (o.selectable !== undefined && o.selectable !== null) return o.selectable;
+  return isLegacyFixedFree(o) || (o.currency === 'CNY' && (o.inputPricePerMillion != null || o.billingMode === 'FIXED_PER_CALL'));
+}
+function creditPriceMain(o: AiConfigVO): string {
+  return creditPriceText(o).main;
+}
+function creditPriceSub(o: AiConfigVO): string {
+  return creditPriceText(o).sub;
+}
+function cnyPriceMain(o: AiConfigVO): string {
+  return cnyPriceText(o).main;
+}
+function cnyPriceSub(o: AiConfigVO): string {
+  return cnyPriceText(o).sub;
+}
+function scopeBlockLabel(o: AiConfigVO): string {
+  if (o.blockReasonCode === 'CREDIT_PRICE_MISSING') return '缺积分价';
+  if (o.blockReasonCode === 'CNY_PRICE_MISSING') return '缺人民币价';
+  return '不可选';
+}
+function scopeBlockShort(o: AiConfigVO): string {
+  if (o.blockReasonCode === 'CREDIT_PRICE_MISSING') return '管理员还没填积分价';
+  if (o.blockReasonCode === 'CNY_PRICE_MISSING') return '管理员还没填人民币价';
+  return o.blockReasonText || '当前租户下不可用';
+}
+function scopeBlockReason(o: AiConfigVO): string {
+  return o.blockReasonText || '当前租户下这个模型不能选';
+}
+function scopeSelectableSub(o: AiConfigVO): string {
+  if (o.pricingSource === 'CREDIT_PRICE') return '按积分价扣';
+  if (o.pricingSource === 'CNY_PRICE') return '按人民币价扣';
+  if (o.pricingSource === 'CNY_FALLBACK') return '人民币价可换算';
+  if (o.pricingSource === 'FREE') return '免费';
+  if (o.creditPricingMode === 'FREE') return '免费';
+  if (o.creditPricingMode === 'TOKEN' || o.creditPricingMode === 'PER_CALL') return '按积分价扣';
+  if (isLegacyFixedFree(o)) return '免费';
+  return '人民币价可换算';
 }
 function toggleScope(configId: string, on: boolean) {
   const next = new Set(scopeChecked.value);
@@ -3248,7 +3176,7 @@ watch(
         }
       }
       if (adjusted.length) {
-        ElMessage.info('原生档位变化，已自动调整语义档：' + adjusted.join('，'));
+        ElMessage.info('模型档位变了，已自动调整：' + adjusted.join('，'));
       }
     }
     prevTiers = tiers;
@@ -3296,7 +3224,7 @@ function onTemplateChange(kind: 'TIERS' | 'SWITCH' | 'NONE') {
 
 async function onSaveOverride() {
   if (ovForm.tierKind !== 'NONE' && ovForm.tierValues.length === 0) {
-    ElMessage.warning('请先填原生档位（或选择「不支持思考」）');
+    ElMessage.warning('请先填模型档位（或选择「不支持思考」）');
     return;
   }
   const patchText = ovForm.optionMap.trim();
@@ -3337,7 +3265,7 @@ async function onResetCap() {
   const row = currentRow.value;
   if (!row) return;
   try {
-    await ElMessageBox.confirm('恢复官方目录的映射？本租户对「' + row.modelName + '」的覆盖将删除。', '恢复官方', {
+    await ElMessageBox.confirm('恢复官方目录的映射？本租户对「' + (modelIdDisplayName(row.modelName) || row.modelName) + '」的覆盖将删除。', '恢复官方', {
       type: 'warning',
       confirmButtonText: '确定恢复',
       cancelButtonText: '再想想'
@@ -3375,7 +3303,6 @@ async function loadStats() {
 /* ===== 稳流② Q8②：运行健康卡（run 终态分布+追问失败分类；加载失败静默隐藏数字） ===== */
 const healthLoading = ref(false);
 const health = ref<AssistantHealthReport>({ since: '', runOutcomes: {}, followupOutcomes: {} });
-const healthSince = computed(() => (health.value.since ? health.value.since.replace('T', ' ').slice(0, 16) : '—'));
 async function loadHealth() {
   healthLoading.value = true;
   try {
@@ -3443,10 +3370,10 @@ async function loadToolScene(scene: SceneKey) {
     const vo = await fetchToolScene(scene);
     const rows = (vo?.rows ?? []).map((r) => ({
       name: r.name,
-      displayName: r.displayName || r.name,
+      displayName: toolBusinessLabel(r.name) || r.displayName || r.name,
       category: r.category ?? '',
       given: !!r.given,
-      why: r.why ?? ''
+      why: toolWhyLabel(r.why)
     }));
     tsCache.set(scene, rows);
     tsRows.value = rows;
@@ -3623,10 +3550,12 @@ const rtHardSub = computed(() => paneHardeningSub(rtPane.value));
 /** 两栏数据源：后端 layers 里 key = host（这台机器）/ process（这个服务进程）的那一栏（契约见施工计划 3.3） */
 const rtHostLayer = computed(() => rt.value?.layers?.find((l) => l.key === 'host') ?? null);
 /** 栏一有没有哪一行要画字形（没过 / 没测）：有 → 其余行留同样宽的空位，标签列和值列才对得上 */
-const rtHostHasGlyph = computed(() =>
-  !!rtHostLayer.value?.rows.some((row) => row.state === 'fail' || row.state === 'skip')
-);
 const rtProcLayer = computed(() => rt.value?.layers?.find((l) => l.key === 'process') ?? null);
+/** Q2.9：主视图只放人话投影（过滤宿主路径 / 镜像摘要 / docker 进程说明） */
+const rtMainLayers = computed(() =>
+  [runtimeMainLayer(rtHostLayer.value), runtimeMainLayer(rtProcLayer.value)].filter((x): x is NonNullable<typeof x> => !!x)
+);
+const rtDetailLayers = computed(() => (rt.value?.layers ?? []).map((l) => ({ ...l, rows: runtimeDetailRows(l) })));
 /** 缺件（R9）：count >= 1 才画缺件卡与「已经能用的」卡 */
 const rtMissing = computed(() => (rt.value?.missing && rt.value.missing.count >= 1 ? rt.value.missing : null));
 /** 新状态接口（五态）；失败清空旧值并记错，让 rtOverview 降级用 RuntimeVo 推导 */
@@ -3721,7 +3650,7 @@ const attentionItems = computed(() => {
       out.push({ level: 'bad', title: '助手是停用状态', desc: '所有用户看不到入口，发消息会被直接拒绝。', action: '去开通', tab: 'rules' });
     }
     if (cfg.value.memoryEnabled !== '1') {
-      out.push({ level: 'warn', title: '长期记忆是关闭的', desc: '保存长期记忆这项能力不会出现，用户偏好不会跨会话保留。', action: '去开启', tab: 'rules' });
+      out.push({ level: 'warn', title: '长期记忆是关闭的', desc: '保存长期记忆这项能力不会出现，用户偏好不会跨会话保留。', action: '去开启', tab: 'rules', route: '/ai/memory' });
     }
     const openHigh = tgRows.value.filter((r) => r.riskLevel === 'high' && capAvailable(r) && capTierOf(r, tgDraft.value) === 'member');
     if (openHigh.length) {
@@ -3744,14 +3673,14 @@ const attentionItems = computed(() => {
     }
     const offMcp = mcpRows.value.filter((s) => s.enabled !== '1');
     if (offMcp.length) {
-      // 三审 P2：MCP 已搬去 /ai/assistant-caps?s=mcp——能力段只剩工具闸，跳 caps 等于给了个改不了的入口
+      // 三审 P2：MCP 已搬去工作台设置 mcp 分节——能力段只剩工具闸，跳 caps 等于给了个改不了的入口
       out.push({
         level: 'info',
         title: `${offMcp.length} 个外部服务已停用`,
         desc: '对应的能力当前不会出现在会话里。',
         action: '去看看',
         tab: 'caps',
-        route: '/ai/assistant-caps?s=mcp'
+        route: '/agent/settings?s=mcp'
       });
     }
   }
@@ -4021,14 +3950,22 @@ const capOpenHigh = computed(() =>
 );
 /** 当前不会出现的配置缺项（含未开启的能力与服务已停的外部服务） */
 const capNaRows = computed(() => tgRows.value.filter((r) => !capAvailable(r)));
-/** 灰行的指路：长期记忆回规则段开，其余外部服务在本页下方启停 */
+/** 灰行的指路：长期记忆去后台「记忆」页，外部服务去工作台设置 mcp 分节，联网搜索去本页规则段 */
 function goRuleMemory(row: TgRowUi) {
-  if (row.toolNames[0] === 'save_memory') {
-    jumpTo('rules');
-    ElMessage.info('在「规则」页签打开长期记忆开关');
+  const first = row.toolNames[0] ?? '';
+  if (first === 'save_memory') {
+    router.push('/ai/memory');
     return;
   }
-  ElMessage.info('在下方「外部服务」里启用对应服务');
+  if (first.startsWith('mcp:')) {
+    router.push('/agent/settings?s=mcp');
+    return;
+  }
+  if (first === 'web_search') {
+    void jumpTo('rules');
+    return;
+  }
+  ElMessage.info('请到「能力中心」开启对应服务');
 }
 
 /* ===== 能力详情抽屉：技术名只在这里出现 ===== */
@@ -4101,7 +4038,11 @@ const CAP_DESC: Record<string, string> = {
   list_files: '列出本会话文件夹里已有的文件（路径 / 行数 / 第几版 / 更新时间），只读。',
   // 写文件总板 v1.2（2026-12-05）Q6-1：文档工具箱每次都问；原件只读、产出一律另存为新文件
   doc_toolbox: '看看或处理本会话里的 Excel / Word / PPT（看结构、读文字、按列改值、替换文字、转格式）；原件不动，结果另存为新文件。',
-  execute: '在隔离沙箱里跑一段脚本（非 root、只挂本会话的文件；断网与否看部署）；危险命令和不在白名单的命令直接拒绝。需要管理员先打开「运行环境」。'
+  execute: '在隔离沙箱里跑一段脚本（非 root、只挂本会话的文件；断网与否看部署）；危险命令和不在白名单的命令直接拒绝。需要管理员先打开「运行环境」。',
+  convert_document: '把本会话里的演示文稿转成 PDF 文件，结果另存为新文件，原文件保持不动；需要管理员开启文档转换。',
+  job_output: '查看转到后台运行的脚本执行到哪一步、有没有跑完以及输出了什么结果，只读不改数据。',
+  knowledge_search: '查询绑定的知识库资料并给出来源出处；只有给助手或专家绑定了知识库时才会出现。',
+  memory_read: '按编号查看某一条长期记忆的完整内容，只读；只有长期记忆开启且按清单取用时会用到。'
 };
 function capDesc(row: TgRowUi): string {
   const first = row.toolNames[0];
@@ -4109,7 +4050,9 @@ function capDesc(row: TgRowUi): string {
   const sk = panoSkills.value.find((s) => first === `skill:${s.id}`);
   if (sk) return sk.description || '技能：把某类任务的做法写成固定步骤。';
   if (first.startsWith('mcp:')) return '外部 MCP 服务提供的工具，按服务声明的只读工具面挂载。';
-  return row.gateDesc || '这项能力没有额外说明。';
+  if (row.gateDesc && !/^内置档：/.test(row.gateDesc)) return row.gateDesc;
+  if (first.startsWith('skill:')) return '技能：把某类任务的固定做法整理成步骤指引，在需要时按需读取。';
+  return '按会话上下文自动调用的内置辅助能力，不直接修改数据。';
 }
 function capSkillBody(row: TgRowUi): string {
   const first = row.toolNames[0];
@@ -4819,67 +4762,6 @@ onMounted(() => {
   .adm-card {
     border-radius: var(--app-card-radius);
 
-    /* 稳流② Q8②：运行健康卡（统计条下、页签上）——chips 与统计卡同视觉语系 */
-    &.health-card {
-      margin-bottom: 18px;
-
-      .health-head {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
-
-        b {
-          font-size: 16px;
-        }
-      }
-      .health-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px 24px;
-      }
-      .health-sub {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--dcs-text-secondary);
-        margin-bottom: 8px;
-      }
-      .health-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .hchip {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 6px;
-        padding: 4px 10px;
-        border-radius: var(--app-control-radius);
-        font-size: 12px;
-        border: 1px solid var(--el-border-color-light);
-        color: var(--dcs-text-secondary);
-
-        i {
-          font-style: normal;
-          font-weight: 600;
-          font-variant-numeric: tabular-nums;
-        }
-        &.ok i {
-          color: var(--el-color-success);
-        }
-        &.mid i {
-          color: var(--el-color-warning);
-        }
-        &.bad i {
-          color: var(--el-color-danger);
-        }
-      }
-      @media (max-width: 992px) {
-        .health-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-    }
-
     /* 卡片头两件套（批2 视觉回修：原先只在 .model-card 内定义，能力全景两卡没吃到，
        说明字未灰化弱化——提为 adm-card 共用） */
     .card-head {
@@ -4895,6 +4777,107 @@ onMounted(() => {
         font-size: 12px;
         color: var(--dcs-text-secondary);
       }
+    }
+  }
+  /* Q2.2 稳流② Q8②：运行健康卡用 SectionCard（根节点 .sadm-card 而非 .adm-card），样式提出来不再嵌套在 .adm-card 下 */
+  .health-card {
+    margin-bottom: 18px;
+  }
+  .rt-main-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+  }
+  .rt-ready-note {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--app-text);
+  }
+  .rt-detail-fold > summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dcs-text-secondary);
+  }
+  .rt-detail-block {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .rt-detail-row {
+    display: flex;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--el-border-color-lighter);
+  }
+  .rt-detail-row span {
+    flex: none;
+    min-width: 96px;
+    color: var(--dcs-text-secondary);
+  }
+  .rt-detail-row code {
+    overflow-wrap: anywhere;
+  }
+  .health-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 24px;
+    padding-top: 14px;
+  }
+  .health-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dcs-text-secondary);
+    margin-bottom: 8px;
+  }
+  .health-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hchip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--app-control-radius);
+    background: var(--app-surface);
+    font-size: 12px;
+    border: 1px solid var(--el-border-color-light);
+    color: var(--dcs-text-secondary);
+
+    i {
+      font-style: normal;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    &.ok {
+      background: var(--el-color-success-light-9);
+      border-color: var(--el-color-success-light-7);
+    }
+    &.mid {
+      background: var(--el-color-warning-light-9);
+      border-color: var(--el-color-warning-light-7);
+    }
+    &.bad {
+      background: var(--el-color-danger-light-9);
+      border-color: var(--el-color-danger-light-7);
+    }
+    &.ok i {
+      color: var(--el-color-success);
+    }
+    &.mid i {
+      color: var(--el-color-warning);
+    }
+    &.bad i {
+      color: var(--el-color-danger);
+    }
+  }
+  @media (max-width: 992px) {
+    .health-grid {
+      grid-template-columns: 1fr;
     }
   }
   /* ===== 描述列表（方案A 2026-10-11）：el-descriptions 边框式，标签列 168px 统一对齐（替代旧 kvrow 110px 手拼列） ===== */
@@ -4963,6 +4946,18 @@ onMounted(() => {
     }
     .scope-table {
       width: 100%;
+
+      .scope-credit-main {
+        font-size: 13px;
+        color: var(--app-text);
+        line-height: 1.4;
+      }
+      .scope-cell-sub {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--dcs-text-secondary);
+        line-height: 1.4;
+      }
 
       /* 业务批4 Q15-B：组头 banner（logo+厂名+数量）与悬停压制（组头=分组标题非交互行） */
       :deep(.grp-row) td.el-table__cell {
@@ -7770,6 +7765,15 @@ onMounted(() => {
   .dcs-as-admin .adm-desc :deep(.el-descriptions__body table > tbody > tr) {
     display: block;
     width: 100%;
+  }
+  /* 上面把描述列表里的所有 table 都拆成块级；模型开放表要保留表格布局并走自己的横向滚动 */
+  .dcs-as-admin .adm-desc :deep(.scope-table .el-table__body > tbody) {
+    display: table-row-group;
+    width: auto;
+  }
+  .dcs-as-admin .adm-desc :deep(.scope-table .el-table__body > tbody > tr) {
+    display: table-row;
+    width: auto;
   }
   .dcs-as-admin .adm-desc :deep(.el-descriptions__cell) {
     display: block;

@@ -1,5 +1,6 @@
 <template>
-  <div class="p-2">
+  <div class="dcs-ops-page">
+    <OperationsPageHeader :title="t('system.tenant.pageTitle')" :subtitle="t('system.tenant.pageSubtitle')" />
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
@@ -28,41 +29,81 @@
     <el-card shadow="hover">
       <template #header>
         <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:tenant:add']" type="primary" plain icon="Plus" @click="handleAdd">{{ t('shell.common.add') }}</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:tenant:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
-              >{{ t('shell.common.edit') }}</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:tenant:remove']" type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()">
-              {{ t('shell.common.delete') }}
-            </el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:tenant:export']" type="warning" plain icon="Download" @click="handleExport">{{ t('shell.common.export') }}</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-if="userId === 1" type="success" plain icon="Refresh" @click="handleSyncTenantDict">{{ t('system.tenant.syncDict') }}</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-if="userId === 1" type="success" plain icon="Refresh" @click="handleSyncTenantConfig">{{ t('system.tenant.syncConfig') }}</el-button>
-          </el-col>
+          <template v-if="!isMobile">
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:tenant:add']" type="primary" plain icon="Plus" @click="handleAdd">{{ t('shell.common.add') }}</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:tenant:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
+                >{{ t('shell.common.edit') }}</el-button
+              >
+            </el-col>
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:tenant:remove']" type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()">
+                {{ t('shell.common.delete') }}
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:tenant:export']" type="warning" plain icon="Download" @click="handleExport">{{ t('shell.common.export') }}</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button v-if="userId === 1" type="success" plain icon="Refresh" @click="handleSyncTenantDict">{{ t('system.tenant.syncDict') }}</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button v-if="userId === 1" type="success" plain icon="Refresh" @click="handleSyncTenantConfig">{{ t('system.tenant.syncConfig') }}</el-button>
+            </el-col>
+          </template>
+          <template v-else>
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:tenant:add']" type="primary" plain icon="Plus" @click="handleAdd">{{ t('shell.common.add') }}</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-dropdown trigger="click">
+                <el-button plain type="info">
+                  {{ t('shell.common.more') }}
+                  <el-icon class="el-icon--right"><arrow-down /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item v-if="checkPermi(['system:tenant:edit'])" icon="Edit" :disabled="single" @click="handleUpdate()">
+                      {{ t('shell.common.edit') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['system:tenant:remove'])" icon="Delete" :disabled="multiple" @click="handleDelete()">
+                      {{ t('shell.common.delete') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['system:tenant:export'])" icon="Download" @click="handleExport">{{ t('shell.common.export') }}</el-dropdown-item>
+                    <el-dropdown-item v-if="userId === 1" icon="Refresh" @click="handleSyncTenantDict">{{ t('system.tenant.syncDict') }}</el-dropdown-item>
+                    <el-dropdown-item v-if="userId === 1" icon="Refresh" @click="handleSyncTenantConfig">{{ t('system.tenant.syncConfig') }}</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </el-col>
+          </template>
           <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
+      <div v-if="packageError" class="tenant-package-tip">
+        <span>{{ t('system.tenant.packageLoadFailed') }}</span>
+        <el-button v-if="canViewTenantPackage" link type="primary" @click="getTenantPackage">{{ t('shell.common.retry') }}</el-button>
+      </div>
+      <div v-else-if="packageLoaded && packageList.length === 0" class="tenant-package-tip">
+        <span>{{ t('system.tenant.packageEmpty') }}</span>
+        <el-button v-if="canViewTenantPackage" link type="primary" @click="goCreatePackage">{{ t('system.tenant.goCreatePackage') }}</el-button>
+      </div>
+
+      <p class="mobile-scroll-hint">{{ t('shell.common.mobileScrollMore') }}</p>
       <div class="dcs-ops-table-wrap">
         <el-table v-loading="loading" border class="ui-table" :data="tenantList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column v-if="false" label="id" align="center" prop="id" />
           <el-table-column :label="t('system.tenant.id')" align="center" prop="tenantId" />
           <el-table-column :label="t('system.tenant.contactUser')" align="center" prop="contactUserName" />
-          <el-table-column :label="t('system.tenant.contactPhone')" align="center" prop="contactPhone" />
+          <el-table-column :label="t('system.tenant.contactPhone')" align="center" prop="contactPhone" min-width="130" />
           <el-table-column :label="t('system.tenant.companyName')" align="center" prop="companyName" />
-          <el-table-column :label="t('system.tenant.creditCode')" align="center" prop="licenseNumber" />
+          <el-table-column :label="t('system.tenant.creditCode')" align="center" prop="licenseNumber">
+            <template #default="scope">{{ licenseNumberText(scope.row.licenseNumber) }}</template>
+          </el-table-column>
           <el-table-column :label="t('system.tenant.expireTime')" align="center" prop="expireTime" width="180">
             <template #default="scope">
               <span>{{ proxy.parseTime(scope.row.expireTime, '{y}-{m}-{d}') }}</span>
@@ -78,9 +119,18 @@
               <el-tooltip :content="t('shell.common.edit')" placement="top">
                 <el-button v-hasPermi="['system:tenant:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
               </el-tooltip>
-              <el-tooltip :content="t('system.tenant.syncPackage')" placement="top">
-                <el-button v-hasPermi="['system:tenant:edit']" link type="primary" icon="Refresh" @click="handleSyncTenantPackage(scope.row)">
-                </el-button>
+              <el-tooltip :content="syncTenantPackageTooltip(packageList.length, scope.row)" placement="top">
+                <span class="sync-package-btn">
+                  <el-button
+                    v-hasPermi="['system:tenant:edit']"
+                    link
+                    type="primary"
+                    icon="Refresh"
+                    :disabled="!canSyncTenantPackage(packageList.length, scope.row)"
+                    @click="handleSyncTenantPackage(scope.row)"
+                  >
+                  </el-button>
+                </span>
               </el-tooltip>
               <el-tooltip :content="t('shell.common.delete')" placement="top">
                 <el-button v-hasPermi="['system:tenant:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
@@ -177,18 +227,32 @@ import { selectTenantPackage } from '@/api/system/tenantPackage';
 import { useUserStore } from '@/store/modules/user';
 import { TenantForm, TenantQuery, TenantVO } from '@/api/system/tenant/types';
 import { TenantPkgVO } from '@/api/system/tenantPackage/types';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
+import { checkPermi } from '@/utils/permission';
+import { buildDeleteConfirmMessage } from '../deleteConfirm';
+import { canSyncTenantPackage, licenseNumberText, syncTenantPackageTooltip } from './tenantPresentation';
 
 const { t } = useI18n();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { width: viewportWidth } = useWindowSize();
+/** 2026-12-27 M390-03：手机档工具条收成一行 +「更多」下拉；1440 桌面照旧平铺 */
+const isMobile = computed(() => Number(viewportWidth.value ?? 1440) <= 992);
 
 const userStore = useUserStore();
+const router = useRouter();
 const userId = ref(userStore.userId);
 const tenantList = ref<TenantVO[]>([]);
 const packageList = ref<TenantPkgVO[]>([]);
+/** 套餐列表是否已加载完（避免首屏未返回时误显示「当前没有套餐」） */
+const packageLoaded = ref(false);
+/** 套餐列表读取失败（与「确实没有套餐」区分，给重试入口而不是误导性空态） */
+const packageError = ref(false);
+const canViewTenantPackage = checkPermi(['system:tenantPackage:list']);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref<Array<string | number>>([]);
+const selectedRows = ref<TenantVO[]>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
@@ -255,9 +319,20 @@ const rules = computed<ElFormRules>(() => ({
 
 /** 查询所有租户套餐 */
 const getTenantPackage = async () => {
-  const res = await selectTenantPackage();
-  packageList.value = res.data;
+  packageError.value = false;
+  try {
+    const res = await selectTenantPackage();
+    packageList.value = res.data || [];
+  } catch {
+    packageList.value = [];
+    packageError.value = true;
+  } finally {
+    packageLoaded.value = true;
+  }
 };
+
+/** 套餐库为空时引导去创建套餐（租户套餐管理页） */
+const goCreatePackage = () => router.push('/tenant/tenantPackage');
 
 /** 查询租户列表 */
 const getList = async () => {
@@ -307,6 +382,7 @@ const resetQuery = () => {
 // 多选框选中数据
 const handleSelectionChange = (selection: TenantVO[]) => {
   ids.value = selection.map((item) => item.id);
+  selectedRows.value = selection;
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 };
@@ -350,7 +426,11 @@ const submitForm = () => {
 /** 删除按钮操作 */
 const handleDelete = async (row?: TenantVO) => {
   const _ids = row?.id || ids.value;
-  await proxy?.$modal.confirm(t('system.tenant.deleteConfirm', { ids: _ids }));
+  const targets = (row ? [row] : selectedRows.value).map((item) => ({
+    id: item.id,
+    name: item.companyName || item.tenantId
+  }));
+  await proxy?.$modal.confirm(buildDeleteConfirmMessage(t('system.tenant.entityLabel'), targets));
   loading.value = true;
   await delTenant(_ids).finally(() => (loading.value = false));
   await getList();
@@ -359,6 +439,10 @@ const handleDelete = async (row?: TenantVO) => {
 
 /** 同步租户套餐按钮操作 */
 const handleSyncTenantPackage = async (row: TenantVO) => {
+  if (!canSyncTenantPackage(packageList.value.length, row)) {
+    proxy?.$modal.msgWarning(syncTenantPackageTooltip(packageList.value.length, row));
+    return;
+  }
   try {
     await proxy?.$modal.confirm(t('system.tenant.syncPackageConfirm', { tenantId: row.tenantId }));
     loading.value = true;
@@ -399,6 +483,7 @@ const handleSyncTenantConfig = async () => {
 
 onMounted(() => {
   getList();
+  getTenantPackage();
 });
 </script>
 
@@ -416,5 +501,19 @@ onMounted(() => {
   font-size: 12px;
   line-height: 1.4;
   color: var(--el-text-color-secondary);
+}
+
+.tenant-package-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+.sync-package-btn {
+  display: inline-flex;
+  margin: 0 4px;
 }
 </style>

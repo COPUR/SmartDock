@@ -29,16 +29,17 @@
 <script setup lang="ts" name="layoutBreadcrumbSearch">
 import { useI18n } from 'vue-i18n';
 import { resolveRouteTitle } from '@/lang';
-import { getNormalPath } from '@/utils/ruoyi';
 import { isHttp } from '@/utils/validate';
 import { usePermissionStore } from '@/store/modules/permission';
-import { RouteRecordRaw } from 'vue-router';
+import { useUserStore } from '@/store/modules/user';
+import { collectCommandItems, dedupeCommandItems } from '@/components/CommandPalette/commandItems';
+import { getSidebarRoutersForUser } from '@/layout/components/Sidebar/memberNav';
 
 const { t } = useI18n();
 type Router = Array<{
   path: string;
-  icon: string;
-  title: string[];
+  icon?: string;
+  title: string;
 }>;
 type SearchState<T = any> = {
   isShowSearch: boolean;
@@ -48,7 +49,8 @@ type SearchState<T = any> = {
 // 定义变量内容
 const layoutMenuAutocompleteRef = ref();
 const router = useRouter();
-const routes = computed(() => usePermissionStore().routes);
+// 与命令面板同一数据源：只认后端按权限下发的菜单树（侧栏合并树里的常驻隐藏页没有菜单权限，不能被搜出来）
+const routes = computed(() => getSidebarRoutersForUser(usePermissionStore().getTopbarRoutes(), useUserStore().roles));
 const state = reactive<SearchState>({
   isShowSearch: false,
   menuQuery: '',
@@ -78,45 +80,17 @@ const menuSearch = (queryString: string, cb: (options: any[]) => void) => {
   cb(options);
 };
 
-// Filter out the routes that can be displayed in the sidebar
-// And generate the internationalized title
-const generateRoutes = (routes: RouteRecordRaw[], basePath = '', prefixTitle: string[] = []) => {
-  let res: Router = [];
-  routes.forEach((r) => {
-    // skip hidden router
-    if (!r.hidden) {
-      // '#' 分组标题不占 URL 段（UI 批 1）：子项仍挂在上一级路径下，别拼成 /system/#/user
-      const isGroup = r.path === '#';
-      const p = !isGroup && r.path.length > 0 && r.path[0] === '/' ? r.path : '/' + r.path;
-      const data: any = {
-        path: isGroup ? basePath : !isHttp(r.path) ? getNormalPath(basePath + p) : r.path,
-        icon: r.meta?.icon,
-        title: [...prefixTitle]
-      };
-      if (r.meta && r.meta.title) {
-        data.title = [...data.title, resolveRouteTitle(r.meta.title)];
-        if (r.redirect !== 'noRedirect') {
-          // only push the routes with title
-          // special case: need to exclude parent router without redirect
-          res.push(data);
-        }
-      }
-      // recursive child routes
-      if (r.children) {
-        const tempRoutes = generateRoutes(r.children, data.path, data.title);
-        if (tempRoutes.length >= 1) {
-          res = [...res, ...tempRoutes];
-        }
-      }
-    }
+// Same source as the command palette: skip L / '#' groups, include hidden pages the user may access
+const generateRoutes = (routes: Parameters<typeof collectCommandItems>[0]): Router =>
+  dedupeCommandItems(collectCommandItems(routes)).map((item) => {
+    const title = resolveRouteTitle(item.title);
+    const group = item.group ? item.group.split(' / ').map((g) => resolveRouteTitle(g)).join('/') : '';
+    return {
+      path: item.path,
+      icon: item.icon,
+      title: group ? `${group}/${title}` : title
+    };
   });
-  res.forEach((item: any) => {
-    if (item.title instanceof Array) {
-      item.title = item.title.join('/');
-    }
-  });
-  return res;
-};
 // 当前菜单选中时
 const onHandleSelect = (val: any) => {
   const paths = val.path;

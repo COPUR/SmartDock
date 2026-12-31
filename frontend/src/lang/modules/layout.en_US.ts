@@ -12,7 +12,8 @@ export const layoutEnUS = {
   },
   account: {
     feedback: 'Feedback',
-    logoutConfirm: 'Are you sure you want to log out and exit the system?'
+    logoutConfirm: 'Are you sure you want to log out and exit the system?',
+    defaultPasswordHint: 'Account still uses the default password · Change it',
   },
   settings: {
     title: 'Navigation Settings',
