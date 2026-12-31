@@ -75,7 +75,7 @@ def test_negative_checks_catch_frontend_copies_cjk_alt_html_mermaid_blank_lines_
 
     # README stale note & CJK alt text / empty alt
     (tmp_path / "README.en.md").write_text("See docs (all in Chinese).\n", encoding="utf-8")
-    (tmp_path / "README.tr.md").write_text(
+    (tmp_path / "README.md").write_text(
         '<img src="a.png" alt="中文说明"><img src="b.png" alt="">\n',
         encoding="utf-8",
     )

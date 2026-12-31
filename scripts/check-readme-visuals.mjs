@@ -2,7 +2,7 @@
 /**
  * README 插图与锚点门禁（无依赖，Node >= 20）
  *
- * 校验三份对外页面：README.md、README.en.md、docs/diagrams.html
+ * 校验三份对外页面：README.md、README.en.md、README.zh.md、docs/diagrams.html
  *   1. 引用的本地图片都存在；<picture> 的明暗两版都在，且暗版指向 -dark.svg
  *   2. 每张图都有非空 alt
  *   3. 站内锚点都能落到对应标题 / id 上；相对链接指向的文件存在
@@ -193,7 +193,7 @@ function checkFile(file) {
 const files = [
   "README.md",
   "README.en.md",
-  "README.tr.md",
+  "README.zh.md",
   "docs/diagrams.html",
   "docs/diagrams.en.html",
   "docs/diagrams.tr.html",

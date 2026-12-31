@@ -14,6 +14,6 @@ npm test           # vitest (200 test)
 npm run build:prod # Çıktı: dist/
 ```
 
-Giriş hesapları için depo kök dizinindeki [README.md](../README.tr.md) dosyasına bakın. Bu ön uç,
+Giriş hesapları için depo kök dizinindeki [README.md](../README.md) dosyasına bakın. Bu ön uç,
 [RuoYi-Vue-Plus](https://github.com/dromara/RuoYi-Vue-Plus) (MIT) ön ucu temel alınarak sadeleştirilip yeniden yapılandırılmıştır;
 lisans ve atıf bilgileri için kök dizindeki [NOTICE](../NOTICE) ile bu dizindeki `LICENSE.txt` dosyalarına bakın.
