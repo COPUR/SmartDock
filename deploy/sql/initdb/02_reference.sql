@@ -21,10 +21,13 @@ SET row_security = off;
 -- Data for Name: ai_credit_plan; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210001, 'LITE', 'SUBSCRIBE', '轻量版 · 季度', 199.00, 2000, 400, 5, 12, '适合小团队：每周 2,000 积分（约 1,500 轮对话），5 小时内最多用 400', '1', '2026-10-14 02:16:47.260208', 50, NULL, 50);
-INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210002, 'PRO', 'SUBSCRIBE', '专业版 · 季度', 899.00, 9000, 1800, 5, 12, '部门主力档：每周 9,000 积分（约 6,900 轮对话），每人每天联网搜索 150 次', '1', '2026-10-14 02:16:47.260208', 150, NULL, 225);
-INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210003, 'MAX', 'SUBSCRIBE', '旗舰版 · 季度', 3599.00, 36000, 7200, 5, 12, '全组织规模：每周 36,000 积分（约 27,700 轮对话），每人每天联网搜索 400 次', '1', '2026-10-14 02:16:47.260208', 400, NULL, 900);
-INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210004, 'BOOST99', 'BOOST', '加油包 5000 积分', 50.00, 5000, 0, 5, 0, '一次性 5,000 积分，周池用尽时顶上，不受 5 小时窗口限制', '1', '2026-10-14 02:16:47.260208', 0, NULL, NULL);
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210001, 'LITE', 'SUBSCRIBE', '轻量版 · 季度', 199.00, 2000, 400, 5, 12, '适合小团队：每周 2,000 积分（约 1,500 轮对话），5 小时内最多用 400', '0', '2026-10-14 02:16:47.260208', 50, NULL, 50);
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210002, 'PRO', 'SUBSCRIBE', '专业版 · 季度', 899.00, 9000, 1800, 5, 12, '部门主力档：每周 9,000 积分（约 6,900 轮对话），每人每天联网搜索 150 次', '0', '2026-10-14 02:16:47.260208', 150, NULL, 225);
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210003, 'MAX', 'SUBSCRIBE', '旗舰版 · 季度', 3599.00, 36000, 7200, 5, 12, '全组织规模：每周 36,000 积分（约 27,700 轮对话），每人每天联网搜索 400 次', '0', '2026-10-14 02:16:47.260208', 400, NULL, 900);
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210004, 'BOOST99', 'BOOST', '加油包 5000 积分', 50.00, 5000, 0, 5, 0, '一次性 5,000 积分，周池用尽时顶上，不受 5 小时窗口限制', '0', '2026-10-14 02:16:47.260208', 0, NULL, NULL);
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210005, 'BOOST24', 'BOOST', '加油包 2000 积分', 24.00, 2000, 0, 5, 0, '1.2 倍价：一次性 2,000 积分，不受 5 小时窗口限制', '1', '2026-12-30 00:00:00', 0, NULL, NULL);
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210006, 'BOOST60', 'BOOST', '加油包 5000 积分', 60.00, 5000, 0, 5, 0, '1.2 倍价：一次性 5,000 积分，不受 5 小时窗口限制', '1', '2026-12-30 00:00:00', 0, NULL, NULL);
+INSERT INTO public.ai_credit_plan (id, plan_code, kind, plan_name, price_yuan, weekly_credits, window_credits, window_hours, duration_weeks, description, enabled, create_time, websearch_limit_per_user_daily, total_credits, suggested_daily_credit_per_user) VALUES (210007, 'BOOST144', 'BOOST', '加油包 12000 积分', 144.00, 12000, 0, 5, 0, '1.2 倍价：一次性 12,000 积分，不受 5 小时窗口限制', '1', '2026-12-30 00:00:00', 0, NULL, NULL);
 
 
 --
@@ -44,8 +47,8 @@ INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark
 INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (11, '000000', 'cloud.tencent.com', 'TENCENT_HUNYUAN', '腾讯云', '1', 103, 1, '2026-07-09 14:50:05.003831', NULL, NULL, '0');
 INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (12, '000000', 'www.xfyun.cn', 'XFYUN_SPARK', '讯飞开放平台', '1', 103, 1, '2026-07-09 14:50:05.003831', NULL, NULL, '0');
 INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (13, '000000', 'platform.minimax.io', 'MINIMAX', 'MiniMax平台', '1', 103, 1, '2026-07-09 14:50:05.003831', NULL, NULL, '0');
-INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (2110200000000000001, '000000', 'api.minimax.cn', 'MINIMAX', 'MiniMax 国内站 API（快刀批 Q9）', '1', 103, 1, '2026-10-20 12:00:00', NULL, NULL, '0');
-INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (2110200000000000002, '000000', 'platform.minimax.cn', 'MINIMAX', 'MiniMax 国内站开放平台（快刀批 Q9）', '1', 103, 1, '2026-10-20 12:00:00', NULL, NULL, '0');
+INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (2110200000000000001, '000000', 'api.minimax.cn', 'MINIMAX', 'MiniMax 国内站 API', '1', 103, 1, '2026-10-20 12:00:00', NULL, NULL, '0');
+INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (2110200000000000002, '000000', 'platform.minimax.cn', 'MINIMAX', 'MiniMax 国内站开放平台', '1', 103, 1, '2026-10-20 12:00:00', NULL, NULL, '0');
 INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (14, '000000', 'docs.siliconflow.cn', 'SILICONFLOW', '硅基流动文档', '1', 103, 1, '2026-07-09 14:50:05.003831', NULL, NULL, '0');
 INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (15, '000000', 'siliconflow.cn', 'SILICONFLOW', '硅基流动', '1', 103, 1, '2026-07-09 14:50:05.003831', NULL, NULL, '0');
 INSERT INTO public.ai_doc_domain (domain_id, tenant_id, domain, provider, remark, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag) VALUES (16, '000000', 'platform.openai.com', 'OPENAI', 'OpenAI平台', '1', 103, 1, '2026-07-09 14:50:05.003831', NULL, NULL, '0');
@@ -106,7 +109,7 @@ INSERT INTO public.ai_model_health (id, tenant_id, config_id, provider, model_na
 INSERT INTO public.ai_model_price (price_id, tenant_id, provider, model_name, currency, input_price_per_million, cached_input_price_per_million, output_price_per_million, source_url, enabled, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, pricing_region, pricing_tier_code, input_token_min, input_token_max, billing_formula, pricing_schema_json, source_updated_at) VALUES (900000000000003004, '000000', 'KIMI', 'kimi-k2-0711-preview', 'USD', 0.150000, 0.000000, 2.500000, 'https://platform.kimi.com/docs/pricing/chat', '1', 'Kimi API pricing seed; editable', NULL, NULL, '2026-07-09 09:10:56.299935', NULL, '2026-07-09 09:10:56.299935', '0', NULL, 'DEFAULT', NULL, NULL, 'INPUT_OUTPUT_PER_MILLION', NULL, NULL);
 INSERT INTO public.ai_model_price (price_id, tenant_id, provider, model_name, currency, input_price_per_million, cached_input_price_per_million, output_price_per_million, source_url, enabled, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, pricing_region, pricing_tier_code, input_token_min, input_token_max, billing_formula, pricing_schema_json, source_updated_at) VALUES (900000000000003001, '000000', 'OPENAI', 'gpt-4.1-mini', 'USD', 0.400000, 0.100000, 1.600000, 'https://openai.com/api/pricing/', '1', 'OpenAI API pricing seed; editable', NULL, NULL, '2026-07-09 09:10:56.299935', NULL, '2026-07-09 09:10:56.299935', '0', NULL, 'DEFAULT', NULL, NULL, 'INPUT_OUTPUT_PER_MILLION', NULL, NULL);
 INSERT INTO public.ai_model_price (price_id, tenant_id, provider, model_name, currency, input_price_per_million, cached_input_price_per_million, output_price_per_million, source_url, enabled, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, pricing_region, pricing_tier_code, input_token_min, input_token_max, billing_formula, pricing_schema_json, source_updated_at) VALUES (900000000000003003, '000000', 'QWEN', 'qwen-plus', 'USD', 0.400000, 0.000000, 1.200000, 'https://www.alibabacloud.com/help/en/model-studio/model-pricing', '1', 'Alibaba Cloud Model Studio pricing seed; editable', NULL, NULL, '2026-07-09 09:10:56.299935', NULL, '2026-07-09 09:10:56.299935', '0', NULL, 'DEFAULT', NULL, NULL, 'INPUT_OUTPUT_PER_MILLION', NULL, NULL);
-INSERT INTO public.ai_model_price (price_id, tenant_id, provider, model_name, currency, input_price_per_million, cached_input_price_per_million, output_price_per_million, source_url, enabled, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, pricing_region, pricing_tier_code, input_token_min, input_token_max, billing_formula, pricing_schema_json, source_updated_at) VALUES (900000000000003105, '000000', 'MINIMAX', 'MiniMax-M3.1-Flash', 'CNY', 1.000000, 0.100000, 4.000000, 'https://platform.minimax.cn/docs/guides/pricing', '1', 'MiniMax 国内站定价种子（快刀批 Q9）；人民币计价是硬约束——计费链 CNY 闸会过滤非 CNY 行', NULL, NULL, '2026-10-20 12:00:00', NULL, NULL, '0', NULL, 'DEFAULT', NULL, NULL, 'INPUT_OUTPUT_PER_MILLION', NULL, NULL);
+INSERT INTO public.ai_model_price (price_id, tenant_id, provider, model_name, currency, input_price_per_million, cached_input_price_per_million, output_price_per_million, source_url, enabled, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, pricing_region, pricing_tier_code, input_token_min, input_token_max, billing_formula, pricing_schema_json, source_updated_at) VALUES (900000000000003105, '000000', 'MINIMAX', 'MiniMax-M3.1-Flash', 'CNY', 1.000000, 0.100000, 4.000000, 'https://platform.minimax.cn/docs/guides/pricing', '1', 'MiniMax 国内站定价种子；人民币计价是硬约束——计费链 CNY 闸会过滤非 CNY 行', NULL, NULL, '2026-10-20 12:00:00', NULL, NULL, '0', NULL, 'DEFAULT', NULL, NULL, 'INPUT_OUTPUT_PER_MILLION', NULL, NULL);
 INSERT INTO public.ai_model_price (price_id, tenant_id, provider, model_name, currency, input_price_per_million, cached_input_price_per_million, output_price_per_million, source_url, enabled, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, pricing_region, pricing_tier_code, input_token_min, input_token_max, billing_formula, pricing_schema_json, source_updated_at) VALUES (900000000000003005, '000000', 'ZHIPU', 'glm-4.5-flash', 'USD', 0.000000, 0.000000, 0.000000, 'https://docs.z.ai/guides/overview/pricing', '1', 'Z.AI pricing seed; editable', NULL, NULL, '2026-07-09 09:10:56.299935', NULL, '2026-07-09 09:10:56.299935', '0', NULL, 'DEFAULT', NULL, NULL, 'INPUT_OUTPUT_PER_MILLION', NULL, NULL);
 INSERT INTO public.ai_model_price (price_id, tenant_id, provider, model_name, currency, input_price_per_million, cached_input_price_per_million, output_price_per_million, source_url, enabled, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, pricing_region, pricing_tier_code, input_token_min, input_token_max, billing_formula, pricing_schema_json, source_updated_at) VALUES (2105000000000000101, '000000', 'DEEPSEEK', 'deepseek-v4-flash', 'CNY', 2.000000, 0.040000, 8.000000, 'https://api-docs.deepseek.com/zh-cn/quick_start/pricing', '1', '官方人民币峰段价(闲时减半未细分)', NULL, 1, '2026-10-04 21:16:43.673871', NULL, '2026-10-05 07:13:43.652835', '0', 'CN', 'DEFAULT', NULL, NULL, 'INPUT_OUTPUT_PER_MILLION', NULL, '2026-10-05 07:13:43.652835');
 INSERT INTO public.ai_model_price (price_id, tenant_id, provider, model_name, currency, input_price_per_million, cached_input_price_per_million, output_price_per_million, source_url, enabled, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, pricing_region, pricing_tier_code, input_token_min, input_token_max, billing_formula, pricing_schema_json, source_updated_at) VALUES (2075051790375641090, '000000', 'DEEPSEEK', 'deepseek-v4-pro', 'CNY', 9.000000, 0.300000, 27.000000, 'https://api-docs.deepseek.com/zh-cn/quick_start/pricing', '1', '官方人民币峰段价(闲时减半未细分); 当前无租户配置此模型', 100, 1, '2026-07-08 22:57:54.089', 1, '2026-10-05 07:13:51.099076', '0', NULL, 'DEFAULT', NULL, NULL, 'INPUT_OUTPUT_PER_MILLION', NULL, '2026-10-05 07:13:51.099076');
@@ -144,7 +147,7 @@ INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, t
 INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, threshold_l1, threshold_l2, threshold_l3, threshold_l4, window_minutes, description, create_by, create_time, update_by, update_time, create_dept, rule_scope) VALUES (9500000000003, '000000', 'LOGIN_FAIL', 3, '1', 20, 40, 60, 80, 60, '登录失败(含爆破尝试)', NULL, '2026-07-06 20:20:42.766435', NULL, NULL, NULL, 'EVENT');
 INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, threshold_l1, threshold_l2, threshold_l3, threshold_l4, window_minutes, description, create_by, create_time, update_by, update_time, create_dept, rule_scope) VALUES (9500000000004, '000000', 'HIGH_FREQ_API', 4, '1', 20, 40, 60, 80, 5, '单 IP 高频接口访问(>100次/分钟)', NULL, '2026-07-06 20:20:42.776536', NULL, NULL, NULL, 'EVENT');
 INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, threshold_l1, threshold_l2, threshold_l3, threshold_l4, window_minutes, description, create_by, create_time, update_by, update_time, create_dept, rule_scope) VALUES (9500000000005, '000000', 'UPLOAD_ABUSE', 6, '1', 20, 40, 60, 80, 60, '异常文件上传(超大/异常 MIME)', NULL, '2026-07-06 20:20:42.783445', NULL, NULL, NULL, 'EVENT');
-INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, threshold_l1, threshold_l2, threshold_l3, threshold_l4, window_minutes, description, create_by, create_time, update_by, update_time, create_dept, rule_scope) VALUES (9500000000006, '000000', 'GLOBAL', 0, '1', 20, 40, 60, 80, 60, 'Global aggregate risk policy', NULL, '2026-07-26 17:46:17.464451', NULL, NULL, NULL, 'GLOBAL');
+INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, threshold_l1, threshold_l2, threshold_l3, threshold_l4, window_minutes, description, create_by, create_time, update_by, update_time, create_dept, rule_scope) VALUES (9500000000006, '000000', 'GLOBAL', 0, '1', 20, 40, 60, 80, 60, '全部事件总分兜底定级', NULL, '2026-07-26 17:46:17.464451', NULL, NULL, NULL, 'GLOBAL');
 INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, threshold_l1, threshold_l2, threshold_l3, threshold_l4, window_minutes, description, create_by, create_time, update_by, update_time, create_dept, rule_scope) VALUES (9500000000001, '000000', 'SENSITIVE_WORD', 2, '1', 20, 40, 60, 80, 60, '聊天敏感词命中', NULL, '2026-07-06 20:20:42.750425', NULL, NULL, NULL, 'EVENT');
 INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, threshold_l1, threshold_l2, threshold_l3, threshold_l4, window_minutes, description, create_by, create_time, update_by, update_time, create_dept, rule_scope) VALUES (9500000000007, '000000', 'TASK_CONTENT_RISK', 5, '1', 20, 40, 60, 80, 1440, '任务填写内容命中词库', NULL, '2026-09-22 20:47:49.992269', NULL, NULL, NULL, 'EVENT');
 
@@ -153,11 +156,11 @@ INSERT INTO public.risk_rule (rule_id, tenant_id, event_type, weight, enabled, t
 -- Data for Name: sensitive_word; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (2074080062421913601, '000000', '内卷', 'GENERAL', 'MASK', '1', '0', '演示词条', 100, 1, '2026-07-06 06:36:36.082', 1, '2026-07-06 06:36:36.082', '0', 'CHAT');
+INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (2074080062421913601, '000000', '内卷', 'GENERAL', 'MASK', '1', '0', '通用词条', 100, 1, '2026-07-06 06:36:36.082', 1, '2026-07-06 06:36:36.082', '0', 'CHAT');
 INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (1910000000601, '000000', '傻逼', 'ABUSE', 'MASK', '1', '1', '聊天默认替换词', 103, 1, '2026-07-06 18:29:56.575817', 1, '2026-09-23 11:37:02.202', '0', 'CHAT,FORM,FILE');
-INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (1910000000701, '000000', '刷单返利', 'GENERAL', 'BLOCK', '1', '0', '演示: 营销诈骗类拦截', 103, 1, now(), NULL, NULL, '0', 'CHAT,FORM,FILE');
-INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (1910000000702, '000000', '私下转账', 'GENERAL', 'REVIEW', '1', '0', '演示: 命中转人工复核', 103, 1, now(), NULL, NULL, '0', 'CHAT,FORM');
-INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (1910000000703, '000000', '竞对挖人', 'GENERAL', 'MASK', '1', '0', '演示: 命中打码', 103, 1, now(), NULL, NULL, '0', 'CHAT');
+INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (1910000000701, '000000', '刷单返利', 'GENERAL', 'BLOCK', '1', '0', '营销诈骗类拦截', 103, 1, now(), NULL, NULL, '0', 'CHAT,FORM,FILE');
+INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (1910000000702, '000000', '私下转账', 'GENERAL', 'REVIEW', '1', '0', '命中转人工复核', 103, 1, now(), NULL, NULL, '0', 'CHAT,FORM');
+INSERT INTO public.sensitive_word (word_id, tenant_id, word_text, category, action, enabled, builtin, remark, create_dept, create_by, create_time, update_by, update_time, del_flag, scene) VALUES (1910000000703, '000000', '竞对挖人', 'GENERAL', 'MASK', '1', '0', '命中打码', 103, 1, now(), NULL, NULL, '0', 'CHAT');
 
 
 --
@@ -219,8 +222,8 @@ INSERT INTO public.profile_segment (segment_id, tenant_id, source, segment_code,
 -- Data for Name: sys_client; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.sys_client (id, client_id, client_key, client_secret, grant_type, device_type, active_timeout, timeout, status, del_flag, create_dept, create_by, create_time, update_by, update_time) VALUES (1, 'e5cd7e4891bf95d1d19206ce24a7b32e', 'pc', 'pc123', 'password,social', 'pc', 86400, 604800, '0', '0', 103, 1, '2026-05-07 11:04:08.411218', 1, '2026-05-07 11:04:08.411218');
-INSERT INTO public.sys_client (id, client_id, client_key, client_secret, grant_type, device_type, active_timeout, timeout, status, del_flag, create_dept, create_by, create_time, update_by, update_time) VALUES (2, '428a8310cd442757ae699df5d894f051', 'app', 'app123', 'password,sms,social', 'android', 86400, 604800, '0', '0', 103, 1, '2026-05-07 11:04:08.411218', 1, '2026-05-07 11:04:08.411218');
+INSERT INTO public.sys_client (id, client_id, client_key, client_secret, grant_type, device_type, active_timeout, timeout, status, del_flag, create_dept, create_by, create_time, update_by, update_time) VALUES (1, 'e5cd7e4891bf95d1d19206ce24a7b32e', 'pc', '******', 'password,social', 'pc', 86400, 604800, '0', '0', 103, 1, '2026-05-07 11:04:08.411218', 1, '2026-05-07 11:04:08.411218');
+INSERT INTO public.sys_client (id, client_id, client_key, client_secret, grant_type, device_type, active_timeout, timeout, status, del_flag, create_dept, create_by, create_time, update_by, update_time) VALUES (2, '428a8310cd442757ae699df5d894f051', 'app', '******', 'password,sms,social', 'android', 86400, 604800, '0', '0', 103, 1, '2026-05-07 11:04:08.411218', 1, '2026-05-07 11:04:08.411218');
 
 
 --
@@ -228,23 +231,26 @@ INSERT INTO public.sys_client (id, client_id, client_key, client_secret, grant_t
 --
 
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (1, '000000', '主框架页-默认皮肤样式名称', 'sys.index.skinName', 'skin-blue', 'Y', 103, 1, '2026-05-07 11:04:08.411218', NULL, NULL, '蓝色 skin-blue、绿色 skin-green、紫色 skin-purple、红色 skin-red、黄色 skin-yellow');
-INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2, '000000', '用户管理-账号初始密码', 'sys.user.initPassword', '123456', 'Y', 103, 1, '2026-05-07 11:04:08.411218', NULL, NULL, '初始化密码 123456');
+-- 注：config_value=123456 是账号初始化/重置密码的校验依赖（登录与重置流程读取），保留不改；remark 不再写明文
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2, '000000', '用户管理-账号初始密码', 'sys.user.initPassword', '123456', 'Y', 103, 1, '2026-05-07 11:04:08.411218', NULL, NULL, '初始化密码（默认值，页面不显示明文）');
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (3, '000000', '主框架页-侧边栏主题', 'sys.index.sideTheme', 'theme-dark', 'Y', 103, 1, '2026-05-07 11:04:08.411218', NULL, NULL, '深色主题theme-dark，浅色主题theme-light');
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (5, '000000', '账号自助-是否开启用户注册功能', 'sys.account.registerUser', 'false', 'Y', 103, 1, '2026-05-07 11:04:08.411218', NULL, NULL, '是否开启注册用户功能（true开启，false关闭）');
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (11, '000000', 'OSS预览列表资源开关', 'sys.oss.previewListResource', 'true', 'Y', 103, 1, '2026-05-07 11:04:08.411218', NULL, NULL, 'true:开启, false:关闭');
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2077500000000000001, '000000', '催办滚动窗口（小时）', 'urge.window.hours', '2', 'Y', NULL, 1, '2026-07-16 10:55:39.426169', NULL, NULL, '系统默认值；任务级配置可覆盖');
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2077500000000000002, '000000', '催办窗口内最大次数', 'urge.max.count', '1', 'Y', NULL, 1, '2026-07-16 10:55:39.433684', NULL, NULL, '系统默认值；任务级配置可覆盖');
-INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2092000000000000001, '000000', '停滞预警阈值（小时）', 'stuck.warn.hours', '72', 'Y', NULL, 1, '2026-09-21 00:08:04.545826', NULL, NULL, 'Stuck warn threshold default; mission stuck_threshold_hours overrides');
-INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2092000000000000002, '000000', '停滞预警每人累计上限（0=无限）', 'stuck.remind.max.count', '0', 'Y', NULL, 1, '2026-09-21 00:08:11.658925', NULL, NULL, 'Stuck warn per-user cumulative cap; 0=unlimited, mission stuck_remind_max_count overrides');
-INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2093000000000000030, '000000', '附件对比大小上限（MB）', 'attachment.compare.max-mb', '50', 'Y', NULL, 1, '2026-09-30 19:59:10.674759', 1, '2026-09-30 20:50:34.814', 'Attachment text compare size cap in MB (5~50, default 5); files over 10MB go through async MQ extraction');
-INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2105000000000000111, '000000', '助手租户级并发上限', 'assistant.max-sessions-per-tenant', '20', 'Y', NULL, 1, '2026-10-04 21:16:49.262086', NULL, NULL, 'AI assistant admission: max active users per tenant (sliding window)');
-INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2105000000000000112, '000000', '助手全站并发上限', 'assistant.max-sessions-global', '200', 'Y', NULL, 1, '2026-10-04 21:16:53.958221', NULL, NULL, 'AI assistant admission: max active users site-wide (sliding window)');
-INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2105000000000000113, '000000', '助手活跃窗口（分钟）', 'assistant.session-window-minutes', '30', 'Y', NULL, 1, '2026-10-04 21:16:58.448336', NULL, NULL, 'AI assistant admission: sliding window minutes; idle users leave window automatically');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2092000000000000001, '000000', '停滞预警阈值（小时）', 'stuck.warn.hours', '72', 'Y', NULL, 1, '2026-09-21 00:08:04.545826', NULL, NULL, '停滞预警阈值默认值（小时）；任务级配置可覆盖');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2092000000000000002, '000000', '停滞预警每人累计上限（0=无限）', 'stuck.remind.max.count', '0', 'Y', NULL, 1, '2026-09-21 00:08:11.658925', NULL, NULL, '停滞预警每人累计上限默认值；0=不限制，任务级配置可覆盖');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2093000000000000030, '000000', '附件对比大小上限（MB）', 'attachment.compare.max-mb', '50', 'Y', NULL, 1, '2026-09-30 19:59:10.674759', 1, '2026-09-30 20:50:34.814', '附件文本对比大小上限（MB，5~50，默认 5）；超过 10MB 的文件走异步队列提取');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2105000000000000111, '000000', '助手租户级并发上限', 'assistant.max-sessions-per-tenant', '20', 'Y', NULL, 1, '2026-10-04 21:16:49.262086', NULL, NULL, '助手租户级并发上限：单个租户在滑动窗口内最多同时活跃的用户数');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2105000000000000112, '000000', '助手全站并发上限', 'assistant.max-sessions-global', '200', 'Y', NULL, 1, '2026-10-04 21:16:53.958221', NULL, NULL, '助手全站并发上限：全站在滑动窗口内最多同时活跃的用户数');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2105000000000000113, '000000', '助手活跃窗口（分钟）', 'assistant.session-window-minutes', '30', 'Y', NULL, 1, '2026-10-04 21:16:58.448336', NULL, NULL, '助手活跃窗口（分钟）：窗口内无操作的用户自动移出统计');
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2107488000000000001, '000000', 'AI助手联网搜索Key(博查)', 'assistant.websearch.key', '', 'N', NULL, 1, '2026-10-06 22:52:25', 1, '2026-10-06 23:13:20.693', '博查 Web Search API 的 Bearer Key；留空=联网搜索未启用。改动即时生效');
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2111056693614960642, '000000', '画像功能总开关', 'profile.enabled', 'true', 'Y', 100, 1, '2026-10-16 19:28:31.957', 1, '2026-10-16 21:30:47.13', NULL);
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2111056693757566977, '000000', '画像历史保留天数', 'profile.history-retention-days', '730', 'N', 100, 1, '2026-10-16 19:28:31.99', 1, '2026-10-19 00:00:00', '旧展示键；与引擎 profile.event.retention-days 保持一致(730天)');
 INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2111260000000000001, '000000', '积分扣费-平台加价系数', 'ai.credit.platform-factor', '1.0', 'N', NULL, 1, '2026-11-26 09:00:00', NULL, NULL, '扣分 = 一轮成本（元）× 100 × 本系数 × 该模型手工系数。1.0 = 按成本价（老口径）；上调即产生毛利。改这里影响所有租户');
-INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2112170000000000001, '000000', '模型倍率-标准轮成本（元/轮）', 'ai.rate.standard-round-cost', '0.05', 'N', NULL, 1, '2026-12-17 00:00:00', NULL, NULL, '模型倍率 = 一轮成本 ÷ 本值；一轮 = 输入 2 万 token + 输出 800 token，缓存折扣不计。本批只展示，不改扣费');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2112170000000000001, '000000', '模型倍率-标准轮成本（元/轮）', 'ai.rate.standard-round-cost', '0.05', 'N', NULL, 1, '2026-12-17 00:00:00', NULL, NULL, '模型倍率 = 一轮成本 ÷ 本值；一轮 = 输入 2 万 token + 输出 800 token，缓存折扣不计。');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2125500000000000001, '000000', '演示模式开关', 'demo.enabled', 'false', 'N', NULL, 1, '2026-12-25 18:30:00', NULL, NULL, '演示模式总开关：true 开（登录页显示进入演示横条），false 关（隐藏入口、拒绝演示登录）；在系统设置页拨动开关即改此项，不用重启');
+INSERT INTO public.sys_config (config_id, tenant_id, config_name, config_key, config_value, config_type, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (2126300000000000001, '000000', '定价中心-默认倍率', 'ai.credit.standard-multiplier', '1.666667', 'N', NULL, 1, '2026-12-30 00:00:00', NULL, NULL, '定价中心默认倍率 K（值必须 ≥1）；生效倍率只取一层（模型覆盖 > 厂商覆盖 > 默认），不相乘');
 
 
 --
@@ -413,7 +419,7 @@ INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (130, '分配用户', 1, 2, 'role-auth/user/:roleId', 'system/role/authUser', '', '1', '1', 'C', '1', '0', 'system:role:edit', '#', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '/system/role');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (131, '分配角色', 1, 1, 'user-auth/role/:userId', 'system/user/authRole', '', '1', '1', 'C', '1', '0', 'system:user:edit', '#', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '/system/user');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (133, '文件配置管理', 1, 10, 'oss-config/index', 'system/oss/config', '', '1', '1', 'C', '1', '0', 'system:ossConfig:list', '#', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '/system/oss');
-INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (117, 'Admin监控', 2, 5, 'Admin', 'monitor/admin/index', '', '1', '0', 'C', '0', '0', 'monitor:admin:list', 'dashboard', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, 'Admin监控菜单');
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (117, '应用监控', 2, 5, 'Admin', 'monitor/admin/index', '', '1', '0', 'C', '0', '0', 'monitor:admin:list', 'dashboard', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '应用监控菜单');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (118, '文件管理', 1, 10, 'oss', 'system/oss/index', '', '1', '0', 'C', '0', '0', 'system:oss:list', 'upload', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '文件管理菜单');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (120, '任务调度中心', 2, 6, 'snailjob', 'monitor/snailjob/index', '', '1', '0', 'C', '0', '0', 'monitor:snailjob:list', 'job', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, 'SnailJob控制台菜单');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (500, '操作日志', 108, 1, 'operlog', 'monitor/operlog/index', '', '1', '0', 'C', '0', '0', 'monitor:operlog:list', 'form', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '操作日志菜单');
@@ -437,7 +443,7 @@ INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (1017, '组织查询', 103, 1, '', '', '', '1', '0', 'F', '0', '0', 'system:dept:query', '#', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (1018, '组织新增', 103, 2, '', '', '', '1', '0', 'F', '0', '0', 'system:dept:add', '#', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (6, '平台运营', 0, 2, 'tenant', NULL, '', '1', '0', 'M', '0', '0', '', 'chart', 103, 1, '2026-05-07 11:04:07.54063', NULL, '2026-10-16 13:04:19.25108', '租户管理目录');
-INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (107, '通知公告', 1, 8, 'notice', 'system/notice/index', '', '1', '0', 'C', '1', '0', 'system:notice:list', 'message', 103, 1, '2026-05-07 11:04:07.54063', NULL, '2026-10-16 13:04:20.003034', '通知公告菜单');
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (107, '公告管理', 1, 8, 'announcement-manage', 'system/notice/index', '', '1', '0', 'C', '1', '0', 'system:notice:list', 'message', 103, 1, '2026-05-07 11:04:07.54063', NULL, '2026-10-16 13:04:20.003034', '公告管理菜单（入口=9150 公告→发布 / 管理；旧地址 /system/notice 重定向）');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (1021, '岗位查询', 104, 1, '', '', '', '1', '0', 'F', '0', '0', 'system:post:query', '#', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (1022, '岗位新增', 104, 2, '', '', '', '1', '0', 'F', '0', '0', 'system:post:add', '#', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (1023, '岗位修改', 104, 3, '', '', '', '1', '0', 'F', '0', '0', 'system:post:edit', '#', 103, 1, '2026-05-07 11:04:07.54063', NULL, NULL, '');
@@ -565,7 +571,7 @@ INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (11930, 'AI 助手', 0, 100, 'ai', NULL, NULL, '1', '0', 'M', '0', '0', '', 'ai-brain', 103, 1, '2026-10-08 23:22:24.040082', NULL, NULL, '三合一目录');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (11923, '用量查询', 11920, 3, '', '', NULL, '1', '0', 'F', '0', '0', 'smartdock:ai-config:query', '#', 103, 1, '2026-10-05 07:39:41.855678', NULL, '2026-10-09 00:55:20.885295', '本人用量查询(真实端点=/ai-usage, 权限串对齐)');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (11935, '额度操作', 11927, 5, '', '', NULL, '1', '0', 'F', '0', '0', 'smartdock:assistant:quota:edit', '#', 103, 1, '2026-10-12 20:24:52.991374', NULL, NULL, '用户额度管理页签操作(重置/禁用/限额覆盖)');
-INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (11936, '写操作审计', 11930, 6, 'assistant-audit', 'smartdock/assistant/audit/index', '', '1', '0', 'C', '1', '0', 'smartdock:assistant:audit:query', 'search', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)');
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (11936, '写操作审计', 11930, 6, 'assistant-audit', 'smartdock/assistant/audit/index', '', '1', '0', 'C', '1', '0', 'smartdock:assistant:audit:query', 'search', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '/ai/assistant-admin；助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)；入口菜单=12063（能力中心→打开完整审计）');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (12040, '助手技能编辑', 11927, 10, '', '', NULL, '1', '0', 'F', '0', '0', 'smartdock:assistant:skill:edit', '#', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '5b 批：管理台在线编辑技能内容(题5 甲·独立权限串)');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (12060, '智能体工作台入口', 11930, 0, '', NULL, NULL, '1', '0', 'F', '0', '0', 'agentws:workspace:use', '#', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '批3：独立分区 /agent 的工作台入口权限(不生成动态路由)');
 INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark) VALUES (12061, '工作台审计查看', 11930, 11, '', NULL, NULL, '1', '0', 'F', '0', '0', 'smartdock:assistant:audit:query', '#', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '工作台设置页审计分节(只读; 仅授 admin/tenant_admin, 不生成路由)');
@@ -1225,9 +1231,9 @@ UPDATE public.sys_menu SET remark = '/system/oss；入口菜单=118（文件管�
 UPDATE public.sys_menu SET remark = '钱包账变流水审计；入口菜单=9067（账户与账单→钱包流水页签）', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9068;
 UPDATE public.sys_menu SET remark = '只允许超管、租户管理员或当前任务发布人执行；服务端二次校验并记录审计；入口菜单=9067（账户与账单→充值订单页签）', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9096;
 UPDATE public.sys_menu SET remark = 'L3/L4 可逆安全处置；入口菜单=9081（风控大盘→自动处置）', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11900;
-UPDATE public.sys_menu SET remark = '助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)；入口菜单=12063（能力中心→打开完整审计）', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11936;
+UPDATE public.sys_menu SET remark = '/ai/assistant-admin；助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)；入口菜单=12063（能力中心→打开完整审计）', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11936;
 UPDATE public.sys_menu SET remark = '转换工人 / 队列 / 最近任务（Docker 转换运行时第一期）；入口菜单=11927（管理→文档转换）', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11997;
-UPDATE public.sys_menu SET remark = '通知公告菜单（Q9-1 G5 遗留：无界面入口，仅直链 /system/notice；待 Q9-3 补入口或显性化）', update_time = CURRENT_TIMESTAMP WHERE menu_id = 107;
+UPDATE public.sys_menu SET remark = '公告管理菜单（入口=9150 公告→发布 / 管理；旧地址 /system/notice 重定向）', update_time = CURRENT_TIMESTAMP WHERE menu_id = 107;
 -- ==== Q3_Q9_MENU_END ====
 
 -- ============================================================
@@ -1300,6 +1306,181 @@ ON CONFLICT (menu_id) DO UPDATE SET
   visible = EXCLUDED.visible, status = EXCLUDED.status, perms = EXCLUDED.perms, icon = EXCLUDED.icon,
   module_key = EXCLUDED.module_key, update_time = CURRENT_TIMESTAMP, remark = EXCLUDED.remark;
 
+-- ==== 20261226_ADMIN_MENU_START (2026-12-26 企业后台菜单重排；SysMenuStructureTest 按此标记还原迁移前状态，勿删) ====
+-- 与 migration/20261226_admin_menu_refactor.sql 的菜单段严格同步
+-- 角色授权同步见 04_role_menu.sql 末尾：成员角色(5) 的旧路由授权 11920/11928/12063/11930 保持不动，
+-- 侧栏显示 6 页由前端 memberNav 过滤；本块只清理被删菜单 12071/12072/11910 的遗留菜单/角色绑定。
+-- 2026-12-28 Q5 更新：11928 已改授租户长期记忆页，并在文末 20261228_MEMORY_ROLE_MENU 块从成员角色收回；上句为 20261226 当时口径。
+-- 1) 顶层模块顺序
+UPDATE public.sys_menu SET order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 6;
+UPDATE public.sys_menu SET order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9080;
+UPDATE public.sys_menu SET order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12000;
+UPDATE public.sys_menu SET order_num = 40, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11930;
+UPDATE public.sys_menu SET order_num = 50, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9000;
+UPDATE public.sys_menu SET order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 1;
+
+-- 2) 平台运营(6)：10 个页面平铺直挂 6，删除 12071/12072 中间目录
+UPDATE public.sys_menu SET parent_id = 6, order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 121;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 122;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12074;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 40, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9060;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 50, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9066;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9069;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 70, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11940;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 80, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9067;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 90, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9068;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 100, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9096;
+-- 业务模块开关按钮 12073 改挂 12074，order 避开 12074 下其他子项，module_key 保持 core
+UPDATE public.sys_menu SET parent_id = 12074, order_num = 99, module_key = 'core', update_time = CURRENT_TIMESTAMP WHERE menu_id = 12073;
+
+-- 3) 风控中心(9080)：删除 11910 风控配置，页面直接挂 9080，11900 自动处置转可见
+UPDATE public.sys_menu SET parent_id = 9080, update_time = CURRENT_TIMESTAMP WHERE menu_id IN (9082, 9086, 11911);
+UPDATE public.sys_menu SET visible = '0', order_num = 50,
+  remark = 'L3/L4 可逆安全处置', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11900;
+UPDATE public.sys_menu SET order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9081;
+UPDATE public.sys_menu SET order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9085;
+UPDATE public.sys_menu SET order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9007;
+UPDATE public.sys_menu SET order_num = 40, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9091;
+UPDATE public.sys_menu SET order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9082;
+UPDATE public.sys_menu SET order_num = 70, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9086;
+UPDATE public.sys_menu SET order_num = 80, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11911;
+
+-- 4) AI 助手(11930)：11920 会话 / 12081 数据保留说明转隐藏并补入口 remark
+UPDATE public.sys_menu SET visible = '1', order_num = 40,
+  remark = '入口菜单=11930（AI 助手→记忆/能力中心/管理；旧会话地址仍可直达）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 11920;
+UPDATE public.sys_menu SET visible = '1', order_num = 70,
+  remark = '入口菜单=11930（AI 助手；账号菜单与工作台帮助另有入口）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 12081;
+UPDATE public.sys_menu SET order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11928;
+UPDATE public.sys_menu SET order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12063;
+UPDATE public.sys_menu SET order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11927;
+UPDATE public.sys_menu SET order_num = 50,
+  remark = '转换工人 / 队列 / 最近任务（Docker 转换运行时第一期）；入口菜单=11927（管理→文档转换）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 11997;
+UPDATE public.sys_menu SET order_num = 60,
+  remark = '/ai/assistant-admin；助手写操作审计(动作账本四维查询/CSV导出, 不含工具参数)；入口菜单=12063（能力中心→打开完整审计）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 11936;
+
+-- 5) 系统(1)：12075 更名部署形态并隐藏；107 补入口 remark；三组恢复 M 可折叠容器
+UPDATE public.sys_menu SET menu_name = '部署形态', visible = '1', order_num = 1,
+  remark = '入口菜单=1（头像菜单→部署形态；原系统设置入口仍保留）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 12075;
+UPDATE public.sys_menu SET visible = '1', order_num = 2,
+  remark = '入口菜单=9150（公告→发布 / 管理；旧地址 /system/notice 保留）',
+  update_time = CURRENT_TIMESTAMP WHERE menu_id = 107;
+UPDATE public.sys_menu SET order_num = 3, update_time = CURRENT_TIMESTAMP WHERE menu_id = 133;
+UPDATE public.sys_menu SET order_num = 4, update_time = CURRENT_TIMESTAMP WHERE menu_id = 131;
+UPDATE public.sys_menu SET order_num = 5, update_time = CURRENT_TIMESTAMP WHERE menu_id = 130;
+
+UPDATE public.sys_menu SET menu_name = '后台管理', menu_type = 'M', parent_id = 1, order_num = 10,
+  path = '#', component = 'ParentView', query_param = NULL, perms = '', visible = '0', status = '0',
+  icon = '#', module_key = 'core',
+  remark = '2026-12-26：侧栏可折叠分组（后台管理），子页挂组下', update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 12070;
+UPDATE public.sys_menu SET menu_name = '运行监控', menu_type = 'M', parent_id = 1, order_num = 20,
+  path = '#', component = 'ParentView', query_param = NULL, perms = '', visible = '0', status = '0',
+  icon = '#', module_key = 'core',
+  remark = '2026-12-26：侧栏可折叠分组（运行监控），子页挂组下', update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 2;
+UPDATE public.sys_menu SET menu_name = '支持与反馈', menu_type = 'M', parent_id = 1, order_num = 30,
+  path = '#', component = 'ParentView', query_param = NULL, perms = '', visible = '0', status = '0',
+  icon = '#', module_key = 'core',
+  remark = '2026-12-26：侧栏可折叠分组（支持与反馈），子页挂组下', update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 9180;
+
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 11, update_time = CURRENT_TIMESTAMP WHERE menu_id = 100;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 12, update_time = CURRENT_TIMESTAMP WHERE menu_id = 101;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 13, update_time = CURRENT_TIMESTAMP WHERE menu_id = 102;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 14, update_time = CURRENT_TIMESTAMP WHERE menu_id = 103;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 15, update_time = CURRENT_TIMESTAMP WHERE menu_id = 104;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 16, update_time = CURRENT_TIMESTAMP WHERE menu_id = 105;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 17, update_time = CURRENT_TIMESTAMP WHERE menu_id = 106;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 18, update_time = CURRENT_TIMESTAMP WHERE menu_id = 118;
+UPDATE public.sys_menu SET parent_id = 12070, order_num = 19, update_time = CURRENT_TIMESTAMP WHERE menu_id = 123;
+
+UPDATE public.sys_menu SET parent_id = 2, order_num = 21, update_time = CURRENT_TIMESTAMP WHERE menu_id = 500;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 22, update_time = CURRENT_TIMESTAMP WHERE menu_id = 501;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 23, update_time = CURRENT_TIMESTAMP WHERE menu_id = 109;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 24, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12010;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 25, update_time = CURRENT_TIMESTAMP WHERE menu_id = 113;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 26, update_time = CURRENT_TIMESTAMP WHERE menu_id = 117;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 27, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12001;
+UPDATE public.sys_menu SET parent_id = 2, order_num = 28, update_time = CURRENT_TIMESTAMP WHERE menu_id = 120;
+
+UPDATE public.sys_menu SET parent_id = 9180, order_num = 31, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9150;
+UPDATE public.sys_menu SET parent_id = 9180, order_num = 32, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9160;
+UPDATE public.sys_menu SET parent_id = 9180, order_num = 33, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9170;
+
+-- 6) 删除被替换的中间目录 / 文字分隔菜单行（角色绑定在下面角色段先补后删）
+DELETE FROM public.sys_menu WHERE menu_id IN (12071, 12072);
+DELETE FROM public.sys_menu WHERE menu_id = 11910;
+
+-- ============================================================
+-- 角色授权（与 baseline/04_role_menu.sql 末尾 2026-12-26 段同步）
+-- ============================================================
+-- 角色绑定：被删中间目录/文字分隔的遗留绑定在 04_role_menu.sql 末尾与迁移脚本统一清理
+DELETE FROM public.sys_role_menu WHERE menu_id IN (12071, 12072, 11910);
+-- ==== 20261226_ADMIN_MENU_END ====
+
+-- ==== 20261227_MENU_NAMES_ICONS_START (2026-12-27 菜单改名与图标补齐；SysMenuStructureTest 按此标记还原迁移前状态，勿删) ====
+-- 与 migration/20261227_menu_names_icons.sql 严格同步（只改 menu_name / icon，不改 perms、path、父级）
+-- 改名：11927 AI 助手管理 / 9091 敏感词库 / 11911 机检开关
+UPDATE public.sys_menu SET menu_name = 'AI 助手管理', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11927;
+UPDATE public.sys_menu SET menu_name = '敏感词库', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9091;
+UPDATE public.sys_menu SET menu_name = '机检开关', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11911;
+-- 图标补齐：拆开 11 组共用图标，49 个可见页各用不同图标
+UPDATE public.sys_menu SET icon = 'people', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9070;
+UPDATE public.sys_menu SET icon = 'user-group', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11981;
+UPDATE public.sys_menu SET icon = 'magic', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11979;
+UPDATE public.sys_menu SET icon = 'shield', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9007;
+UPDATE public.sys_menu SET icon = 'shopping', update_time = CURRENT_TIMESTAMP WHERE menu_id = 122;
+UPDATE public.sys_menu SET icon = 'chat', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9170;
+UPDATE public.sys_menu SET icon = 'data-line', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9040;
+UPDATE public.sys_menu SET icon = 'rate', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11980;
+UPDATE public.sys_menu SET icon = 'coin', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11940;
+UPDATE public.sys_menu SET icon = 'ai-brain', update_time = CURRENT_TIMESTAMP WHERE menu_id = 11927;
+UPDATE public.sys_menu SET icon = 'documentation', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9160;
+UPDATE public.sys_menu SET icon = 'checkbox', update_time = CURRENT_TIMESTAMP WHERE menu_id = 9086;
+-- ==== 20261227_MENU_NAMES_ICONS_END ====
+
+-- ==== 20261228_MEMORY_MENU_START (2026-12-28 企业后台「记忆」菜单拆分；SysMenuStructureTest 按此标记还原迁移前状态，勿删) ====
+-- 与 migration/20261228_memory_menu_split.sql 的菜单段严格同步
+-- 11928 从个人记忆页改为租户长期记忆设置页：component 换 TenantMemoryAdmin，perms 改 smartdock:assistant:config，
+-- path 保持 memory（URL /ai/memory），remark 更新为租户长期记忆设置；角色/套餐同步见 04_role_menu.sql 末尾。
+UPDATE public.sys_menu
+SET component = 'smartdock/assistant/memory/TenantMemoryAdmin',
+    perms = 'smartdock:assistant:config',
+    remark = '租户长期记忆设置（长期记忆总开关/自动记/自动整理）',
+    update_time = CURRENT_TIMESTAMP
+WHERE menu_id = 11928;
+-- ==== 20261228_MEMORY_MENU_END ====
+
+-- ==== 20261230_PRICING_CENTER_MENU_START (2026-12-30 定价中心菜单与分组；SysMenuStructureTest 按此标记还原迁移前状态，勿删) ====
+-- 与 migration/20261230_pricing_center.sql 的菜单段严格同步
+-- 12084「高级设置」M 可折叠容器收纳旧页 9060「AI 模型与钥匙」/ 9069「余额兜底策略」；
+-- 12085「定价中心」C 页面 + 12086「定价管理」F 权限；11940 改名「套餐与加油包」；
+-- 平台运营(6) 直属可见页 order 10..70，隐藏页 9068=80 / 9096=90，高级设置组=100。
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, module_key, create_dept, create_by, create_time, update_by, update_time, remark)
+SELECT 12084, '高级设置', 6, 100, '#', 'ParentView', NULL, '1', '0', 'M', '0', '0', '', '#', 'core', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '2026-12-30：侧栏可折叠分组（高级设置），收纳旧页 9060 AI 模型与钥匙 / 9069 余额兜底策略'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_menu WHERE menu_id = 12084);
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, module_key, create_dept, create_by, create_time, update_by, update_time, remark)
+SELECT 12085, '定价中心', 6, 40, 'pricing-center', 'pricing/center', NULL, '1', '0', 'C', '0', '0', 'smartdock:pricing:view', 'price-tag', 'billing', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '2026-12-30：平台管理员定价中心（默认/厂商/模型倍率、成本与套餐运营；租户管理员不可见）'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_menu WHERE menu_id = 12085);
+INSERT INTO public.sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, module_key, create_dept, create_by, create_time, update_by, update_time, remark)
+SELECT 12086, '定价管理', 12085, 1, '', '', NULL, '1', '0', 'F', '0', '0', 'smartdock:pricing:manage', '#', 'billing', 103, 1, CURRENT_TIMESTAMP, NULL, NULL, '2026-12-30：定价中心写权限（保存倍率/成本、套餐上下架与发布）'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_menu WHERE menu_id = 12086);
+UPDATE public.sys_menu SET parent_id = 12084, order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9060;
+UPDATE public.sys_menu SET parent_id = 12084, order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9069;
+UPDATE public.sys_menu SET menu_name = '套餐与加油包', parent_id = 6, order_num = 50, update_time = CURRENT_TIMESTAMP WHERE menu_id = 11940;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 10, update_time = CURRENT_TIMESTAMP WHERE menu_id = 121;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 20, update_time = CURRENT_TIMESTAMP WHERE menu_id = 122;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 30, update_time = CURRENT_TIMESTAMP WHERE menu_id = 12074;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 60, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9066;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 70, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9067;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 80, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9068;
+UPDATE public.sys_menu SET parent_id = 6, order_num = 90, update_time = CURRENT_TIMESTAMP WHERE menu_id = 9096;
+-- ==== 20261230_PRICING_CENTER_MENU_END ====
 -- ============================================================
 -- 2026-12-17 Q16 技能库内置种子（租户 000000；baseline/02_reference.sql 与 migration/2026-12-17_q8_q16_q17_q21_skill_library_sandbox_quota.sql 同步）
 -- 1) official 虚拟源不插行（listSources/sourceNames 无行时自动补 kind='official'）；另插 team 自定义来源一行（kind='custom', enabled=1）

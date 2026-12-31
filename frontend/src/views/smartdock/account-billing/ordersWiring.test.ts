@@ -35,12 +35,33 @@ describe('充值订单页签 · add / confirm 接线', () => {
     expect(ordersTab).toMatch(/async \(row: WalletPaymentOrderVO\) => \{[\s\S]{0,500}\$modal\.confirm\([\s\S]{0,260}confirmWalletPaymentOrder\(row\.orderId\)/);
     expect(ordersTab).toContain('confirmWalletPaymentOrder(row.orderId)');
   });
+  it('当前页越界时夹回末页再读，避免空态与总数并存', () => {
+    expect(ordersTab).toContain('const lastPage = Math.max(1, Math.ceil(total.value / (queryParams.pageSize || 10)));');
+    expect(ordersTab).toMatch(/queryParams\.pageNum > lastPage[\s\S]{0,120}queryParams\.pageNum = lastPage/);
+  });
   it('关闭按钮仍按 smartdock:payment-order:close 显隐', () => {
     expect(ordersTab).toContain("v-hasPermi=\"['smartdock:payment-order:close']\"");
   });
   it('申请入口文案不再叫直充，空态不再引导去账户总览直接点充值', () => {
     expect(ordersTab).toContain('申请充值');
     expect(ordersTab).not.toContain('在「账户总览」页签直接点「充值」');
+  });
+  it('申请充值弹窗改从钱包下拉选择，沿用现有钱包数据，不再手填钱包 ID', () => {
+    expect(ordersTab).toContain('listTenantWallet');
+    expect(ordersTab).toContain('walletOptionLabel');
+    expect(ordersTab).toMatch(/<el-form-item label="钱包" prop="walletId">[\s\S]{0,320}<el-select/);
+    expect(ordersTab).not.toContain('目标钱包ID（数字，可直接粘贴）');
+    expect(ordersTab).not.toContain('placeholder="目标钱包ID');
+  });
+  it('钱包下拉加载全部分页并在失败时给出重试入口，不把失败静默成空列表', () => {
+    expect(ordersTab).toContain('walletError');
+    expect(ordersTab).toContain('钱包列表暂时读不到');
+    expect(ordersTab).not.toContain('listTenantWallet({ pageNum: 1, pageSize: 100 })');
+    expect(ordersTab).toMatch(/for \(let pageNum = 1; pageNum <= 1000; pageNum\+\+\)[\s\S]{0,260}listTenantWallet\(\{ pageNum, pageSize: WALLET_PAGE_SIZE \}\)/);
+  });
+  it('0 条订单不出 4 张 0 指标卡（指标由 buildOrderMetrics 产出）', () => {
+    expect(ordersTab).toContain('buildOrderMetrics(');
+    expect(ordersTab).not.toContain("label: '订单总数'");
   });
 });
 
@@ -63,10 +84,13 @@ describe('账户总览 · 直充/购买入口可见性', () => {
 });
 
 describe('积分套餐页与旧钱包订单页', () => {
-  it('积分套餐页购买按钮受自托管开关控制', () => {
-    expect(creditPage).toContain('canShowCommercialEntry');
-    expect(creditPage).toMatch(/v-if="showCommercial"[\s\S]{0,200}smartdock:aicredit:subscribe/);
-    expect(creditPage).toMatch(/v-if="canUpgrade\(p\) && showCommercial"/);
+  it('套餐与加油包购买/续费/升档/加油包按钮按权限与在售状态控制（按板 Q5-1，不再受自托管商用开关隐藏）', () => {
+    expect(creditPage).not.toContain('canShowCommercialEntry');
+    expect(creditPage).not.toContain('showCommercial');
+    expect(creditPage).toContain("v-hasPermi=\"['smartdock:aicredit:subscribe']\"");
+    expect(creditPage).toMatch(/v-hasPermi="\['smartdock:aicredit:subscribe'\]"[\s\S]{0,300}openBuyDialog\(p, 'buy'\)/);
+    expect(creditPage).toContain('v-if="canUpgrade(p)"');
+    expect(creditPage).toContain('v-if="canGoRecharge"');
   });
   it('旧钱包订单页仍可达时跳转新页签', () => {
     expect(oldOrders).toContain("path: '/tenant/account-billing'");

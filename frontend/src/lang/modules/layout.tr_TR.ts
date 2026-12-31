@@ -12,7 +12,8 @@ export const layoutTrTR = {
   },
   account: {
     feedback: 'Geri Bildirim',
-    logoutConfirm: 'Oturumu kapatıp sistemden çıkmak istediğinizden emin misiniz?'
+    logoutConfirm: 'Oturumu kapatıp sistemden çıkmak istediğinizden emin misiniz?',
+    defaultPasswordHint: 'Hesap hâlâ varsayılan şifreyi kullanıyor · Değiştir',
   },
   settings: {
     title: 'Menü Gezinme Ayarları',

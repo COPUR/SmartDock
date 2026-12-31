@@ -8,7 +8,7 @@
 
 -- 租户: 仅默认演示租户
 INSERT INTO sys_tenant (id, tenant_id, contact_user_name, contact_phone, company_name, license_number, address, intro, domain, remark, package_id, expire_time, account_count, status, del_flag, create_dept, create_by, create_time, update_by, update_time, responsibility_enabled)
-VALUES (1, '000000', '演示管理员', '13800000000', '演示单位', '0', '演示地址', 'SmartDock 演示租户', NULL, NULL, NULL, NULL, 100, '0', '0', 103, 1, now(), NULL, NULL, '0');
+VALUES (1, '000000', '演示管理员', '13800000000', '演示单位', NULL, '演示地址', 'SmartDock 演示租户', NULL, NULL, NULL, NULL, 100, '0', '0', 103, 1, now(), NULL, NULL, '0');
 
 -- 部门: 合成组织树（演示单位 → 职能部门 → 业务组）
 INSERT INTO sys_dept (dept_id, tenant_id, parent_id, ancestors, dept_name, dept_category, order_num, leader, phone, email, status, del_flag, create_dept, create_by, create_time)
@@ -47,7 +47,7 @@ INSERT INTO public.assistant_subagent_def
      create_time, update_time, source_kind)
 SELECT (('x' || substr(md5('smartdock:subagent-def:' || t.tenant_id || ':general-purpose'), 1, 15))::bit(60)::bigint),
        t.tenant_id, 'general-purpose', '通用执行', '#2f5fd0', NULL, NULL,
-       '通用点子智能体：按父会话工具与权限完成交给你的任务',
+       '通用执行子智能体：按父会话工具与权限完成交给你的任务',
        'all', '[]'::jsonb,
        '你是子智能体，只完成交给你的任务',
        '0', '1', '1', 0, '0', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'builtin'

@@ -310,7 +310,7 @@ WHERE NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = 1 AND x
 -- 菜单授权照抄超级管理员角色此刻的授权（含 smartdock:module:edit），拿到角色就能进模块设置。
 -- 没有任何账号默认带这个角色：要谁当平台管理员，由超管在角色管理里分配。
 INSERT INTO public.sys_role (role_id, tenant_id, role_name, role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly, status, del_flag, create_dept, create_by, create_time, update_by, update_time, remark)
-SELECT 8, '000000', '平台管理员', 'platform_admin', 2, '1', false, false, '0', '0', 103, 1, now(), NULL, NULL,
+SELECT 8, '000000', '平台管理员', 'platform_admin', 2, '1', false, false, '0', '0', (SELECT d.dept_id FROM public.sys_dept d WHERE d.tenant_id = '000000' AND d.status = '0' ORDER BY d.dept_id LIMIT 1), 1, now(), NULL, NULL,
        '平台管理员（组织形态）：可改各租户的业务模块开关与平台配置'
 WHERE NOT EXISTS (SELECT 1 FROM public.sys_role WHERE role_id = 8 OR role_key = 'platform_admin');
 INSERT INTO public.sys_role_menu (role_id, menu_id)
@@ -560,3 +560,227 @@ FROM public.sys_role r CROSS JOIN (SELECT DISTINCT menu_id FROM public.sys_role_
 WHERE r.role_key = 'platform_admin' AND r.del_flag = '0'
   AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu y WHERE y.role_id = r.role_id AND y.menu_id = x.menu_id)
 ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- 2026-12-26 菜单重排角色授权（与 migration/20261226_admin_menu_refactor.sql 同步）
+-- 平台运营补父 6 / 系统三组补组与祖先 1 / 风控补 9080 / AI 补 11930 /
+-- 公告 107+9150 给管理角色 / 成员 5 旧路由授权保持不动（侧栏 6 页由前端过滤）/ 清旧容器绑定。
+-- ============================================================
+-- 7) 平台运营：任何持有被移动页/旧容器/按钮的角色补授父节点 6（先补后删旧绑定）
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 6
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (12071, 12072, 121, 122, 12074, 9060, 9066, 9069, 11940, 9067, 9068, 9096, 12073)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 6)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 6)
+ON CONFLICT DO NOTHING;
+
+-- 8) 系统三组恢复可折叠容器：持有组内任一直属子页的角色补对应组 M id 与祖先 1
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 12070
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (100, 101, 102, 103, 104, 105, 106, 118, 123)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 12070)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 12070)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 2
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (500, 501, 109, 12010, 113, 117, 12001, 120)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 2)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 2)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 9180
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (9150, 9160, 9170)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 9180)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 9180)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 1
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (12075, 107, 133, 131, 130, 12070, 2, 9180, 100, 101, 102, 103, 104, 105, 106, 118, 123, 500, 501, 109, 12010, 113, 117, 12001, 120, 9150, 9160, 9170)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 1)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 1)
+ON CONFLICT DO NOTHING;
+
+-- 9) 风控：持有 11910 或 9082/9086/11911 的角色补授 9080
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 9080
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (11910, 9082, 9086, 11911)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 9080)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 9080)
+ON CONFLICT DO NOTHING;
+
+-- 10) AI 助手：持有 11920/12081 的角色补授 11930
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 11930
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (11920, 12081)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 11930)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 11930)
+ON CONFLICT DO NOTHING;
+
+-- 11) 公告权限：107 通知公告 + 9150 公告 确保超管/租户管理员/平台管理员拥有（成员不授 107）
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT 1, m.menu_id
+FROM (VALUES (107), (9150)) AS m(menu_id)
+WHERE EXISTS (SELECT 1 FROM public.sys_role a WHERE a.role_id = 1)
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = 1 AND x.menu_id = m.menu_id);
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT r.role_id, m.menu_id
+FROM public.sys_role r
+CROSS JOIN (VALUES (107), (9150)) AS m(menu_id)
+WHERE r.role_key IN ('admin', 'tenant_admin', 'platform_admin')
+  AND r.del_flag = '0'
+  AND r.status = '0'
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = r.role_id AND x.menu_id = m.menu_id)
+ON CONFLICT DO NOTHING;
+
+-- 12) 成员角色(5)：旧路由授权保持不动（拍板 Q7-1 / Q5-1）
+--     Q7-1：工作台已经能做的会话、记忆、能力中心不在侧栏重复，但旧地址仍可直达；
+--     因此不删除成员已有的 11920（会话）/ 11928（记忆）/ 12063（能力中心）及其父 11930。
+--     成员侧栏只显示 6 页由前端 memberNav.ts 过滤实现；本段也不新增 107 / 12081 等管理页授权。
+--     2026-12-28 Q5 更新：11928 已改授租户长期记忆页，并在文末 20261228_MEMORY_ROLE_MENU 块从成员角色收回；以上为 20261226 当时口径。
+
+-- 13) 删除被删菜单 12071/12072/11910 的遗留角色绑定
+DELETE FROM public.sys_role_menu WHERE menu_id IN (12071, 12072, 11910);
+
+-- 14) 平台管理员角色(8) 照抄超管(1) 此刻全部授权（含新增的 107/6/8 链路）
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT r.role_id, x.menu_id
+FROM public.sys_role r
+CROSS JOIN (SELECT DISTINCT menu_id FROM public.sys_role_menu WHERE role_id = 1) x
+WHERE r.role_key = 'platform_admin' AND r.del_flag = '0'
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu y WHERE y.role_id = r.role_id AND y.menu_id = x.menu_id)
+ON CONFLICT DO NOTHING;
+
+-- 15) 租户套餐 menu_ids 同步（终审 P1）：剔除被删菜单 12071/12072/11910，
+--     按套餐里持有的子页补齐新父节点/祖先，避免新建租户或同步套餐后丢页面或产生孤儿绑定。
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE((
+  SELECT string_agg(DISTINCT x, ',')
+  FROM (
+    SELECT trim(unnest(string_to_array(COALESCE(p.menu_ids, ''), ','))) AS x
+    UNION ALL SELECT '6'     WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['121','122','12074','9060','9066','9069','11940','9067','9068','9096','12073']
+    UNION ALL SELECT '12070' WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['100','101','102','103','104','105','106','118','123']
+    UNION ALL SELECT '2'     WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['500','501','109','12010','113','117','12001','120']
+    UNION ALL SELECT '9180'  WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['9150','9160','9170']
+    UNION ALL SELECT '9080'  WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['9081','9085','9007','9091','11900','9082','9086','11911']
+    UNION ALL SELECT '11930' WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['11920','12081','11928','12063','11927','11997','11936']
+    UNION ALL SELECT '1'     WHERE regexp_split_to_array(COALESCE(p.menu_ids, ''), '\s*,\s*') && ARRAY['12075','107','133','131','130','12070','2','9180','100','101','102','103','104','105','106','118','123','500','501','109','12010','113','117','12001','120','9150','9160','9170']
+  ) u
+  WHERE x <> '' AND x NOT IN ('12071', '12072', '11910')
+), '')
+WHERE COALESCE(p.menu_ids, '') <> '';
+
+-- 演示模式「演示成员」角色与收窄授权（2026-12-25；与 migration/20261225_demo_mode.sql 同一显式 menu_id 白名单，2026-12-28 Q5 起两者均不含 11928；08 迁移会重算授权并补齐 07 之后创建的菜单）
+INSERT INTO public.sys_role (role_id, tenant_id, role_name, role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly, status, del_flag, create_dept, create_by, create_time, remark)
+VALUES (9100000101, '000000', '演示成员', 'demo_member', 9, '5', 'f', 'f', '0', '0', (SELECT d.dept_id FROM public.sys_dept d WHERE d.tenant_id = '000000' AND d.status = '0' ORDER BY d.dept_id LIMIT 1), 1, now(), '演示模式专用角色：画像与分析只读、任务中心基础、AI 助手会话；不能改登录方式')
+ON CONFLICT (role_id) DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT 9100000101, m.menu_id FROM public.sys_menu m
+WHERE m.menu_id = ANY(ARRAY[12000,11986,9070,11979,11980,11981,9000,9005,9020,9040,11930,11920,11921,12060,12081,9150,11960]::bigint[]) AND m.status = '0'
+ON CONFLICT DO NOTHING;
+
+-- ==== 20261228_MEMORY_ROLE_MENU_START (2026-12-28 企业后台「记忆」菜单拆分角色/套餐同步；SysMenuStructureTest 按此标记还原迁移前状态，勿删) ====
+BEGIN;
+-- 与 migration/20261228_memory_menu_split.sql 的角色/套餐段严格同步
+-- 1) 持 11927（AI 助手管理）的角色幂等补授 11928；2) 角色 6（租户管理员）显式保留 11928；
+-- 3) 收回不持 11927 且非角色 6 的普通成员角色（角色 5、演示成员 9100000101 等）对 11928 的绑定；
+-- 4) 租户套餐 menu_ids：含 11927 的保留/补齐 11928，不含 11927 的移除 11928。
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 11928
+FROM public.sys_role_menu rm
+WHERE rm.menu_id = 11927
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 11928)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 11928)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT 6, 11928
+WHERE EXISTS (SELECT 1 FROM public.sys_role r WHERE r.role_id = 6)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 11928)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = 6 AND x.menu_id = 11928)
+ON CONFLICT DO NOTHING;
+DELETE FROM public.sys_role_menu rm
+USING public.sys_role r
+WHERE r.role_id = rm.role_id
+  AND rm.menu_id = 11928
+  AND rm.role_id <> 6
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 11927);
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE((
+  SELECT string_agg(DISTINCT x, ',')
+  FROM (
+    SELECT trim(unnest(string_to_array(COALESCE(p.menu_ids, ''), ','))) AS x
+    UNION ALL SELECT '11928' WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') LIKE '%,11927,%'
+  ) u
+  WHERE x <> ''
+    AND (x <> '11928' OR (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') LIKE '%,11927,%')
+), '')
+WHERE COALESCE(p.menu_ids, '') <> '';
+COMMIT;
+-- ==== 20261228_MEMORY_ROLE_MENU_END ====
+
+-- ==== 20261230_PRICING_CENTER_ROLE_MENU_START (2026-12-30 定价中心角色/套餐授权同步；SysMenuStructureTest 按此标记还原迁移前状态，勿删) ====
+BEGIN;
+-- 与 migration/20261230_pricing_center.sql 的角色/套餐段严格同步
+-- 1) 超管(1) 与 platform_admin（含 role 8）授 6、12084、12085、12086、11940、11941；
+-- 2) 持有旧页 9060 或 9069 的所有角色补 12084 与父节点 6；
+-- 3) 所有启用的 tenant_admin 角色授 11940、11941 与父节点 6（含 role 6）；
+-- 4) 租户套餐 menu_ids：含 9060 或 9069 的补父节点 6 与 12084；含 11940 的追加 11941（均幂等、不重复）。
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT 1, m.menu_id
+FROM (VALUES (6), (12084), (12085), (12086), (11940), (11941)) AS m(menu_id)
+WHERE EXISTS (SELECT 1 FROM public.sys_role a WHERE a.role_id = 1)
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = 1 AND x.menu_id = m.menu_id)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT r.role_id, m.menu_id
+FROM public.sys_role r
+CROSS JOIN (VALUES (6), (12084), (12085), (12086), (11940), (11941)) AS m(menu_id)
+WHERE r.role_key = 'platform_admin' AND r.del_flag = '0'
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = r.role_id AND x.menu_id = m.menu_id)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 12084
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (9060, 9069)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 12084)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 12084)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT DISTINCT rm.role_id, 6
+FROM public.sys_role_menu rm
+WHERE rm.menu_id IN (9060, 9069)
+  AND EXISTS (SELECT 1 FROM public.sys_menu m WHERE m.menu_id = 6)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = rm.role_id AND x.menu_id = 6)
+ON CONFLICT DO NOTHING;
+INSERT INTO public.sys_role_menu (role_id, menu_id)
+SELECT r.role_id, m.menu_id
+FROM public.sys_role r
+CROSS JOIN (VALUES (6), (11940), (11941)) AS m(menu_id)
+WHERE r.role_key = 'tenant_admin' AND r.del_flag = '0' AND r.status = '0'
+  AND EXISTS (SELECT 1 FROM public.sys_menu sm WHERE sm.menu_id = m.menu_id)
+  AND NOT EXISTS (SELECT 1 FROM public.sys_role_menu x WHERE x.role_id = r.role_id AND x.menu_id = m.menu_id)
+ON CONFLICT DO NOTHING;
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE(p.menu_ids, '') || ',6'
+WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') ~ ',(9060|9069),'
+  AND (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') NOT LIKE '%,6,%';
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE(p.menu_ids, '') || ',12084'
+WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') ~ ',(9060|9069),'
+  AND (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') NOT LIKE '%,12084,%';
+UPDATE public.sys_tenant_package p
+SET menu_ids = COALESCE(p.menu_ids, '') || ',11941'
+WHERE (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') LIKE '%,11940,%'
+  AND (',' || regexp_replace(COALESCE(p.menu_ids, ''), '\s+', '', 'g') || ',') NOT LIKE '%,11941,%';
+COMMIT;
+-- ==== 20261230_PRICING_CENTER_ROLE_MENU_END ====

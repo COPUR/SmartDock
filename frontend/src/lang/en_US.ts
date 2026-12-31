@@ -36,6 +36,11 @@ export default {
     code: 'Verification Code',
     rememberPassword: 'Remember me',
     switchRegisterPage: 'Sign up now',
+    // Demo mode (2026-12-24): one-click entry to the shared demo account on the login page
+    demoEnter: 'Enter demo →',
+    demoLogging: 'Entering demo…',
+    demoTag: 'Demo',
+    demoHint: 'No sign-up',
     // Batch 4 forgot password (2026-09-26): email-code three-step reset
     forgotPassword: 'Forgot password?',
     forgotTitle: 'Reset Password',
@@ -141,8 +146,9 @@ export default {
   },
   // 导航栏国际化
   navbar: {
-    search: 'Search',
+    search: 'Search pages',
     full: 'Full Screen',
+    exitFull: 'Exit Full Screen',
     language: 'Language',
     dashboard: 'Dashboard',
     document: 'Document',

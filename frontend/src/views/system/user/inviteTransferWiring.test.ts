@@ -65,8 +65,8 @@ describe('用户管理：owner 行转交负责人', () => {
     expect(page).toContain("t('system.user.transfer.effect2')");
     expect(page).toContain("t('system.user.transfer.effect3')");
     expect(page).toContain("t('system.user.transfer.candidatesHint'");
-    expect(systemZhCN.user.transfer.effect1).toContain('旧负责人立即失去 owner 配置权限');
-    expect(systemZhCN.user.transfer.effect2).toContain('Org 形态下同时移除旧负责人的平台管理员角色');
+    expect(systemZhCN.user.transfer.effect1).toContain('旧负责人立即失去负责人配置权限');
+    expect(systemZhCN.user.transfer.effect2).toContain('组织部署形态下同时移除旧负责人的平台管理员角色');
     expect(systemZhCN.user.transfer.effect3).toContain('新负责人需要重新登录才能拿到权限');
     expect(page).toContain('filterTransferCandidates');
     expect(systemZhCN.user.transfer.candidatesHint).toContain('最多加载前 200');

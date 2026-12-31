@@ -47,6 +47,9 @@ vi.mock('vue-router', async (importOriginal) => {
 vi.mock('@/layout/index.vue', () => ({ default: { name: 'Layout', render: () => null } }));
 vi.mock('@/views/index.vue', () => ({ default: { name: 'Index', render: () => null } }));
 vi.mock('@/views/smartdock/agent/index.vue', () => ({ default: { name: 'AgentWorkspace', render: () => null } }));
+vi.mock('@/views/smartdock/agent/settings.vue', () => ({ default: { name: 'AgentSettings', render: () => null } }));
+vi.mock('@/views/error/404.vue', () => ({ default: { name: 'NotFound', render: () => null } }));
+vi.mock('@/views/error/403.vue', () => ({ default: { name: 'Forbidden', render: () => null } }));
 vi.mock('nprogress', () => ({ default: { configure: vi.fn(), start: vi.fn(), done: vi.fn() } }));
 vi.mock('nprogress/nprogress.css', () => ({}));
 vi.mock('@/utils/auth', () => ({ getToken: mocks.getToken }));
@@ -63,6 +66,7 @@ vi.mock('element-plus/es', () => ({ ElMessage: { error: vi.fn() } }));
 import router from '@/router';
 import '@/permission';
 import { BusinessError } from '@/utils/businessError';
+import { syncRoutePalette } from '@/utils/theme';
 
 const AGENT_PERMISSION = 'agentws:workspace:use';
 
@@ -82,6 +86,33 @@ const justLoggedInAs = (permissions: string[]) => {
     mocks.userStore.roles = ['member'];
     mocks.userStore.permissions = [...permissions];
   });
+};
+
+/** 假页面根节点（node 环境没有 document）：属性表 + classList，够 theme.ts 的写入函数用 */
+const makeFakeDocument = () => {
+  const attrs = new Map<string, string>();
+  const classes = new Set<string>();
+  return {
+    attrs,
+    classes,
+    doc: {
+      documentElement: {
+        setAttribute: (k: string, v: string) => void attrs.set(k, String(v)),
+        getAttribute: (k: string) => (attrs.has(k) ? attrs.get(k)! : null),
+        removeAttribute: (k: string) => void attrs.delete(k),
+        classList: {
+          toggle: (cls: string, force?: boolean) => {
+            if (force === undefined) {
+              if (classes.has(cls)) classes.delete(cls);
+              else classes.add(cls);
+            } else if (force) classes.add(cls);
+            else classes.delete(cls);
+          },
+          contains: (cls: string) => classes.has(cls)
+        }
+      }
+    }
+  };
 };
 
 beforeEach(() => {
@@ -160,5 +191,95 @@ describe('首登被强制改密挡住时的路由守卫（平台转向 2026-12-1
     mocks.permissionStore.generateRoutes.mockRejectedValueOnce(new Error('getRouters 炸了'));
 
     await expect(router.push('/agent')).rejects.toThrow('getRouters 炸了');
+  });
+
+  it('首登被强制改密挡住 + 根路径冷启动时首帧按工作台猜过 → 工作台属性按当前地址重同步撤掉，改密门回到全局（第三轮审查 P2-1）', async () => {
+    const fake = makeFakeDocument();
+    vi.stubGlobal('document', fake.doc);
+    try {
+      // 先模拟 main.ts 启动同步来过（bootSynced 置位）；再照首帧脚本的样子写上根路径猜测留下的工作台属性
+      syncRoutePalette('/index', 'zcode', 'orig-light');
+      fake.doc.documentElement.setAttribute('data-ws-theme', 'scheme-3');
+      fake.doc.documentElement.setAttribute('data-palette', 'zcode');
+      fake.doc.documentElement.classList.toggle('dark', true);
+      justLoggedInAs([AGENT_PERMISSION]);
+      mocks.permissionStore.generateRoutes.mockRejectedValueOnce(
+        new BusinessError(403, '请先修改密码后再继续', { errorCode: 'PWD_CHANGE_REQUIRED' })
+      );
+
+      const failure = await router.push('/');
+
+      expect(failure).toBeTruthy();
+      // 导航中止在 /（不是工作台）：首帧猜的 data-ws-theme / data-palette 必须撤掉，html.dark 回到全局浅色
+      expect(fake.attrs.has('data-ws-theme')).toBe(false);
+      expect(fake.attrs.has('data-palette')).toBe(false);
+      expect(fake.classes.has('dark')).toBe(false);
+    } finally {
+      vi.stubGlobal('document', undefined);
+    }
+  });
+});
+
+describe('不存在的网址 vs 没权限（工单5 N-05）', () => {
+  it('真不存在的网址留在原地址走 404 兜底路由，不再改道 /403，并带「页面不存在」标题', async () => {
+    signedInAs([AGENT_PERMISSION]);
+    await router.push('/definitely-not-a-page-xyz');
+    expect(router.currentRoute.value.path).toBe('/definitely-not-a-page-xyz');
+    expect(router.currentRoute.value.matched.some((r) => r.path === '/:pathMatch(.*)*')).toBe(true);
+    expect(router.currentRoute.value.meta.title).toBe('shell.route.pageNotFound');
+  });
+
+  it('命中应用已知命名空间（/system/...）但当前账号路由表没有 → 仍落 /403', async () => {
+    signedInAs([AGENT_PERMISSION]);
+    await router.push('/system/definitely-not-a-menu');
+    expect(router.currentRoute.value.path).toBe('/403');
+  });
+
+  it('旧地址命名空间也算已知（/profile-studio/extra 未命中 → /403）', async () => {
+    signedInAs([AGENT_PERMISSION]);
+    await router.push('/profile-studio/extra');
+    expect(router.currentRoute.value.path).toBe('/403');
+  });
+});
+
+describe('标签页标题跟着页面变（工单5 N-07）', () => {
+  it('真路由 + 真守卫：afterEach 把 document.title 写成 <页面标题> - SmartDock，404 也有标题', async () => {
+    const fake = makeFakeDocument();
+    (fake.doc as Record<string, unknown>).title = '';
+    vi.stubGlobal('document', fake.doc);
+    try {
+      signedInAs([AGENT_PERMISSION]);
+      await router.push('/index');
+      expect((fake.doc as Record<string, unknown>).title).toBe('首页 - SmartDock');
+      await router.push('/definitely-not-a-page-xyz');
+      expect((fake.doc as Record<string, unknown>).title).toBe('页面不存在 - SmartDock');
+    } finally {
+      vi.stubGlobal('document', undefined);
+    }
+  });
+});
+
+describe('Q5 旧后台 /ai/memory 真路由分流（真路由表 + 真守卫）', () => {
+  it('成员刚登录直达 /ai/memory（旧菜单已被 SQL 去掉）：在 addRoute 后去工作台设置记忆，不落 403/404', async () => {
+    justLoggedInAs([AGENT_PERMISSION, 'smartdock:assistant:memory:manage']);
+    await router.push('/ai/memory');
+    expect(router.currentRoute.value.path).toBe('/agent/settings');
+    expect(router.currentRoute.value.query.s).toBe('memory');
+  });
+
+  it('成员已登录点旧书签 /ai/memory：没有去后台记忆路由，也被改道工作台设置记忆', async () => {
+    signedInAs([AGENT_PERMISSION, 'smartdock:assistant:memory:manage']);
+    await router.push('/ai/memory');
+    expect(router.currentRoute.value.path).toBe('/agent/settings');
+    expect(router.currentRoute.value.query.s).toBe('memory');
+  });
+
+  it('管理员有 smartdock:assistant:config：动态路由含 11928 租户记忆组件时留在 /ai/memory', async () => {
+    justLoggedInAs(['*:*:*']);
+    mocks.permissionStore.generateRoutes.mockResolvedValueOnce([
+      { path: '/ai', component: { render: () => null }, children: [{ path: 'memory', component: { render: () => null } }] }
+    ] as any);
+    await router.push('/ai/memory');
+    expect(router.currentRoute.value.path).toBe('/ai/memory');
   });
 });

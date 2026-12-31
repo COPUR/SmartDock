@@ -580,7 +580,8 @@ flowchart LR
 | `AiModelPriceController` | `/ai-model-price` | 7 | 模型价格 |
 | `AiPriceController` | `/ai-price` | 2 | 生效价格 |
 | `AiUsageController` | `/ai-usage` | 5 | 用量查询/汇总 |
-| `AiCreditController` | `/ai-credit` | 12 | 积分套餐/订阅/加油包/流水 |
+| `AiCreditController` | `/ai-credit` | 18 | 套餐与加油包（订阅/续费/升档/加油包/流水/价格说明） |
+| `PricingCenterController` | `/pricing-center` | 8 | 定价中心（默认/厂商/模型倍率、成本价、套餐运营、预约与发布） |
 | `TenantWalletController` | `/tenant-wallet` | 8 | 钱包/充值/扣减/阈值 |
 | `TenantWalletLedgerController` | `/tenant-wallet-ledger` | 1 | 钱包流水 |
 | `WalletPaymentOrderController` | `/wallet-payment-order` | 3 | 充值订单 |
@@ -1368,7 +1369,7 @@ AutomationRunner.run
 
 **数据**（迁移 `backend/script/sql/migration/20261221_expert_autoread.sql`，可重复执行；基线与部署 SQL 同步）：
 
-- 复用 `assistant_subagent_def`：`publish_status` 非空的行是专家（`draft` / `pending` / `shared` / `rejected` / `disabled`），另加 11 列——`category`、`tags`、`quick_prompts`、`publish_status`、`owner_id`、`source_kind`（`manual` / `builtin`）、`version`（展示版本，不是乐观锁）、`published_snapshot`、`snapshot_sha256`、`lock_version`（乐观锁）、`published_at`。
+- 复用 `assistant_subagent_def`：`publish_status` 非空的行是专家（`draft` / `pending` / `shared` / `rejected` / `disabled`）；专家相关列以 `baseline/01_schema.sql` / 增量迁移为准（专家一期 11 列：`category`、`tags`、`quick_prompts`、`publish_status`、`owner_id`、`source_kind`、`version`、`published_snapshot`、`snapshot_sha256`、`lock_version`、`published_at`；后续再加 `icon`、`kb_binding` 与审慎强制标记 `kb_enforced`）。
 - `assistant_conversation.expert_id`：这场会话用的专家，建会话时写一次（还没发过消息的空草稿可以补绑一次），正式开聊后不再改。
 - `assistant_expert_review`：只追加的审核 / 启停日志（`submit` / `withdraw` / `approve` / `reject` / `enable` / `disable`，都带操作人；原因只有「驳回」那一行有，当时的快照哈希只有「通过」那一行有）。
 
@@ -1651,7 +1652,8 @@ shared / disabled ──编辑保存──▶ pending（已发布快照不动）
 | `AiModelPriceController` | `/ai-model-price` | 7 |
 | `AiPriceController` | `/ai-price` | 2 |
 | `AiUsageController` | `/ai-usage` | 5 |
-| `AiCreditController` | `/ai-credit` | 12 |
+| `AiCreditController` | `/ai-credit` | 18 |
+| `PricingCenterController` | `/pricing-center` | 8 |
 | `TenantWalletController` | `/tenant-wallet` | 8 |
 | `TenantWalletLedgerController` | `/tenant-wallet-ledger` | 1 |
 | `WalletPaymentOrderController` | `/wallet-payment-order` | 3 |

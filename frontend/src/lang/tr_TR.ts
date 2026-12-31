@@ -44,6 +44,10 @@ export default {
     forgotEmailCode: 'E-posta Doğrulama Kodu',
     forgotNewPassword: 'Yeni Şifre',
     forgotConfirmPassword: 'Yeni Şifreyi Onayla',
+    demoEnter: 'Demoya gir →',
+    demoLogging: 'Demoya giriliyor…',
+    demoTag: 'Demo',
+    demoHint: 'Kayıt gerekmez',
     forgotSubmit: 'Şifreyi Sıfırla',
     forgotSuccess: 'Şifre başarıyla sıfırlandı, lütfen yeni şifrenizle giriş yapın',
     agreementPrefix: 'Okudum ve kabul ediyorum: ',
@@ -133,8 +137,9 @@ export default {
     }
   },
   navbar: {
-    search: 'Ara',
+    search: 'Sayfalarda ara',
     full: 'Tam Ekran',
+    exitFull: 'Tam Ekrandan Çık',
     language: 'Dil',
     dashboard: 'Ana Sayfa',
     document: 'Dokümantasyon',

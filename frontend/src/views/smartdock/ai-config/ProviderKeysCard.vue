@@ -34,7 +34,6 @@
         </el-tooltip>
         <span class="pkc-label">
           <b>{{ row.label || '未命名' }}</b>
-          <span v-if="row.primary" class="pkc-pill blue">主钥匙</span>
           <span v-if="row.enabled === '0'" class="pkc-pill">已停用</span>
         </span>
         <code class="pkc-mask">{{ row.apiKeyMask || '****' }}</code>
@@ -59,7 +58,7 @@
     </div>
 
     <div class="pkc-foot">
-      多把钥匙自动轮询 · 失败/限流自动冷却切下一把 · 余额耗尽自动跳过 · 最后一把启用的钥匙不能停用或删除 · 只有负责人可改
+      多把钥匙自动轮询 · 失败/限流自动冷却切下一把 · 余额耗尽自动跳过 · 最后一把启用中的钥匙不能删除或停用 · 只有负责人可改
     </div>
 
     <el-drawer v-model="drawer.visible" :title="drawer.title" size="480px" append-to-body class="ai-key-drawer">
@@ -102,7 +101,7 @@
  * 同一组 /ai-config/access* 接口、同一张 ai_provider_access 多行表——两页天然同步。
  *
  * 权限：写操作后端 @OwnerOnly + smartdock:ai:edit/remove，前端按同一权限串提前禁用/隐藏；
- * 「最后一把启用的钥匙不能停用或删除」后端 409 兜底，前端提前禁用并写明原因。
+ * 「最后一把启用中的钥匙不能删除或停用」后端 409 兜底，前端提前禁用并写明原因。
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useUserStore } from '@/store/modules/user';
@@ -152,12 +151,12 @@ function isLastEnabled(row: AiProviderAccessVO) {
 }
 function toggleTip(row: AiProviderAccessVO) {
   if (!canEdit.value) return '只有负责人可改';
-  if (row.enabled !== '0' && isLastEnabled(row)) return '最后一把启用的钥匙不能停用';
+  if (row.enabled !== '0' && isLastEnabled(row)) return '最后一把启用中的钥匙不能删除或停用';
   return row.enabled === '0' ? '启用这把钥匙' : '停用这把钥匙';
 }
 function deleteTip(row: AiProviderAccessVO) {
   if (!canDelete.value) return '当前账号没有删除钥匙的权限';
-  if (isLastEnabled(row)) return '最后一把启用的钥匙不能删除';
+  if (isLastEnabled(row)) return '最后一把启用中的钥匙不能删除或停用';
   return '删除钥匙';
 }
 function balanceText(row: AiProviderAccessVO) {
@@ -197,7 +196,7 @@ async function load() {
 async function onToggle(row: AiProviderAccessVO, nextOn: boolean) {
   if (!canEdit.value || row.id == null) return;
   if (!nextOn && isLastEnabled(row)) {
-    ElMessage.warning('最后一把启用的钥匙不能停用；如要替换，请先添加新钥匙');
+    ElMessage.warning('最后一把启用中的钥匙不能删除或停用；如要替换，请先添加新钥匙');
     return;
   }
   switchingId.value = row.id;
@@ -217,7 +216,7 @@ async function onToggle(row: AiProviderAccessVO, nextOn: boolean) {
 async function onDelete(row: AiProviderAccessVO) {
   if (!canDelete.value || row.id == null) return;
   if (isLastEnabled(row)) {
-    ElMessage.warning('最后一把启用的钥匙不能删除');
+    ElMessage.warning('最后一把启用中的钥匙不能删除或停用');
     return;
   }
   try {
@@ -437,11 +436,6 @@ watch(
   border: 1px solid var(--el-border-color, #dcdfe6);
   color: var(--el-text-color-secondary, #606266);
   white-space: nowrap;
-  &.blue {
-    color: var(--el-color-primary, #409eff);
-    border-color: var(--el-color-primary-light-5, #b3d8ff);
-    background: var(--el-color-primary-light-9, #ecf5ff);
-  }
 }
 .pkc-mask {
   font-family: ui-monospace, Consolas, monospace;
@@ -498,5 +492,40 @@ watch(
   font-size: var(--dcs-font-xs);
   color: var(--el-text-color-secondary, #909399);
   line-height: 1.5;
+}
+/* 窄屏：钥匙行拆两行——第一行开关+标签+操作图标（固定靠右），第二行掩码+余额+状态；
+   避免 390 宽度下掩码与删除图标被卡片裁切 */
+@media (max-width: 640px) {
+  .pkc-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .pkc-switch {
+    order: 0;
+  }
+  .pkc-label {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .pkc-acts {
+    order: 2;
+  }
+  .pkc-mask {
+    order: 3;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pkc-bal {
+    order: 4;
+    margin-left: 0;
+  }
+  .pkc-st {
+    order: 5;
+    width: auto;
+    margin-left: auto;
+  }
 }
 </style>

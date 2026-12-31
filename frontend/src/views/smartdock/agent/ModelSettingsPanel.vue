@@ -1,47 +1,102 @@
 <template>
   <section class="msp" aria-label="模型设置">
+    <template v-if="!canViewConfig">
+      <div v-if="roLoading || loading" class="msp-state">正在读取可用模型…</div>
+      <div v-else-if="roError" class="msp-state msp-err">
+        <span>可用模型暂时打不开：{{ roError }}</span>
+        <el-button size="small" @click="init">重试</el-button>
+      </div>
+      <div v-else class="msp-ro">
+        <div v-if="!availableModels.length" class="msp-ro-empty">还没有可用模型，请联系管理员。</div>
+        <template v-if="availableModels.length">
+          <div class="msp-list">
+            <div v-for="row in availableModels" :key="String(row.configId)" class="msp-row">
+              <div class="msp-row-main">
+                <b class="msp-mname" :title="row.modelName">{{ row.modelName }}</b>
+                <span class="msp-ro-provider">{{ row.providerName || row.provider }}</span>
+              </div>
+              <span class="msp-pill" :class="{ pos: row.free }">{{ row.free ? '免费' : '按量' }}</span>
+              <span v-if="row.defaultModel" class="msp-pill on">默认</span>
+            </div>
+          </div>
+        </template>
+      </div>
+    </template>
+    <template v-else>
     <div v-if="loading && !presets.length" class="msp-state">正在读取模型与厂商…</div>
     <div v-else-if="loadError" class="msp-state msp-err">
       <span>模型设置暂时打不开：{{ loadError }}</span>
       <el-button size="small" @click="init">重试</el-button>
     </div>
     <div v-else class="msp-body">
-      <!-- 左栏：预置厂商 / 自定义供应商两组（带真标 + 绿点=已接入） -->
+      <!-- 左栏：预置厂商 / 自定义供应商两组（带真标 + 单状态点=已接入）；窄屏退化成下拉选择器 -->
       <aside class="msp-nav" aria-label="模型厂商">
-        <div class="msp-grp">预置厂商</div>
-        <button
-          v-for="p in groups.builtin"
-          :key="p.provider"
-          type="button"
-          class="msp-vendor"
-          :class="{ on: activeProvider === p.provider }"
-          :aria-current="activeProvider === p.provider ? 'true' : undefined"
-          @click="activeProvider = p.provider"
-        >
-          <ProviderLogo :provider="p.provider" :size="20" />
-          <span class="msp-vname">{{ p.providerName }}</span>
-          <span
-            class="msp-dot"
-            :class="{ on: isConfigured(p.provider) }"
-            :title="isConfigured(p.provider) ? '已接入' : '未接入'"
-            :aria-label="isConfigured(p.provider) ? '已接入' : '未接入'"
-          />
-        </button>
-        <div class="msp-grp">自定义供应商</div>
-        <button
-          v-for="p in groups.custom"
-          :key="p.provider"
-          type="button"
-          class="msp-vendor"
-          :class="{ on: activeProvider === p.provider }"
-          :aria-current="activeProvider === p.provider ? 'true' : undefined"
-          @click="activeProvider = p.provider"
-        >
-          <ProviderLogo :provider="p.provider" :size="20" />
-          <span class="msp-vname">{{ p.providerName }}</span>
-          <span class="msp-dot" :class="{ on: isConfigured(p.provider) }" :title="isConfigured(p.provider) ? '已接入' : '未接入'" />
-        </button>
-        <div v-if="!groups.custom.length" class="msp-nav-note">没有自定义供应商</div>
+        <div class="msp-search">
+          <el-input v-model="vendorKeyword" size="small" clearable placeholder="搜索厂商…" aria-label="搜索厂商" />
+        </div>
+        <div class="msp-nav-mobile">
+          <el-select
+            :model-value="activeProvider"
+            filterable
+            placeholder="选择厂商"
+            aria-label="选择厂商"
+            no-data-text="没有匹配的厂商"
+            class="msp-vendor-select"
+            @change="selectVendor"
+          >
+            <el-option v-for="p in navOptions" :key="p.provider" :label="p.configured ? `${p.providerName} · 已接入` : p.providerName" :value="p.provider" />
+          </el-select>
+        </div>
+        <div class="msp-nav-list">
+          <div v-if="!navOptions.length" class="msp-nav-empty">没有匹配的厂商</div>
+          <template v-else>
+            <template v-if="filteredGroups.builtin.length || !vendorKeyword.trim()">
+              <div class="msp-grp">预置厂商</div>
+              <button
+                v-for="p in filteredGroups.builtin"
+                :key="p.provider"
+                type="button"
+                class="msp-vendor"
+                :class="{ on: activeProvider === p.provider }"
+                :aria-current="activeProvider === p.provider ? 'true' : undefined"
+                @click="activeProvider = p.provider"
+              >
+                <ProviderLogo :provider="p.provider" :size="20" />
+                <span class="msp-vname">{{ p.providerName }}</span>
+                <span
+                  class="msp-dot"
+                  :class="{ on: p.configured }"
+                  role="img"
+                  :title="p.configured ? '已接入' : '未接入'"
+                  :aria-label="p.configured ? '已接入' : '未接入'"
+                />
+              </button>
+            </template>
+            <template v-if="filteredGroups.custom.length || !vendorKeyword.trim()">
+              <div class="msp-grp">自定义供应商</div>
+              <button
+                v-for="p in filteredGroups.custom"
+                :key="p.provider"
+                type="button"
+                class="msp-vendor"
+                :class="{ on: activeProvider === p.provider }"
+                :aria-current="activeProvider === p.provider ? 'true' : undefined"
+                @click="activeProvider = p.provider"
+              >
+                <ProviderLogo :provider="p.provider" :size="20" />
+                <span class="msp-vname">{{ p.providerName }}</span>
+                <span
+                  class="msp-dot"
+                  :class="{ on: p.configured }"
+                  role="img"
+                  :title="p.configured ? '已接入' : '未接入'"
+                  :aria-label="p.configured ? '已接入' : '未接入'"
+                />
+              </button>
+            </template>
+            <div v-if="!groups.custom.length && !vendorKeyword.trim()" class="msp-nav-note">没有自定义供应商</div>
+          </template>
+        </div>
       </aside>
 
       <!-- 右栏：厂商详情 + 多钥匙列表卡（与后台共用） + 模型列表 -->
@@ -59,9 +114,8 @@
           </div>
         </div>
 
-        <p v-if="!canWrite" class="msp-ro-note">仅负责人（或平台管理员）可修改模型与钥匙；当前为只读视图。</p>
-
         <ProviderKeysCard
+          v-if="canWrite"
           :tenant-id="props.tenantId"
           :provider="activeProvider"
           compact
@@ -76,6 +130,15 @@
               <span class="msp-count">{{ activeModels.length }} 个</span>
             </div>
             <div class="msp-models-acts">
+              <el-tooltip
+                v-if="canTestConnection"
+                :content="activeModels.length ? '对当前厂商的模型逐个发起真实连通检测' : '当前厂商还没有模型，添加后再测试'"
+                placement="top"
+              >
+                <span>
+                  <el-button size="small" :disabled="!activeModels.length" :loading="healthCheckLoading" @click="openHealthCheck()">测试连接</el-button>
+                </span>
+              </el-tooltip>
               <el-tooltip :content="applyTip('从厂商接口拉回可用模型列表')" placement="top">
                 <span>
                   <el-button size="small" :disabled="!canApplyModels" :loading="pull.loading" @click="openPull">拉取模型</el-button>
@@ -94,7 +157,9 @@
             {{
               activeEnabledKeys > 0
                 ? '还没有模型：点「拉取模型」从厂商取回可用列表，或「添加模型」手动填写。'
-                : '还没有模型：先在上方 API 钥匙卡里添加一把启用的钥匙，再拉取或添加模型。'
+                : canWrite
+                  ? '还没有模型：先在上方 API 钥匙卡里添加一把启用的钥匙，再拉取或添加模型。'
+                  : '还没有模型：当前账号只能查看，请联系管理员或负责人在后台添加。'
             }}
           </div>
           <div v-else class="msp-list">
@@ -103,6 +168,20 @@
                 <b class="msp-mname" :title="row.modelName">{{ row.modelName }}</b>
                 <span class="msp-pill muted">{{ useTypeText(row.useType) }}</span>
                 <span v-if="row.enabled !== '1'" class="msp-pill">已停用</span>
+                <span
+                  v-if="healthResultOf(row)"
+                  class="msp-health"
+                  :class="healthResultOf(row)?.tone"
+                  :title="healthResultOf(row)?.title"
+                >{{ healthResultOf(row)?.text }}</span>
+                <el-button
+                  v-if="healthResultOf(row)?.tone === 'fail'"
+                  link
+                  type="primary"
+                  class="msp-health-retry"
+                  :disabled="healthCheckLoading"
+                  @click="openHealthCheck([row])"
+                >重试</el-button>
               </div>
               <span class="msp-ctx">{{ formatContextWindow(row.contextWindow) }}</span>
               <div class="msp-row-acts">
@@ -134,9 +213,7 @@
             </div>
           </div>
 
-          <p class="msp-foot">
-            模型与钥匙属于当前租户；保存即生效，不用重启。企业后台「AI 模型与钥匙」读写同一张表、同一组接口，两边刷新即一致。
-          </p>
+          <p class="msp-foot">保存后立即生效。</p>
         </div>
       </div>
     </div>
@@ -196,7 +273,7 @@
           <span>共 {{ pull.models.length }} 个，已添加 {{ existingModelNames.size }} 个；勾选要新增的模型</span>
           <div>
             <el-button link type="primary" :disabled="!selectablePull.length" @click="pull.selected = selectablePull.map((m) => m.modelId)">全选可添加</el-button>
-            <el-button link :disabled="!pull.selected.length" @click="pull.selected = []">清空</el-button>
+            <el-button link :disabled="!pull.selected.length" @click="pull.selected = []">取消全选</el-button>
           </div>
         </div>
         <div v-if="!pull.models.length" class="msp-empty">厂商返回了空列表——确认钥匙有效，或手动「添加模型」。</div>
@@ -220,6 +297,7 @@
         </el-button>
       </template>
     </el-dialog>
+    </template>
   </section>
 </template>
 
@@ -228,7 +306,9 @@
  * 工作台设置壳「模型设置」分节内容（2026-12-16 业务走向板 Q2-1 / Q2 附 K-1）。
  *
  * - 左栏两组：预置厂商 / 自定义供应商；右栏厂商详情（与后台共用 ProviderKeysCard + 模型列表）。
- * - 读写走现有 /ai-config 接口；写接口后端 @OwnerOnly + smartdock:ai:*，普通成员只读（ai-config:query）。
+ * - 读写走现有 /ai-config 接口；写接口后端 @OwnerOnly + smartdock:ai:*。
+ *   普通成员只读走 /ai-config/available（agentws:workspace:use / ai-config:query / ai:list 任一），
+ *   不碰 /list、presets 或钥匙接口。
  * - 模型列表四等分信息：名称/类型、上下文窗口、编辑/删除、启停开关；拉取与添加都复用现有探测/保存接口。
  * - 保存即生效，不重启；每个失败都给明确回执，不谎报全成功。
  */
@@ -240,21 +320,30 @@ import ProviderKeysCard from '@/views/smartdock/ai-config/ProviderKeysCard.vue';
 import {
   addAiConfig,
   delAiConfig,
+  healthCheckAiConfigs,
   listAiApiFormats,
   listAiConfig,
+  listAvailableAiModels,
   listAiProviderPresets,
   matchAiCapability,
   probeAiModels,
   updateAiConfig
 } from '@/api/smartdock/ai';
-import type { AiConfigForm, AiConfigVO, AiModelVO, AiProviderAccessVO, AiProviderPresetVO } from '@/api/smartdock/ai/types';
+import type { AiConfigAvailableVo, AiConfigForm, AiConfigVO, AiModelVO, AiProviderAccessVO, AiProviderPresetVO, AiTestResultVO } from '@/api/smartdock/ai/types';
 import {
+  buildProviderNav,
+  canTestAiConnection,
+  failedHealthResultsByConfigId,
+  filterProviderNav,
   formatContextWindow,
+  healthResultView,
+  mapHealthResultsByConfigId,
   pickInitialProvider,
   providerConfigured,
-  splitProviderGroups,
+  resolveFilteredActiveProvider,
   useTypeText
 } from './modelSettings';
+import type { HealthResultView } from './modelSettings';
 
 /** 为 UI 小弹窗留一份同库类型（AiApiFormatVO 未从 index 再导出时也不至于 any） */
 interface FormatOpt {
@@ -272,6 +361,10 @@ const canWrite = computed(() => {
   const p = userStore.permissions || [];
   return p.includes('*:*:*') || p.includes('smartdock:ai:add') || p.includes('smartdock:ai:edit');
 });
+// Q4：测试连接与后台 ai-config 同口径 ownerGate && smartdock:ai:list（不是 canWrite 的 add/edit）
+const canTestConnection = computed(() => canTestAiConnection(ownerGate.value, userStore.permissions));
+// 可看完整配置视图：能写的人，或仅持 ai:list 的负责人（可只读看模型并测试连接，写操作仍按 canWrite 禁用）
+const canViewConfig = computed(() => canWrite.value || canTestConnection.value);
 
 const loading = ref(false);
 const modelsLoading = ref(false);
@@ -280,16 +373,24 @@ let initSeq = 0;
 let modelsSeq = 0;
 const presets = ref<AiProviderPresetVO[]>([]);
 const models = ref<AiConfigVO[]>([]);
+const availableModels = ref<AiConfigAvailableVo[]>([]);
+const roLoading = ref(false);
+const roError = ref('');
 const formats = ref<FormatOpt[]>([
   { value: 'CHAT_COMPLETIONS', label: 'Chat Completions（OpenAI 兼容）' },
   { value: 'ANTHROPIC_MESSAGES', label: 'Anthropic Messages（Claude 格式）' },
   { value: 'RESPONSES', label: 'Responses（OpenAI 新版）' }
 ]);
 const activeProvider = ref('');
+const vendorKeyword = ref('');
 const enabledKeyCount = ref<Record<string, number>>({});
 const activeKeys = ref<AiProviderAccessVO[]>([]);
+const healthCheckLoading = ref(false);
+const healthResults = ref<Record<string, AiTestResultVO>>({});
 
-const groups = computed(() => splitProviderGroups(presets.value));
+const groups = computed(() => buildProviderNav(presets.value, isConfigured));
+const filteredGroups = computed(() => filterProviderNav(groups.value, vendorKeyword.value));
+const navOptions = computed(() => [...filteredGroups.value.builtin, ...filteredGroups.value.custom]);
 const activePreset = computed(() => presets.value.find((p) => p.provider === activeProvider.value) || null);
 const activeModels = computed(() => models.value.filter((m) => m.provider === activeProvider.value));
 const activeEnabledKeys = computed(() => activeKeys.value.filter((k) => k.enabled !== '0').length);
@@ -311,10 +412,46 @@ const activeApiFormat = computed(() => {
 function isConfigured(provider: string) {
   return providerConfigured(provider, models.value, enabledKeyCount.value);
 }
+function selectVendor(provider: string) {
+  if (provider) activeProvider.value = provider;
+}
 function applyTip(what: string): string {
   if (!canWrite.value) return '仅负责人（或平台管理员）可改';
   if (activeEnabledKeys.value <= 0) return '先在上方 API 钥匙卡里添加一把启用中的钥匙';
   return what;
+}
+
+/* ---------- 测试连接（复用 POST /ai-config/health-check，不新增检测通道） ---------- */
+function healthResultOf(row: AiConfigVO): HealthResultView | null {
+  return healthResultView(healthResults.value[String(row.configId)]);
+}
+
+async function openHealthCheck(targets?: AiConfigVO[]) {
+  if (!canTestConnection.value || healthCheckLoading.value) return;
+  const rows = targets && targets.length ? targets : activeModels.value;
+  if (!rows.length) return;
+  const scopeText = rows.length === 1 ? `模型「${rows[0].modelName}」` : `当前厂商的 ${rows.length} 个模型`;
+  try {
+    await ElMessageBox.confirm(
+      `将对${scopeText}发起真实连通检测（真实 API 调用，可能耗时或产生费用），是否继续？`,
+      '测试连接',
+      { type: 'warning', confirmButtonText: '开始测试', cancelButtonText: '取消' }
+    );
+  } catch {
+    return;
+  }
+  healthCheckLoading.value = true;
+  try {
+    const res: any = await healthCheckAiConfigs(rows.map((m) => m.configId));
+    const results = (res?.data ?? []) as AiTestResultVO[];
+    healthResults.value = { ...healthResults.value, ...mapHealthResultsByConfigId(rows, results) };
+  } catch (e: any) {
+    const msg = e?.message || '测试连接失败，请稍后重试';
+    healthResults.value = { ...healthResults.value, ...failedHealthResultsByConfigId(rows, msg) };
+    ElMessage.error(msg);
+  } finally {
+    healthCheckLoading.value = false;
+  }
 }
 
 function onKeysLoaded(rows: AiProviderAccessVO[]) {
@@ -328,7 +465,7 @@ async function onKeysChanged() {
 }
 
 async function loadModels() {
-  if (!props.tenantId) return;
+  if (!props.tenantId || !canViewConfig.value) return;
   const my = ++modelsSeq;
   const tenantId = props.tenantId;
   modelsLoading.value = true;
@@ -353,6 +490,24 @@ async function loadModels() {
   }
 }
 
+/** Q4-1：普通成员只读——只调 /ai-config/available，不碰 /list、presets 或钥匙接口 */
+async function loadAvailableModels() {
+  const my = ++modelsSeq;
+  roLoading.value = true;
+  roError.value = '';
+  try {
+    const res = await listAvailableAiModels();
+    if (my !== modelsSeq) return;
+    availableModels.value = res?.data ?? [];
+  } catch (e: any) {
+    if (my !== modelsSeq) return;
+    availableModels.value = [];
+    roError.value = e?.message || '请求失败';
+  } finally {
+    if (my === modelsSeq) roLoading.value = false;
+  }
+}
+
 async function init() {
   const my = ++initSeq;
   loading.value = true;
@@ -360,6 +515,10 @@ async function init() {
   try {
     if (!deployStore.loaded) await deployStore.fetch();
     if (my !== initSeq) return;
+    if (!canViewConfig.value) {
+      await loadAvailableModels();
+      return;
+    }
     const [presetRes, fmtRes]: any[] = await Promise.all([
       listAiProviderPresets(),
       listAiApiFormats().catch(() => null)
@@ -387,6 +546,13 @@ watch(activeProvider, () => {
   activeKeys.value = [];
   pull.visible = false;
   modelDialog.visible = false;
+  healthResults.value = {};
+});
+
+// Q4：搜索筛掉当前厂商时自动选首个匹配；无匹配保持原详情
+watch([vendorKeyword, groups], () => {
+  const next = resolveFilteredActiveProvider(groups.value, activeProvider.value, vendorKeyword.value);
+  if (next && next !== activeProvider.value) activeProvider.value = next;
 });
 
 /** 切换租户：清空上一租户现场并重载；initSeq/modelsSeq 递增让旧租户的迟到响应作废 */
@@ -396,11 +562,14 @@ watch(
     if (!props.tenantId) return;
     modelsSeq += 1;
     models.value = [];
+    availableModels.value = [];
+    roError.value = '';
     activeKeys.value = [];
     enabledKeyCount.value = {};
     modelsLoading.value = false;
     pull.visible = false;
     modelDialog.visible = false;
+    healthResults.value = {};
     void init();
   }
 );
@@ -684,6 +853,12 @@ onMounted(() => {
   border-radius: var(--dcs-radius-md);
   background: var(--color-card, var(--app-surface));
 }
+.msp-nav-mobile {
+  display: none;
+}
+.msp-search {
+  padding: 0 0 6px;
+}
 .msp-grp {
   padding: 9px 8px 4px;
   font-size: var(--dcs-font-xs);
@@ -733,6 +908,12 @@ onMounted(() => {
   &.on {
     background: #3fb950;
   }
+}
+.msp-nav-empty {
+  padding: 14px 8px;
+  text-align: center;
+  font-size: var(--dcs-font-xs);
+  color: var(--color-foreground-subtlest, var(--app-faint));
 }
 .msp-nav-note {
   padding: 6px 8px;
@@ -796,13 +977,23 @@ onMounted(() => {
     color: var(--color-foreground-subtle, var(--app-faint));
   }
 }
-.msp-ro-note {
-  margin: 10px 0 0;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: var(--color-surface, var(--app-raised));
+.msp-ro {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px 24px;
+}
+.msp-ro-empty {
+  padding: 28px 16px;
+  border: 1px dashed var(--color-border, var(--app-border));
+  border-radius: var(--dcs-radius-md);
+  text-align: center;
+  font-size: 13px;
   color: var(--color-foreground-subtle, var(--app-faint));
+}
+.msp-ro-provider {
   font-size: 12px;
+  color: var(--color-foreground-subtle, var(--app-faint));
 }
 .msp-models {
   margin-top: 16px;
@@ -888,6 +1079,25 @@ onMounted(() => {
     margin-left: 0;
   }
 }
+.msp-health {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--dcs-font-xs);
+  color: var(--color-foreground-subtle, var(--app-faint));
+  &.ok {
+    color: var(--el-color-success, #2f855a);
+  }
+  &.fail {
+    color: var(--el-color-danger, #f56c6c);
+  }
+}
+.msp-health-retry {
+  flex: none;
+  padding: 0;
+  height: auto;
+}
 .msp-empty {
   padding: 18px 12px;
   border: 1px dashed var(--color-border, var(--app-border));
@@ -955,13 +1165,43 @@ onMounted(() => {
   .msp-nav {
     width: auto;
     margin: 10px 12px 0;
-    max-height: 168px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .msp-nav-mobile {
+    display: block;
+  }
+  .msp-nav-list {
+    display: none;
+  }
+  .msp-vendor-select {
+    width: 100%;
+  }
+  .msp-models-head {
+    flex-wrap: wrap;
+  }
+  .msp-models-acts {
+    flex-wrap: wrap;
   }
   .msp-detail {
     overflow: visible;
     padding: 14px 12px 20px;
   }
+  .msp-detail .msp-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .msp-detail .msp-row-main {
+    flex-basis: 100%;
+  }
   .msp-ctx {
+    width: auto;
+    flex: 1;
+    text-align: left;
+  }
+  .msp-row-acts {
     width: auto;
   }
 }

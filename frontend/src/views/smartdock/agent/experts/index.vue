@@ -3,7 +3,6 @@
     <main class="ex-main" :class="{ 'is-editing': editorOpen }">
       <div v-if="!editorOpen" class="ex-head">
         <div class="ex-head-txt">
-          <h1>专家</h1>
           <p>{{ headHint }}</p>
         </div>
         <span v-if="!canManage" class="ex-role-tag">成员视角 · 只读使用</span>
@@ -107,7 +106,7 @@
 
         <!-- 三态：骨架（卡片 15）/ 失败 / 空 -->
         <template v-if="loading && !loaded">
-          <div class="ex-grid" aria-label="正在读取专家列表">
+          <div class="ex-grid" :class="{ 'is-list': isList }" aria-label="正在读取专家列表">
             <!-- 卡片骨架照示意图 hy-loading：头像块 + 两行短线条 + 两行长线条 + 两个标签块 + 一行状态（原来是空灰块） -->
             <div v-for="i in 15" :key="'sk' + i" class="ex-skeleton-card" aria-hidden="true">
               <div class="ex-sk-head">
@@ -136,7 +135,7 @@
 
         <div v-else-if="centerItems.length === 0" class="ex-state">
           <b>还没有可用的专家</b>
-          <p>同租户共享的专家会出现在这里。</p>
+          <p>可用的专家会出现在这里。</p>
         </div>
 
         <template v-else>
@@ -146,12 +145,13 @@
             <button class="ex-btn ex-clear" type="button" @click="clearFilters">清除筛选</button>
           </div>
 
-          <div v-else class="ex-grid">
+          <div v-else class="ex-grid" :class="{ 'is-list': isList }">
             <ExpertCard
               v-for="it in filtered"
               :key="it.id"
               :expert="it"
               :can-manage="canManage"
+              :list="isList"
               :selectable="bulkMode !== null"
               :selected="bulkSelected.includes(it.id)"
               :select-disabled="!bulkEligible(it)"
@@ -193,7 +193,7 @@
 /**
  * 专家页 /agent/experts（2026-12-21 工单 C；2026-12-22 工单 D 扩展）：
  * 两个页内页签：「专家中心」恒有；「我的专家」带数量徽标，仅 subagent:edit 或超管可见。
- * 专家中心：同租户可用专家列表（卡片墙）+ 搜索（300ms 防抖，前端过滤）+ 来源 / 分类 / 状态筛选 + 批量启停 + 卡片页脚召唤；
+ * 专家中心：可用专家列表（卡片墙）+ 搜索（300ms 防抖，前端过滤）+ 来源 / 分类 / 状态筛选 + 批量启停 + 卡片页脚召唤；
  * 草稿 / 待审核 / 已驳回只在「我的专家」；管理员额外看到已停用（灰显、无召唤按钮），成员看不到已停用。
  * 权限口径：超管（*:*:*）或 smartdock:assistant:use；管理入口用 smartdock:assistant:subagent:edit。
  * 无 smartdock:assistant:use（且非超管）不渲染，跳 /403（与扩展市场页面同口径）。
@@ -202,7 +202,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
 import IconSpan from '@/components/Assistant/IconSpan.vue';
+import { useSettingsStore } from '@/store/modules/settings';
 import { useUserStore } from '@/store/modules/user';
+import { normalizeWorkbenchTheme } from '@/utils/theme';
 import {
   batchToggleExperts,
   canManageExperts,
@@ -229,6 +231,13 @@ type BulkMode = 'disable' | 'enable';
 const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
+const settingsStore = useSettingsStore();
+
+/** 工作台主题（C7）：卡片墙按主题走三列 / 两列；方案三冷白列表。
+ *  2026-12-27 工作包 B（Q3-4）：分类封面与重复标题已去重删除（分类筛选仍在下拉里） */
+// 与首页同一口径：非法 / 缺失值先归一化到 orig-light，避免首页按原版、专家页按方案二分支
+const wsTheme = computed(() => normalizeWorkbenchTheme(settingsStore.workbenchTheme));
+const isList = computed(() => wsTheme.value === 'scheme-3');
 
 const perms = computed<string[]>(() => userStore.permissions || []);
 const allowed = computed(() => canUseExperts(perms.value));
@@ -343,7 +352,7 @@ const countText = computed(() => {
     const enabled = list.filter((e) => e.enabled === true && e.publishStatus !== 'disabled').length;
     return `${list.length} 位 · 已启用 ${enabled}`;
   }
-  return `${list.length} 位 · 同租户共享`;
+  return `${list.length} 位`;
 });
 
 const filterEmptyText = computed(() => {
@@ -783,7 +792,7 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 
-/* 卡片墙（2026-12-25 Q5 方案二）：桌面三列对齐、手机两列；不再有分类封面 */
+/* 卡片墙：方案一 / 方案二 ≥768 三列、否则两列；方案三改单列列表（见 .ex-grid.is-list） */
 .ex-grid {
   margin-top: 14px;
   display: grid;
@@ -795,6 +804,49 @@ onBeforeUnmount(() => {
   .ex-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+/* 经典浅色 / 深色：恢复改版前（df8f7d1d）的断点——768–959 仍两列、≥960 三列、≥1280 五列 */
+@media (min-width: 768px) and (max-width: 959px) {
+  html[data-ws-theme='orig-light'] .ex-grid,
+  html[data-ws-theme='orig-dark'] .ex-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 960px) {
+  html[data-ws-theme='orig-light'] .ex-grid,
+  html[data-ws-theme='orig-dark'] .ex-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  html[data-ws-theme='orig-light'] .ex-grid,
+  html[data-ws-theme='orig-dark'] .ex-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* 冷白极简：一行一位专家（单列容器 + 行间细线），卡片横排在 ExpertCard 里 */
+.ex-grid.is-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--bd);
+  border-radius: var(--dcs-radius-lg);
+  background: var(--panel);
+  overflow: hidden;
+}
+/* 2026-12-26 第三轮审查 P2-3：列表容器 overflow: hidden 会裁掉卡片 outline 2px + offset 2px 外扩的 4px
+   （左右两侧与首末行上下）；列表卡片改画内缩焦点框（outline-offset: -2px），四边都落在容器可见区域内 */
+.ex-grid.is-list .ex-card:focus-visible {
+  outline-offset: -2px;
+}
+.ex-grid.is-list .ex-skeleton-card {
+  height: auto;
+  border: 0;
+  border-radius: unset;
+  border-bottom: 1px solid var(--bd-soft);
+}
+.ex-grid.is-list .ex-skeleton-card:last-child {
+  border-bottom: 0;
 }
 
 .ex-skeleton-card {

@@ -4,7 +4,7 @@
       <div v-if="!vo && loading" class="dep-empty">正在读取部署形态…</div>
       <div v-else-if="!vo && error" class="dep-empty">
         <b>部署形态没读出来</b>
-        <p>{{ error }}</p>
+        <p>{{ normalizeDeploymentCopy(error) }}</p>
         <button class="dep-btn dep-btn--primary" type="button" @click="reload">重试</button>
       </div>
 
@@ -22,9 +22,9 @@
         <div class="dep-banner">
           <IconSpan name="info" :size="14" />
           <span v-if="canChange"
-            ><b>切换规则：</b>升级随时可做；降级只在还没有多成员 / 第二租户 / owner 之外角色时可用。降级只改显示，不删数据；不满足时按钮置灰并写明原因。</span
+            ><b>切换规则：</b>升级随时可做；降级只在还没有多成员 / 第二租户 / 负责人之外角色时可用。降级只改显示，不删数据；不满足时按钮置灰并写明原因。</span
           >
-          <span v-else>形态由 owner 或平台超管调整；你能看到哪些管理入口，以当前形态为准。</span>
+          <span v-else>形态由负责人或平台管理员调整；你能看到哪些管理入口，以当前形态为准。</span>
         </div>
 
         <div class="dep-grid">
@@ -60,6 +60,26 @@
           </article>
         </div>
 
+        <!-- 演示模式开关（简化板 v2.0 Q1 用户回执微调：放「系统设置」里） -->
+        <section v-if="canEditDemoSwitch" class="dep-demo-card" aria-label="演示模式">
+          <div class="dep-demo-main">
+            <h2>演示模式</h2>
+            <p class="dep-human">
+              开启后，登录页会出现「进入演示」横条，访客不用注册就能进团队演示环境体验对话、任务与画像分析；演示数据每天 04:00 自动复原，不能改密码。关闭后登录页入口立即消失，不重启后端。
+            </p>
+          </div>
+          <div class="dep-demo-ctrl">
+            <span class="dep-badge" :class="demoEnabled ? 'is-ok' : 'is-off'">{{ demoEnabled ? '已开启' : '已关闭' }}</span>
+            <el-switch
+              v-model="demoEnabled"
+              :loading="demoBusy"
+              :disabled="demoBusy"
+              aria-label="演示模式开关"
+              @change="onDemoSwitchChange"
+            />
+          </div>
+        </section>
+
         <!-- 降级检查只给能改形态的人看：检查项里有「当前有几个租户」这类数字，成员改不了也不必看到
              （2026-12-14 读图审查） -->
         <section v-if="canChange" class="dep-check" aria-label="降级检查">
@@ -68,12 +88,12 @@
 
           <div v-if="checks.length" class="dep-check-grid">
             <div v-for="c in checks" :key="c.key" class="dep-check-cell">
-              <span class="dep-check-label">{{ c.label }}</span>
+              <span class="dep-check-label">{{ normalizeDeploymentCopy(c.label) }}</span>
               <div class="dep-check-value">
                 <b>{{ c.value }}</b>
                 <span class="dep-badge" :class="c.ok ? 'is-ok' : 'is-bad'">{{ c.ok ? '满足' : '不满足' }}</span>
               </div>
-              <p v-if="!c.ok && c.hint" class="dep-check-hint">{{ c.hint }}</p>
+              <p v-if="!c.ok && c.hint" class="dep-check-hint">{{ normalizeDeploymentCopy(c.hint) }}</p>
             </div>
           </div>
 
@@ -91,7 +111,7 @@
             <p v-else-if="canChange" class="dep-check-reason">还不满足，先处理上面标红的项。</p>
           </template>
         </section>
-        <p v-else class="dep-ro-note"><IconSpan name="lock" :size="14" /> 只有 owner 或平台超管能改部署形态。</p>
+        <p v-else class="dep-ro-note"><IconSpan name="lock" :size="14" /> 只有负责人或平台管理员能改部署形态。</p>
       </template>
     </main>
   </div>
@@ -99,7 +119,7 @@
 
 <script setup lang="ts">
 /**
- * 部署形态页（工单 F2 §3.2）：独立工作台子路由 /agent/deployment；企业后台「系统设置」由 SettingsGateway 转到本页。
+ * 部署形态页（工单 F2 §3.2）：独立工作台子路由 /agent/deployment；企业后台头像菜单「部署形态」由 SettingsGateway 转到本页。
  * embedded 模式保留给既有嵌入调用；设置壳不再提供部署形态直达地址。
  * 三张卡 = Solo / Shared / Org；当前黑边，升级按钮常在，降级只在一级内且检查全绿时可用。
  * 形态只改显示，不换代码、不换表、不迁数据。
@@ -109,7 +129,9 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import IconSpan from '@/components/Assistant/IconSpan.vue';
 import { useDeploymentStore } from '@/store/modules/deployment';
 import { changeDeploymentMode, type DeploymentVo, type DeployMode } from '@/api/smartdock/deployment';
-import { MODE_CARDS, MODE_ORDER } from './modeCards';
+import { MODE_CARDS, MODE_ORDER, normalizeDeploymentCopy } from './modeCards';
+import { getDemoSwitch, updateDemoSwitch } from '@/api/smartdock/demo';
+import { checkPermi } from '@/utils/permission';
 
 /** embedded=true 时嵌入设置壳（Q4-1），去掉整页高度/最大宽度，保留原有三张卡与权限分支 */
 const props = withDefaults(defineProps<{ embedded?: boolean }>(), { embedded: false });
@@ -189,7 +211,7 @@ async function applyMode(target: DeployMode) {
     if (next) store.apply(next);
     ElMessage.success(`已切换到 ${MODE_CARDS[target].shortLabel}`);
   } catch (e: any) {
-    ElMessage.error(e?.message || '切换失败，请稍后再试');
+    ElMessage.error(normalizeDeploymentCopy(e?.message || '切换失败，请稍后再试'));
   } finally {
     busy.value = false;
   }
@@ -224,8 +246,38 @@ async function onDowngrade(target: DeployMode | null) {
   await applyMode(target);
 }
 
+// ===== 演示模式开关（只改 sys_config.demo.enabled，后端缓存即时刷新，不重启） =====
+const canEditDemoSwitch = computed(() => checkPermi(['system:config:edit']));
+const demoEnabled = ref(false);
+const demoBusy = ref(false);
+
+async function loadDemoSwitch() {
+  if (!canEditDemoSwitch.value) return;
+  try {
+    const res = await getDemoSwitch();
+    demoEnabled.value = (res as unknown as { data?: { enabled?: boolean } })?.data?.enabled === true;
+  } catch {
+    // 读取失败保持默认关，不弹错影响部署形态主功能
+  }
+}
+
+async function onDemoSwitchChange(val: boolean | string | number) {
+  const on = val === true;
+  demoBusy.value = true;
+  try {
+    await updateDemoSwitch(on);
+    ElMessage.success(on ? '演示模式已开启，登录页已出现「进入演示」横条' : '演示模式已关闭，登录页入口已隐藏');
+  } catch (e: any) {
+    demoEnabled.value = !on;
+    ElMessage.error(e?.message || '开关保存失败，请稍后再试');
+  } finally {
+    demoBusy.value = false;
+  }
+}
+
 onMounted(() => {
   void store.fetch();
+  void loadDemoSwitch();
 });
 </script>
 
@@ -273,6 +325,49 @@ onMounted(() => {
   height: auto;
   flex: 1;
   background: transparent;
+}
+.dep-demo-card {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.dep-demo-main {
+  min-width: 0;
+}
+.dep-demo-main h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.dep-demo-main .dep-human {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--mut);
+  line-height: 1.6;
+}
+.dep-demo-ctrl {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dep-badge.is-off {
+  color: var(--mut);
+  background: var(--bg);
+}
+@media (max-width: 640px) {
+  .dep-demo-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
 }
 .dep-ws.is-embedded .dep-main {
   max-width: none;

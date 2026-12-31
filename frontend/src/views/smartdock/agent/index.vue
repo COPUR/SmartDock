@@ -1,9 +1,11 @@
 <template>
   <div class="agent-ws" :style="{ '--notice-h': noticeHeight }">
+    <!-- 演示模式板 Q7-1（2026-12-24）：演示账号登录时的常驻细条（按账号判断），放在最上面；旧后台同一条挂在 AppMain -->
+    <DemoNotice />
     <!-- 平台转向 B5（2026-12-14）：账号还在用出厂默认密码时的软提示条（可关、不拦路）；旧后台同一条挂在 AppMain -->
     <DefaultPwdNotice @confirming-change="pwdNoticeConfirming = $event" />
     <!-- 平台转向 §3.4.5（2026-12-14）：计费模块关着时的提示条（计费类限额不生效、联网日限额仍生效）；
-         设置页与用量页同一条。三条提示条的高度由 --notice-h 统一扣（见下方 .dcs-as-session） -->
+         设置页与用量页同一条。上面这几条提示条（含演示环境细条）的高度由 --notice-h 统一扣（见下方 .dcs-as-session） -->
     <BillingClosedNotice />
 
     <div v-if="deepLinkError" class="ag-alert" role="alert">
@@ -19,7 +21,7 @@
         <NoModelGuide v-if="noModel" :can-configure="canConfigureModel" :can-enter-backend="canEnterBackend" @configure="goConfigureModel" @backend="goBackend" @refresh="refreshModelGate" />
         <div v-else class="ag-dcol">
           <h1 class="ag-h1">今天帮你做点什么</h1>
-          <p class="ag-sub">选一张卡，或直接说要做的事；@ 带文件、/ 调技能。卡片只帮填进输入框，不会自动发送。</p>
+          <p class="ag-sub">选一张卡，或直接说要做的事；@ 引用任务、/ 调技能。卡片只帮填进输入框，不会自动发送。</p>
         </div>
       </template>
 
@@ -33,37 +35,45 @@
         <div v-if="!noModel" class="ag-dcol">
           <section class="ag-chips-wrap" aria-label="建议任务">
             <ModuleEnableGuide
-              v-if="unavailableSkillCount > 0"
+              v-if="moduleUnavailableSkillCount > 0"
               class="ag-enable-guide"
-              :count="unavailableSkillCount"
+              :count="moduleUnavailableSkillCount"
               noun="技能"
               @enabled="onSkillsEnabled"
             />
-            <div v-if="canUseAssistant && cando.length" class="ag-cards">
-              <button
-                v-for="s in cando"
-                :key="s.id"
-                type="button"
-                class="ag-card"
-                :class="{ 'is-unavailable': !s.available }"
-                :aria-disabled="!s.available"
-                :aria-label="s.available ? `用「${homeCardView(s).title}」开个头：${homeCardView(s).desc}` : `「${homeCardView(s).title}」暂不可用：${s.disabledReason}，点击查看详情`"
-                :title="s.available ? `${homeCardView(s).title}：${homeCardView(s).desc}` : `${homeCardView(s).title}：${s.disabledReason}`"
-                @click="pick(s)"
-                @mouseenter="onCardEnter(s)"
-                @mouseleave="onCardLeave(s)"
-              >
-                <span class="ag-card-ico" aria-hidden="true">
-                  <IconSpan :name="homeCardView(s).icon" :size="14" />
-                </span>
-                <span class="ag-card-main">
-                  <span class="ag-card-title">{{ homeCardView(s).title }}</span>
-                  <span v-if="!s.available" class="ag-card-reason">暂不可用 · {{ s.disabledReason }}</span>
-                  <span v-else class="ag-card-desc">{{ homeCardView(s).desc }}</span>
-                </span>
-                <IconSpan class="ag-card-go" name="arrow-right" :size="13" />
-              </button>
-            </div>
+            <template v-if="canUseAssistant && visibleCards.length">
+              <!-- 5 套主题统一走 homeCardView（中文短句 + 线性图标）；卡片区有「换一批」轮换下一组 -->
+              <div class="ag-cards-head">
+                <button v-if="canShuffleCards" type="button" class="ag-cards-shuffle" @click="nextCardBatch">
+                  <IconSpan name="refresh" :size="12" /> 换一批
+                </button>
+              </div>
+              <div class="ag-cards">
+                <button
+                  v-for="s in visibleCards"
+                  :key="s.id"
+                  type="button"
+                  class="ag-card"
+                  :class="{ 'is-unavailable': !s.available }"
+                  :aria-disabled="!s.available"
+                  :aria-label="s.available ? `用「${homeCardView(s).title}」开个头：${homeCardView(s).desc}` : `「${homeCardView(s).title}」暂不可用：${s.disabledReason}，点击查看详情`"
+                  :title="s.available ? `${homeCardView(s).title}：${homeCardView(s).desc}` : `${homeCardView(s).title}：${s.disabledReason}`"
+                  @click="pick(s)"
+                  @mouseenter="onCardEnter(s)"
+                  @mouseleave="onCardLeave(s)"
+                >
+                  <span class="ag-card-ico" aria-hidden="true">
+                    <IconSpan :name="homeCardView(s).icon" :size="14" />
+                  </span>
+                  <span class="ag-card-main">
+                    <span class="ag-card-title">{{ homeCardView(s).title }}</span>
+                    <span v-if="!s.available" class="ag-card-reason">暂不可用 · {{ s.disabledReason }}</span>
+                    <span v-else class="ag-card-desc">{{ homeCardView(s).desc }}</span>
+                  </span>
+                  <IconSpan class="ag-card-go" name="arrow-right" :size="13" />
+                </button>
+              </div>
+            </template>
             <div v-else-if="!canUseAssistant" class="ag-strip-empty" role="status">
               当前账号没有使用 AI 助手的权限——找管理员开通后再试。
             </div>
@@ -121,6 +131,8 @@ import DefaultPwdNotice from '@/components/PwdChangeGate/DefaultPwdNotice.vue';
 import { showDefaultPwdNotice } from '@/components/PwdChangeGate/pwdChangeFlag';
 import BillingClosedNotice from '@/components/BillingClosedNotice/index.vue';
 import { shouldShowBillingNotice } from '@/components/BillingClosedNotice/billingNotice';
+import DemoNotice from '@/components/DemoNotice/index.vue';
+import { shouldShowDemoNotice } from '@/components/DemoNotice/demoNotice';
 import { useUserStore } from '@/store/modules/user';
 import { usePermissionStore } from '@/store/modules/permission';
 import { useModuleStore } from '@/store/modules/module';
@@ -129,6 +141,7 @@ import { BACKEND_HOME_PATH, hasBackendMenus, readBackendPath } from '@/utils/wor
 import { getConversationByThread, getAssistantStatus } from '@/api/smartdock/assistant';
 import { buildSkillDraft, shouldGhostOnHover } from './prefill';
 import { homeCardView } from './homeCardCopy';
+import { buildCardPool, cardBatch, nextCardOffset, hasNextCardBatch } from '@/components/Assistant/homeCards';
 import { isAgentNavTarget } from './agentNav';
 import { canConfigureModels, modelGateOf, routeReachable } from './modelGate';
 import NoModelGuide from './NoModelGuide.vue';
@@ -145,11 +158,27 @@ const moduleStore = useModuleStore();
 const wsRef = ref<InstanceType<typeof AssistantWorkspace>>();
 
 /** 技能条（Q5）：三路取数、合并、空态文案都在 useSkillStrip；模块开关后自动重读 */
-const { cando, stripEmptyText, skillFailed, loading: skillLoading, failed: skillFailedState, unavailableCount: unavailableSkillCount, catalog, load: loadSkillStrip, followModuleChanges } =
+const { cando, stripEmptyText, skillFailed, loading: skillLoading, failed: skillFailedState, unavailableCount: unavailableSkillCount, moduleUnavailableCount: moduleUnavailableSkillCount, catalog, load: loadSkillStrip, followModuleChanges } =
   useSkillStrip();
 const loading = skillLoading;
 const failed = skillFailedState;
 followModuleChanges();
+/** 首页卡片池（Q1-3 换一批）：最近用过的排前 + 整份技能目录补足；换一批顺延下一组 */
+const cardOffset = ref(0);
+const cardPool = computed<SkillCandoRow[]>(() =>
+  buildCardPool(
+    cando.value,
+    catalog.value.map((s) => ({ ...s, source: 'catalog' as const, count: 0 }))
+  )
+);
+const visibleCards = computed(() => cardBatch(cardPool.value, cardOffset.value));
+const canShuffleCards = computed(() => hasNextCardBatch(cardPool.value.length));
+watch([catalog, cando], () => {
+  cardOffset.value = 0;
+});
+function nextCardBatch() {
+  cardOffset.value = nextCardOffset(cardPool.value.length, cardOffset.value);
+}
 /** 一键开启模块后重读技能条（可见性来自后端最新状态） */
 function onSkillsEnabled() {
   void loadSkillStrip();
@@ -176,13 +205,14 @@ const billingNotice = computed(() =>
     billingEnabled: moduleStore.isEnabled('billing')
   })
 );
-/** 顶栏下面的提示条一共多高（每条 34px）：深链落地失败 / 默认密码（含确认态）/ 计费关闭，三条可叠加 */
+/** 顶栏上面的提示条一共多高：深链落地失败 / 默认密码（含确认态）/ 计费关闭每条 34px，演示环境细条 36px，可叠加 */
 const noticeHeight = computed(() =>
   noticeHeightPx({
     deepLinkError: !!deepLinkError.value,
     pwdNotice: showDefaultPwdNotice(userStore),
     pwdConfirming: pwdNoticeConfirming.value,
-    billingNotice: billingNotice.value
+    billingNotice: billingNotice.value,
+    demoNotice: shouldShowDemoNotice(userStore)
   })
 );
 
@@ -498,6 +528,35 @@ async function applyDeepLink(row: DeepLinkRow | null) {
 .ag-chips-wrap {
   margin-top: 14px;
 }
+.ag-cards-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.ag-cards-label {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--mut);
+}
+.ag-cards-shuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 17px;
+  cursor: pointer;
+}
+.ag-cards-shuffle:hover {
+  color: var(--text);
+}
 .ag-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -693,6 +752,232 @@ async function applyDeepLink(row: DeepLinkRow | null) {
   text-align: center;
 }
 
+/* ───────── 5 套主题首页变体（2026-12-26；只作用于本组件，按 html[data-ws-theme] 区分） ─────────
+   基线 = 纸墨暖白（保持现状）；字号 / 列宽只消费 B 席在主题块定义的 --ws-home-title-size /
+   --ws-home-col-max，本文件不定义这两个变量。 */
+
+/* 经典浅色 / 经典深色：恢复 df8f7d1d 首页卡片 DOM 样式（白卡、字母图标、箭头随流右下） */
+html[data-ws-theme='orig-light'],
+html[data-ws-theme='orig-dark'] {
+  .ag-h1 {
+    font-size: var(--ws-home-title-size, 34px);
+    line-height: 44px;
+    font-weight: 500;
+  }
+  .ag-sub {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .ag-chips-wrap {
+    margin-top: 16px;
+  }
+  .ag-dcol {
+    max-width: var(--ws-home-col-max, 672px);
+  }
+  .ag-cards {
+    gap: 10px;
+  }
+  .ag-card {
+    gap: 8px;
+    min-height: 106px;
+    padding: 12px 12px 10px;
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: none;
+    transition:
+      border-color 0.16s,
+      background-color 0.16s;
+  }
+  .ag-card:hover {
+    border-color: var(--color-border-hover);
+    background: var(--color-surface);
+    box-shadow: none;
+    transform: none;
+  }
+  .ag-card-ico {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--app-raised);
+    color: var(--app-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .ag-card-main {
+    gap: 3px;
+    padding-right: 0;
+  }
+  .ag-card-go {
+    position: static;
+    align-self: flex-end;
+    margin-top: auto;
+  }
+  .ag-card.is-unavailable {
+    background: var(--app-raised);
+  }
+  .ag-card.is-unavailable:hover {
+    border-color: var(--bd);
+    background: var(--app-raised);
+  }
+}
+
+/* 清爽灰蓝：34px 居中、留白收紧、四张白卡中文短句、顶部提示条安静细条 */
+html[data-ws-theme='scheme-1'] {
+  .ag-h1 {
+    font-size: var(--ws-home-title-size, 34px);
+    line-height: 40px;
+    font-weight: 650;
+  }
+  .ag-sub {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .ag-chips-wrap {
+    margin-top: 12px;
+  }
+  .ag-dcol {
+    max-width: var(--ws-home-col-max, 720px);
+  }
+  .ag-cards {
+    gap: 10px;
+  }
+  .ag-card {
+    min-height: 106px;
+    padding: 12px 12px 10px;
+    border-radius: var(--dcs-radius-lg);
+    background: var(--panel);
+    box-shadow: 0 1px 2px var(--app-border);
+    transition:
+      border-color 0.16s,
+      box-shadow 0.16s;
+  }
+  .ag-card:hover {
+    border-color: var(--app-control);
+    box-shadow: var(--shadow-composer-soft);
+    transform: none;
+  }
+  .ag-card-ico {
+    border-color: var(--app-border);
+    background: var(--app-raised);
+  }
+  .agent-ws :deep(.dpn),
+  .agent-ws :deep(.bcn),
+  .ag-alert {
+    background: var(--app-raised);
+    border-bottom: 1px solid var(--app-border);
+    color: var(--app-muted);
+  }
+  .agent-ws :deep(.dpn-act),
+  .agent-ws :deep(.bcn-act) {
+    border-color: var(--app-border);
+    background: var(--app-surface);
+    color: var(--app-text);
+  }
+}
+
+/* 纸墨暖白：保持当前 master 卡片与版面，只把字号 / 列宽接到主题变量、提示条收成安静细条 */
+html[data-ws-theme='scheme-2'] {
+  .ag-h1 {
+    font-size: var(--ws-home-title-size, 30px);
+  }
+  .ag-dcol {
+    max-width: var(--ws-home-col-max, 720px);
+  }
+  .agent-ws :deep(.dpn),
+  .agent-ws :deep(.bcn),
+  .ag-alert {
+    background: var(--app-raised);
+    border-bottom: 1px solid var(--app-border);
+    color: var(--app-muted);
+  }
+  .agent-ws :deep(.dpn-act),
+  .agent-ws :deep(.bcn-act) {
+    border-color: var(--app-border);
+    background: var(--app-surface);
+    color: var(--app-text);
+  }
+}
+
+/* 冷白极简：28px 居中、1440 四列细线卡（白底 1px 边、无阴影）、顶部一条细线 */
+html[data-ws-theme='scheme-3'] {
+  .ag-h1 {
+    font-size: var(--ws-home-title-size, 28px);
+    line-height: 34px;
+    font-weight: 600;
+  }
+  .ag-sub {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .ag-chips-wrap {
+    margin-top: 14px;
+  }
+  .ag-dcol {
+    max-width: var(--ws-home-col-max, 720px);
+  }
+  .ag-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ag-card {
+    gap: 8px;
+    min-height: 112px;
+    padding: 14px;
+    border: 1px solid var(--app-border);
+    border-radius: var(--dcs-radius-lg);
+    background: var(--app-surface);
+    box-shadow: none;
+    transition: border-color 0.16s;
+  }
+  .ag-card:hover {
+    border-color: var(--color-border-hover);
+    background: var(--app-surface);
+    box-shadow: none;
+    transform: none;
+  }
+  .ag-card-ico {
+    border: 0;
+    background: transparent;
+    color: var(--app-muted);
+  }
+  .ag-card-title {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .ag-card-desc {
+    color: var(--app-muted);
+  }
+  .ag-card-go {
+    color: var(--app-faint);
+  }
+  .agent-ws :deep(.dpn),
+  .agent-ws :deep(.bcn),
+  .ag-alert {
+    background: var(--app-surface);
+    border-bottom: 1px solid var(--app-border);
+    color: var(--app-muted);
+  }
+  .agent-ws :deep(.dpn-act),
+  .agent-ws :deep(.bcn-act) {
+    border-color: var(--app-border);
+    background: var(--app-surface);
+    color: var(--app-text);
+  }
+}
+
+/* 方案一留白收紧（桌面档）：空态整组下沉量比默认小一档；手机档由 AssistantWorkspace 归零，这里不覆盖 */
+@media (min-width: 993px) {
+  html[data-ws-theme='scheme-1'] .agent-ws :deep(.main.ag-empty) {
+    --ag-lift: clamp(0px, 1.8vh, 20px);
+  }
+}
+
 .agent-ws :is(button, [role='button']):focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
@@ -707,13 +992,31 @@ async function applyDeepLink(row: DeepLinkRow | null) {
     font-size: var(--dcs-font-2xl);
     line-height: 30px;
   }
+  /* 主题块里的标题字号特异性更高；手机档仍统一收到小一号，不把 34/30/28px 带到 390 */
+  html[data-ws-theme='orig-light'] .ag-h1,
+  html[data-ws-theme='orig-dark'] .ag-h1,
+  html[data-ws-theme='scheme-1'] .ag-h1,
+  html[data-ws-theme='scheme-2'] .ag-h1,
+  html[data-ws-theme='scheme-3'] .ag-h1 {
+    font-size: var(--dcs-font-2xl);
+    line-height: 30px;
+  }
   .ag-dcol {
     padding: 0 16px;
   }
   .ag-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* 方案三：1440 四列细线卡，390 保持两列 */
+  html[data-ws-theme='scheme-3'] .ag-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .ag-card {
+    min-height: 96px;
+  }
+  /* 主题块里的 .ag-card 特异性更高（html[data-ws-theme] .ag-card），
+     手机档统一收到 96px，避免原版 / 方案一 106px、方案三 112px 压过移动规则 */
+  html[data-ws-theme] .ag-card {
     min-height: 96px;
   }
 }

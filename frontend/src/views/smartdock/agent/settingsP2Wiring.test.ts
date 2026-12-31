@@ -33,8 +33,12 @@ describe('P2-04 手输地址不能绕过分节归属', () => {
     expect(sync).not.toContain('clampSettingsSection(requested, {');
     expect(sync).not.toContain("next === 'audit' && !canAudit.value");
     const nav = read('src/views/smartdock/agent/settingsNavGroups.ts');
-    expect(nav).toContain("const PERSONAL_ROUTE_SECTIONS: readonly SettingsSectionKey[] = ['general', 'appearance', 'memory', 'security']");
+    // 2026-12-27 对齐 ZCode 板 Q8：数据与统计（data）进个人直达白名单
+    expect(nav).toContain("const PERSONAL_ROUTE_SECTIONS: readonly SettingsSectionKey[] = ['general', 'appearance', 'memory', 'security', 'data']");
     expect(nav).toContain('if (PERSONAL_ROUTE_SECTIONS.includes(requested)) return requested;');
+    // Q4-1 有意恢复：工作区模型设置（model）也走白名单直达，不回常规
+    expect(nav).toMatch(/WORKSPACE_ROUTE_SECTIONS[^\n]*'model'/);
+    expect(nav).toContain('WORKSPACE_ROUTE_SECTIONS.includes(requested)');
     expect(nav).toContain('if (isAgentSettingsSection(requested)) return requested;');
     expect(nav).toContain("return 'general';");
   });
@@ -73,16 +77,17 @@ describe('P2-08 记忆「记住我的偏好」内外两个开关不再漂移', (
       expect(src, name).toContain('subscribeMemoryPref(');
       expect(src, name).toContain('broadcastMemoryPref(');
     }
-    const toggle = fnBody(settings, 'async function onToggleMemPref(', '/* ---------- 外观（2026-12-15 ZCode 配色 Q3-1）');
+    const toggle = fnBody(settings, 'async function onToggleMemPref(', '/* ---------- 外观（2026-12-26 五套主题补全 C5）');
     expect(toggle).toContain('broadcastMemoryPref(');
     const memToggle = fnBody(memory, 'async function onTogglePref(', 'function startEdit(');
     expect(memToggle).toContain('broadcastMemoryPref(');
   });
 
   it('广播用服务端返回后的开关值；订阅侧真的写回各自的开关；离开页面退订', () => {
-    const toggle = fnBody(settings, 'async function onToggleMemPref(', '/* ---------- 外观（2026-12-15 ZCode 配色 Q3-1）');
+    const toggle = fnBody(settings, 'async function onToggleMemPref(', '/* ---------- 外观（2026-12-26 五套主题补全 C5）');
     expect(toggle).toMatch(/memPrefOn\.value = r\?\.enabled !== false;\s*\/\/[^\n]*\n\s*broadcastMemoryPref\(memPrefOn\.value\);/);
-    expect(settings).toMatch(/const offMemPrefSync = subscribeMemoryPref\(\(enabled\) => \{\s*memPrefOn\.value = enabled;\s*\}\);/);
+    // 2026-12-27 对齐 ZCode 工作包 B（Q3-1）：租户总开关关着时，订阅侧不许再把开关点亮（跟租户开关走）
+    expect(settings).toMatch(/const offMemPrefSync = subscribeMemoryPref\(\(enabled\) => \{\s*memPrefOn\.value = memTenantEnabled\.value && enabled;\s*\}\);/);
     const settingsUnmount = fnBody(settings, 'onBeforeUnmount(() => {', '</script>');
     expect(settingsUnmount).toContain('offMemPrefSync();');
 
@@ -93,19 +98,29 @@ describe('P2-08 记忆「记住我的偏好」内外两个开关不再漂移', (
   });
 });
 
-describe('Q20-1 ⑤ 数据保留说明页有入口', () => {
-  it('设置页「账号与安全」给一行入口，跳 AI 助手目录下的保留说明页；路由走常量不手写', () => {
+describe('Q20-1 ⑤ 数据保留说明页有入口（Q2.1 改为设置壳内 560px 抽屉）', () => {
+  it('设置页「账号与安全」给一行入口，在壳内抽屉打开保留说明，不跳路由甩出设置壳', () => {
     const settings = read('src/views/smartdock/agent/settings.vue');
     const row = fnBody(settings, 'data-set-row="data-retention"', '</section>');
     expect(row).toContain('我的数据保留多久');
     expect(row).toContain('@click="openRetentionPage"');
     const open = fnBody(settings, 'function openRetentionPage(', 'watch(');
-    expect(open).toContain('void router.push(ASSISTANT_RETENTION_PATH);');
+    expect(open).toContain('retentionDrawerOpen.value = true');
+    expect(open).not.toContain('router.push');
+    expect(settings).not.toContain('ASSISTANT_RETENTION_PATH');
     expect(settings).not.toContain("router.push('/ai/assistant-retention')");
-    // 常量与后端菜单 12081（11930「AI 助手」path=ai 下 assistant-retention）一致
-    const router = read('src/router/index.ts');
-    expect(router).toContain("export const ASSISTANT_RETENTION_PATH = '/ai/assistant-retention';");
-    expect(settings).toContain("import { ASSISTANT_RETENTION_PATH } from '@/router';");
+    // 壳内抽屉：560px、标题「数据保留说明」、内嵌复用 retention 说明组件、底部「知道了」、关掉仍在 security 分节
+    expect(settings).toContain('v-model="retentionDrawerOpen"');
+    expect(settings).toContain(`:size="retentionDrawerNarrow ? '100%' : '560px'"`);
+    expect(settings).toContain("useMediaQuery('(max-width: 760px)')");
+    expect(settings).toContain('title="数据保留说明"');
+    expect(settings).toContain('RetentionDrawerContent');
+    expect(settings).toContain('data-retention-drawer-close');
+    expect(settings).toContain('知道了');
+    const close = fnBody(settings, 'function closeRetentionDrawer(', 'watch(');
+    expect(close).toContain('retentionDrawerOpen.value = false');
+    expect(close).not.toContain('router.push');
+    expect(close).not.toContain('section.value =');
   });
 
   it('搜索也能搜到这一行，并且能定位到它', () => {

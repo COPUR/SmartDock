@@ -9,7 +9,7 @@ export const authTrTR = {
     inviteExpireLine: 'Davet geçerlilik tarihi: {expireAt}'
   },
   footer: {
-    copyright: 'Copyright © 2024-2026 SmartDock Demo Dağıtımı. Tüm Hakları Saklıdır.'
+    copyright: 'Copyright © 2024-2026 SmartDock Dağıtım İşletmecisi. Tüm Hakları Saklıdır.'
   },
   scene: {
     tagline: 'Kullanıcı Profili ve Yapay Zeka Asistanı Çalışma Alanı',

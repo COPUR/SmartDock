@@ -1,5 +1,6 @@
 <template>
-  <div class="app-container dcs-as-memory">
+  <div class="app-container dcs-ops-page dcs-as-memory">
+    <OperationsPageHeader v-if="!embedded" title="记忆" subtitle="长期记忆开关、查看与导出" />
     <!-- 无权限：给出明确文案，不只靠隐藏按钮 -->
     <div v-if="!canManage" class="mem-state">
       <div class="mem-state-ico">⊘</div>
@@ -29,10 +30,10 @@
         <div class="mem-state-ico">⊘</div>
         <h2 class="mem-state-title">记忆未开启</h2>
         <p class="mem-state-sub">
-          当前租户的长期记忆总开关由管理员控制；未开启时不能保存或读取长期记忆，已经记下的数据不会删除。
+          长期记忆由管理员统一管理；未开启时不能保存或读取长期记忆，已经记下的数据不会删除。
         </p>
         <!-- 仅有配置权限者可直达管理页（批H P2-8：无权限跳转会被动态路由拦成 404） -->
-        <el-button v-if="canAdmin" type="primary" plain @click="goAdmin">去管理页开启</el-button>
+        <el-button v-if="canAdmin" type="primary" plain @click="goAdmin">去后台记忆页开启</el-button>
         <p v-else class="mem-state-sub">需要长期记忆的话，请联系管理员开通。</p>
       </div>
 
@@ -409,9 +410,8 @@
  * <p>保留既有约束：个人开关仍走 memoryPrefSync 广播（设置页同款开关同步；settingsP2Wiring 守卫钉住
  * onTogglePref 到 startEdit 之间的函数体与订阅写法）；隐私文案由 memoryCopy 守卫钉住。</p>
  */
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ASSISTANT_ADMIN_PATH } from '@/router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { checkPermi } from '@/utils/permission';
 import {
@@ -480,7 +480,10 @@ import {
   hasConsolidationChanges,
   type ConsolidationAction
 } from './memoryView';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
 
+/** 嵌在设置页记忆节里时由外层提供：不重复页头（外层已有「记忆」H1） */
+const embedded = inject<boolean>('smartdock-memory-embedded', false);
 const router = useRouter();
 /** 有 config 权限才给直达按钮；普通用户给联系管理员的文案（菜单 11927 perms=smartdock:assistant:config） */
 const canAdmin = checkPermi(['smartdock:assistant:config']);
@@ -908,9 +911,9 @@ function goChat() {
 }
 
 function goAdmin() {
-  // 批一 P0-1：路由常量在 src/router/index.ts（对应菜单 11927 挂 11930「AI 助手」下），
-  // 不再手写死路径——旧值 '/assistant-admin' 缺父级目录段，动态路由匹配不上必落 404
-  router.push(ASSISTANT_ADMIN_PATH);
+  // Q5（2026-12-28）：租户长期记忆开关已搬到企业后台「记忆」页（/ai/memory），
+  // 不再跳「AI 助手管理」页（那里已移除三行开关，跳过去是死路）。
+  router.push('/ai/memory');
 }
 
 /* ===== P3：整理记录动作（应用 / 丢弃 / 撤销本次整理） ===== */
@@ -978,6 +981,8 @@ onBeforeUnmount(() => {
 
 .dcs-as-memory {
   --mem-card-gap: var(--dcs-space-md);
+  /* 与 .dcs-ops-page 同口径；盖过 .app-container 的 16px（加载顺序在其后） */
+  padding: 20px;
 
   .mem-head {
     display: flex;
@@ -1640,6 +1645,8 @@ onBeforeUnmount(() => {
 /* 窄屏（断点 992px）：筛选收进弹出层、卡片与「为什么记｜何时用」单列 */
 @media (max-width: 992px) {
   .dcs-as-memory {
+    padding: 14px;
+
     .mem-filter {
       .mem-filter-selects {
         display: none;

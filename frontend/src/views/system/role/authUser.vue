@@ -1,5 +1,6 @@
 <template>
-  <div class="p-2">
+  <div class="dcs-ops-page">
+    <OperationsPageHeader :title="t('system.role.authUserAction')" :subtitle="t('system.role.authUserSubtitle')" />
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="search">
         <el-form ref="queryFormRef" :model="queryParams" :inline="true">
@@ -106,6 +107,7 @@ import { UserQuery } from '@/api/system/user/types';
 import { UserVO } from '@/api/system/user/types';
 import SelectUser from './selectUser.vue';
 import { RouteLocationRaw } from 'vue-router';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
 
 const { t } = useI18n();
 const route = useRoute();

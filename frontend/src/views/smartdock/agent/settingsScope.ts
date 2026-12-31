@@ -5,7 +5,7 @@
 import type { DeployModeLike, ScopeKey } from '@/utils/scopeContext';
 import { usageViewPermissions } from '@/views/smartdock/ai-usage/usage';
 
-export type BaseSettingsSection = 'general' | 'model' | 'appearance' | 'memory' | 'security' | 'tenant';
+export type BaseSettingsSection = 'general' | 'model' | 'appearance' | 'memory' | 'security' | 'data' | 'tenant';
 
 export type SettingsSectionKey =
   | BaseSettingsSection
@@ -24,6 +24,7 @@ export const ALL_SETTINGS_SECTIONS: readonly SettingsSectionKey[] = [
   'appearance',
   'memory',
   'security',
+  'data',
   'model',
   'tenant',
   'deployment',
@@ -133,7 +134,8 @@ export interface ClampSettingsSectionCtx {
 
 /**
  * 按地址进来的分节纠偏（?s= 来自手输 / 外部链接 / 浏览器前进后退，不经左栏）：
- * 环境页不可见落租户分节；没权限的审计 / 模型落默认分节；分节不属于当前作用域也落默认分节——
+ * 环境页不可见落租户分节；没权限的审计落默认分节；分节不属于当前作用域也落默认分节——
+ * （Q4-1 起模型分节普通成员也可看只读列表，不再因 canManageModels=false 落回默认分节）
  * 否则手输 ?s=skills&scope=tenant 就能把团队·公司的技能分节摆到租户作用域下，绕过左栏的分区规则。
  * 只管显示与导航，接口权限仍以后端为准。
  */
@@ -141,7 +143,6 @@ export function clampSettingsSection(requested: SettingsSectionKey, ctx: ClampSe
   let next = requested;
   if (next === 'runtime' && ctx.runtimeAccess === 'hidden') next = 'tenant';
   if (next === 'audit' && !ctx.canAudit) next = ctx.fallback;
-  if (next === 'model' && !ctx.canManageModels) next = ctx.fallback;
   if (!ctx.sectionAllowed(next)) next = ctx.fallback;
   return next;
 }
@@ -155,6 +156,8 @@ export interface SettingsNavItem {
   to?: string;
   platform?: boolean;
   badge?: string;
+  /** 导航行补充说明（用户可见短句，如「将在企业后台打开」；非后端作用域概念） */
+  hint?: string;
   ready?: boolean;
 }
 
@@ -225,7 +228,7 @@ export function resolveTenantSensitiveRows(input: SettingsActorInput): TenantSen
     {
       key: 'quota',
       title: '额度设计',
-      desc: '租户默认额度与每人每天上限（企业后台「助手管理 → 规则与预算」）',
+      desc: '租户默认额度与每人每天上限（企业后台「AI 助手管理 → 规则与预算」）',
       to: '/ai/assistant-admin?tab=rules',
       permission: 'smartdock:assistant:config'
     },
@@ -262,7 +265,7 @@ export function resolveTenantExtraRows(input: SettingsActorInput): TenantExtraRo
     rows.push({
       key: 'caps',
       title: '能力权限（三档开关）',
-      desc: '每项能力「成员可用 / 仅管理员 / 停用」（企业后台「助手管理 → 能力权限」）',
+      desc: '每项能力「成员可用 / 仅管理员 / 停用」（企业后台「AI 助手管理 → 能力权限」）',
       to: '/ai/assistant-admin?tab=caps',
       allowed: true
     });
@@ -307,12 +310,24 @@ export function buildSettingsNav(input: SettingsNavInput): SettingsNavGroup[] {
       { key: 'memory', label: '记忆', icon: 'brain', scope: 'personal', section: 'memory', badge: '个人' },
       { key: 'security', label: '账号与安全', icon: 'lock', scope: 'personal', section: 'security', badge: '个人' },
       {
+        // 2026-12-27 对齐 ZCode 板 Q8：分享管理收在「数据与统计」分节（个人数据，人人可进）
+        key: 'data',
+        label: '数据与统计',
+        icon: 'database',
+        scope: 'personal',
+        section: 'data',
+        badge: '个人'
+      },
+      {
         key: 'usage-self',
-        label: '用量与成本（本人）',
+        // 2026-12-27 对齐 ZCode 工作包 B（Q3-6）：去「（本人）」作用域后缀（作用域词不上界面，2026-12-19 已拍）
+        // WS-12：管理员点开是全员用量并跳出工作台 → 标注将在企业后台打开（hint，见下）
+        label: '用量与成本',
         icon: 'chart',
         scope: 'personal',
         to: '/tenant/ai-usage',
-        badge: '个人'
+        badge: '个人',
+        hint: c.canUsageTenant ? '将在企业后台打开' : undefined
       }
     ]
   };

@@ -12,13 +12,13 @@
       改完保存立即生效（下一轮新会话起）；「一句话说明」是助手判断什么时候用这个技能的唯一依据。
     </div>
     <ModuleEnableGuide
-      v-if="unavailableCount > 0"
+      v-if="moduleUnavailableCount > 0"
       class="sk-enable-guide"
-      :count="unavailableCount"
+      :count="moduleUnavailableCount"
       noun="技能"
       @enabled="onGuideEnabled"
     />
-    <!-- Q14：4 个 ZCode 文档处理技能已启用（按实物标注脚本与参考）；4 个查看器显式标「未移植（缺宿主）」 -->
+    <!-- Q14：4 个 ZCode 文档处理技能已启用（按实物标注脚本与参考）；4 个查看器显式标「暂未提供」 -->
     <section class="sk-doc" aria-label="文档技能与查看器">
       <div class="sk-doc-head">
         <b>文档技能</b>
@@ -36,19 +36,10 @@
           <span class="sk-doc-attr">{{ docSkillAttrText(d) }}</span>
         </div>
       </div>
-      <div class="sk-doc-head sk-viewer-head">
-        <b>文档查看器</b>
-        <span class="sk-cnt">{{ NOT_PORTED_VIEWERS.length }} 个</span>
-        <span class="sk-doc-sub">依赖桌面端查看宿主，本仓暂不移植</span>
-      </div>
-      <div class="sk-doc-grid">
-        <div v-for="v in NOT_PORTED_VIEWERS" :key="v.id" class="sk-doc-item is-viewer">
-          <div class="sk-doc-line">
-            <b>{{ v.name }}</b>
-            <el-tag size="small" type="info" effect="plain">{{ NOT_PORTED_REASON }}</el-tag>
-          </div>
-          <p>{{ v.detail }}</p>
-        </div>
+      <div class="sk-doc-fold">
+        <IconSpan name="file" :size="14" />
+        <b>文档查看器 {{ NOT_PORTED_VIEWERS.length }} 项 · {{ NOT_PORTED_REASON }}</b>
+        <span>Word / PDF / PPT / 表格查看器依赖桌面端查看宿主，本机没有查看面板，装上也打不开；这里只保留一行说明，不再摆占位卡。</span>
       </div>
     </section>
     <SkillInstallPanel :can-manage="true" :navigate-on-creator="!inWorkspace" @changed="onInstallChanged" />
@@ -195,6 +186,7 @@ import {
   type AssistantSkillAdminRow
 } from '@/api/smartdock/assistant';
 import {
+  isModuleBlocked,
   normalizeSkillCatalog,
   unavailableDetailText,
   type SkillAvailabilityFields
@@ -259,13 +251,16 @@ function rowDisabledReason(skillId: string): string {
   const hit = rowAvailability(skillId);
   return hit && !hit.available ? hit.disabledReason : '';
 }
-const unavailableCount = computed(() => rows.value.filter((r) => rowUnavailable(r.skillId)).length);
+const moduleUnavailableCount = computed(
+  () => rows.value.filter((r) => isModuleBlocked(rowAvailability(r.skillId))).length
+);
 const activeUnavailable = computed(() => !!activeRow.value && rowUnavailable(activeRow.value.skillId));
 const activeUnavailableGuide = computed(() =>
   unavailableDetailText({
     reason: activeRow.value ? rowDisabledReason(activeRow.value.skillId) : '',
     canEdit: moduleStore.canEdit,
-    editHint: moduleStore.catalog?.editHint ?? ''
+    editHint: moduleStore.catalog?.editHint ?? '',
+    moduleBlocked: activeRow.value ? isModuleBlocked(rowAvailability(activeRow.value.skillId)) : true
   })
 );
 
@@ -833,6 +828,26 @@ void load();
   /* 技能目录裸列化：去外框去底色，悬停 / 选中底保留（ZCode 左栏克制） */
   border-color: transparent;
   background: transparent;
+}
+
+.sk-doc-fold {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: var(--dcs-radius-md);
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 18px;
+
+  b {
+    color: var(--el-text-color-primary);
+    font-weight: 600;
+  }
 }
 
 @media (max-width: 900px) {

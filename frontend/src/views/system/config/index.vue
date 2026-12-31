@@ -1,5 +1,6 @@
 <template>
-  <div class="p-2">
+  <div class="dcs-ops-page">
+    <OperationsPageHeader :title="t('system.config.pageTitle')" :subtitle="t('system.config.pageSubtitle')" />
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
@@ -60,38 +61,45 @@
         </el-row>
       </template>
 
-      <div class="dcs-ops-table-wrap">
-        <el-table v-loading="loading" border class="ui-table" :data="configList" @selection-change="handleSelectionChange">
-          <el-table-column type="selection" width="55" align="center" />
-          <el-table-column v-if="false" :label="t('system.config.id')" align="center" prop="configId" />
-          <el-table-column :label="t('system.config.name')" align="center" prop="configName" :show-overflow-tooltip="true" />
-          <el-table-column :label="t('system.config.key')" align="center" prop="configKey" :show-overflow-tooltip="true" />
-          <el-table-column :label="t('system.config.value')" align="center" prop="configValue" :show-overflow-tooltip="true" />
-          <el-table-column :label="t('system.config.builtIn')" align="center" prop="configType">
-            <template #default="scope">
-              <dict-tag :options="sys_yes_no" :value="scope.row.configType" />
+      <p class="mobile-scroll-hint">{{ t('shell.common.mobileScrollHint') }}</p>
+      <div class="mobile-table-fade">
+        <div class="dcs-ops-table-wrap">
+          <el-table v-loading="loading" border class="ui-table" :data="configList" @selection-change="handleSelectionChange">
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column v-if="false" :label="t('system.config.id')" align="center" prop="configId" />
+            <el-table-column :label="t('system.config.name')" align="center" prop="configName" min-width="175" :show-overflow-tooltip="true" />
+            <el-table-column :label="t('system.config.key')" align="center" prop="configKey" min-width="195" :show-overflow-tooltip="true" />
+            <el-table-column :label="t('system.config.value')" align="center" prop="configValue" min-width="115" :show-overflow-tooltip="true">
+              <template #default="scope">
+                <span>{{ configValueText(scope.row.configKey, scope.row.configValue) }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column :label="t('system.config.builtIn')" align="center" prop="configType" width="90">
+              <template #default="scope">
+                <dict-tag :options="sys_yes_no" :value="scope.row.configType" />
+              </template>
+            </el-table-column>
+            <el-table-column :label="t('shell.common.remark')" align="center" prop="remark" min-width="160" :show-overflow-tooltip="true" />
+            <el-table-column :label="t('shell.common.createTime')" align="center" prop="createTime" width="180">
+              <template #default="scope">
+                <span>{{ proxy.parseTime(scope.row.createTime) }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column :label="t('shell.common.actions')" align="center" width="130" class-name="small-padding fixed-width">
+              <template #default="scope">
+                <el-tooltip :content="t('shell.common.edit')" placement="top">
+                  <el-button v-hasPermi="['system:config:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
+                </el-tooltip>
+                <el-tooltip :content="t('shell.common.delete')" placement="top">
+                  <el-button v-hasPermi="['system:config:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
+                </el-tooltip>
+              </template>
+            </el-table-column>
+            <template #empty>
+              <div class="ui-empty">{{ t('system.config.empty') }}</div>
             </template>
-          </el-table-column>
-          <el-table-column :label="t('shell.common.remark')" align="center" prop="remark" :show-overflow-tooltip="true" />
-          <el-table-column :label="t('shell.common.createTime')" align="center" prop="createTime" width="180">
-            <template #default="scope">
-              <span>{{ proxy.parseTime(scope.row.createTime) }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column :label="t('shell.common.actions')" align="center" width="150" class-name="small-padding fixed-width">
-            <template #default="scope">
-              <el-tooltip :content="t('shell.common.edit')" placement="top">
-                <el-button v-hasPermi="['system:config:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
-              </el-tooltip>
-              <el-tooltip :content="t('shell.common.delete')" placement="top">
-                <el-button v-hasPermi="['system:config:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
-              </el-tooltip>
-            </template>
-          </el-table-column>
-          <template #empty>
-            <div class="ui-empty">{{ t('system.config.empty') }}</div>
-          </template>
-        </el-table>
+          </el-table>
+        </div>
       </div>
       <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
     </el-card>
@@ -106,7 +114,14 @@
           <el-input v-model="form.configKey" :placeholder="t('system.config.keyPlaceholder')" />
         </el-form-item>
         <el-form-item :label="t('system.config.value')" prop="configValue">
-          <el-input v-model="form.configValue" type="textarea" :placeholder="t('system.config.valuePlaceholder')" />
+          <el-input
+            v-if="isSecretConfigKey(form.configKey)"
+            v-model="form.configValue"
+            type="password"
+            show-password
+            :placeholder="t('system.config.valuePlaceholder')"
+          />
+          <el-input v-else v-model="form.configValue" type="textarea" :placeholder="t('system.config.valuePlaceholder')" />
         </el-form-item>
         <el-form-item :label="t('system.config.builtIn')" prop="configType">
           <el-radio-group v-model="form.configType">
@@ -131,6 +146,9 @@
 import { useI18n } from 'vue-i18n';
 import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from '@/api/system/config';
 import { ConfigForm, ConfigQuery, ConfigVO } from '@/api/system/config/types';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
+import { buildDeleteConfirmMessage } from '../deleteConfirm';
+import { configValueText, isSecretConfigKey } from './configDisplay';
 
 const { t } = useI18n();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
@@ -140,6 +158,7 @@ const configList = ref<ConfigVO[]>([]);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref<Array<number | string>>([]);
+const selectedRows = ref<ConfigVO[]>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
@@ -210,6 +229,7 @@ const resetQuery = () => {
 /** 多选框选中数据 */
 const handleSelectionChange = (selection: ConfigVO[]) => {
   ids.value = selection.map((item) => item.configId);
+  selectedRows.value = selection;
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 };
@@ -242,7 +262,11 @@ const submitForm = () => {
 /** 删除按钮操作 */
 const handleDelete = async (row?: ConfigVO) => {
   const configIds = row?.configId || ids.value;
-  await proxy?.$modal.confirm(t('system.config.deleteConfirm', { ids: configIds }));
+  const targets = (row ? [row] : selectedRows.value).map((item) => ({
+    id: item.configId,
+    name: item.configName
+  }));
+  await proxy?.$modal.confirm(buildDeleteConfirmMessage(t('system.config.entityLabel'), targets));
   await delConfig(configIds);
   await getList();
   proxy?.$modal.msgSuccess(t('shell.common.deleteSuccess'));
@@ -270,7 +294,25 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .dcs-ops-table-wrap :deep(.el-table) {
-  min-width: 760px;
+  min-width: 1100px;
+}
+
+/* Q7.1：手机档宽表右侧渐隐，提示还有列可横滑 */
+.mobile-table-fade {
+  position: relative;
+}
+
+@media (max-width: 992px) {
+  .mobile-table-fade::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--app-surface));
+  }
 }
 
 /* 字典状态标签统一成药丸形（共用 DictTag 渲染的 el-tag 只调形状，不换组件） */

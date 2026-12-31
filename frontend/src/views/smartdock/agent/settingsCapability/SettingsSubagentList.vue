@@ -32,6 +32,12 @@
       <template v-else-if="loaded">
         <section v-if="filtered.custom.length" class="sa-group" aria-label="本租户自定义">
           <h2 class="sa-group-title"><span class="sa-group-name">本租户自定义</span><span class="sa-group-count">&nbsp;· {{ filtered.custom.length }}</span></h2>
+          <div class="sa-col-head" aria-hidden="true">
+            <span>子智能体</span>
+            <span>模型</span>
+            <span>推理档</span>
+            <span>启用</span>
+          </div>
           <ul class="sa-list">
             <li v-for="row in filtered.custom" :key="String(row.id)" class="sa-row" :data-slug="row.slug">
               <button type="button" class="sa-row-hit" @click="openEdit(row)">
@@ -107,6 +113,12 @@
 
         <section v-if="filtered.builtin.length" class="sa-group" aria-label="内置子智能体">
           <h2 class="sa-group-title"><span class="sa-group-name">内置子智能体</span><span class="sa-group-count">&nbsp;· {{ filtered.builtin.length }}</span></h2>
+          <div class="sa-col-head" aria-hidden="true">
+            <span>子智能体</span>
+            <span>模型</span>
+            <span>推理档</span>
+            <span>启用</span>
+          </div>
           <ul class="sa-list">
             <li v-for="row in filtered.builtin" :key="String(row.id)" class="sa-row" :data-slug="row.slug">
               <button type="button" class="sa-row-hit" @click="openEdit(row)">
@@ -169,9 +181,10 @@
             </li>
           </ul>
         </section>
+        <p class="sa-inherit-note">『继承默认』= 跟随全局模型与推理档设置<span v-if="canManage" class="sa-inherit-admin">；要单独指定，直接在下拉里选</span>。</p>
       </template>
 
-      <p class="sa-readonly-note">普通成员打开这一页只读：能看清单与说明，不能新建、编辑工具或改提示词。</p>
+      <p v-if="!canManage" class="sa-readonly-note">当前为只读：可以查看清单与说明，不能新建或修改。</p>
     </template>
 
     <!-- 同页编辑表单（新建 / 编辑共用；内置仅模型/推理档/启用可改） -->
@@ -179,7 +192,7 @@
       <div class="sa-form-head">
         <div class="sa-form-crumb">
           子智能体 <span aria-hidden="true">›</span>
-          {{ editorMode === 'create' ? '新建子智能体' : `编辑：${editingDef?.name || ''}` }}
+          {{ editorMode === 'create' ? '新建子智能体' : `${canManage ? '编辑' : '查看'}：${editingDef?.name || ''}` }}
         </div>
         <div v-if="canManage" class="sa-enabled-row">
           <span class="sa-label">启用</span>
@@ -199,7 +212,7 @@
       </div>
 
       <p v-if="isBuiltin" class="sa-builtin-note">
-        内置子智能体只能修改模型、推理档和启用状态；名称、颜色、描述、工具、系统提示词与注入项目约定不可改。
+        {{ canManage ? '内置子智能体只能修改模型、推理档和启用状态；名称、颜色、描述、工具、系统提示词与注入项目约定不可改。' : '内置子智能体由管理员维护，这里只能查看。' }}
       </p>
 
       <div class="sa-form-grid">
@@ -238,7 +251,7 @@
           </select>
         </label>
         <label class="sa-field">
-          <span class="sa-label">推理档位</span>
+          <span class="sa-label">推理档</span>
           <select v-model="form.thinkTier" class="sa-select sa-form-tier" :disabled="!canManage">
             <option value="">继承默认</option>
             <option v-for="t in THINK_TIER_OPTIONS" :key="t.value" :value="t.value">{{ t.label }}</option>
@@ -246,7 +259,7 @@
         </label>
       </div>
 
-      <label class="sa-field">
+      <label v-if="!locked" class="sa-field">
         <span class="sa-label">描述 <span class="sa-label-hint">给主助手看的简短说明（决定什么时候叫它）</span></span>
         <input
           v-model="form.description"
@@ -254,16 +267,19 @@
           type="text"
           maxlength="1024"
           placeholder="用一句话说清它负责什么"
-          :disabled="locked"
         />
       </label>
+      <div v-else class="sa-field">
+        <span class="sa-label">描述 <span class="sa-label-hint">给主助手看的简短说明（决定什么时候叫它）</span></span>
+        <p class="sa-desc-readonly">{{ form.description }}</p>
+      </div>
 
       <div class="sa-field">
         <span class="sa-label">可用工具</span>
         <select v-model="form.toolsMode" class="sa-select sa-tools-mode" :disabled="locked" aria-label="可用工具模式">
           <option v-for="m in TOOLS_MODE_OPTIONS" :key="m.value" :value="m.value">{{ m.label }}</option>
         </select>
-        <p v-if="form.toolsMode === 'all'" class="sa-hint">全部工具 = 父会话可用工具 ∩ 子体安全带（只减不增；execute 等脚本工具不会下放）。</p>
+        <p v-if="form.toolsMode === 'all'" class="sa-hint">全部工具 = 主助手能用的工具里，允许子智能体用的那些（只减不增；execute 等脚本工具不会给子智能体用）。</p>
         <div v-else class="sa-tool-list">
           <label v-for="tool in toolOptions" :key="tool.name" class="sa-tool-check" :class="{ on: form.allowedTools.includes(tool.name) }">
             <input type="checkbox" :checked="form.allowedTools.includes(tool.name)" :disabled="locked" @change="onToggleTool(tool.name)" />
@@ -280,10 +296,10 @@
           class="sa-textarea sa-prompt-input"
           rows="5"
           maxlength="8000"
-          placeholder="写清角色、边界与输出要求（≤ 8000 字）"
+          :placeholder="canManage ? '写清角色、边界与输出要求（≤ 8000 字）' : undefined"
           :disabled="locked"
         ></textarea>
-        <p v-if="!canManage && editingDef && editingDef.systemPrompt == null" class="sa-hint">系统提示词正文仅管理员可见。</p>
+        <p v-if="!canManage" class="sa-hint">系统提示词正文仅管理员可见。</p>
       </label>
 
       <div class="sa-inject-row">
@@ -865,6 +881,22 @@ async function submitForm() {
   color: inherit;
   font-weight: inherit;
 }
+.sa-col-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 88px 32px 40px;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  padding: 0 2px;
+  color: var(--app-muted);
+  font-size: var(--dcs-font-xs);
+  font-weight: 600;
+  line-height: 1.5;
+
+  span:nth-child(4) {
+    text-align: center;
+  }
+}
 .sa-list {
   display: flex;
   flex-direction: column;
@@ -874,10 +906,10 @@ async function submitForm() {
   border-top: 1px solid var(--app-rule);
 }
 .sa-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 88px 32px 40px;
   align-items: center;
-  gap: 8px;
+  column-gap: 8px;
   min-width: 0;
   padding: 10px 2px;
   border-bottom: 1px solid var(--app-rule);
@@ -966,14 +998,11 @@ async function submitForm() {
   min-width: 0;
 }
 .sa-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  flex: none;
-  margin-left: auto;
+  display: contents;
   min-width: 0;
+}
+.sa-controls .sa-select {
+  width: 100%;
 }
 .sa-select {
   max-width: 100%;
@@ -987,12 +1016,24 @@ async function submitForm() {
   min-width: 0;
 
   &:disabled {
-    opacity: 0.6;
+    background: var(--app-ground);
+    opacity: 0.7;
     cursor: not-allowed;
   }
 }
 .sa-model-select {
   max-width: 150px;
+}
+/* Q6：键盘聚焦时给输入框 / 文本域 / 下拉 / 搜索框补 2px 正文色焦点框；
+   全局 index.scss 用 `outline: none !important` 屏蔽了 input/textarea，这里用同等优先级 + 更高选择器权重覆盖 */
+.sa-search-input,
+.sa-input,
+.sa-textarea,
+.sa-select {
+  &:focus-visible {
+    outline: 2px solid var(--app-text) !important;
+    outline-offset: 2px;
+  }
 }
 .sa-switch {
   position: relative;
@@ -1025,7 +1066,7 @@ async function submitForm() {
     }
   }
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.75;
     cursor: not-allowed;
   }
 }
@@ -1057,9 +1098,16 @@ async function submitForm() {
 }
 .sa-row-error,
 .sa-form-error {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--el-color-danger);
+  font-size: var(--dcs-font-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sa-inherit-note {
+  margin: 0;
+  color: var(--app-muted);
   font-size: var(--dcs-font-xs);
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1157,6 +1205,25 @@ async function submitForm() {
 .sa-textarea {
   resize: vertical;
   line-height: 1.6;
+}
+.sa-desc-readonly {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--dcs-radius-md);
+  background: var(--app-ground);
+  color: var(--app-text);
+  font-size: var(--dcs-font-base);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* Q2：各行排匀，免得手机档最后一行只剩一个字（默认描述 26 个字，第一行排得下 25 个）。
+     Chromium 156 实测（手机档 324px 宽、13px 字）：6 行及以内排匀，7 行起按普通排法；别的宽度 / 字号 / 内核没量过 */
+  text-wrap: balance;
+  opacity: 0.7;
 }
 .sa-colors {
   display: flex;
@@ -1341,7 +1408,6 @@ async function submitForm() {
     padding: 0;
     border: 0;
     border-radius: var(--dcs-radius-xs);
-    outline: 0;
     background: transparent;
     color: var(--color-foreground, var(--app-text));
     font-size: var(--dcs-font-base);
@@ -1350,6 +1416,16 @@ async function submitForm() {
     &::placeholder {
       color: var(--color-foreground-subtle, var(--app-muted));
     }
+  }
+  /* Q6 手机档：焦点框套住整个搜索框（外层带边框的容器，含放大镜图标）。容器看不到里层输入框的 :focus-visible
+     （仓里声明支持的浏览器不许用 :has()），而文本输入框只要有焦点、浏览器就按 :focus-visible 处理，所以这里用容器的
+     :focus-within 效果等价。里层输入框自己的框压掉——不然会画在无边框的输入框上、压到容器边框外（审查回修 P2-4） */
+  .sa-search-field:focus-within {
+    outline: 2px solid var(--app-text);
+    outline-offset: 2px;
+  }
+  .sa-search-field .sa-search-input:focus-visible {
+    outline: none !important;
   }
   /* iOS Safari 输入框 <16px 聚焦会自动放大页面；只在 iOS 上抬到 16px，保持其它手机档视觉与板面一致 */
   @supports (-webkit-touch-callout: none) {
@@ -1435,6 +1511,9 @@ async function submitForm() {
   }
   .sa-group {
     gap: 6px;
+  }
+  .sa-col-head {
+    display: none;
   }
   .sa-group-title {
     margin: 4px 0 0;
@@ -1630,13 +1709,16 @@ async function submitForm() {
     background: var(--color-primary-foreground, #ffffff);
   }
   .sa-switch:disabled {
-    opacity: 0.5;
+    opacity: 0.75;
     cursor: not-allowed;
   }
   .sa-row-error {
     grid-column: 1 / -1;
     margin: 0;
     padding: 0 14px 10px;
+  }
+  .sa-inherit-admin {
+    display: none;
   }
   .sa-readonly-note {
     margin: 4px 0 0;

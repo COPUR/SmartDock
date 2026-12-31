@@ -1,5 +1,6 @@
 <template>
-  <div class="p-2">
+  <div class="dcs-ops-page">
+    <OperationsPageHeader title="公告管理" subtitle="系统公告与通知发布" />
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
@@ -7,8 +8,8 @@
             <el-form-item label="公告标题" prop="noticeTitle">
               <el-input v-model="queryParams.noticeTitle" placeholder="请输入公告标题" clearable @keyup.enter="handleQuery" />
             </el-form-item>
-            <el-form-item label="操作人员" prop="createByName">
-              <el-input v-model="queryParams.createByName" placeholder="请输入操作人员" clearable @keyup.enter="handleQuery" />
+            <el-form-item label="操作人" prop="createByName">
+              <el-input v-model="queryParams.createByName" placeholder="请输入操作人" clearable @keyup.enter="handleQuery" />
             </el-form-item>
             <el-form-item label="类型" prop="noticeType">
               <el-select v-model="queryParams.noticeType" placeholder="公告类型" clearable>
@@ -44,47 +45,50 @@
         </el-row>
       </template>
 
-      <div class="dcs-ops-table-wrap">
-        <el-table v-loading="loading" border class="ui-table" :data="noticeList" @selection-change="handleSelectionChange">
-          <el-table-column type="selection" width="55" align="center" />
-          <el-table-column v-if="false" label="序号" align="center" prop="noticeId" width="100" />
-          <el-table-column label="公告标题" align="center" prop="noticeTitle" :show-overflow-tooltip="true" />
-          <el-table-column label="公告类型" align="center" prop="noticeType" width="100">
-            <template #default="scope">
-              <dict-tag :options="sys_notice_type" :value="scope.row.noticeType" />
+      <p class="mobile-scroll-hint">← 左右滑动查看全部列 →</p>
+      <div class="notice-table-shell" :class="{ 'is-scrollable': tableScrollable }">
+        <div ref="tableWrapRef" class="dcs-ops-table-wrap" @scroll.passive="updateScrollHint">
+          <el-table v-loading="loading" border class="ui-table" :data="noticeList" @selection-change="handleSelectionChange">
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column v-if="false" label="序号" align="center" prop="noticeId" width="100" />
+            <el-table-column label="公告标题" align="center" prop="noticeTitle" :show-overflow-tooltip="true" />
+            <el-table-column label="公告类型" align="center" prop="noticeType" width="100">
+              <template #default="scope">
+                <dict-tag :options="sys_notice_type" :value="scope.row.noticeType" />
+              </template>
+            </el-table-column>
+            <el-table-column label="置顶" align="center" width="80">
+              <template #default="scope">
+                <span v-if="scope.row.isTop === '1'" class="ui-pill ui-pill--neg">置顶</span>
+                <span v-else>—</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" align="center" prop="status" width="100">
+              <template #default="scope">
+                <dict-tag :options="sys_notice_status" :value="scope.row.status" />
+              </template>
+            </el-table-column>
+            <el-table-column label="创建者" align="center" prop="createByName" width="100" />
+            <el-table-column label="创建时间" align="center" prop="createTime" width="100">
+              <template #default="scope">
+                <span>{{ proxy.parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template #default="scope">
+                <el-tooltip content="修改" placement="top">
+                  <el-button v-hasPermi="['system:notice:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
+                </el-tooltip>
+                <el-tooltip content="删除" placement="top">
+                  <el-button v-hasPermi="['system:notice:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
+                </el-tooltip>
+              </template>
+            </el-table-column>
+            <template #empty>
+              <div class="ui-empty">暂无公告</div>
             </template>
-          </el-table-column>
-          <el-table-column label="置顶" align="center" width="80">
-            <template #default="scope">
-              <span v-if="scope.row.isTop === '1'" class="ui-pill ui-pill--neg">置顶</span>
-              <span v-else>—</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" align="center" prop="status" width="100">
-            <template #default="scope">
-              <dict-tag :options="sys_notice_status" :value="scope.row.status" />
-            </template>
-          </el-table-column>
-          <el-table-column label="创建者" align="center" prop="createByName" width="100" />
-          <el-table-column label="创建时间" align="center" prop="createTime" width="100">
-            <template #default="scope">
-              <span>{{ proxy.parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-            <template #default="scope">
-              <el-tooltip content="修改" placement="top">
-                <el-button v-hasPermi="['system:notice:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
-              </el-tooltip>
-              <el-tooltip content="删除" placement="top">
-                <el-button v-hasPermi="['system:notice:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
-              </el-tooltip>
-            </template>
-          </el-table-column>
-          <template #empty>
-            <div class="ui-empty">暂无公告</div>
-          </template>
-        </el-table>
+          </el-table>
+        </div>
       </div>
 
       <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
@@ -161,6 +165,8 @@
 <script setup name="Notice" lang="ts">
 import { listNotice, getNotice, delNotice, addNotice, updateNotice } from '@/api/system/notice';
 import { NoticeForm, NoticeQuery, NoticeVO } from '@/api/system/notice/types';
+import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
+import { buildDeleteConfirmMessage } from '../deleteConfirm';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_notice_status, sys_notice_type } = toRefs<any>(proxy?.useDict('sys_notice_status', 'sys_notice_type'));
@@ -169,6 +175,7 @@ const noticeList = ref<NoticeVO[]>([]);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref<Array<string | number>>([]);
+const selectedRows = ref<NoticeVO[]>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
@@ -211,6 +218,17 @@ const data = reactive<PageData<NoticeForm, NoticeQuery>>({
 
 const { queryParams, form, rules } = toRefs(data);
 
+/** 390 宽表横滑提示 + 右侧渐隐：只在还能继续向右滑时显示 */
+const tableWrapRef = ref<HTMLElement | null>(null);
+const tableScrollable = ref(false);
+const updateScrollHint = () => {
+  const el = tableWrapRef.value;
+  if (!el) {
+    return;
+  }
+  tableScrollable.value = el.scrollWidth - el.clientWidth - el.scrollLeft > 8;
+};
+
 /** 查询公告列表 */
 const getList = async () => {
   loading.value = true;
@@ -218,6 +236,8 @@ const getList = async () => {
   noticeList.value = res.rows;
   total.value = res.total;
   loading.value = false;
+  await nextTick();
+  updateScrollHint();
 };
 /** 取消按钮 */
 const cancel = () => {
@@ -242,6 +262,7 @@ const resetQuery = () => {
 /** 多选框选中数据 */
 const handleSelectionChange = (selection: NoticeVO[]) => {
   ids.value = selection.map((item) => item.noticeId);
+  selectedRows.value = selection;
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 };
@@ -274,7 +295,11 @@ const submitForm = () => {
 /** 删除按钮操作 */
 const handleDelete = async (row?: NoticeVO) => {
   const noticeIds = row?.noticeId || ids.value;
-  await proxy?.$modal.confirm('是否确认删除公告编号为"' + noticeIds + '"的数据项？');
+  const targets = (row ? [row] : selectedRows.value).map((item) => ({
+    id: item.noticeId,
+    name: item.noticeTitle
+  }));
+  await proxy?.$modal.confirm(buildDeleteConfirmMessage('公告', targets));
   await delNotice(noticeIds);
   await getList();
   proxy?.$modal.msgSuccess('删除成功');
@@ -282,14 +307,17 @@ const handleDelete = async (row?: NoticeVO) => {
 
 onMounted(() => {
   getList();
+  window.addEventListener('resize', updateScrollHint);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateScrollHint);
 });
 </script>
 
 <style lang="scss" scoped>
-.dcs-ops-table-wrap :deep(.el-table) {
-  min-width: 760px;
-}
-
+/* 表格宽度交给 el-table 自身（列宽合计超过容器时内部横向滚动）；
+   不要在根节点写 min-width：会把空态块一起撑宽，390 下「暂无公告」被推到屏外 */
 /* 字典状态标签统一成药丸形（共用 DictTag 渲染的 el-tag 只调形状，不换组件） */
 :deep(.el-tag) {
   height: 22px;
@@ -301,5 +329,27 @@ onMounted(() => {
 
 :deep(.el-tag:not(.el-tag--plain)) {
   border-color: transparent;
+}
+
+.notice-table-shell {
+  position: relative;
+}
+
+.notice-table-shell::after {
+  content: '';
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--app-surface, var(--el-bg-color)));
+}
+
+@media (max-width: 992px) {
+  .notice-table-shell.is-scrollable::after {
+    display: block;
+  }
 }
 </style>

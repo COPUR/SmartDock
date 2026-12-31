@@ -57,6 +57,11 @@ CREATE TABLE public.ai_config (
     use_type character varying(16) DEFAULT 'CHAT'::character varying NOT NULL,
     is_default character(1),
     credit_multiplier numeric(6,2) DEFAULT 1 NOT NULL,
+    credit_pricing_mode character varying(16),
+    credit_input_per_million numeric(14,6),
+    credit_cached_input_per_million numeric(14,6),
+    credit_output_per_million numeric(14,6),
+    credit_per_call numeric(12,4),
     CONSTRAINT ck_ai_config_api_format CHECK (((api_format)::text = ANY (ARRAY[('CHAT_COMPLETIONS'::character varying)::text, ('ANTHROPIC_MESSAGES'::character varying)::text, ('RESPONSES'::character varying)::text]))),
     CONSTRAINT ck_ai_config_use_type CHECK (((use_type)::text = ANY (ARRAY[('CHAT'::character varying)::text, ('EMBEDDING'::character varying)::text])))
 );
@@ -490,8 +495,40 @@ CREATE TABLE public.assistant_conversation (
     folder_task character varying(1) DEFAULT '0'::character varying NOT NULL,
     folder_id bigint,
     expert_id bigint,
-    team_id bigint
+    team_id bigint,
+    archived_at timestamp without time zone,
+    last_read_at timestamp without time zone
 );
+
+
+--
+-- Name: assistant_conversation_share; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.assistant_conversation_share (
+    id bigint NOT NULL,
+    tenant_id character varying(20) NOT NULL,
+    owner_user_id bigint NOT NULL,
+    conversation_id bigint NOT NULL,
+    title character varying(200) NOT NULL,
+    token character varying(64) NOT NULL,
+    permission character varying(16) NOT NULL,
+    turn_indexes text,
+    expires_at timestamp without time zone,
+    revoked_at timestamp without time zone,
+    last_access_time timestamp without time zone,
+    access_count integer DEFAULT 0,
+    create_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT assistant_conversation_share_pkey PRIMARY KEY (id),
+    CONSTRAINT assistant_conversation_share_permission_check CHECK (permission IN ('view', 'import'))
+);
+
+
+--
+-- Q8-S（2026-12-27）：公开分享 token 唯一 + 我的分享列表（创建时间倒序）
+--
+CREATE UNIQUE INDEX IF NOT EXISTS uk_asst_conv_share_token ON public.assistant_conversation_share USING btree (token);
+CREATE INDEX IF NOT EXISTS idx_asst_conv_share_owner ON public.assistant_conversation_share USING btree (tenant_id, owner_user_id, create_time DESC, id DESC);
 
 
 --
@@ -735,7 +772,8 @@ CREATE TABLE public.assistant_message (
     end_reason character varying(16),
     create_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     tool_steps text,
-    followup_suggestions text
+    followup_suggestions text,
+    superseded_at timestamp without time zone
 );
 
 
@@ -998,6 +1036,8 @@ CREATE TABLE public.automation (
     title character varying(120) NOT NULL,
     prompt text NOT NULL,
     schedule_type character varying(16) NOT NULL,
+    schedule_interval integer,
+    schedule_anchor_date date,
     schedule_time character varying(5),
     weekdays character varying(20),
     mcp_servers character varying(500),
@@ -1021,7 +1061,13 @@ CREATE TABLE public.automation (
     update_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     del_flag character(1) DEFAULT '0'::bpchar NOT NULL,
     CONSTRAINT ck_automation_enabled CHECK (((enabled)::text = ANY ((ARRAY['0'::character varying, '1'::character varying])::text[]))),
-    CONSTRAINT ck_automation_schedule CHECK (((schedule_type)::text = ANY ((ARRAY['DAILY'::character varying, 'WEEKLY'::character varying, 'BUILTIN'::character varying])::text[])))
+    CONSTRAINT ck_automation_schedule CHECK (
+        ((schedule_type)::text = ANY ((ARRAY['DAILY'::character varying, 'WEEKLY'::character varying, 'BUILTIN'::character varying, 'MINUTE'::character varying, 'HOUR'::character varying, 'DAY'::character varying, 'WEEK'::character varying, 'MONTH'::character varying, 'YEAR'::character varying])::text[]))
+        AND (
+            ((schedule_type)::text = ANY ((ARRAY['DAILY'::character varying, 'WEEKLY'::character varying, 'BUILTIN'::character varying])::text[]))
+            OR (schedule_interval IS NOT NULL AND schedule_interval >= 1 AND schedule_interval <= 200)
+        )
+    )
 );
 
 
@@ -1166,7 +1212,8 @@ CREATE TABLE public.notice (
     read_flag character(1) DEFAULT '0'::bpchar NOT NULL,
     create_time timestamp without time zone,
     dedup_key character varying(128),
-    ref_url character varying(500)
+    ref_url character varying(500),
+    archived character(1) DEFAULT '0'::bpchar NOT NULL
 );
 
 
@@ -3893,6 +3940,8 @@ CREATE INDEX idx_file_review_tenant_status ON public.file_review USING btree (te
 
 CREATE INDEX idx_notice_user ON public.notice USING btree (tenant_id, user_id, read_flag);
 
+CREATE INDEX idx_notice_user_archived ON public.notice USING btree (tenant_id, user_id, archived, read_flag);
+
 
 --
 -- Name: idx_profile_review; Type: INDEX; Schema: public; Owner: -
@@ -5609,7 +5658,9 @@ CREATE TABLE public.assistant_subagent_def (
     published_at timestamp without time zone,
     kb_binding jsonb,
     package_id character varying(64),
-    package_version character varying(32)
+    package_version character varying(32),
+    kb_enforced character(1) DEFAULT '0'::bpchar NOT NULL,
+    CONSTRAINT ck_asst_subagent_def_kb_enforced CHECK (kb_enforced IN ('0', '1'))
 );
 
 ALTER TABLE ONLY public.assistant_subagent_def
@@ -6012,7 +6063,7 @@ CREATE INDEX idx_kb_document_external
 CREATE INDEX idx_kb_document_content_hash
     ON public.kb_document USING btree (tenant_id, connection_id, kb_id, content_hash);
 
--- 3. 检索调用账本（append-only；只存 query 哈希，不存问题全文/片段/凭据）
+-- 3. 检索调用账本（append-only；存截断后的问题文本与 query 哈希，不存回答/片段/凭据；保留 90 天）
 -- Name: kb_call_log; Type: TABLE; Schema: public; Owner: -
 --
 CREATE TABLE public.kb_call_log (
@@ -6022,6 +6073,7 @@ CREATE TABLE public.kb_call_log (
     expert_id bigint,
     user_id bigint,
     query_hash character varying(64) NOT NULL,
+    query_text character varying(200),
     hit_count integer DEFAULT 0 NOT NULL,
     duration_ms integer DEFAULT 0 NOT NULL,
     status character varying(32) NOT NULL,
@@ -6035,6 +6087,9 @@ CREATE INDEX idx_kb_call_log_tenant_time
     ON public.kb_call_log USING btree (tenant_id, create_time);
 CREATE INDEX idx_kb_call_log_conn_time
     ON public.kb_call_log USING btree (connection_id, create_time);
+-- 保留期清理（90 天；无租户谓词）：清理任务按 create_time 删旧行
+CREATE INDEX idx_kb_call_log_time
+    ON public.kb_call_log USING btree (create_time);
 
 -- 5. 中文注释（重复执行幂等）
 COMMENT ON TABLE public.kb_connection IS '外接知识库连接（租户级）：MVP 一租户一条 WeKnora（uk_kb_connection_tenant_provider）；凭据密文单独密钥加密，接口只回掩码';
@@ -6076,13 +6131,14 @@ COMMENT ON COLUMN public.kb_document.create_time IS '创建时间';
 COMMENT ON COLUMN public.kb_document.update_by IS '更新人用户 id';
 COMMENT ON COLUMN public.kb_document.update_time IS '更新时间';
 
-COMMENT ON TABLE public.kb_call_log IS '外接知识库检索调用账本（append-only）：只存 query 哈希，不存问题全文/片段/凭据';
+COMMENT ON TABLE public.kb_call_log IS '外接知识库检索调用账本（append-only）：存截断后的 query_text 与 query_hash，不存回答/片段/凭据；保留 90 天';
 COMMENT ON COLUMN public.kb_call_log.id IS '日志 id（雪花主键，应用生成）';
 COMMENT ON COLUMN public.kb_call_log.tenant_id IS '租户 id（多租户隔离）';
 COMMENT ON COLUMN public.kb_call_log.connection_id IS '连接 id（kb_connection.id）';
 COMMENT ON COLUMN public.kb_call_log.expert_id IS '专家 id（assistant_subagent_def.id；可空）';
 COMMENT ON COLUMN public.kb_call_log.user_id IS '调用用户 id';
-COMMENT ON COLUMN public.kb_call_log.query_hash IS '检索 query 的哈希（只存哈希，不存原文）';
+COMMENT ON COLUMN public.kb_call_log.query_hash IS '检索 query 的 SHA-256 哈希（与 query_text 并存；旧行 query_text 为 NULL 时仅哈希可查）';
+COMMENT ON COLUMN public.kb_call_log.query_text IS '检索问题文本（截断 200 字、去换行/控制字符后写入；可空，旧行 NULL；不存回答/片段/凭据；保留 90 天）';
 COMMENT ON COLUMN public.kb_call_log.hit_count IS '命中片段数';
 COMMENT ON COLUMN public.kb_call_log.duration_ms IS '调用耗时毫秒';
 COMMENT ON COLUMN public.kb_call_log.status IS '调用结果：OK|EMPTY|DEGRADED|BLOCKED|ERROR';
@@ -6090,6 +6146,7 @@ COMMENT ON COLUMN public.kb_call_log.error_type IS '错误类型（如 UNAUTHORI
 COMMENT ON COLUMN public.kb_call_log.create_time IS '调用时间（只追加，不更新）';
 
 COMMENT ON COLUMN public.assistant_subagent_def.kb_binding IS '专家知识来源绑定（jsonb；NULL=无知识来源；形状 {connectionId,kbIds,topK,scoreThreshold,failurePolicy,enabled}；不含地址/密钥）';
+COMMENT ON COLUMN public.assistant_subagent_def.kb_enforced IS '审慎专家知识库强制标记：1=审慎专家必须绑定知识库且知识库不可用时拒绝回答（failurePolicy=BLOCK），0=不强制（存量默认 0）';
 
 --
 -- 专家包导入（2026-12-23，与 migration/20261223_expert_package.sql 同步）
@@ -6107,6 +6164,7 @@ CREATE TABLE public.assistant_expert_package (
     source_kind character varying(16) NOT NULL,
     source_url character varying(500),
     source_ref character varying(500),
+    certification character varying(16) DEFAULT 'self'::character varying NOT NULL,
     current_version character varying(32) NOT NULL,
     content_hash character varying(64) NOT NULL,
     manifest_json jsonb DEFAULT '{}'::jsonb NOT NULL,
@@ -6115,7 +6173,8 @@ CREATE TABLE public.assistant_expert_package (
     update_by bigint,
     update_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT assistant_expert_package_pk PRIMARY KEY (id),
-    CONSTRAINT ck_asst_expert_package_source_kind CHECK (source_kind IN ('builtin', 'zip'))
+    CONSTRAINT ck_asst_expert_package_source_kind CHECK (source_kind IN ('builtin', 'zip')),
+    CONSTRAINT ck_asst_expert_package_certification CHECK (certification IN ('official', 'verified', 'self'))
 );
 
 CREATE UNIQUE INDEX uk_asst_expert_package_tenant
@@ -6163,7 +6222,7 @@ CREATE INDEX idx_asst_expert_package_import_tenant_time
     ON public.assistant_expert_package_import USING btree (tenant_id, created_at);
 
 -- 4. 中文注释（重复执行幂等）
-COMMENT ON TABLE public.assistant_expert_package IS '专家包（租户级已装包）：唯一键 (tenant_id, package_id)；重复安装/更新修改本行并切换 current_version，不新增行';
+COMMENT ON TABLE public.assistant_expert_package IS '专家包（租户级已装包）：唯一键 (tenant_id, package_id)；重复安装/更新修改本行并切换 current_version，不新增行；certification 记来源分级';
 COMMENT ON COLUMN public.assistant_expert_package.id IS '包记录 id（雪花主键，应用生成）';
 COMMENT ON COLUMN public.assistant_expert_package.tenant_id IS '租户 id（多租户隔离）';
 COMMENT ON COLUMN public.assistant_expert_package.package_id IS '包标识（plugin.json 的 name；租户内唯一）';
@@ -6172,6 +6231,7 @@ COMMENT ON COLUMN public.assistant_expert_package.description IS '包说明（�
 COMMENT ON COLUMN public.assistant_expert_package.source_kind IS '来源：builtin=内置推荐包，zip=管理员上传 ZIP';
 COMMENT ON COLUMN public.assistant_expert_package.source_url IS '来源地址（可空；内置包填上游仓库地址，不强制联网）';
 COMMENT ON COLUMN public.assistant_expert_package.source_ref IS '来源引用（可空；如 repo@commit 或上传文件名，可追溯用）';
+COMMENT ON COLUMN public.assistant_expert_package.certification IS '来源分级：official=官方精选，verified=社区验证，self=自导入；旧内置包回填 official，ZIP 自导入保持 self';
 COMMENT ON COLUMN public.assistant_expert_package.current_version IS '当前生效版本（对应版本快照的 version）';
 COMMENT ON COLUMN public.assistant_expert_package.content_hash IS '当前生效版本的内容指纹（SHA-256；判定是否同一版）';
 COMMENT ON COLUMN public.assistant_expert_package.manifest_json IS '当前生效版本的清单（jsonb；只含白名单字段，未知字段不落库）';
@@ -6209,3 +6269,24 @@ COMMENT ON COLUMN public.assistant_subagent_def.package_version IS '来源专家
 COMMENT ON COLUMN public.assistant_skill.package_id IS '来源专家包 id（可空；NULL=非包导入的技能）';
 COMMENT ON COLUMN public.assistant_skill.package_version IS '来源专家包版本（可空；与 package_id 成对）';
 COMMENT ON COLUMN public.assistant_skill.origin_sha256 IS '导入时的正文内容哈希（可空；与当前 sha256 不同即本地已修改；更新包不覆盖）';
+
+--
+-- 2026-12-27 智能体工作台对齐 ZCode（Q6 / Q8-E / Q8-S / Q10；与迁移 20261227_*.sql 同步）
+--
+COMMENT ON COLUMN public.assistant_conversation.archived_at IS '归档时间（Q6 归档管理：归档时写入，恢复时清空；按归档时间排序）';
+COMMENT ON COLUMN public.assistant_conversation.last_read_at IS '最近已读时间（Q10 未读：最后消息晚于已读时间且最后一轮为后台自动轮次才算未读）';
+COMMENT ON COLUMN public.assistant_message.superseded_at IS '退出当前对话时间（Q8-E append-only 回退：非空=已被编辑退出，历史/分享不再返回，行不物理删除）';
+COMMENT ON TABLE public.assistant_conversation_share IS '会话分享记录（Q8-S）：一条记录=一个公开只读/可导入链接；撤销写 revoked_at，删除为物理删；token 全局唯一';
+COMMENT ON COLUMN public.assistant_conversation_share.id IS '分享记录 id（雪花主键）';
+COMMENT ON COLUMN public.assistant_conversation_share.tenant_id IS '租户 id（多租户隔离）';
+COMMENT ON COLUMN public.assistant_conversation_share.owner_user_id IS '分享创建者（会话归属用户）';
+COMMENT ON COLUMN public.assistant_conversation_share.conversation_id IS '被分享的会话 id';
+COMMENT ON COLUMN public.assistant_conversation_share.title IS '分享标题（快照；导入后新会话标题=原标题+（来自分享））';
+COMMENT ON COLUMN public.assistant_conversation_share.token IS '32 位随机分享 token（唯一索引，公开访问只按 token 查）';
+COMMENT ON COLUMN public.assistant_conversation_share.permission IS '访问权限：view=仅查看，import=可导入继续';
+COMMENT ON COLUMN public.assistant_conversation_share.turn_indexes IS '选中的回合编号 JSON 数组文本；NULL/空=全部已完成回合';
+COMMENT ON COLUMN public.assistant_conversation_share.expires_at IS '过期时间；NULL=永久有效';
+COMMENT ON COLUMN public.assistant_conversation_share.revoked_at IS '撤销时间；非空=已撤销失效';
+COMMENT ON COLUMN public.assistant_conversation_share.last_access_time IS '最近一次访问时间';
+COMMENT ON COLUMN public.assistant_conversation_share.access_count IS '累计访问/导入次数';
+COMMENT ON COLUMN public.assistant_conversation_share.create_time IS '创建时间';

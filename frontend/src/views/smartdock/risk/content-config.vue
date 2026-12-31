@@ -1,6 +1,6 @@
 <template>
   <div class="dcs-ops-page content-config-page">
-    <OperationsPageHeader title="内容机检" subtitle="表单/在线批量/Excel 导入与追加记录四个入口的文本敏感词检测开关。" eyebrow="风控与审计">
+    <OperationsPageHeader title="机检开关" subtitle="表单/在线批量/Excel 导入与追加记录四个入口的文本敏感词检测开关。" eyebrow="风控与审计">
       <template #actions>
         <span class="ui-pill ui-pill--muted">运行时开关</span>
       </template>
@@ -8,14 +8,14 @@
 
     <el-card shadow="never" class="content-config-card">
       <el-alert type="info" :closable="false" show-icon class="config-alert">
-        <template #title> 开关为运行时内存态：后端重启后恢复配置文件默认档（观察模式，只记不拦）。每次修改记入系统操作日志。 </template>
+        <template #title> 开关为运行时内存态：后端重启后恢复当前部署默认档。每次修改记入系统操作日志。 </template>
       </el-alert>
 
       <div v-loading="loading" class="switch-list">
         <div class="switch-row">
           <div class="switch-info">
             <div class="switch-name">
-              内容机检总开关
+              机检总开关
               <div class="switch-sub">表单填写 / 在线批量 / Excel 导入 / 追加记录 四个入口的文本机检</div>
             </div>
           </div>
@@ -30,7 +30,7 @@
           <div class="switch-info">
             <div class="switch-name">
               拦截开关
-              <div class="switch-sub">关（默认）= 观察模式：只记事件不拒绝任何提交； 开 = 命中阻断词的行直接拒绝，其余提交零感知</div>
+              <div class="switch-sub">关 = 观察模式：只记事件不拒绝任何提交； 开 = 命中阻断词的行直接拒绝，其余提交零感知</div>
             </div>
           </div>
           <el-switch
@@ -69,7 +69,7 @@ const state = reactive<ContentConfigState>({
 /** 开关中文名与后果文案(二次确认弹窗用) */
 const LABELS: Record<string, { name: string; on: string; off: string }> = {
   contentModerationEnabled: {
-    name: '内容机检总开关',
+    name: '机检总开关',
     on: '开启后，表单/在线批量/Excel 导入/追加记录的文本字段将做敏感词机检',
     off: '关闭后，四个入口不再做任何机检（已产生的标记与事件保留）'
   },

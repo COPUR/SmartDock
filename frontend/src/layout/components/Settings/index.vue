@@ -13,7 +13,7 @@
         </div>
       </el-tooltip>
 
-      <el-tooltip :content="t('layout.settings.navMix')" placement="bottom">
+      <el-tooltip v-if="!memberOnly" :content="t('layout.settings.navMix')" placement="bottom">
         <div
           class="item mix"
           @click="handleNavType(NavTypeEnum.MIX)"
@@ -23,7 +23,7 @@
           <b></b><b></b>
         </div>
       </el-tooltip>
-      <el-tooltip :content="t('layout.settings.navTop')" placement="bottom">
+      <el-tooltip v-if="!memberOnly" :content="t('layout.settings.navTop')" placement="bottom">
         <div
           class="item top"
           @click="handleNavType(NavTypeEnum.TOP)"
@@ -62,13 +62,6 @@
       </span>
     </div>
 
-    <div class="drawer-item">
-      <span>{{ t('layout.settings.dynamicTitle') }}</span>
-      <span class="comp-style">
-        <el-switch v-model="settingsStore.dynamicTitle" class="drawer-switch" @change="dynamicTitleChange" />
-      </span>
-    </div>
-
     <el-divider />
 
     <el-button type="primary" plain icon="DocumentAdd" @click="saveSetting">{{ t('layout.settings.saveConfig') }}</el-button>
@@ -78,19 +71,22 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { useDynamicTitle } from '@/utils/dynamicTitle';
 import { useAppStore } from '@/store/modules/app';
 import { useSettingsStore } from '@/store/modules/settings';
 import { usePermissionStore } from '@/store/modules/permission';
+import { useUserStore } from '@/store/modules/user';
+import { isMemberOnly } from '@/layout/components/Sidebar/memberNav';
 import { NavTypeEnum } from '@/enums/NavTypeEnum';
 import defaultSettings from '@/settings';
-import { DARK_STORAGE_KEY, THEME_MODE_STORAGE_KEY } from '@/utils/theme';
+import { DARK_STORAGE_KEY, THEME_MODE_STORAGE_KEY, WORKBENCH_THEME_STORAGE_KEY } from '@/utils/theme';
 
 const { t } = useI18n();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const appStore = useAppStore();
 const settingsStore = useSettingsStore();
 const permissionStore = usePermissionStore();
+const userStore = useUserStore();
+const memberOnly = computed(() => isMemberOnly(userStore.roles));
 
 const showSettings = ref(false);
 const storeSettings = computed(() => settingsStore);
@@ -121,10 +117,16 @@ const handleNavType = (val: NavTypeEnum) => {
   navType.value = val;
 };
 
-const dynamicTitleChange = () => {
-  // 动态设置网页标题
-  useDynamicTitle();
-};
+// 成员轻量后台只保留左侧菜单：把历史保存的 TOP/MIX 一律拉回 LEFT
+watch(
+  memberOnly,
+  (value) => {
+    if (value && settingsStore.navType !== NavTypeEnum.LEFT) {
+      handleNavType(NavTypeEnum.LEFT);
+    }
+  },
+  { immediate: true }
+);
 
 const radiusBaseChange = (val: number) => {
   settingsStore.radiusBase = val;
@@ -158,6 +160,7 @@ const resetSetting = () => {
   useStorage<any>('layout-setting', null).value = null;
   localStorage.removeItem(DARK_STORAGE_KEY);
   localStorage.removeItem(THEME_MODE_STORAGE_KEY);
+  localStorage.removeItem(WORKBENCH_THEME_STORAGE_KEY);
   setTimeout(() => window.location.reload(), 1000);
 };
 const openSetting = () => {

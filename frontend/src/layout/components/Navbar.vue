@@ -35,7 +35,16 @@
         <kbd class="nav-search__kbd">{{ shortcutLabel }}</kbd>
       </button>
       <el-tooltip v-else :content="proxy.$t('navbar.search')" effect="dark" placement="bottom">
-        <div class="right-menu-item hover-effect" @click="openPalette">
+        <div
+          class="right-menu-item hover-effect"
+          role="button"
+          tabindex="0"
+          :aria-label="t('layout.navbar.searchPageAria')"
+          :title="t('layout.navbar.searchPageAria')"
+          @click="openPalette"
+          @keydown.enter.prevent="openPalette"
+          @keydown.space.prevent="openPalette"
+        >
           <svg-icon class-name="search-icon" icon-class="search" />
         </div>
       </el-tooltip>
@@ -46,7 +55,9 @@
           <el-popover placement="bottom" trigger="click" transition="el-zoom-in-top" :width="300" :persistent="false">
             <template #reference>
               <el-badge :value="newNotice > 0 ? newNotice : ''" :max="99">
-                <div class="right-menu-item hover-effect"><svg-icon icon-class="message" /></div>
+                <button type="button" class="right-menu-item hover-effect nav-icon-btn" :aria-label="t('navbar.message')" :title="t('navbar.message')">
+                  <svg-icon icon-class="message" />
+                </button>
               </el-badge>
             </template>
             <template #default>
@@ -58,13 +69,22 @@
 
       <!-- 外观抽屉：主题 / 密度 / 语言 / 字号都在里面 -->
       <el-tooltip v-if="appStore.device !== 'mobile'" :content="t('layout.navbar.appearance')" effect="dark" placement="bottom">
-        <div class="right-menu-item hover-effect appearance-entry" @click="openAppearance">
+        <button type="button" class="right-menu-item hover-effect appearance-entry nav-icon-btn" :aria-label="t('layout.navbar.appearance')" :title="t('layout.navbar.appearance')" @click="openAppearance">
           <el-icon><Brush /></el-icon>
-        </div>
+        </button>
       </el-tooltip>
 
-      <el-tooltip v-if="appStore.device !== 'mobile'" :content="proxy.$t('navbar.full')" effect="dark" placement="bottom">
-        <screenfull id="screenfull" class="right-menu-item hover-effect" />
+      <el-tooltip v-if="appStore.device !== 'mobile'" :content="fullscreenLabel" effect="dark" placement="bottom">
+        <screenfull
+          id="screenfull"
+          class="right-menu-item hover-effect"
+          role="button"
+          tabindex="0"
+          :aria-label="fullscreenLabel"
+          :title="fullscreenLabel"
+          @keydown.enter.prevent="toggleScreenfull"
+          @keydown.space.prevent="toggleScreenfull"
+        />
       </el-tooltip>
 
       <!-- 头像：与左下用户行共用同一份账号菜单 -->
@@ -96,6 +116,7 @@ import { ElMessage } from 'element-plus';
 import { NavTypeEnum } from '@/enums/NavTypeEnum';
 import Logo from '@/layout/components/Sidebar/Logo.vue';
 import TopBar from './TopBar/index.vue';
+import { resolveNavType } from './Sidebar/memberNav';
 
 const { t } = useI18n();
 const appStore = useAppStore();
@@ -136,13 +157,17 @@ watch(
   { immediate: true }
 );
 
-const navType = computed(() => settingsStore.navType);
+const navType = computed(() => resolveNavType(settingsStore.navType, userStore.roles));
 const showLogo = computed(() => settingsStore.sidebarLogo);
 
 // 搜索入口：桌面是一条假输入框，点击开命令面板；徽标按平台显示 ⌘K / Ctrl K
 const isMac = /mac/i.test(navigator.platform);
 const shortcutLabel = isMac ? '⌘ K' : 'Ctrl K';
 const openPalette = () => window.dispatchEvent(new Event('open-palette'));
+
+// 工单5 N-04：全屏按钮的读屏名字跟着状态走（全屏 ↔ 退出全屏）；键盘 Enter/Space 也能触发
+const { isFullscreen, toggle: toggleScreenfull } = useFullscreen();
+const fullscreenLabel = computed(() => (isFullscreen.value ? t('navbar.exitFull') : t('navbar.full')));
 
 // 交互三件 ②：外观抽屉（主题 + 密度 + 语言 + 字号）
 const appearanceDrawerRef = ref<InstanceType<typeof AppearanceDrawer>>();
@@ -365,6 +390,18 @@ onMounted(() => {
           color: var(--app-text);
         }
       }
+    }
+
+    /* 工单5 N-04：图标按钮改成原生 button 后清掉默认边框/底色，观感与原来的 div 一致 */
+    .nav-icon-btn {
+      border: 0;
+      background: transparent;
+      appearance: none;
+      font-family: inherit;
+    }
+    .nav-icon-btn:focus-visible {
+      outline: 2px solid var(--el-color-primary-light-5);
+      outline-offset: 2px;
     }
 
     .avatar-container {

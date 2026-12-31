@@ -2,7 +2,7 @@
   <div class="app-container segment-page">
     <OperationsPageHeader
       eyebrow="画像引擎"
-      title="标签分群"
+      title="画像分群"
       subtitle="动态分群按画像快照实时求值，静态分群按名单导入；成员与运行记录都可追溯。"
       :metrics="segmentMetrics"
     >
@@ -144,7 +144,7 @@
               <el-option label="任一满足" value="ANY" />
             </el-select>
             <el-button size="small" @click="addCondition">添加条件</el-button>
-            <span class="muted small">字段支持 totalScore / eventCount / lastEventDays / property.xxx / dimension.xxx</span>
+            <span class="muted small">字段名：总分 / 事件数 / 距上次事件天数 / dimension.xxx / property.xxx</span>
           </div>
           <div v-for="(cond, index) in form.conditions" :key="index" class="condition-row">
             <el-select v-model="cond.field" filterable allow-create default-first-option placeholder="字段" style="width: 220px">
@@ -216,7 +216,7 @@
     <el-drawer v-model="memberVisible" :title="`成员 · ${activeSegment?.segmentName || ''}`" size="640px" destroy-on-close>
       <div class="drawer-toolbar">
         <el-input v-model="memberQuery.keyword" placeholder="主体 ID / 名称" clearable style="width: 220px" @keyup.enter="loadMembers" />
-        <el-button type="primary" @click="loadMembers">查询</el-button>
+        <el-button type="primary" @click="loadMembers">搜索</el-button>
         <span class="muted small">当前分群 {{ activeSegment?.memberCount ?? 0 }} 人</span>
       </div>
       <el-table v-loading="memberLoading" class="ui-table" :data="members" :row-class-name="memberRowClass">
@@ -240,8 +240,7 @@
         <el-table-column label="主体" min-width="150">
           <template #default="{ row }">
             <div class="subject-cell">
-              <span class="subject-name">{{ row.displayName || row.subjectId }}</span>
-              <span class="subject-meta">{{ row.subjectType }} · {{ row.subjectId }}</span>
+              <span class="subject-name">{{ subjectDisplayLabel(row) }}</span>
             </div>
           </template>
         </el-table-column>
@@ -277,14 +276,13 @@
             <p class="ui-empty__hint">点击分群卡片的「评估」后会留下运行留痕</p>
           </div>
         </template>
-        <el-table-column label="运行 ID" prop="runId" min-width="180" />
         <el-table-column label="触发" width="110">
           <template #default="{ row }">{{ triggerLabel(row.triggerType) }}</template>
         </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
             <el-tag :type="row.status === 'DONE' ? 'success' : row.status === 'FAILED' ? 'danger' : 'warning'" size="small">
-              {{ row.status }}
+              {{ runStatusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -525,6 +523,7 @@ import {
 import { useSourceOptions, autoPickSource } from '@/composables/useProfileSources';
 import OperationsPageHeader from '@/components/OperationsPageHeader/index.vue';
 import ListState from '@/components/ListState/index.vue';
+import { runStatusLabel, segmentsRuleSummary, subjectDisplayLabel } from './profileView';
 const { list: sourceOpts, ensureSources } = useSourceOptions('subject');
 const router = useRouter();
 /** 批2 看画像: 成员行直达画像详情页(成员必有主体, 无需禁用态) */
@@ -569,17 +568,7 @@ const parseRule = (segment: ProfileSegment): { match?: string; conditions?: { fi
     return {};
   }
 };
-const ruleSummary = (segment: ProfileSegment) => {
-  const rule = parseRule(segment);
-  const conditions = rule.conditions || [];
-  if (!conditions.length) return '未配置条件';
-  return conditions
-    .map((c) => {
-      const value = c.value === undefined || c.value === null || c.value === '' ? '' : ` ${String(c.value)}`;
-      return `${c.field} ${c.op}${value}`;
-    })
-    .join(rule.match === 'ANY' ? ' 或 ' : ' 且 ');
-};
+const ruleSummary = (segment: ProfileSegment) => segmentsRuleSummary(parseRule(segment));
 
 const loadAll = async () => {
   loading.value = true;
@@ -603,7 +592,7 @@ const evaluate = async (segment: ProfileSegment) => {
     if (run.status === 'DONE') {
       ElMessage.success(`评估完成：命中 ${run.memberCount} / ${run.totalCandidates}`);
     } else {
-      ElMessage.error(run.errorMsg || `评估失败：${run.status}`);
+      ElMessage.error(run.errorMsg || `评估未完成（${runStatusLabel(run.status)}）`);
     }
     await loadAll();
   } finally {

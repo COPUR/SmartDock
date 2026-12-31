@@ -2,6 +2,21 @@ import { createWebHistory, createRouter, RouteRecordRaw } from 'vue-router';
 /* Layout */
 import Layout from '@/layout/index.vue';
 import { legacySettingsRedirect } from './settingsRedirects';
+import { useUserStore } from '@/store/modules/user';
+
+/** 权限检查（满足任一权限即可，与 auth.hasPermiOr 同口径） */
+export function hasRoutePermissions(permissions: readonly string[], required?: readonly string[]): boolean {
+  if (!required || required.length === 0) return true;
+  const perms = permissions || [];
+  if (perms.includes('*:*:*')) return true;
+  return required.some((p) => perms.includes(p));
+}
+
+/** 隐藏静态路由的直链权限守卫：无权限在渲染业务页之前直接落壳层内 /403 */
+const requireDirectRoutePerms = (required: string[]) => () => {
+  const perms = useUserStore().permissions || [];
+  return hasRoutePermissions(perms, required) ? true : { path: '/403', replace: true };
+};
 
 /**
  * Note: 路由配置项 (DCS 模块已集成)
@@ -53,23 +68,27 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/login',
     component: () => import('@/views/login.vue'),
-    hidden: true
+    hidden: true,
+    meta: { title: 'shell.route.login' }
   },
   {
     path: '/register',
     component: () => import('@/views/register.vue'),
-    hidden: true
+    hidden: true,
+    meta: { title: 'shell.route.register' }
   },
   // 协议页(2026-09-07 合规批): 免登录可达——顶层平铺不进 Layout(Layout onMounted 会拉起 SSE/WS, 协议页不应触发)
   {
     path: '/agreement/user',
     component: () => import('@/views/agreement/UserAgreement.vue'),
-    hidden: true
+    hidden: true,
+    meta: { title: 'shell.route.userAgreement' }
   },
   {
     path: '/agreement/privacy',
     component: () => import('@/views/agreement/PrivacyPolicy.vue'),
-    hidden: true
+    hidden: true,
+    meta: { title: 'shell.route.privacyPolicy' }
   },
   // 智能体工作台（批3 · V8 纸面进门）：独立分区——不套业务壳层（自带 264 左栏与品牌）。
   // 权限串 agentws:workspace:use 由页面内自检（角色绑定走 sys_menu 12060 按钮行，不生成动态路由，
@@ -123,6 +142,13 @@ export const constantRoutes: RouteRecordRaw[] = [
         hidden: true,
         meta: { title: 'shell.route.experts', noCache: true }
       },
+      // Q6 会话管理（2026-12-27 工作包 D）：归档管理页，渲染在工作台主区 router-view 内
+      {
+        path: 'archive',
+        component: () => import('@/views/smartdock/agent/archive/index.vue'),
+        hidden: true,
+        meta: { title: 'shell.route.archive', noCache: true }
+      },
       // 平台转向 B4/F4：待审收件箱（文件安全模块关着也保留；入口按 fileReview:list 权限显隐）
       {
         path: 'review-inbox',
@@ -131,7 +157,8 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { title: 'shell.route.reviewInbox', noCache: true }
       },
       // 平台转向 Q12：能力中心同一份页面挂第二个地址——左栏「技能 / 工具 / MCP / 审计」就地换主区，
-      // 不跳回旧后台；旧后台的 /ai/assistant-caps（菜单动态路由）原样不动。meta.agentChild 让页面按主区高度自滚
+      // 不跳回旧后台；旧后台 /ai/assistant-caps 已按 Q4 统一改道设置分节 / 概览页（permission.ts 守卫）。
+      // meta.agentChild 让页面按主区高度自滚
       {
         path: 'caps',
         component: () => import('@/views/smartdock/assistant/caps/index.vue'),
@@ -148,6 +175,14 @@ export const constantRoutes: RouteRecordRaw[] = [
     hidden: true,
     meta: { title: 'shell.route.firstBootstrap' }
   },
+  // 会话分享公开只读页（2026-12-27 对齐 ZCode 板 Q8）：拿到链接的人免登可看；/s/* 在路由白名单里
+  {
+    path: '/s/:token',
+    name: 'PublicShare',
+    component: () => import('@/views/smartdock/agent/share/PublicShare.vue'),
+    hidden: true,
+    meta: { title: 'shell.route.sharedConversation', noCache: true }
+  },
   // 工作台设置（2026-11-05 拍板 A3）：左栏点「设置」整页跳到这里（真路由：地址变、
   // 浏览器返回可用），技能/工具/审计都收在这一页；不套业务壳、不新增业务菜单。
   // 权限与工作台同源（agentws:workspace:use），页面内自检，未授权统一 /403。
@@ -160,7 +195,8 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/401',
     component: () => import('@/views/error/401.vue'),
-    hidden: true
+    hidden: true,
+    meta: { title: 'shell.route.sessionExpired' }
   },
   // 403 说明页（批一 P0-3）：Layout 包裹保壳层（菜单/顶栏）在——区别于 401/404 整屏页；
   // 不取 name，TagsView.addTags 按 route.name 门控，错误页不留页签
@@ -231,6 +267,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     component: Layout,
     hidden: true,
     permissions: ['profile:score:query'],
+    beforeEnter: requireDirectRoutePerms(['profile:score:query']),
     children: [
       {
         path: ':source/:subjectId',
@@ -246,10 +283,13 @@ export const constantRoutes: RouteRecordRaw[] = [
   // 2026-12-10 UI 批 1：旧直达地址兜底（消息/审核在「任务中心」下、积分套餐在「平台运营」下）
   // 2026-12-14 平台转向：「我的消息」是核心菜单（任务模块关了也要能看历史通知），随迁移从任务中心
   // 搬到「系统管理」下（sys_menu 9020 path=my-notice）；旧址与通知里的 refUrl 仍可能指向老地址，兜底到新址
-  { path: '/notice', redirect: '/system/my-notice', hidden: true },
-  { path: '/smartdock/notice', redirect: '/system/my-notice', hidden: true },
+  // （2026-12-26 菜单重构：该菜单归回「任务中心」，新址为 /smartdock/my-notice，兜底不变）
+  { path: '/notice', redirect: '/smartdock/my-notice', hidden: true },
+  { path: '/smartdock/notice', redirect: '/smartdock/my-notice', hidden: true },
   { path: '/audit', redirect: '/smartdock/audit', hidden: true },
   { path: '/ai-credit', redirect: '/tenant/ai-credit', hidden: true },
+  // 2026-12-29 页面缺陷 Q8.3：公告管理菜单 107 改 path=announcement-manage，旧地址兜底
+  { path: '/system/notice', redirect: '/system/announcement-manage', hidden: true },
   // 2026-12-11 批 1 审查：原「系统支持」一级路径 /support/* 并入「系统 → 支持与反馈」；
   // 通知里的 refUrl 与旧书签仍可能指向旧址，统一兜底（后端通知 URL 已同步新址）
   { path: '/support', redirect: '/system/announcement', hidden: true },
@@ -287,6 +327,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   { path: '/profile-analytics', redirect: '/insight/profile-analytics', hidden: true },
   {
     path: '/profile-detail/:source/:subjectId',
+    beforeEnter: requireDirectRoutePerms(['profile:score:query']),
     redirect: (to) => ({ path: `/insight/profile-detail/${to.params.source}/${to.params.subjectId}`, query: to.query }),
     hidden: true
   },
@@ -294,19 +335,21 @@ export const constantRoutes: RouteRecordRaw[] = [
     path: '/review-task',
     component: Layout,
     hidden: true,
+    permissions: ['smartdock:audit:audit'],
+    beforeEnter: requireDirectRoutePerms(['smartdock:audit:audit']),
     children: [
       {
         path: '',
         component: () => import('@/views/smartdock/audit/index.vue'),
         name: 'DirectReviewTask',
-        meta: { title: 'shell.route.reviewTask' }
+        meta: { title: 'shell.route.reviewTask', activeMenu: '/smartdock/audit' }
       }
     ]
   },
   // 注: 工作台 (/workbench) 已改由后端菜单驱动 (sys_menu menu_id=9009),
   //     见 backend/script/sql/baseline/02_reference.sql（sys_menu 权限基线）
 
-  // 菜单IA重组批2（2026-10-16）：租户钱包/钱包流水/充值订单 三菜单合并为「账户与账单」，
+  // 菜单IA重组批2（2026-10-16）：租户钱包/钱包流水/充值订单 文件管理页签整合为「账户与账单」，
   // 旧收藏/通知深链地址兜底跳转（对应 sys_menu 9067/9068/9096，页面本体由后端菜单驱动）
   {
     path: '/tenant/tenant-wallet',
@@ -350,7 +393,8 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: NOT_FOUND_ROUTE_PATH,
     component: () => import('@/views/error/404.vue'),
-    hidden: true
+    hidden: true,
+    meta: { title: 'shell.route.pageNotFound' }
   }
 ];
 

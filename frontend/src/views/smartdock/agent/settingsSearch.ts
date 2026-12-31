@@ -10,6 +10,7 @@ export type SettingsSearchSection =
   | 'appearance'
   | 'memory'
   | 'security'
+  | 'data'
   | 'tenant'
   | 'deployment'
   | 'subagents'
@@ -34,7 +35,7 @@ export interface SettingsSearchFilterOptions {
   canAudit?: boolean;
   /** 环境与运行：hidden 时从搜索隐藏（租户管理员 / 普通成员） */
   runtimeAccess?: 'edit' | 'readonly' | 'hidden';
-  /** 模型设置：无模型管理权限时从搜索隐藏，避免普通成员搜到假入口 */
+  /** Q4-1 起模型设置对普通成员也是真实只读页，不再按 canManageModels 过滤；保留字段兼容调用方 */
   canManageModels?: boolean;
 }
 
@@ -44,6 +45,7 @@ export const SETTINGS_SECTION_LABEL: Record<SettingsSearchSection, string> = {
   appearance: '外观',
   memory: '记忆',
   security: '账号与安全',
+  data: '数据与统计',
   tenant: '租户管理',
   deployment: '部署',
   subagents: '子智能体',
@@ -124,15 +126,15 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
     id: 'model-settings',
     section: 'model',
     title: '模型设置',
-    desc: '按厂商配 API 钥匙、拉取或添加模型、启停模型；保存即生效',
+    desc: '管理员可配钥匙、拉取或添加模型、启停模型；普通成员只读查看可用模型',
     keywords: 'model provider api key 模型 厂商 钥匙 接入 上下文'
   },
   {
     id: 'theme-mode',
     section: 'appearance',
     title: '主题',
-    desc: '跟随系统 / 浅色 / 深色，只影响本机；工作台固定 ZCode 色板',
-    keywords: 'theme 主题 外观 深色 浅色 跟随系统 dark light zcode'
+    desc: '5 套工作台外观主题，只保存本机；企业后台与登录页不跟随',
+    keywords: 'theme 主题 外观 深色 浅色 dark light zcode 原版 方案一 方案二 方案三 纸墨 冷白'
   },
   {
     id: 'memory-enabled',
@@ -170,6 +172,13 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
     keywords: 'retention 保留 过期 清理 导出 删除 我的数据 安全 隐私'
   },
   {
+    id: 'my-shares',
+    section: 'data',
+    title: '分享',
+    desc: '管理分享出去的对话链接：停止、恢复或删除',
+    keywords: 'share 分享 链接 导入 只读 撤销 停止 对话'
+  },
+  {
     id: 'tenant-admin-links',
     section: 'tenant',
     title: '租户管理',
@@ -180,7 +189,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
     id: 'deployment-mode',
     section: 'deployment',
     title: '部署形态',
-    desc: '在设置壳内切换 Solo / Shared / Org，查看升级与降级条件',
+    desc: '在设置壳内切换单人部署 / 团队部署 / 组织部署，查看升级与降级条件',
     keywords: 'deploy 部署 形态 solo shared org 升级 降级 平台级'
   },
   {
@@ -252,9 +261,6 @@ export function filterSettingsSearch(
   }
   if (options.runtimeAccess === 'hidden') {
     pool = pool.filter((e) => e.section !== 'runtime' && e.id !== 'cap-runtime');
-  }
-  if (options.canManageModels === false) {
-    pool = pool.filter((e) => e.section !== 'model' && e.id !== 'model-settings');
   }
   const q = String(query ?? '').trim().toLowerCase();
   if (!q) return [...pool];
