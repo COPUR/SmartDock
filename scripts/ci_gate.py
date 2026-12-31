@@ -293,9 +293,21 @@ def get_git_diff_and_commits(repo_root: pathlib.Path, *, base_ref: str, head_ref
     return diff_proc.stdout, log_proc.stdout
 
 
+_CONTAINER_ONLY_BACKEND_RE = re.compile(
+    r"(?:(?:^|/)Dockerfile$|\.dockerfile$|^backend/script/docker/)",
+    re.IGNORECASE,
+)
+
+
 def _stack_has_code_changes(changed_files: list[str], prefix: str) -> bool:
-    """Return True when a stack directory has non-Markdown code/config changes."""
-    return any(p.startswith(prefix) and not p.lower().endswith(".md") for p in changed_files)
+    """Return True when a stack directory has non-Markdown, non-container-manifest code/config changes."""
+    for p in changed_files:
+        if not p.startswith(prefix) or p.lower().endswith(".md"):
+            continue
+        if prefix == "backend/" and _CONTAINER_ONLY_BACKEND_RE.search(p):
+            continue
+        return True
+    return False
 
 
 def run_verify_stage(
@@ -368,6 +380,13 @@ def run_verify_stage(
         if proc.returncode != 0:
             return StageResult("verify", False, f"docs i18n link check failed (exit {proc.returncode})")
         ran.append("docs-i18n")
+
+    digest_script = repo_root / "scripts" / "check_container_digests.py"
+    if digest_script.is_file():
+        proc = _run_cmd([sys.executable, str(digest_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"container digest check failed (exit {proc.returncode})")
+        ran.append("container-digests")
 
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 

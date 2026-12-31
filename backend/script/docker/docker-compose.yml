@@ -1,6 +1,6 @@
 services:
   mysql:
-    image: mysql:8.0.42
+    image: mysql:8.0.42@sha256:63823b8e2cbe4ae0c558155e02d00beba56130fbc3d147efccbdb328ae2dbb9e
     container_name: mysql
     environment:
       # 时区上海
@@ -27,7 +27,7 @@ services:
     network_mode: "host"
 
   nginx-web:
-    image: nginx:1.23.4
+    image: nginx:1.23.4@sha256:f5747a42e3adcb3168049d63278d7251d91185bb5111d2563d58729a5c9179b0
     container_name: nginx-web
     environment:
       # 时区上海
@@ -48,7 +48,7 @@ services:
     network_mode: "host"
 
   redis:
-    image: redis:7.2.8
+    image: redis:7.2.8@sha256:bb1b66279bfacf671eda2cc593258aa1cbc675c532ea243e74033c17f1fb4de2
     container_name: redis
     ports:
       - "6379:6379"
@@ -66,7 +66,7 @@ services:
 
   minio:
     # pgsty 开源社区 fork 重新维护的最新版 minio
-    image: pgsty/minio:RELEASE.2026-02-14T12-00-00Z
+    image: pgsty/minio:RELEASE.2026-02-14T12-00-00Z@sha256:00c404465c4e7c4fd716d98caec2928e9e0f82c3548615662fdd3866ea9a28c0
     container_name: minio
     ports:
       # api 端口
@@ -99,6 +99,8 @@ services:
     network_mode: "host"
 
   ruoyi-server1:
+    build:
+      context: ../../ruoyi-admin
     image: ruoyi/ruoyi-server:5.6.1
     container_name: ruoyi-server1
     environment:
@@ -115,6 +117,8 @@ services:
     network_mode: "host"
 
   ruoyi-server2:
+    build:
+      context: ../../ruoyi-admin
     image: ruoyi/ruoyi-server:5.6.1
     container_name: ruoyi-server2
     environment:
@@ -131,6 +135,8 @@ services:
     network_mode: "host"
 
   ruoyi-monitor-admin:
+    build:
+      context: ../../ruoyi-extend/ruoyi-monitor-admin
     image: ruoyi/ruoyi-monitor-admin:5.6.1
     container_name: ruoyi-monitor-admin
     environment:
@@ -143,6 +149,8 @@ services:
     network_mode: "host"
 
   ruoyi-snailjob-server:
+    build:
+      context: ../../ruoyi-extend/ruoyi-snailjob-server
     image: ruoyi/ruoyi-snailjob-server:5.6.1
     container_name: ruoyi-snailjob-server
     environment:

@@ -13,7 +13,7 @@ name: smartdock
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     container_name: smartdock-postgres
     command:
       - postgres
@@ -63,7 +63,7 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     container_name: smartdock-redis
     command:
       - redis-server
@@ -98,7 +98,7 @@ services:
   minio:
     # MinIO 2025-10 起撤下 Docker Hub 官方镜像；quay.io 在本机/目标云机不可达时用可达的固定镜像。
     # 默认 pgsty/minio（内含 minio + mc，已实测云主机可拉取）；可在 .env 用 MINIO_IMAGE 覆盖。
-    image: ${MINIO_IMAGE:-pgsty/minio:latest}
+    image: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-02-14T12-00-00Z@sha256:00c404465c4e7c4fd716d98caec2928e9e0f82c3548615662fdd3866ea9a28c0}
     container_name: smartdock-minio
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
@@ -313,7 +313,7 @@ services:
   #（deploy/opensandbox/README.md）。安全边界靠这里：base 只接 tools_net（internal，没有外网）、只挂 Docker socket；
   # 云上单机再用 docker-compose.cloud-sandbox.yml 把它移到默认 bridge，并把 8080 只绑 172.17.0.1（不对公网）。
   opensandbox:
-    image: ${OPENSANDBOX_SERVER_IMAGE:-opensandbox/server:release-1.1.0}
+    image: ${OPENSANDBOX_SERVER_IMAGE:-opensandbox/server:release-1.1.0@sha256:68ca0212a2749b2c73096ce2ec0264455c64442c45f81007db442f52bf84c9d1}
     container_name: smartdock-opensandbox
     profiles: ["tools"]
     environment:
@@ -350,7 +350,7 @@ services:
     build:
       context: ./tools
       args:
-        BASE_IMAGE: ${TOOLS_BASE_IMAGE:-python:3.12-slim}
+        BASE_IMAGE: ${TOOLS_BASE_IMAGE:-python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76}
         APT_MIRROR: ${TOOLS_APT_MIRROR:-}
         PIP_INDEX_URL: ${TOOLS_PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple/}
     image: ${SMARTDOCK_TOOLS_IMAGE:-smartdock-tools:1.0}

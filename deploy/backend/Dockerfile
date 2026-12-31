@@ -1,5 +1,5 @@
 # SmartDock 后端镜像（批7）：JDK21 + 强制 GMT+8（时区自检铁律）
-FROM bellsoft/liberica-openjdk-rocky:21.0.8-cds
+FROM bellsoft/liberica-openjdk-rocky:21.0.8-cds@sha256:14660ba9da8492f6fc455325f22e168e03f058dff42756b3276c715db679b0b2
 
 RUN mkdir -p /app/logs /app/temp
 WORKDIR /app
