@@ -3,7 +3,7 @@
   <div ref="rootEl" class="dcs-confirm" :class="ask.cardState" tabindex="-1">
     <div class="ch">
       <span class="ch-ic"><IconSpan name="power" /></span>
-      <b class="card-title">{{ kindCfg.title }}</b>
+      <b class="card-title">{{ tt(kindCfg.title) }}</b>
       <button class="ch-why" type="button" :aria-expanded="whyOpen" title="为什么问我？" @click="whyOpen = !whyOpen">ⓘ</button>
     </div>
 
@@ -211,16 +211,16 @@
     <!-- pending：确认/取消（取消不算过错，留审计记录）。
       SPEC §3.1'：act_ 前缀动作类永不渲染「本会话内不再确认」——写操作无免确认通道 -->
     <div v-if="ask.cardState === 'pending'" class="cf">
-      <label v-if="!isActTool && toolKind !== 'file' && toolKind !== 'doc' && toolKind !== 'exec'" class="cbx"><input v-model="remember" type="checkbox" /> 本会话内同类操作不再逐次确认</label>
+      <label v-if="!isActTool && toolKind !== 'file' && toolKind !== 'doc' && toolKind !== 'exec'" class="cbx"><input v-model="remember" type="checkbox" /> {{ tt('本会话内同类操作不再逐次确认') }}</label>
       <!-- 写文件永远弹卡（Q7-1）：免确认通道对文件工具整条关掉，勾选灰掉；文档工具箱同理（Q6-1 每次都问）；
            跑脚本同理（Q14-1：确认不能推翻前两层，也没有免确认通道） -->
-      <label v-else-if="toolKind === 'file' || toolKind === 'doc' || toolKind === 'convert' || toolKind === 'exec'" class="cbx"><input type="checkbox" disabled /> 本会话内同类操作不再逐次确认</label>
+      <label v-else-if="toolKind === 'file' || toolKind === 'doc' || toolKind === 'convert' || toolKind === 'exec'" class="cbx"><input type="checkbox" disabled /> {{ tt('本会话内同类操作不再逐次确认') }}</label>
       <div v-if="rich && allRemoved" class="cwarn">已移除全部人员——请至少保留一人，或改用取消</div>
       <div v-if="rejectReasonMissing" class="cwarn">退回需填写原因（将转达责任人）</div>
       <div class="cf-btns">
-        <button class="cf-cancel" @click="emit('resolve', false, false)">取消</button>
+        <button class="cf-cancel" @click="emit('resolve', false, false)">{{ tt('取消') }}</button>
         <button class="cf-go" :class="kindCfg.tone" :disabled="confirmDisabled" @click="onConfirm">
-          {{ kindCfg.verb }}
+          {{ tt(kindCfg.verb) }}
         </button>
       </div>
     </div>
@@ -352,12 +352,12 @@ const genericBodyText = computed(() => {
     return TOOL_BODY_ZH[tn];
   }
   if (tn.startsWith('act_')) {
-    return '这个操作会修改真实数据，确认后才会执行；取消不会产生任何变更。';
+    return tt('这个操作会修改真实数据，确认后才会执行；取消不会产生任何变更。');
   }
   // 三审回修（dspro P2-4）：未登记工具的框架默认英文句按通用写类口径兜底，不透出原文
   const raw = props.ask.message || '';
   if (raw.includes('requires user confirmation')) {
-    return '这个操作会修改真实数据，确认后才会执行；取消不会产生任何变更。';
+    return tt('这个操作会修改真实数据，确认后才会执行；取消不会产生任何变更。');
   }
   return raw || '这个操作会影响真实数据，请确认。';
 });

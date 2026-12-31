@@ -4,14 +4,14 @@
       <!-- 批 A Q3/Q4：不出面包屑、不出「返回」——这块本来就渲染在工作台主区里，浏览器后退回列表 -->
       <div class="auto-head">
         <div>
-          <h1>{{ isNew ? '新建自动化' : row?.title || '编辑自动化' }}</h1>
+          <h1>{{ isNew ? tt('新建自动化') : row?.title || tt('编辑自动化') }}</h1>
           <p>{{ isNew ? '建好后到点会自动跑' : `已跑 ${row?.runCount ?? 0} 次 · 成功 ${row?.successCount ?? 0} 次` }}</p>
         </div>
       </div>
 
       <!-- Q4 案1：设置 / 历史 两个页签——历史从 320px 窄栏抬成整页视野 -->
       <div class="ag-tabs" role="tablist" aria-label="自动化详情">
-        <button type="button" role="tab" :aria-selected="tab === 'set'" :class="{ on: tab === 'set' }" @click="tab = 'set'">设置</button>
+        <button type="button" role="tab" :aria-selected="tab === 'set'" :class="{ on: tab === 'set' }" @click="tab = 'set'">{{ tt('设置') }}</button>
         <button
           type="button"
           role="tab"
@@ -20,7 +20,7 @@
           :disabled="isNew"
           :title="isNew ? '创建并跑过之后，这里能看到每次的结果' : undefined"
           @click="tab = 'hist'"
-        >历史</button>
+        >{{ tt('历史') }}</button>
       </div>
 
       <div v-if="!isNew && loading" class="auto-empty">正在读取…</div>
@@ -31,25 +31,25 @@
       </div>
 
       <!-- ============ 设置页签：任务标题 / 调度 / 指令 三段（+外部工具，能力不倒退） ============ -->
-      <section v-else-if="tab === 'set'" class="edit-card" aria-label="自动化设置">
+      <section v-else-if="tab === 'set'" class="edit-card" :aria-label="tt('自动化设置')">
         <div class="field">
-          <label for="auto-title">任务标题</label>
-          <el-input id="auto-title" v-model="form.title" maxlength="60" show-word-limit placeholder="例如：每天 9 点的工作摘要" />
+          <label for="auto-title">{{ tt('任务标题') }}</label>
+          <el-input id="auto-title" v-model="form.title" maxlength="60" show-word-limit :placeholder="tt('例如：每天 9 点的工作摘要')" />
         </div>
 
         <div class="field">
-          <label for="auto-time">调度</label>
+          <label for="auto-time">{{ tt('调度') }}</label>
           <div class="sched-row">
             <el-select
               id="auto-schedule-type"
               v-model="form.scheduleType"
-              aria-label="多久跑一次"
+              :aria-label="tt('多久跑一次')"
               style="width: 140px"
             >
-              <el-option v-for="opt in SCHEDULE_OPTIONS" :key="opt.value" :label="opt.label" :value="opt.value" />
+              <el-option v-for="opt in SCHEDULE_OPTIONS" :key="opt.value" :label="tt(opt.label)" :value="opt.value" />
             </el-select>
             <template v-if="isIntervalType(form.scheduleType)">
-              <span class="field-hint" style="margin: 0">间隔</span>
+              <span class="field-hint" style="margin: 0">{{ tt('间隔') }}</span>
               <el-input-number
                 v-model="form.scheduleInterval"
                 :min="INTERVAL_MIN"
@@ -57,10 +57,10 @@
                 :step="1"
                 :precision="0"
                 controls-position="right"
-                aria-label="间隔"
+                :aria-label="tt('间隔')"
                 style="width: 110px"
               />
-              <span class="field-hint" style="margin: 0">{{ unitLabelOf(form.scheduleType) }}</span>
+              <span class="field-hint" style="margin: 0">{{ tt(unitLabelOf(form.scheduleType)) }}</span>
             </template>
             <!-- id/aria-label 会透传到内层 input（EP 的 picker 是 inheritAttrs:false + v-bind="attrs"） -->
             <el-time-picker
@@ -69,13 +69,13 @@
               format="HH:mm"
               value-format="HH:mm"
               :clearable="false"
-              aria-label="运行时间"
+              :aria-label="tt('运行时间')"
               placeholder="09:00"
               style="width: 116px"
             />
-            <span class="field-hint" style="margin: 0">北京时间</span>
+            <span class="field-hint" style="margin: 0">{{ tt('北京时间') }}</span>
           </div>
-          <p class="field-hint" style="margin-top: 6px">可选：每 N 分钟 / 小时 / 天 / 周 / 月 / 年（N 填 1–200）</p>
+          <p class="field-hint" style="margin-top: 6px">{{ tt('可选：每 N 分钟 / 小时 / 天 / 周 / 月 / 年（N 填 1–200）') }}</p>
           <div v-if="supportsWeekdays(form.scheduleType)" class="day-chips" style="margin-top: 10px">
             <button
               v-for="d in week"
@@ -86,7 +86,7 @@
               :aria-pressed="form.weekdays.includes(d.value)"
               @click="toggleDay(d.value)"
             >
-              {{ d.label }}
+              {{ tt(d.label) }}
             </button>
           </div>
           <div class="preview-box">
@@ -102,7 +102,7 @@
         </div>
 
         <div class="field">
-          <label for="auto-prompt">指令</label>
+          <label for="auto-prompt">{{ tt('指令') }}</label>
           <el-input
             id="auto-prompt"
             v-model="form.prompt"
@@ -110,15 +110,15 @@
             :rows="7"
             maxlength="2000"
             show-word-limit
-            placeholder="写一句人话，例如：把昨天的工作进展和今天的重点整理成摘要。"
+            :placeholder="tt('写一句人话，例如：把昨天的工作进展和今天的重点整理成摘要。')"
           />
-          <p class="field-hint">到点后模型会自己挑合适的技能和只读工具；写操作一律不执行。</p>
+          <p class="field-hint">{{ tt('到点后模型会自己挑合适的技能和只读工具；写操作一律不执行。') }}</p>
         </div>
 
         <div class="field">
-          <label>能用的外部工具</label>
+          <label>{{ tt('能用的外部工具') }}</label>
           <p class="field-hint">
-            默认一个都不挂；勾上才挂，而且只挂只读服务。挂了外部工具的自动化，运行失败不会被连续失败自动停用（外部服务抖动不算你的错）。
+            {{ tt('默认一个都不挂；勾上才挂，而且只挂只读服务。挂了外部工具的自动化，运行失败不会被连续失败自动停用（外部服务抖动不算你的错）。') }}
           </p>
           <div v-if="mcpOptions.length" class="mcp-picks">
             <label
@@ -145,7 +145,7 @@
 
         <!-- 计费批 Q8=1：子预算 + 审批人（超预算不跑，等人确认）；Q4-1 计费关闭时不估算预算 -->
         <div class="field">
-          <label>预算与审批（可选）</label>
+          <label>{{ tt('预算与审批（可选）') }}</label>
           <template v-if="billingOff">
             <p class="field-hint">{{ BILLING_OFF_BUDGET_TEXT }}</p>
           </template>
@@ -155,31 +155,31 @@
               超预算时这次运行先停住等审批人确认；没指定审批人则直接拦下这次运行。
             </p>
             <div class="budget-row">
-              <span class="budget-k">每周最多</span>
+              <span class="budget-k">{{ tt('每周最多') }}</span>
               <el-input-number
                 v-model="form.budgetWeeklyCredits"
                 :min="0"
                 :step="100"
                 :precision="0"
                 controls-position="right"
-                placeholder="不限"
+                :placeholder="tt('不限')"
                 style="width: 150px"
               />
-              <span class="budget-u">积分</span>
-              <span class="budget-k">单次最多</span>
+              <span class="budget-u">{{ tt('积分') }}</span>
+              <span class="budget-k">{{ tt('单次最多') }}</span>
               <el-input-number
                 v-model="form.budgetPerRunCredits"
                 :min="0"
                 :step="100"
                 :precision="0"
                 controls-position="right"
-                placeholder="不限"
+                :placeholder="tt('不限')"
                 style="width: 150px"
               />
-              <span class="budget-u">积分</span>
+              <span class="budget-u">{{ tt('积分') }}</span>
             </div>
             <div class="budget-row">
-              <span class="budget-k">超预算审批人</span>
+              <span class="budget-k">{{ tt('超预算审批人') }}</span>
               <el-select
                 v-model="form.approverUserId"
                 filterable
@@ -187,7 +187,7 @@
                 clearable
                 :remote-method="searchApprovers"
                 :loading="approverLoading"
-                placeholder="不指定 = 超预算直接拦"
+                :placeholder="tt('不指定 = 超预算直接拦')"
                 style="width: 260px"
               >
                 <el-option v-for="u in approverOptions" :key="u.userId" :label="u.nickName" :value="u.userId" />
@@ -202,7 +202,7 @@
 
         <div class="edit-actions">
           <button class="btn-primary" type="button" :disabled="saving || !valid" @click="save">
-            {{ saving ? '保存中…' : isNew ? '创建' : '保存修改' }}
+            {{ saving ? '保存中…' : isNew ? tt('创建') : tt('保存修改') }}
           </button>
           <!-- 按钮置灰时得说清缺什么，否则用户只看到一个点不动的按钮 -->
           <span v-if="invalidHint" class="edit-hint">{{ invalidHint }}</span>
@@ -213,13 +213,13 @@
             {{ running ? '已提交…' : '立即运行一次' }}
           </button>
           <span class="sp"></span>
-          <button v-if="!isNew" class="btn-ghost btn-danger" type="button" @click="remove">删除</button>
-          <button class="btn-ghost" type="button" @click="goList">返回</button>
+          <button v-if="!isNew" class="btn-ghost btn-danger" type="button" @click="remove">{{ tt('删除') }}</button>
+          <button class="btn-ghost" type="button" @click="goList">{{ tt('返回') }}</button>
         </div>
         <!-- Q4 案1：底部只读说明——当前用哪个模型、只读工具、写操作要确认；不在这里换模型
              （避免和会话级模型选择打架）。模型名 = model-choice 真值，拉不到就写「按租户配置」。 -->
         <p class="model-line">模型 {{ modelName || '按租户配置' }} · 只读工具 · 写操作需确认</p>
-        <p class="edit-footnote">失败不自动重试；连续 3 次失败会自动停用，改好再手动打开。每人最多 5 条。</p>
+        <p class="edit-footnote">{{ tt('失败不自动重试；连续 3 次失败会自动停用，改好再手动打开。每人最多 5 条。') }}</p>
       </section>
 
       <!-- ============ 历史页签：这条任务跑过的每一次（时间/结果/耗时/失败原因/跳会话） ============ -->
@@ -229,7 +229,7 @@
           <div v-for="r in runs" :key="r.id" class="hist-full-row">
             <div class="hf-when">
               <span class="run-time">{{ r.scheduledFor }}</span>
-              <span v-if="r.triggerType === 'MANUAL'" class="hf-manual">手动</span>
+              <span v-if="r.triggerType === 'MANUAL'" class="hf-manual">{{ tt('手动') }}</span>
             </div>
             <span class="run-status" :class="statusTone(r.status)" :title="r.status === 'MISSED' ? '服务当时停了超过 6 小时，这一次没跑' : undefined">
               {{ statusText(r.status) }}
@@ -269,6 +269,7 @@
 </template>
 
 <script setup lang="ts">
+import { tt } from '@/lang/tt';
 /**
  * 自动化新建/编辑（批 A Q4 · 2026-11-14 拍板案1）：「设置 / 历史」两个页签。
  * 设置=任务标题/调度/指令三段（外部工具保留——能力不倒退）+底部只读模型行；
