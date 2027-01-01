@@ -116,6 +116,7 @@ class AiModelCallTelemetryTest {
             observedSpanId.set(MDC.get(TraceIdFilter.SPAN_MDC_KEY));
 
             LoggerContext ctx = new LoggerContext();
+            ctx.setMDCAdapter(MDC.getMDCAdapter());
             JsonEncoder encoder = new JsonEncoder();
             encoder.setContext(ctx);
             encoder.start();

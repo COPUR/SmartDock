@@ -26,25 +26,33 @@ public class TraceIdFilter extends OncePerRequestFilter {
 
     /** MDC key + 请求/响应头名称 */
     public static final String TRACE_ID_HEADER = "X-Trace-Id";
+    public static final String SPAN_ID_HEADER = "X-Span-Id";
     public static final String MDC_KEY = "traceId";
+    public static final String SPAN_MDC_KEY = "spanId";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
         throws ServletException, IOException {
-        // 优先透传上游 traceId, 没有则生成
+        // 优先透传上游 traceId/spanId, 没有则生成标准 32 位 / 16 位十六进制标识
         String traceId = request.getHeader(TRACE_ID_HEADER);
         if (traceId == null || traceId.isBlank()) {
-            // 生成无连字符的 UUID (与 SOFA-TraceId 格式一致, 32 位十六进制)
             traceId = UUID.randomUUID().toString().replace("-", "");
         }
+        String spanId = request.getHeader(SPAN_ID_HEADER);
+        if (spanId == null || spanId.isBlank()) {
+            spanId = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        }
         MDC.put(MDC_KEY, traceId);
+        MDC.put(SPAN_MDC_KEY, spanId);
         // 写回响应头, 方便调用方关联
         response.setHeader(TRACE_ID_HEADER, traceId);
+        response.setHeader(SPAN_ID_HEADER, spanId);
         try {
             filterChain.doFilter(request, response);
         } finally {
-            // 必须清理, 避免线程池复用导致 traceId 串
+            // 必须清理, 避免线程池复用导致 traceId/spanId 串
             MDC.remove(MDC_KEY);
+            MDC.remove(SPAN_MDC_KEY);
         }
     }
 }

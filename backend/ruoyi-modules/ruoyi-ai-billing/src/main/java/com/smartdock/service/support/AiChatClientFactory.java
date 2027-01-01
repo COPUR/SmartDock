@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import io.micrometer.observation.ObservationRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import com.smartdock.aibilling.service.AiModelCallTelemetry;
 import com.smartdock.aibilling.service.BillingGate;
 import com.smartdock.aibilling.service.UsageRecorder;
 import org.dromara.common.core.exception.ServiceException;
@@ -59,6 +60,8 @@ public class AiChatClientFactory {
     private final BillingGate billingGate;
     /** 两层账本批（2026-12-11）：后台调用也走同一扣减顺序（预付层 → 余额兜底 → 策略） */
     private final AiBillingResolver billingResolver;
+    /** SMD-6 / SMD-33: 按模型维度记录 P95/P99 延迟直方图与调用计数 */
+    private final AiModelCallTelemetry modelCallTelemetry;
 
     /**
      * 调用 AI 模型(强制 JSON 输出, 默认 caller=AI_CALL)。
@@ -194,6 +197,7 @@ public class AiChatClientFactory {
             long latency = System.currentTimeMillis() - start;
             AiTokenUsageSnapshot usage = extractUsage(response);
             if (response == null || response.getResult() == null || response.getResult().getOutput() == null) {
+                modelCallTelemetry.record(config.getProvider(), config.getModelName(), caller, latency, false);
                 if (bill) {
                     usageRecorder.record(config, caller, null, usage, latency, false, "AI模型未返回内容");
                 }
@@ -201,11 +205,13 @@ public class AiChatClientFactory {
             }
             String content = response.getResult().getOutput().getText();
             if (StrUtil.isBlank(content)) {
+                modelCallTelemetry.record(config.getProvider(), config.getModelName(), caller, latency, false);
                 if (bill) {
                     usageRecorder.record(config, caller, null, usage, latency, false, "AI模型返回内容为空");
                 }
                 throw new ServiceException("AI模型返回内容为空");
             }
+            modelCallTelemetry.record(config.getProvider(), config.getModelName(), caller, latency, true);
             if (bill) {
                 usageRecorder.record(config, caller, null, usage, latency, true, null);
             }
@@ -214,6 +220,7 @@ public class AiChatClientFactory {
             throw e;
         } catch (Exception e) {
             long latency = System.currentTimeMillis() - start;
+            modelCallTelemetry.record(config.getProvider(), config.getModelName(), caller, latency, false);
             if (bill) {
                 usageRecorder.record(config, caller, null, latency, false, e.getMessage());
             }

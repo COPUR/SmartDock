@@ -56,6 +56,8 @@
         <postgresql.version>42.7.3</postgresql.version>
         <!-- 跨线程上下文传播 (traceId MDC 跨 @Async/虚拟线程/MQ worker) -->
         <context-propagation.version>1.1.4</context-propagation.version>
+        <!-- OpenTelemetry Spring Boot Starter BOM (SMD-6 / SMD-33) -->
+        <opentelemetry-instrumentation.version>2.16.0</opentelemetry-instrumentation.version>
 
 
         <!-- 插件版本 -->
@@ -143,6 +145,15 @@
                 <groupId>org.springframework.ai</groupId>
                 <artifactId>spring-ai-bom</artifactId>
                 <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- OpenTelemetry Instrumentation BOM (Spring Boot 3.5 starter wiring, SMD-6 / SMD-33) -->
+            <dependency>
+                <groupId>io.opentelemetry.instrumentation</groupId>
+                <artifactId>opentelemetry-instrumentation-bom</artifactId>
+                <version>${opentelemetry-instrumentation.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
