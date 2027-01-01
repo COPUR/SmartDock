@@ -8,6 +8,7 @@
   <b><a href="#quick-start">Three-step quick start →</a></b> ｜
   <a href="#script-sandbox-off-by-default">Script sandbox (off by default)</a> ｜
   <a href="docs/project-summary.en.html">Current version overview</a> ｜
+  <a href="CHANGELOG.en.md">Changelog (v2.0.0-i18n)</a> ｜
   <a href="README.zh.md">Chinese (authoritative)</a>
 </p>
 

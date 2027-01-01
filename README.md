@@ -8,6 +8,7 @@
   <b><a href="#hızlı-başlangıç">3 adımda çalıştırın →</a></b> |
   <a href="#6-betik-çalıştırma-sandbox-içinde-çalıştır-bitince-imha-et-varsayılan-kapalı">Betik çalıştırma (sandbox, varsayılan kapalı)</a> |
   <a href="docs/project-summary.tr.html">Tek sayfada mevcut sürüm</a> |
+  <a href="CHANGELOG.tr.md">Sürüm Notları (v2.0.0-i18n)</a> |
   <a href="README.en.md">English summary</a>
 </p>
 

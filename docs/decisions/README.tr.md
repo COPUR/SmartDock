@@ -24,6 +24,7 @@ Burada **tasarım aşamasındaki kararların anlık görüntüleri** yer alır: 
 | 2026-10-28 | [Yetenekler Sayfası Nasıl Düzeltilir: Öneriler ve Öncesi/Sonrası Karşılaştırması](20261028-caps-best-design-board.tr.html) (7 soru, 15 öncesi-sonrası karşılaştırma görseliyle) | Yukarıdakiyle aynı; role göre geçiş ve ilk ekran sağlık kontrolü dahil |
 | 2026-12-31 | [PostgreSQL 17 -> 18 Sürüm Notları Farkı ve Özellik Benimseme Kaydı](postgresql-18-feature-adoption.tr.md) | PostgreSQL 18 yükseltmesi, asenkron G/Ç, UUIDv7 gerekçeli erteleme, `/var/lib/postgresql` veri dizini taşıma |
 | 2027-01-01 | [Redis 7 -> 8 Sürüm Notları Farkı ve Özellik Benimseme Kaydı](redis-8-feature-adoption.tr.md) | Redis 8 yükseltmesi, `HEXPIRE`/`io-threads`/yerleşik veri yapıları kararları, Redisson 3.52.0 uyumluluk doğrulaması |
+| 2027-01-01 | [v2.0.0-i18n Üç Dilli Sürüm Hizalaması ve Etiketli GitHub Yayını Yönergesi](v2-0-0-i18n-release.tr.md) | Üç dilli `CHANGELOG`, `2.0.0-i18n` sürüm senkronizasyonu, GitHub Release paketi ve etiket hazırlık kapısı |
 
 ## Nasıl Okunur
 

@@ -22,6 +22,7 @@
 | 2026-10-28 | [能力页怎么修：推荐与前后对比](20261028-caps-best-design-board.html)（7 题，附 15 张前后对比图） | 同上，含按角色切换与首屏体检 |
 | 2026-12-31 | [PostgreSQL 17 -> 18 发行说明差异与特性采纳记录](postgresql-18-feature-adoption.md) | PostgreSQL 18 升级、异步 I/O、UUIDv7 取舍、`/var/lib/postgresql` 数据目录迁移 |
 | 2027-01-01 | [Redis 7 -> 8 发行说明差异与特性采纳记录](redis-8-feature-adoption.md) | Redis 8 升级、`HEXPIRE`/`io-threads`/内置数据结构取舍、Redisson 3.52.0 兼容性验证 |
+| 2027-01-01 | [v2.0.0-i18n 三语更新日志、跨栈版本号对齐与标签发布规程](v2-0-0-i18n-release.md) | 三语 `CHANGELOG`、`2.0.0-i18n` 跨栈版本同步、GitHub Release 产物包与标签发布门禁 |
 
 ## 怎么读
 
