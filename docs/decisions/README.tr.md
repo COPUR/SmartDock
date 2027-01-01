@@ -25,6 +25,7 @@ Burada **tasarım aşamasındaki kararların anlık görüntüleri** yer alır: 
 | 2026-12-31 | [PostgreSQL 17 -> 18 Sürüm Notları Farkı ve Özellik Benimseme Kaydı](postgresql-18-feature-adoption.tr.md) | PostgreSQL 18 yükseltmesi, asenkron G/Ç, UUIDv7 gerekçeli erteleme, `/var/lib/postgresql` veri dizini taşıma |
 | 2027-01-01 | [Redis 7 -> 8 Sürüm Notları Farkı ve Özellik Benimseme Kaydı](redis-8-feature-adoption.tr.md) | Redis 8 yükseltmesi, `HEXPIRE`/`io-threads`/yerleşik veri yapıları kararları, Redisson 3.52.0 uyumluluk doğrulaması |
 | 2027-01-01 | [v2.0.0-i18n Üç Dilli Sürüm Hizalaması ve Etiketli GitHub Yayını Yönergesi](v2-0-0-i18n-release.tr.md) | Üç dilli `CHANGELOG`, `2.0.0-i18n` sürüm senkronizasyonu, GitHub Release paketi ve etiket hazırlık kapısı |
+| 2027-01-01 | [Epik E7: Özellik Benimseme Kapılı Platform Yükseltme Yönetişimi ve RuoYi-Vue-Plus 6.x Benimsememe ADR'si](e7-platform-upgrade-roadmap.tr.md) | Çok kiracılı yapıyı korumak için RuoYi-Vue-Plus 6.x dışlama, sıralı çekirdek zincir (Java 25 -> Spring Boot 4.2 -> Spring AI 2.1.1), bağımsız hatlar ve `e7-upgrade-gates.yml` CI kapısı |
 
 ## Nasıl Okunur
 

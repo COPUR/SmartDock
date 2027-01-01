@@ -1,0 +1,90 @@
+epic: SMD-7
+title: "Epic E7: Feature-Gated Platform and Dependency Upgrades"
+traceability:
+  use_case_id: UC-SMD-BACKLOG
+  feature_set_id: SMD-FS-BACKLOG
+  feature_id: SMD-F-7
+  gherkin: features/backlog/smd_7.feature
+governance:
+  drafter: "Gemini (agy)"
+  approved_by: "Engineering Lead"
+  approval_date: "2026-12-27"
+  separation_of_duties: drafter_not_approver
+  require_feature_adoption_record: true
+  allowed_decisions:
+    - adopt
+    - no_adoption
+    - deferred
+
+core_chain:
+  - card: SMD-34
+    name: "RuoYi-Vue-Plus 6.x Exclusion (Multi-Tenancy Preservation)"
+    target: "RuoYi-Vue-Plus 6.x"
+    status: no_adoption
+    decision: no_adoption
+    rationale: "Preserve SmartDock multi-tenancy (tenant_id isolation, TenantHelper, tenant packages, and tenant-scoped AI governance) which RuoYi-Vue-Plus 6.x removes."
+    adoption_records:
+      - docs/decisions/e7-platform-upgrade-roadmap.md
+      - docs/decisions/e7-platform-upgrade-roadmap.en.md
+      - docs/decisions/e7-platform-upgrade-roadmap.tr.md
+  - card: SMD-35
+    name: "Java 25 LTS Runtime & Build Upgrade"
+    prerequisite: SMD-34
+    from_version: "21"
+    target: "Java 25 LTS"
+    status: planned
+    capabilities:
+      - "JEP 491 synchronized virtual-thread pinning removal"
+      - "JEP 506 Scoped Values for tenant/trace context"
+      - "JEP 519 Compact Object Headers"
+      - "Generational ZGC / Shenandoah GC tuning"
+  - card: SMD-36
+    name: "Spring Boot 4.2 Modular Runtime Upgrade"
+    prerequisite: SMD-35
+    from_version: "3.5.14"
+    target: "Spring Boot 4.2"
+    status: planned
+    capabilities:
+      - "Modular auto-configuration starters"
+      - "Jackson 3 migration"
+      - "Tomcat/Jetty servlet container evaluation"
+      - "Spring Framework 7 baseline"
+  - card: SMD-37
+    name: "Spring AI 2.1.1 Background Task Upgrade"
+    prerequisite: SMD-36
+    from_version: "1.1.5"
+    target: "Spring AI 2.1.1"
+    status: planned
+    capabilities:
+      - "Spring Boot 4.2 compatibility alignment"
+      - "Advisor and tool-calling API diff"
+      - "Background-task boundary preservation vs AgentScope main chain"
+
+independent_tracks:
+  - card: SMD-38
+    name: "PostgreSQL 17 -> 18 Upgrade"
+    target: "PostgreSQL 18"
+    status: completed
+    verifier: scripts/check_pg18_adoption.py
+    adoption_records:
+      - docs/decisions/postgresql-18-feature-adoption.md
+      - docs/decisions/postgresql-18-feature-adoption.en.md
+      - docs/decisions/postgresql-18-feature-adoption.tr.md
+  - card: SMD-39
+    name: "Redis 7 -> 8 Upgrade"
+    target: "Redis 8"
+    status: completed
+    verifier: scripts/check_redis8_adoption.py
+    adoption_records:
+      - docs/decisions/redis-8-feature-adoption.md
+      - docs/decisions/redis-8-feature-adoption.en.md
+      - docs/decisions/redis-8-feature-adoption.tr.md
+  - card: SMD-40
+    name: "Vite 8 Frontend Toolchain Upgrade"
+    from_version: "7.3.2"
+    target: "Vite 8"
+    status: planned
+    capabilities:
+      - "Rolldown unified bundler"
+      - "Lightning CSS pipeline"
+      - "Vitest and production chunking compatibility"
