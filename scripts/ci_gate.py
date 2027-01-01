@@ -506,6 +506,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"observability telemetry check failed (exit {proc.returncode})")
         ran.append("observability-telemetry")
 
+    e7_script = repo_root / "scripts" / "check_e7_upgrade_gates.py"
+    if e7_script.is_file():
+        proc = _run_cmd([sys.executable, str(e7_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"e7 upgrade gates check failed (exit {proc.returncode})")
+        ran.append("e7-upgrade-gates")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 
