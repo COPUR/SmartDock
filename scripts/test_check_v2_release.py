@@ -20,6 +20,7 @@ import check_v2_release as rel  # noqa: E402
 
 def _seed_valid_fixture(root: pathlib.Path) -> None:
     """Populate a minimal valid repository tree satisfying all v2.0.0-i18n release checks."""
+    root.mkdir(parents=True, exist_ok=True)
     (root / "VERSION").write_text("2.0.0-i18n\n", encoding="utf-8")
     (root / "LICENSE").write_text("Apache License, Version 2.0\n", encoding="utf-8")
     (root / "NOTICE").write_text("SmartDock built on RuoYi-Vue-Plus\n", encoding="utf-8")
@@ -170,7 +171,7 @@ def test_fail_closed_on_version_drift_missing_pillars_cjk_leak_and_cli_exit_code
     _seed_valid_fixture(drift_pom)
     (drift_pom / "backend" / "pom.xml").write_text("<project><properties><revision>5.6.1</revision></properties></project>", encoding="utf-8")
     (drift_pom / "backend" / "ruoyi-common" / "ruoyi-common-bom" / "pom.xml").write_text("not-xml", encoding="utf-8")
-    (drift_pom / "backend" / "ruoyi-admin" / "src" / "main" / "resources" / "application.yml").write_text("::bad_yaml", encoding="utf-8")
+    (drift_pom / "backend" / "ruoyi-admin" / "src" / "main" / "resources" / "application.yml").write_text("[unclosed: yaml", encoding="utf-8")
     (drift_pom / "VERSION").unlink()
     (drift_pom / "deploy" / "scripts" / "package.sh").write_text("#!/usr/bin/env bash\necho old\n", encoding="utf-8")
     rep_pom = rel.verify_release(drift_pom)

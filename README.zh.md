@@ -8,6 +8,7 @@
   <b><a href="#快速开始">三步跑起来 →</a></b> ｜
   <a href="#6-跑脚本沙箱里跑跑完即拆默认关闭">跑脚本（沙箱，默认关闭）</a> ｜
   <a href="docs/project-summary.html">当前版本一页看懂</a> ｜
+  <a href="CHANGELOG.md">更新日志 (v2.0.0-i18n)</a> ｜
   <a href="README.en.md">English summary</a>
 </p>
 

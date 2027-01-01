@@ -492,6 +492,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"redis8 adoption check failed (exit {proc.returncode})")
         ran.append("redis8-adoption")
 
+    v2_release_script = repo_root / "scripts" / "check_v2_release.py"
+    if v2_release_script.is_file():
+        proc = _run_cmd([sys.executable, str(v2_release_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"v2.0.0-i18n release check failed (exit {proc.returncode})")
+        ran.append("v2-release")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 

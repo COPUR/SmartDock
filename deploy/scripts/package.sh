@@ -7,7 +7,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 DEPLOY="$(pwd)"
 ROOT="$(cd .. && pwd)"
-TAG="${1:-$(date +%Y%m%d)}"
+DEFAULT_TAG="$(date +%Y%m%d)"
+if [ -f "$ROOT/VERSION" ]; then
+  DEFAULT_TAG="v$(tr -d '[:space:]' < "$ROOT/VERSION")"
+fi
+TAG="${1:-$DEFAULT_TAG}"
 OUT="$DEPLOY/release/smartdock-$TAG"
 
 echo "→ 1/4 构建后端（跳过测试；要跑测试去掉 -DskipTests）"
