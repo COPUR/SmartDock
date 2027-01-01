@@ -299,17 +299,43 @@ lock4j:
   # 分布式锁超时: -1 启用 watchdog 自动续期(固定租约在大任务发布>30s时会静默失效)
   expire: -1
 
---- # Actuator 监控端点的配置项
+--- # Actuator 监控端点的配置项 (SMD-6 / SMD-33: P95/P99 延迟直方图 + OpenTelemetry Twelve-Factor 配置)
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: ${MANAGEMENT_ENDPOINTS_INCLUDE:health,info,metrics,prometheus}
   endpoint:
     health:
       show-details: ALWAYS
     logfile:
       external-file: ./logs/sys-console.log
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        smartdock.ai.model.call.duration: true
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
+        smartdock.ai.model.call.duration: 0.5, 0.95, 0.99
+
+# OpenTelemetry Spring Boot Starter (Twelve-Factor env overrides; local default disabled so offline tests never block)
+otel:
+  sdk:
+    disabled: ${OTEL_SDK_DISABLED:true}
+  service:
+    name: ${OTEL_SERVICE_NAME:smartdock-backend}
+  exporter:
+    otlp:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}
+  traces:
+    exporter: ${OTEL_TRACES_EXPORTER:none}
+    sampler:
+      arg: ${OTEL_TRACES_SAMPLER_ARG:1.0}
+  metrics:
+    exporter: ${OTEL_METRICS_EXPORTER:none}
+  logs:
+    exporter: ${OTEL_LOGS_EXPORTER:none}
 
 --- # 默认/推荐使用sse推送
 sse:

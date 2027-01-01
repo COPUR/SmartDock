@@ -499,6 +499,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"v2.0.0-i18n release check failed (exit {proc.returncode})")
         ran.append("v2-release")
 
+    obs_script = repo_root / "scripts" / "check_observability_telemetry.py"
+    if obs_script.is_file():
+        proc = _run_cmd([sys.executable, str(obs_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"observability telemetry check failed (exit {proc.returncode})")
+        ran.append("observability-telemetry")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 
