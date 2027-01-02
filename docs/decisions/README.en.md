@@ -26,6 +26,7 @@ To understand "why a given convention works this way" rather than "which version
 | 2027-01-01 | [Redis 7 -> 8 Release-Notes Diff and Feature-Adoption Record](redis-8-feature-adoption.en.md) | Redis 8 upgrade, `HEXPIRE`/`io-threads`/built-in module decisions, Redisson 3.52.0 compatibility verification |
 | 2027-01-01 | [v2.0.0-i18n Tri-Lingual Release Alignment & Tagged GitHub Release Runbook](v2-0-0-i18n-release.en.md) | Tri-lingual `CHANGELOG`, `2.0.0-i18n` stack version alignment, GitHub Release bundle & tag readiness gate |
 | 2027-01-01 | [Epic E7: Feature-Gated Platform & Dependency Upgrades Governance and RuoYi-Vue-Plus 6.x No-Adoption ADR](e7-platform-upgrade-roadmap.en.md) | RuoYi-Vue-Plus 6.x exclusion preserving multi-tenancy, ordered core chain (Java 25 -> Spring Boot 4.2 -> Spring AI 2.1.1), independent tracks, `e7-upgrade-gates.yml` CI gate |
+| 2027-01-02 | [Post-Sync Upstream Conversation-Domain Security & Expert-Team Reconciliation Review](conversation-domain-security-review.en.md) | Authorization/concurrency inventory for conversation delete/archive/rewind/share import, cross-user & cross-tenant negative isolation tests, new `threadId` share-import contract, and expert-team `plan_json` reconciliation |
 
 ## How to Read
 

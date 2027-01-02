@@ -534,6 +534,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"storage I addressing check failed (exit {proc.returncode})")
         ran.append("storage-i-addressing")
 
+    smd56_script = repo_root / "scripts" / "check_smd56_conversation_security.py"
+    if smd56_script.is_file():
+        proc = _run_cmd([sys.executable, str(smd56_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"smd56 conversation security check failed (exit {proc.returncode})")
+        ran.append("smd56-conversation-security")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 

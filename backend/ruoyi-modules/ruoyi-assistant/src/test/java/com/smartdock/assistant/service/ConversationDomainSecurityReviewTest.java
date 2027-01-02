@@ -152,7 +152,9 @@ class ConversationDomainSecurityReviewTest {
         ArgumentCaptor<Wrapper<AssistantConversation>> batchCaptor = ArgumentCaptor.forClass(Wrapper.class);
         verify(mapper, org.mockito.Mockito.times(3)).update(isNull(), batchCaptor.capture());
         for (Wrapper<AssistantConversation> w : batchCaptor.getAllValues()) {
-            Map<String, Object> params = ((LambdaUpdateWrapper<AssistantConversation>) w).getParamNameValuePairs();
+            LambdaUpdateWrapper<AssistantConversation> lw = (LambdaUpdateWrapper<AssistantConversation>) w;
+            assertThat(lw.getSqlSegment()).contains("tenant_id").contains("user_id").contains("del_flag");
+            Map<String, Object> params = lw.getParamNameValuePairs();
             assertThat(params.values()).contains(TENANT_B, OTHER_USER).doesNotContain(TENANT_A, OWNER_USER);
         }
     }
