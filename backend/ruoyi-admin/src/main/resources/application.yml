@@ -224,6 +224,10 @@ smartdock:
     # 全新空库首次创建负责人口令（≥16 位）；外部 YAML 可覆盖 smartdock.bootstrap.token
     token: ${SMARTDOCK_BOOTSTRAP_TOKEN:}
 
+  storage:
+    # 对象存储数据迁移短时写冻结开关（SMD-49 Card E）：默认 false；仅在最终增量同步与切流/回滚窗口开启
+    write-freeze: ${SMARTDOCK_STORAGE_WRITE_FREEZE:false}
+
   # 演示模式（简化板 v2.0，2026-12-25 回执）：总开关优先读参数设置 demo.enabled（系统设置页网页改、不用重启），
   # 没配参数时回退这里的启动默认值。关着时登录页没有演示入口、演示登录接口一律拒绝。
   demo:

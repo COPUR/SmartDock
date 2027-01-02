@@ -36,6 +36,7 @@ import org.dromara.system.mapper.SysOssMapper;
 import org.dromara.system.service.FileGuardChecker;
 import org.dromara.system.service.FileReviewGate;
 import org.dromara.system.service.ISysOssService;
+import org.dromara.system.service.StorageWriteFreezeGuard;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.ObjectProvider;
@@ -78,6 +79,9 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
 
     /** 文件安全检测器（file-guard 批二；实现方在 ruoyi-mission，可空注入=未装配时上传零变化） */
     private final ObjectProvider<FileGuardChecker> fileGuardCheckerProvider;
+
+    /** 对象存储迁移维护写冻结守卫（SMD-49；可空注入=旧单测或未配置时默认可写） */
+    private final ObjectProvider<StorageWriteFreezeGuard> storageWriteFreezeGuardProvider;
 
     /**
      * 查询OSS对象存储列表
@@ -362,6 +366,7 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
      */
     @Override
     public SysOssVo upload(MultipartFile file, String bizSource, Long missionId) {
+        assertStorageWritable("upload");
         if (ObjectUtil.isNull(file) || file.isEmpty()) {
             throw new ServiceException("上传文件不能为空");
         }
@@ -419,6 +424,7 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
      */
     @Override
     public SysOssVo upload(File file) {
+        assertStorageWritable("upload");
         if (ObjectUtil.isNull(file) || !file.isFile() || file.length() <= 0) {
             throw new ServiceException("上传文件不能为空");
         }
@@ -458,6 +464,16 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         }
     }
 
+    private void assertStorageWritable(String operation) {
+        if (storageWriteFreezeGuardProvider == null) {
+            return;
+        }
+        StorageWriteFreezeGuard guard = storageWriteFreezeGuardProvider.getIfAvailable();
+        if (guard != null) {
+            guard.assertWritable(operation);
+        }
+    }
+
     /**
      * 删除OSS对象存储
      *
@@ -471,6 +487,7 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
+        assertStorageWritable("delete");
         if (isValid) {
             // 做一些业务上的校验,判断是否需要校验
         }
