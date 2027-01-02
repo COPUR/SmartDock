@@ -409,3 +409,37 @@ cd /opt/smartdock/deploy && bash scripts/verify.sh
 docker compose ps                    # 各服务 healthcheck 状态
 docker logs -f smartdock-backend --tail 200   # 后端无独立探针, 看启动日志与 GC（垃圾回收）/异常
 ```
+
+## 9. 外部监控与调度管理台地址、演示模式与多路并行开发端口
+
+完整配置核验与架构决策见 [上游同步部署与配置变更评估记录](decisions/upstream-deploy-config-assessment.md)。
+
+### 9.1 监控与调度管理台地址（`VITE_APP_MONITOR_ADMIN` / `VITE_APP_SNAILJOB_ADMIN`）
+
+- `frontend/.env.development` 与 `frontend/.env.production` 中 `VITE_APP_MONITOR_ADMIN = ''` 和 `VITE_APP_SNAILJOB_ADMIN = ''` 默认均保持留空。
+- 标准 `deploy/docker-compose.yml` 不部署独立 Spring Boot Admin 或 SnailJob 服务端（后端 `SPRING_BOOT_ADMIN_CLIENT_ENABLED: "false"`）；默认留空时，「运行监控」下对应页面渲染清晰的未接入空态（`<el-empty>`），避免内嵌 `403` 报错页。
+- 按环境配置方式（`import.meta.env.VITE_*` 在 Vite 构建期静态内联）：
+  - **本地开发**：写入已 gitignore 的 `frontend/.env.development.local`（如 `VITE_APP_MONITOR_ADMIN='http://127.0.0.1:<port>'`、`VITE_APP_SNAILJOB_ADMIN='http://127.0.0.1:<port>'`）。
+  - **测试 / 生产**：仅当确实额外部署了受 HTTPS 与鉴权网关保护的控制台时，在执行 `npm run build:prod` 前通过构建环境变量或已 gitignore 的 `frontend/.env.production.local` 注入完整 HTTPS 地址，再重建 `smartdock-frontend` 镜像。
+
+### 9.2 在线演示模式（`demo.enabled`）与 `05_demo_data.optional.sql` 的边界
+
+- **在线演示模式（`demo.enabled`）**：由 `sys_config` 参数 `demo.enabled` 控制（默认 `'false'`，兜底环境变量 `DEMO_MODE=false`、`DEMO_USERNAME=demo`）。超级管理员在 **系统 → 系统设置** 拨动开关后即时生效、无需重启后端：
+  - 登录页开启免密一键进入演示（`POST /auth/demo-login`）；
+  - 仅当同时满足默认租户 `000000`、`demo` 用户名、`demo_member` 角色且非超级管理员四项条件时判定为演示会话；
+  - 锁死改密、个人资料、邮箱、第三方账号绑定与找回密码 5 条自助改号路径；
+  - 后台菜单收窄为「画像与分析 / 任务中心 / AI 助手」，每日专属额度 `30` 回合 + `10` 次联网搜索，每天 `04:00` 自动清理并复原 `demo` 账号自身数据。
+- **与 `05_demo_data.optional.sql` 的区别**：`05_demo_data.optional.sql`（含公开口令 `admin123` 的本地开发样例账号）仅限离线本地开发手工导入，生产库严禁执行；对外公开体验环境一律不导入 `05_demo_data.optional.sql`，改为开启 `demo.enabled`。
+
+### 9.3 本机多路并行开发端口（`5188–5197` / `8090–8099`）
+
+单路默认端口保持前端 `5188`、后端 `8090`。同一台开发机并行跑多套工作树时，无需修改受版本控制文件，按车道成对注入环境变量即可：
+
+```bash
+# 后端（第 2 路示例：8091）
+SMARTDOCK_SERVER_PORT=8091 ./backend/script/bin/start-backend.sh
+
+# 前端（第 2 路示例：5189 -> http://localhost:8091）
+cd frontend
+VITE_APP_PORT=5189 VITE_API_PROXY_TARGET=http://localhost:8091 npx vite --port 5189 --host --strictPort
+```

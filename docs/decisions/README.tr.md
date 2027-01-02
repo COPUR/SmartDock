@@ -26,6 +26,7 @@ Burada **tasarım aşamasındaki kararların anlık görüntüleri** yer alır: 
 | 2027-01-01 | [Redis 7 -> 8 Sürüm Notları Farkı ve Özellik Benimseme Kaydı](redis-8-feature-adoption.tr.md) | Redis 8 yükseltmesi, `HEXPIRE`/`io-threads`/yerleşik veri yapıları kararları, Redisson 3.52.0 uyumluluk doğrulaması |
 | 2027-01-01 | [v2.0.0-i18n Üç Dilli Sürüm Hizalaması ve Etiketli GitHub Yayını Yönergesi](v2-0-0-i18n-release.tr.md) | Üç dilli `CHANGELOG`, `2.0.0-i18n` sürüm senkronizasyonu, GitHub Release paketi ve etiket hazırlık kapısı |
 | 2027-01-01 | [Epik E7: Özellik Benimseme Kapılı Platform Yükseltme Yönetişimi ve RuoYi-Vue-Plus 6.x Benimsememe ADR'si](e7-platform-upgrade-roadmap.tr.md) | Çok kiracılı yapıyı korumak için RuoYi-Vue-Plus 6.x dışlama, sıralı çekirdek zincir (Java 25 -> Spring Boot 4.2 -> Spring AI 2.1.1), bağımsız hatlar ve `e7-upgrade-gates.yml` CI kapısı |
+| 2027-01-02 | [Üst Akış Dağıtım ve Yapılandırma Değişiklikleri Değerlendirmesi: Demo Kipi, Yönetim Konsolu URL'leri ve Çok Hatlı Geliştirme Portları](upstream-deploy-config-assessment.tr.md) | Çatal Compose/Dockerfile/`.env.example` doğrulaması, boş `VITE_APP_MONITOR_ADMIN` / `VITE_APP_SNAILJOB_ADMIN` varsayılanları, `demo.enabled` ile `05_demo_data.optional.sql` ayrımı ve çok hatlı geliştirme portları |
 
 ## Nasıl Okunur
 

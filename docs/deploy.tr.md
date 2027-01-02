@@ -410,3 +410,37 @@ Bu betik; varsayılan gizli anahtar değerlerini, konteyner sağlığını, Post
 docker compose ps                    # Her servisin healthcheck durumu
 docker logs -f smartdock-backend --tail 200   # Arka ucun ayrı sağlık yoklaması yoktur; başlangıç günlüklerini, GC ve istisnaları izleyin
 ```
+
+## 9. Harici Yönetim Konsolu URL'leri, Demo Kipi ve Çok Hatlı Geliştirme Portları
+
+Tam mimari değerlendirme ve üst akış senkronizasyonu doğrulama tablosu için bkz. [Üst Akış Dağıtım ve Yapılandırma Değişiklikleri Değerlendirmesi](decisions/upstream-deploy-config-assessment.tr.md).
+
+### 9.1 İzleme ve Zamanlayıcı Konsolu URL'leri (`VITE_APP_MONITOR_ADMIN` / `VITE_APP_SNAILJOB_ADMIN`)
+
+- `frontend/.env.development` ve `frontend/.env.production` dosyalarında `VITE_APP_MONITOR_ADMIN = ''` ve `VITE_APP_SNAILJOB_ADMIN = ''` varsayılan olarak boş bırakılır.
+- Standart `deploy/docker-compose.yml` yığını bağımsız bir Spring Boot Admin veya SnailJob sunucusu başlatmaz (`SPRING_BOOT_ADMIN_CLIENT_ENABLED: "false"`). Değerler boş bırakıldığında "Çalışma İzleme" altındaki ilgili ekranlar bozuk `403` iframe yerine temiz bir bilgilendirme boş durumu (`<el-empty>`) gösterir.
+- Ortam bazında yapılandırma (`import.meta.env.VITE_*` derleme zamanında statik gömülür):
+  - **Yerel geliştirme**: gitignore kapsamındaki `frontend/.env.development.local` dosyasında `VITE_APP_MONITOR_ADMIN='http://127.0.0.1:<port>'` ve/veya `VITE_APP_SNAILJOB_ADMIN='http://127.0.0.1:<port>'` tanımlayın.
+  - **Test / Üretim**: Yalnızca kimlik doğrulamalı HTTPS arkasında çalışan bir Spring Boot Admin veya SnailJob konsolu kurulduğunda, `npm run build:prod` çalıştırmadan önce derleme ortam değişkeni veya gitignore kapsamındaki `frontend/.env.production.local` ile HTTPS adresini verin, ardından `smartdock-frontend` imajını yeniden oluşturun.
+
+### 9.2 Canlı Demo Kipi (`demo.enabled`) ve `05_demo_data.optional.sql` Ayrımı
+
+- **Canlı Demo Kipi (`demo.enabled`)**: `sys_config` tablosundaki `demo.enabled` anahtarı varsayılan olarak `'false'` değerindedir (yedek ortam değişkenleri: `DEMO_MODE=false`, `DEMO_USERNAME=demo`). Süper yönetici **Sistem → Sistem Ayarları** ekranından anahtarı açtığında arka ucu yeniden başlatmadan anında devreye girer:
+  - Giriş ekranında parolasız tek tıkla demo girişi (`POST /auth/demo-login`) açılır;
+  - Yalnızca varsayılan kiracı `000000` + `demo` kullanıcı adı + `demo_member` rolü + süper yönetici olmama koşulları birlikte sağlandığında demo oturumu sayılır;
+  - Parola, profil, e-posta, üçüncü taraf hesap bağlama ve parola sıfırlama olmak üzere 5 self-servis değişiklik yolu kilitlenir;
+  - Yönetim menüleri Profilleme ve Analiz, Görev Merkezi ve AI Asistanı ile sınırlandırılır; günlük kota `30` konuşma turu + `10` web aramasıdır ve her gün `04:00`'te yalnızca `demo` hesabının verileri otomatik sıfırlanır.
+- **`05_demo_data.optional.sql` ile farkı**: `05_demo_data.optional.sql` (`admin` ve `user001`–`user003`, açık parola `admin123`) yalnızca çevrimdışı yerel geliştirme içindir ve üretim veritabanına kesinlikle yüklenmemelidir. Herkese açık tanıtım ortamlarında `05_demo_data.optional.sql` çalıştırılmaz; bunun yerine `demo.enabled` anahtarı kullanılır.
+
+### 9.3 Çok Hatlı Paralel Yerel Geliştirme Portları (`5188–5197` / `8090–8099`)
+
+Tekil yerel geliştirme varsayılanları ön uç `5188` ve arka uç `8090` olarak kalır. Aynı makinede birden fazla çalışma ağacını paralel başlatırken izlenen dosyaları değiştirmeden eşleşik hat değişkenlerini kullanın:
+
+```bash
+# Arka uç (2. hat örneği: 8091)
+SMARTDOCK_SERVER_PORT=8091 ./backend/script/bin/start-backend.sh
+
+# Ön uç (2. hat örneği: 5189 -> http://localhost:8091)
+cd frontend
+VITE_APP_PORT=5189 VITE_API_PROXY_TARGET=http://localhost:8091 npx vite --port 5189 --host --strictPort
+```
