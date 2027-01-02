@@ -204,6 +204,11 @@ services:
       SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE: ${SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE:-./data/assistant-workspace}
       # 一趟脚本在小房间里的东西最多能比刚拷进去时多出多少（MB；两条路线都管，超了强拆、结果不交回）。不填 = 1024。
       SMARTDOCK_RUNTIME_SCRIPT_DISK_LIMIT_MB: ${SMARTDOCK_RUNTIME_SCRIPT_DISK_LIMIT_MB:-1024}
+      # 对象存储多后端契约矩阵配置（SMD-50 / Storage Migration Card F）
+      SMARTDOCK_STORAGE_BACKEND: ${SMARTDOCK_STORAGE_BACKEND:-minio}
+      SMARTDOCK_STORAGE_PATH_STYLE: ${SMARTDOCK_STORAGE_PATH_STYLE:-}
+      SMARTDOCK_STORAGE_REQUIRED_CAPABILITIES: ${SMARTDOCK_STORAGE_REQUIRED_CAPABILITIES:-}
+      SMARTDOCK_STORAGE_AWS_ALLOW_PUBLIC_POLICY: ${SMARTDOCK_STORAGE_AWS_ALLOW_PUBLIC_POLICY:-false}
     networks:
       - default
       - converter_net
@@ -366,6 +371,231 @@ services:
       options:
         max-size: "50m"
         max-file: "3"
+    restart: "no"
+
+  # SeaweedFS 默认自托管 S3 后端（SMD-50 / per-PR 唯一活体契约测试后端，≤5 分钟预算）：`--profile storage-seaweedfs`
+  seaweedfs:
+    image: ${SEAWEEDFS_IMAGE:-chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef}
+    container_name: smartdock-seaweedfs
+    profiles: ["storage-seaweedfs"]
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333"]
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${SEAWEEDFS_S3_PORT:-8333}:8333"
+    networks:
+      default:
+        aliases:
+          - objectstore
+    volumes:
+      - ./data/seaweedfs:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # RustFS 备选自托管 Apache-2.0 S3 后端（SMD-50 / 夜间契约矩阵 NIGHTLY_CONTRACT_MATRIX）：`--profile storage-rustfs`
+  rustfs:
+    image: ${RUSTFS_IMAGE:-rustfs/rustfs:v1.0.0-rc.5@sha256:b7014e0ce2bc703c1316b3ef760e29dfae61fe4a50d1a66fa89638e0f8ea211f}
+    container_name: smartdock-rustfs
+    profiles: ["storage-rustfs"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-${MINIO_USER:-}}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:-${MINIO_PASSWORD:-}}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${RUSTFS_S3_PORT:-9000}:9000"
+    networks:
+      default:
+        aliases:
+          - objectstore
+    volumes:
+      - ./data/rustfs:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # Garage 轻量对象存储配置档（SMD-50 / 夜间契约矩阵 NIGHTLY_CONTRACT_MATRIX）：`--profile storage-garage`
+  garage:
+    image: ${GARAGE_IMAGE:-dxflrs/garage:v2.1.0@sha256:4c9b34c113e61358466e83fd6e7d66e6d18657ede14b776eb78a93ee8da7cf6a}
+    container_name: smartdock-garage
+    profiles: ["storage-garage"]
+    command: ["/garage", "-c", "/etc/garage.toml", "server"]
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${GARAGE_S3_PORT:-3900}:3900"
+    networks:
+      default:
+        aliases:
+          - objectstore
+    volumes:
+      - ${GARAGE_CONFIG:-./ops/storage/garage.toml.example}:/etc/garage.toml:ro
+      - ./data/garage/meta:/var/lib/garage/meta
+      - ./data/garage/data:/var/lib/garage/data
+    healthcheck:
+      test: ["CMD", "/garage", "-c", "/etc/garage.toml", "status"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # Ceph RGW 单节点演示容器配置档（SMD-50 / 夜间契约矩阵单节点演示容器）：`--profile storage-ceph`
+  ceph-rgw:
+    image: ${CEPH_DEMO_IMAGE:-quay.io/ceph/demo:latest-squid-devel@sha256:a900f0034b194f480a492a551a12931105e89df01e948678982b82320c85a12d}
+    container_name: smartdock-ceph-rgw
+    profiles: ["storage-ceph"]
+    environment:
+      NETWORK_AUTO_DETECT: "4"
+      RGW_FRONTEND_PORT: "8000"
+      CEPH_DEMO_UID: smartdock
+      CEPH_DEMO_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-${MINIO_USER:-}}
+      CEPH_DEMO_SECRET_KEY: ${STORAGE_SECRET_KEY:-${MINIO_PASSWORD:-}}
+      CEPH_DEMO_BUCKET: ${STORAGE_BUCKET:-smartdock}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${CEPH_RGW_PORT:-8000}:8000"
+    networks:
+      default:
+        aliases:
+          - objectstore
+    volumes:
+      - ./data/ceph/etc:/etc/ceph
+      - ./data/ceph/var:/var/lib/ceph
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8000/ >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 512
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # Silo（MinIO 兼容分支 pgsty/silo，SMD-50 / 夜间契约矩阵）：`--profile storage-silo`
+  silo:
+    image: ${SILO_IMAGE:-pgsty/silo:RELEASE.2026-12-26T00-00-00Z@sha256:4689ceceda2aa0fd266c3c25036442a5c3af47abff78598a29c6df567c0942b8}
+    container_name: smartdock-silo
+    profiles: ["storage-silo"]
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${STORAGE_ACCESS_KEY:-${MINIO_USER:-}}
+      MINIO_ROOT_PASSWORD: ${STORAGE_SECRET_KEY:-${MINIO_PASSWORD:-}}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${SILO_S3_PORT:-9000}:9000"
+      - "127.0.0.1:${SILO_CONSOLE_PORT:-9001}:9001"
+    networks:
+      default:
+        aliases:
+          - objectstore
+    volumes:
+      - ./data/silo:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # MinIO ELS 商业续保过渡档（SMD-50 / 夜间契约矩阵）：`--profile storage-minio-els`
+  minio-els:
+    image: ${MINIO_ELS_IMAGE:-pgsty/minio:RELEASE.2026-02-14T12-00-00Z@sha256:00c404465c4e7c4fd716d98caec2928e9e0f82c3548615662fdd3866ea9a28c0}
+    container_name: smartdock-minio-els
+    profiles: ["storage-minio-els"]
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${STORAGE_ACCESS_KEY:-${MINIO_USER:-}}
+      MINIO_ROOT_PASSWORD: ${STORAGE_SECRET_KEY:-${MINIO_PASSWORD:-}}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${MINIO_ELS_S3_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_ELS_CONSOLE_PORT:-9001}:9001"
+    networks:
+      default:
+        aliases:
+          - objectstore
+    volumes:
+      - ./data/minio-els:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # AWS S3 离线配置校验档（SMD-50 / OFFLINE_CONFIG_AND_MOCK_ONLY，CI 零付费流量）：`--profile storage-aws-s3`
+  aws-s3-config-check:
+    image: ${AWS_S3_CHECK_IMAGE:-python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76}
+    container_name: smartdock-aws-s3-config-check
+    profiles: ["storage-aws-s3"]
+    deploy:
+      replicas: 0
+    command: ["python3", "-c", "print('aws-s3 offline config profile: zero paid CI traffic')"]
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
     restart: "no"
 
   frontend:

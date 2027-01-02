@@ -513,6 +513,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"e7 upgrade gates check failed (exit {proc.returncode})")
         ran.append("e7-upgrade-gates")
 
+    storage_f_script = repo_root / "scripts" / "check_storage_f_matrix.py"
+    if storage_f_script.is_file():
+        proc = _run_cmd([sys.executable, str(storage_f_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"storage F contract matrix check failed (exit {proc.returncode})")
+        ran.append("storage-f-matrix")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 
