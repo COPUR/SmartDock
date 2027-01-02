@@ -23,10 +23,14 @@ import org.dromara.common.core.utils.file.FileUtils;
 import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
-import org.dromara.common.oss.core.OssClient;
 import org.dromara.common.oss.entity.UploadResult;
 import org.dromara.common.oss.enums.AccessPolicyType;
 import org.dromara.common.oss.factory.OssFactory;
+import org.dromara.common.oss.port.ObjectRef;
+import org.dromara.common.oss.port.ObjectStoragePort;
+import org.dromara.common.oss.port.ObjectStream;
+import org.dromara.common.oss.port.PutObjectCommand;
+import org.dromara.common.oss.port.StoredObject;
 import org.dromara.system.domain.SysOss;
 import org.dromara.system.domain.SysOssExt;
 import org.dromara.system.domain.bo.SysOssBo;
@@ -290,8 +294,13 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         }
         FileUtils.setAttachmentResponseHeader(response, sysOss.getOriginalName());
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE + "; charset=UTF-8");
-        OssClient storage = OssFactory.instance(sysOss.getService());
-        storage.download(sysOss.getFileName(), response.getOutputStream(), response::setContentLengthLong);
+        ObjectStoragePort storage = OssFactory.port(sysOss.getService());
+        try (ObjectStream stream = storage.get(ObjectRef.of(sysOss.getService(), sysOss.getFileName()))) {
+            if (stream.contentLength() >= 0) {
+                response.setContentLengthLong(stream.contentLength());
+            }
+            stream.writeTo(response.getOutputStream());
+        }
     }
 
     /**
@@ -318,8 +327,13 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
             contentType = FileUtils.getMimeType(sysOss.getFileSuffix());
         }
         response.setContentType(contentType);
-        OssClient storage = OssFactory.instance(sysOss.getService());
-        storage.download(sysOss.getFileName(), response.getOutputStream(), response::setContentLengthLong);
+        ObjectStoragePort storage = OssFactory.port(sysOss.getService());
+        try (ObjectStream stream = storage.get(ObjectRef.of(sysOss.getService(), sysOss.getFileName()))) {
+            if (stream.contentLength() >= 0) {
+                response.setContentLengthLong(stream.contentLength());
+            }
+            stream.writeTo(response.getOutputStream());
+        }
     }
 
     /**
@@ -372,10 +386,17 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         String guardRisk = guard != null ? guard.checkUpload(file) : null;
         String originalfileName = file.getOriginalFilename();
         String suffix = StringUtils.substring(originalfileName, originalfileName.lastIndexOf("."), originalfileName.length());
-        OssClient storage = OssFactory.instance();
+        ObjectStoragePort storage = OssFactory.port();
+        String objectKey = storage.generateKey(suffix);
+        ObjectRef objectRef = ObjectRef.of(storage.profileName(), objectKey);
         UploadResult uploadResult;
         try {
-            uploadResult = storage.uploadSuffix(file.getBytes(), suffix, file.getContentType());
+            StoredObject stored = storage.put(PutObjectCommand.fromBytes(objectRef, file.getBytes(), file.getContentType()));
+            uploadResult = UploadResult.builder()
+                .url(stored.url())
+                .filename(stored.ref().key())
+                .eTag(stored.eTag())
+                .build();
         } catch (IOException e) {
             throw new ServiceException(e.getMessage());
         }
@@ -391,14 +412,14 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         try {
             vo = transactionTemplate.execute(st -> {
                 // sys_oss 插入（雪花ID回填）→ 同步事件让 dcs 监听器同事务建审核单
-                SysOssVo v = buildResultEntity(originalfileName, suffix, storage.getConfigKey(), uploadResult, ext1);
+                SysOssVo v = buildResultEntity(originalfileName, suffix, storage.profileName(), uploadResult, ext1);
                 event.setOssId(v.getOssId());
                 eventPublisher.publishEvent(event);
                 return v;
             });
         } catch (Exception e) {
             // 建单失败=整体失败：补偿删除已上传的 OSS 对象，防"对象在库无记录"的孤儿
-            storage.delete(uploadResult.getUrl());
+            storage.delete(objectRef);
             throw e;
         }
         // 监听器未改写（dcs 未装配/直通）按 SKIPPED 兜底，前端统一按"免审"处理
@@ -424,13 +445,25 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         }
         String originalfileName = file.getName();
         String suffix = StringUtils.substring(originalfileName, originalfileName.lastIndexOf("."), originalfileName.length());
-        OssClient storage = OssFactory.instance();
+        ObjectStoragePort storage = OssFactory.port();
         long length = file.length();
-        UploadResult uploadResult = storage.uploadSuffix(file, suffix);
+        String objectKey = storage.generateKey(suffix);
+        ObjectRef objectRef = ObjectRef.of(storage.profileName(), objectKey);
+        StoredObject stored;
+        try {
+            stored = storage.put(PutObjectCommand.fromFile(objectRef, file.toPath(), FileUtils.getMimeType(suffix), null));
+        } finally {
+            FileUtils.del(file.toPath());
+        }
+        UploadResult uploadResult = UploadResult.builder()
+            .url(stored.url())
+            .filename(stored.ref().key())
+            .eTag(stored.eTag())
+            .build();
         SysOssExt ext1 = new SysOssExt();
         ext1.setFileSize(length);
         // 保存文件信息
-        return buildResultEntity(originalfileName, suffix, storage.getConfigKey(), uploadResult, ext1);
+        return buildResultEntity(originalfileName, suffix, storage.profileName(), uploadResult, ext1);
     }
 
     @NotNull
@@ -476,8 +509,11 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         }
         List<SysOss> list = baseMapper.selectByIds(ids);
         for (SysOss sysOss : list) {
-            OssClient storage = OssFactory.instance(sysOss.getService());
-            storage.delete(sysOss.getUrl());
+            ObjectStoragePort storage = OssFactory.port(sysOss.getService());
+            String key = StringUtils.isNotBlank(sysOss.getFileName())
+                ? sysOss.getFileName()
+                : storage.resolveKey(sysOss.getUrl());
+            storage.delete(ObjectRef.of(sysOss.getService(), key));
         }
         // 级联闭单：闸门方法不看开关（存量待审单照样闭，Q4-A）
         FileReviewGate gate = fileReviewGateProvider.getIfAvailable();
@@ -512,10 +548,11 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
      * @return oss 匹配Url的OSS对象
      */
     private SysOssVo matchingUrl(SysOssVo oss) {
-        OssClient storage = OssFactory.instance(oss.getService());
-        // 仅修改桶类型为 private 的URL，临时URL时长为120s
-        if (AccessPolicyType.PRIVATE == storage.getAccessPolicy()) {
-            oss.setUrl(storage.createPresignedGetUrl(oss.getFileName(), Duration.ofSeconds(120)));
+        ObjectStoragePort storage = OssFactory.port(oss.getService());
+        // Private bucket OR backend without anonymousRead/bucketPolicy (e.g. Garage in SMD-47):
+        // degrade public static URLs to 120s presigned GET URLs (v_draft E1 decision)
+        if (AccessPolicyType.PRIVATE == storage.accessPolicy() || !storage.capabilities().anonymousRead()) {
+            oss.setUrl(storage.presignGet(ObjectRef.of(oss.getService(), oss.getFileName()), Duration.ofSeconds(120)).url());
         }
         return oss;
     }

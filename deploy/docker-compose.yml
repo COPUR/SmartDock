@@ -128,6 +128,82 @@ services:
         max-file: "3"
     restart: unless-stopped
 
+  # Garage 轻量对象存储配置档（SMD-47 / storage-garage）：无 Object Lock、versioning、bucket notifications 与 S3 bucket policy；
+  # 启动时自动输出能力降级 WARN，公开附件读取自动降级为 120s 预签名 GET 与后端鉴权流式代理。
+  garage:
+    image: ${GARAGE_IMAGE:-dxflrs/garage:v2.1.0@sha256:4c9b34c113e61358466e83fd6e7d66e6d18657ede14b776eb78a93ee8da7cf6a}
+    container_name: smartdock-garage
+    profiles: ["storage-garage"]
+    command: ["/garage", "-c", "/etc/garage.toml", "server"]
+    environment:
+      TZ: Asia/Shanghai
+    networks:
+      default:
+        aliases:
+          - objectstore
+    ports:
+      - "127.0.0.1:${GARAGE_S3_PORT:-3900}:3900"
+      - "127.0.0.1:${GARAGE_ADMIN_PORT:-3903}:3903"
+    volumes:
+      - ${GARAGE_CONFIG:-./ops/storage/garage.toml.example}:/etc/garage.toml:ro
+      - ./data/garage/meta:/var/lib/garage/meta
+      - ./data/garage/data:/var/lib/garage/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3903/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # Ceph RGW 单节点演示容器配置档（SMD-47 / storage-ceph）：具备完整 S3 能力集，运维开销重；
+  # 本单节点 demo 容器仅供本地与 CI 契约验证使用，生产部署建议使用多节点 Ceph RGW 集群。
+  ceph-rgw:
+    image: ${CEPH_DEMO_IMAGE:-quay.io/ceph/demo:latest-squid-devel@sha256:a900f0034b194f480a492a551a12931105e89df01e948678982b82320c85a12d}
+    container_name: smartdock-ceph-rgw
+    profiles: ["storage-ceph"]
+    environment:
+      TZ: Asia/Shanghai
+      MON_IP: "127.0.0.1"
+      CEPH_PUBLIC_NETWORK: "0.0.0.0/0"
+      RGW_FRONTEND_PORT: "8000"
+      CEPH_DEMO_UID: "smartdock"
+      CEPH_DEMO_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
+      CEPH_DEMO_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
+      CEPH_DEMO_BUCKET: ${STORAGE_BUCKET:-smartdock}
+    networks:
+      default:
+        aliases:
+          - objectstore
+    ports:
+      - "127.0.0.1:${CEPH_RGW_PORT:-8000}:8000"
+    volumes:
+      - ./data/ceph/etc:/etc/ceph
+      - ./data/ceph/var:/var/lib/ceph
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8000/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 512
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
   backend:
     build:
       context: ..
@@ -204,6 +280,10 @@ services:
       SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE: ${SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE:-./data/assistant-workspace}
       # 一趟脚本在小房间里的东西最多能比刚拷进去时多出多少（MB；两条路线都管，超了强拆、结果不交回）。不填 = 1024。
       SMARTDOCK_RUNTIME_SCRIPT_DISK_LIMIT_MB: ${SMARTDOCK_RUNTIME_SCRIPT_DISK_LIMIT_MB:-1024}
+      # 对象存储后端选择与能力校验（SMD-45 / SMD-47 Twelve-Factor 配置；现存部署默认保持 minio 过渡兼容）
+      SMARTDOCK_STORAGE_BACKEND: ${SMARTDOCK_STORAGE_BACKEND:-minio}
+      SMARTDOCK_STORAGE_PATH_STYLE: ${SMARTDOCK_STORAGE_PATH_STYLE:-}
+      SMARTDOCK_STORAGE_REQUIRED_CAPABILITIES: ${SMARTDOCK_STORAGE_REQUIRED_CAPABILITIES:-}
     networks:
       - default
       - converter_net
