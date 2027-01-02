@@ -76,17 +76,22 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      - name: Install pinned gitleaks CLI (free OSS release, SHA-256 verified)
+      - name: Install pinned gitleaks and trivy CLIs (free OSS releases, SHA-256 verified)
         env:
           GITLEAKS_VERSION: "8.30.1"
           GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+          TRIVY_VERSION: "0.74.0"
+          TRIVY_SHA256: "2ae6fe3ee734b7fdf11335663e18c75ea12dccc76062f09f164a3b0f8be4371a"
         run: |
           mkdir -p "$HOME/.local/bin"
           curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
           echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf /tmp/gitleaks.tar.gz -C "$HOME/.local/bin" gitleaks
-          chmod +x "$HOME/.local/bin/gitleaks"
-          rm -f /tmp/gitleaks.tar.gz
+          curl -fsSL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" -o /tmp/trivy.tar.gz
+          echo "${TRIVY_SHA256}  /tmp/trivy.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/trivy.tar.gz -C "$HOME/.local/bin" trivy
+          chmod +x "$HOME/.local/bin/gitleaks" "$HOME/.local/bin/trivy"
+          rm -f /tmp/gitleaks.tar.gz /tmp/trivy.tar.gz
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Ensure byte-buddy agent jar for backend tests
@@ -107,4 +112,5 @@ jobs:
           CI_HEAD_REF: ${{ github.event.pull_request.head.sha }}
           COVERAGE_MIN_PCT: "85"
         run: |
-          python3 scripts/ci_gate.py --base-ref "$CI_BASE_REF" --head-ref "$CI_HEAD_REF" --min-coverage "$COVERAGE_MIN_PCT"
+          # Unified local-first runner delegates to scripts/ci_gate.py and scripts/ci_governance_gate.py
+          bash scripts/ci-gate.sh --base-ref "$CI_BASE_REF" --head-ref "$CI_HEAD_REF" --min-coverage "$COVERAGE_MIN_PCT"
