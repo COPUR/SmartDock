@@ -175,8 +175,15 @@ public class RuntimeExecTool extends ToolBase {
     private final RuntimeProbe.CommandRunner runner;
     private final Supplier<RuntimeProbe.Step> probeBeforeUse;
     private final String dockerBin;
+    /** 沙箱目录隔离钩子（生产恒为 {@link #makeSandboxPrivate}，包内单测可在非 root Linux 下注入仅 700/600 权限策略） */
+    @FunctionalInterface
+    interface SandboxPrivacy {
+        void apply(Path dir) throws IOException;
+    }
+
     /** 沙箱执行者从哪拿（默认静态桥，service 启动时绑；单测传替身）。每次 run() 开头取一次：有就走沙箱，没有走本地 */
     private final Supplier<SandboxRunner> sandbox;
+    private final SandboxPrivacy sandboxPrivacy;
 
     /** 疑似内存超限（退出码 137）时给模型的那一句：两条路线的房都是 512 MB */
     private static final String OOM_NOTE =
@@ -195,6 +202,18 @@ public class RuntimeExecTool extends ToolBase {
                            AssistantRuntimeLimits.Limits limits, RuntimeProbe.CommandRunner runner,
                            Supplier<RuntimeProbe.Step> probeBeforeUse, String dockerBin,
                            Supplier<SandboxRunner> sandbox) {
+        this(store, actionLedger, threadId, limits, runner, probeBeforeUse, dockerBin, sandbox,
+            RuntimeExecTool::makeSandboxPrivate);
+    }
+
+    /**
+     * 包内测试构造：允许同包单测在非 root POSIX 环境下仅校验 700/600 权限而不触发 root chown；
+     * 所有公开构造均固定使用 fail-closed 的 {@link #makeSandboxPrivate}。
+     */
+    RuntimeExecTool(WorkspaceStore store, AssistantActionLedgerHook actionLedger, String threadId,
+                    AssistantRuntimeLimits.Limits limits, RuntimeProbe.CommandRunner runner,
+                    Supplier<RuntimeProbe.Step> probeBeforeUse, String dockerBin,
+                    Supplier<SandboxRunner> sandbox, SandboxPrivacy sandboxPrivacy) {
         super(builder().name(NAME).description(DESC).inputSchema(schema()).readOnly(false).concurrencySafe(false));
         this.store = store;
         this.actionLedger = actionLedger;
@@ -206,6 +225,7 @@ public class RuntimeExecTool extends ToolBase {
         this.probeBeforeUse = probeBeforeUse;
         this.dockerBin = dockerBin == null || dockerBin.isBlank() ? RuntimeConfig.dockerBin() : dockerBin;
         this.sandbox = sandbox;
+        this.sandboxPrivacy = sandboxPrivacy == null ? RuntimeExecTool::makeSandboxPrivate : sandboxPrivacy;
     }
 
     /** 入参 schema。包内可见：同包测试要钉住模型看到的上下限与 clamp 同口径（多审 P2-8） */
@@ -395,7 +415,7 @@ public class RuntimeExecTool extends ToolBase {
             Files.createDirectories(sandbox);
             lockDownDir(sandbox);
             Map<String, Boolean> originals = copyIn(sandbox);
-            makeSandboxPrivate(sandbox);
+            sandboxPrivacy.apply(sandbox);
             // 写盘看门狗（裁定 4）：两条路线都有一根；超了上限各自强拆——本地拆本机的容器，沙箱请 server 杀。
             // 强拆成败留给收场文案用（Q1-1·24）：看门狗线程调它，结果记在这里
             AtomicBoolean watchdogKilled = new AtomicBoolean(false);

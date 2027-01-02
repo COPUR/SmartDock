@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 
@@ -67,32 +68,21 @@ final class WorkspaceTree {
         pending.push(new Dir(root, 0));
         while (!pending.isEmpty()) {
             Dir dir = pending.pop();
+            List<Path> sortedChildren = new ArrayList<>();
             try (DirectoryStream<Path> children = Files.newDirectoryStream(dir.path())) {
                 for (Path child : children) {
-                    BasicFileAttributes attrs;
-                    try {
-                        attrs = Files.readAttributes(child, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-                    } catch (NoSuchFileException gone) {
-                        continue;    // 别的会话正在写：临时文件刚被挪走，不算漏
-                    } catch (AccessDeniedException deleting) {
-                        // 刚才还列得到、现在连属性都读不了：这一项正被别的线程删（Windows 删到一半回「拒绝访问」）。
-                        // 不是「盘上读不出来」，跳过——算配额翻到正在清理的会话时，写入不该跟着失败（S1-4）
-                        continue;
-                    }
-                    boolean link = attrs.isSymbolicLink() || (attrs.isDirectory() && redirected(child));
-                    out.add(new Entry(child, attrs, link));
-                    if (attrs.isDirectory() && !link && dir.depth() + 1 < maxDepth) {
-                        pending.push(new Dir(child, dir.depth() + 1));
-                    }
+                    sortedChildren.add(child);
                 }
             } catch (NoSuchFileException gone) {
                 // 目录刚被别的线程清掉（清理任务删别的会话）：跳过
+                continue;
             } catch (AccessDeniedException e) {
                 // 打开目录时回「拒绝访问」：目录还在就是真的没权限读——照旧抛，读不出来不许当成「没有」；
                 // 已经不在了（删除中的目录读不出属性）才是正被别的线程删，跳过
                 if (Files.isDirectory(dir.path(), LinkOption.NOFOLLOW_LINKS)) {
                     throw e;
                 }
+                continue;
             } catch (DirectoryIteratorException e) {
                 IOException cause = e.getCause();
                 if (cause instanceof NoSuchFileException || cause instanceof AccessDeniedException) {
@@ -103,6 +93,25 @@ final class WorkspaceTree {
                     }
                 }
                 throw cause;
+            }
+            // 按文件名确定性排序：消除不同文件系统目录遍历顺序差异（如 ext4/tmpfs 与 NTFS）
+            sortedChildren.sort(Comparator.comparing(p -> p.getFileName().toString()));
+            for (Path child : sortedChildren) {
+                BasicFileAttributes attrs;
+                try {
+                    attrs = Files.readAttributes(child, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+                } catch (NoSuchFileException gone) {
+                    continue;    // 别的会话正在写：临时文件刚被挪走，不算漏
+                } catch (AccessDeniedException deleting) {
+                    // 刚才还列得到、现在连属性都读不了：这一项正被别的线程删（Windows 删到一半回「拒绝访问」）。
+                    // 不是「盘上读不出来」，跳过——算配额翻到正在清理的会话时，写入不该跟着失败（S1-4）
+                    continue;
+                }
+                boolean link = attrs.isSymbolicLink() || (attrs.isDirectory() && redirected(child));
+                out.add(new Entry(child, attrs, link));
+                if (attrs.isDirectory() && !link && dir.depth() + 1 < maxDepth) {
+                    pending.push(new Dir(child, dir.depth() + 1));
+                }
             }
         }
         return out;

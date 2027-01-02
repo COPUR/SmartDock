@@ -2237,8 +2237,11 @@ public class WorkspaceStore {
         }
     }
 
-    /** 会话文件夹的真实路径；{@code create=false} 且它还不存在时回 null */
+    /** 会话文件夹的真实路径；{@code create=false} 且它还不存在时回 null；本身被换成符号链接一律 400 */
     private Path realSessionDir(boolean create) throws IOException {
+        if (Files.isSymbolicLink(sessionDir)) {
+            throw WorkspaceFileException.badRequest("路径越出了本会话文件夹（不能经过符号链接）");
+        }
         if (!Files.isDirectory(sessionDir, LinkOption.NOFOLLOW_LINKS)) {
             if (!create) {
                 return null;

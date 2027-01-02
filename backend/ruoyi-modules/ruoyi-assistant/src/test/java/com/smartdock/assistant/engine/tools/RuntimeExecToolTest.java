@@ -145,7 +145,7 @@ class RuntimeExecToolTest {
                                  RuntimeProbe.CommandRunner runner, java.util.function.Supplier<RuntimeProbe.Step> probe) {
         return new RuntimeExecTool(store, hook, "thread-exec",
             new AssistantRuntimeLimits.Limits(Duration.ofSeconds(60), "python:3.12-slim"),
-            runner, probe, "docker");
+            runner, probe, "docker", () -> null, RuntimeExecTool::applyOwnerOnlyPermissions);
     }
 
     @Test
@@ -514,7 +514,8 @@ class RuntimeExecToolTest {
             (argv, timeout) -> {
                 waited.add(timeout);
                 return new RuntimeProbe.CmdResult(true, "", "", false);
-            }, () -> new RuntimeProbe.Step(true, "通过"), "docker");
+            }, () -> new RuntimeProbe.Step(true, "通过"), "docker", () -> null,
+            RuntimeExecTool::applyOwnerOnlyPermissions);
 
         String none = t.run(Map.of("command", "ls"));
         assertTrue(none.contains("\"timeoutSeconds\":120"), none);
@@ -790,6 +791,21 @@ class RuntimeExecToolTest {
 
         assertEquals(65534, ((Number) Files.getAttribute(room, "unix:uid")).intValue(), "房间交给 nobody");
         assertEquals(65534, ((Number) Files.getAttribute(file, "unix:uid")).intValue(), "文件交给 nobody");
+    }
+
+    /** 非 root POSIX 环境下生产默认 makeSandboxPrivate 必须 fail-closed 抛出 IOException，不能静默降级 */
+    @Test
+    void makeSandboxPrivateFailsClosedWhenNonRootChownIsNotPermitted(@TempDir Path tmp) throws Exception {
+        Assumptions.assumeTrue(tmp.getFileSystem().supportedFileAttributeViews().contains("posix"),
+            "Windows 开发机没有 POSIX 权限模型");
+        Assumptions.assumeFalse("0".equals(String.valueOf(Files.getAttribute(tmp, "unix:uid"))),
+            "仅在非 root 进程下验证 chown 拒绝 fail-closed");
+        Path room = Files.createDirectories(tmp.resolve("exec-nonroot"));
+        Files.writeString(room.resolve("a.txt"), "x\n", StandardCharsets.UTF_8);
+
+        IOException thrown = org.junit.jupiter.api.Assertions.assertThrows(IOException.class,
+            () -> RuntimeExecTool.makeSandboxPrivate(room));
+        assertTrue(thrown instanceof FileSystemException, "应抛出 FileSystemException: " + thrown);
     }
 
     // ------------------------------------------------------------------

@@ -192,7 +192,8 @@ class RuntimeExecToolSandboxTest {
                                                RuntimeProbe.CommandRunner runner) {
         return new RuntimeExecTool(store, null, "thread-sandbox",
             new AssistantRuntimeLimits.Limits(Duration.ofSeconds(60), "python:3.12-slim"),
-            runner, () -> new RuntimeProbe.Step(true, "通过"), "docker", () -> client);
+            runner, () -> new RuntimeProbe.Step(true, "通过"), "docker", () -> client,
+            RuntimeExecTool::applyOwnerOnlyPermissions);
     }
 
     private static JsonNode runAndParse(RuntimeExecTool t) throws Exception {
@@ -413,7 +414,8 @@ class RuntimeExecToolSandboxTest {
         FakeLocalRunner localRunner = new FakeLocalRunner().then(true, "", "", false);
         RuntimeExecTool localTool = new RuntimeExecTool(store, null, "thread-sandbox",
             new AssistantRuntimeLimits.Limits(Duration.ofSeconds(60), "python:3.12-slim"),
-            localRunner, () -> new RuntimeProbe.Step(true, "通过"), "docker", () -> null);
+            localRunner, () -> new RuntimeProbe.Step(true, "通过"), "docker", () -> null,
+            RuntimeExecTool::applyOwnerOnlyPermissions);
         assertTrue(JSON.readTree(localTool.run(Map.of("command", "ls"))).path("ok").asBoolean());
         assertEquals(1, localRunner.calls.size(), "没绑沙箱 ＝ 本地路线照旧");
 
