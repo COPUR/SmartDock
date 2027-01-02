@@ -113,8 +113,13 @@ public class OssClient {
         };
     }
 
-    public void delete(String path) {
-        port.delete(ObjectRef.of(configKey, port.resolveKey(path)));
+    public void delete(String objectKey) {
+        if (objectKey != null && (objectKey.startsWith("http://") || objectKey.startsWith("https://"))) {
+            throw new OssException(
+                "E9: Deleting by full URL is forbidden; pass canonical objectKey or delete via ObjectStoragePort(ObjectRef)"
+            );
+        }
+        port.delete(ObjectRef.of(configKey, objectKey));
     }
 
     public String createPresignedGetUrl(String objectKey, Duration expiredTime) {
@@ -167,10 +172,6 @@ public class OssClient {
 
     public String getPath(String prefix, String suffix) {
         return S3CompatibleAdapter.buildPath(prefix, suffix);
-    }
-
-    public String removeBaseUrl(String path) {
-        return port.resolveKey(path);
     }
 
     public String getConfigKey() {

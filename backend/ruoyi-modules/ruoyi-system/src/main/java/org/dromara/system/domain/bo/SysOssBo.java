@@ -51,4 +51,14 @@ public class SysOssBo extends BaseEntity {
      */
     private String service;
 
+    /**
+     * 规范存储 Profile 名称（SMD-53）
+     */
+    private String storageProfile;
+
+    /**
+     * 规范对象键（SMD-53）
+     */
+    private String objectKey;
+
 }

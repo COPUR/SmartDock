@@ -1,6 +1,7 @@
 package org.dromara.common.oss.config;
 
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.common.oss.address.OssDynamicUrlService;
 import org.dromara.common.oss.capability.StorageCapabilityRegistry;
 import org.dromara.common.oss.capability.StorageProperties;
 import org.dromara.common.oss.capability.StorageStartupCapabilityReporter;
@@ -58,6 +59,15 @@ public class StorageAutoConfiguration {
     @ConditionalOnMissingBean
     public PublicOssReadRouter publicOssReadRouter(StorageBindingRegistry storageBindingRegistry) {
         return new PublicOssReadRouter(storageBindingRegistry);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public OssDynamicUrlService ossDynamicUrlService(
+        StorageProfileRegistry storageProfileRegistry,
+        StorageBindingRegistry storageBindingRegistry
+    ) {
+        return new OssDynamicUrlService(storageProfileRegistry, storageBindingRegistry);
     }
 
     @Bean

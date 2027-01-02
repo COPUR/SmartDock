@@ -527,6 +527,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"storage G profile registry check failed (exit {proc.returncode})")
         ran.append("storage-g-profiles")
 
+    storage_i_script = repo_root / "scripts" / "check_storage_i_addressing.py"
+    if storage_i_script.is_file():
+        proc = _run_cmd([sys.executable, str(storage_i_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"storage I addressing check failed (exit {proc.returncode})")
+        ran.append("storage-i-addressing")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 
