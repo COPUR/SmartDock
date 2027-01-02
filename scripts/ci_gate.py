@@ -520,6 +520,20 @@ def run_verify_stage(
             return StageResult("verify", False, f"storage E migration check failed (exit {proc.returncode})")
         ran.append("storage-e-migration")
 
+    storage_g_script = repo_root / "scripts" / "check_storage_g_profiles.py"
+    if storage_g_script.is_file():
+        proc = _run_cmd([sys.executable, str(storage_g_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"storage G profile registry check failed (exit {proc.returncode})")
+        ran.append("storage-g-profiles")
+
+    storage_h_script = repo_root / "scripts" / "check_storage_h_migration_port.py"
+    if storage_h_script.is_file():
+        proc = _run_cmd([sys.executable, str(storage_h_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"storage H migration port check failed (exit {proc.returncode})")
+        ran.append("storage-h-migration-port")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 
