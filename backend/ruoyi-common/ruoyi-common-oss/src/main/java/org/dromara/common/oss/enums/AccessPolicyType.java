@@ -2,47 +2,33 @@ package org.dromara.common.oss.enums;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import software.amazon.awssdk.services.s3.model.BucketCannedACL;
-import software.amazon.awssdk.services.s3.model.ObjectCannedACL;
 
 /**
- * 桶访问策略配置
- *
- * @author 陈賝
+ * Bucket access policy configuration (vendor-neutral domain enum).
  */
 @Getter
 @AllArgsConstructor
 public enum AccessPolicyType {
 
     /**
-     * private
+     * Private bucket: downloads require presigned URLs or authenticated backend streaming.
      */
-    PRIVATE("0", BucketCannedACL.PRIVATE, ObjectCannedACL.PRIVATE),
+    PRIVATE("0"),
 
     /**
-     * public
+     * Public bucket: anonymous read permitted when supported by the backend.
      */
-    PUBLIC("1", BucketCannedACL.PUBLIC_READ_WRITE, ObjectCannedACL.PUBLIC_READ_WRITE),
+    PUBLIC("1"),
 
     /**
-     * custom
+     * Custom bucket policy managed out-of-band.
      */
-    CUSTOM("2", BucketCannedACL.PUBLIC_READ, ObjectCannedACL.PUBLIC_READ);
+    CUSTOM("2");
 
     /**
-     * 桶 权限类型（数据库值）
+     * Database representation stored in {@code sys_oss_config.access_policy}.
      */
     private final String type;
-
-    /**
-     * 桶 权限类型
-     */
-    private final BucketCannedACL bucketCannedACL;
-
-    /**
-     * 文件对象 权限类型
-     */
-    private final ObjectCannedACL objectCannedACL;
 
     public static AccessPolicyType getByType(String type) {
         for (AccessPolicyType value : values()) {
@@ -50,7 +36,7 @@ public enum AccessPolicyType {
                 return value;
             }
         }
-        throw new RuntimeException("'type' not found By " + type);
+        throw new IllegalArgumentException("'type' not found By " + type);
     }
 
 }
