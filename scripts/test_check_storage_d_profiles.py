@@ -174,3 +174,25 @@ services:
     assert "amazonaws.com" in errs
     assert "storage-minio-els" in errs
     assert "v_draft_d_minio_silo_els_aws.md" in errs
+
+
+def test_missing_files_and_incomplete_tokens_fail_closed(tmp_path: pathlib.Path) -> None:
+    empty_report = gate.verify_storage_d_profiles(tmp_path)
+    assert any("missing deploy/docker-compose.yml" in e for e in empty_report.errors)
+    assert any("missing deploy/.env.example" in e for e in empty_report.errors)
+
+    _write_fixture_repo(tmp_path)
+    (tmp_path / "deploy" / ".env.example").write_text("SMARTDOCK_STORAGE_BACKEND=minio\n", encoding="utf-8")
+    (tmp_path / "docs" / "storage-migration" / "v_draft_d_minio_silo_els_aws.md").write_text(
+        "# incomplete doc\n", encoding="utf-8"
+    )
+    (
+        tmp_path
+        / "backend/ruoyi-common/ruoyi-common-oss/src/main/java/org/dromara/common/oss/capability/AwsS3CiTrafficGuard.java"
+    ).write_text("class Empty {}\n", encoding="utf-8")
+
+    partial_report = gate.verify_storage_d_profiles(tmp_path)
+    joined = " | ".join(partial_report.errors)
+    assert "SILO_IMAGE=" in joined
+    assert "NIGHTLY_CONTRACT_MATRIX" in joined
+    assert "amazonaws.com" in joined

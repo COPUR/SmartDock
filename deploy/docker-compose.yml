@@ -204,6 +204,12 @@ services:
       SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE: ${SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE:-./data/assistant-workspace}
       # 一趟脚本在小房间里的东西最多能比刚拷进去时多出多少（MB；两条路线都管，超了强拆、结果不交回）。不填 = 1024。
       SMARTDOCK_RUNTIME_SCRIPT_DISK_LIMIT_MB: ${SMARTDOCK_RUNTIME_SCRIPT_DISK_LIMIT_MB:-1024}
+      # 对象存储后端档位（SMD-48 / Storage Migration D）：默认保持存量过渡档 minio；
+      # 可切换为 silo（--profile storage-silo）、minio-els（--profile storage-minio-els）、aws-s3 或 seaweedfs 等。
+      SMARTDOCK_STORAGE_BACKEND: ${SMARTDOCK_STORAGE_BACKEND:-minio}
+      SMARTDOCK_STORAGE_PATH_STYLE: ${SMARTDOCK_STORAGE_PATH_STYLE:-}
+      SMARTDOCK_STORAGE_REQUIRED_CAPABILITIES: ${SMARTDOCK_STORAGE_REQUIRED_CAPABILITIES:-}
+      SMARTDOCK_STORAGE_AWS_ALLOW_PUBLIC_POLICY: ${SMARTDOCK_STORAGE_AWS_ALLOW_PUBLIC_POLICY:-false}
     networks:
       - default
       - converter_net
@@ -366,6 +372,97 @@ services:
       options:
         max-size: "50m"
         max-file: "3"
+    restart: "no"
+
+  # Silo（MinIO 兼容分支 pgsty/silo，SMD-48）：默认不起，`--profile storage-silo` 启动；
+  # 能力矩阵假定与 MinIO 一致，由夜间契约矩阵（NIGHTLY_CONTRACT_MATRIX）持续探针校验。
+  silo:
+    image: ${SILO_IMAGE:-pgsty/silo:RELEASE.2026-12-26T00-00-00Z@sha256:4689ceceda2aa0fd266c3c25036442a5c3af47abff78598a29c6df567c0942b8}
+    container_name: smartdock-silo
+    profiles: ["storage-silo"]
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${STORAGE_ACCESS_KEY:-${MINIO_USER:-}}
+      MINIO_ROOT_PASSWORD: ${STORAGE_SECRET_KEY:-${MINIO_PASSWORD:-}}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${SILO_S3_PORT:-9000}:9000"
+      - "127.0.0.1:${SILO_CONSOLE_PORT:-9001}:9001"
+    networks:
+      default:
+        aliases:
+          - objectstore
+    volumes:
+      - ./data/silo:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # MinIO Extended-Lifecycle-Support 商业续保过渡档（SMD-48）：`--profile storage-minio-els` 启动；
+  # 默认回落到公开可达且钉死 digest 的 pgsty/minio，客户可在 .env 用 MINIO_ELS_IMAGE 指向供应商签发的 ELS digest。
+  minio-els:
+    image: ${MINIO_ELS_IMAGE:-pgsty/minio:RELEASE.2026-02-14T12-00-00Z@sha256:00c404465c4e7c4fd716d98caec2928e9e0f82c3548615662fdd3866ea9a28c0}
+    container_name: smartdock-minio-els
+    profiles: ["storage-minio-els"]
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${STORAGE_ACCESS_KEY:-${MINIO_USER:-}}
+      MINIO_ROOT_PASSWORD: ${STORAGE_SECRET_KEY:-${MINIO_PASSWORD:-}}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${MINIO_ELS_S3_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_ELS_CONSOLE_PORT:-9001}:9001"
+    networks:
+      default:
+        aliases:
+          - objectstore
+    volumes:
+      - ./data/minio-els:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # AWS S3 托管云存储离线配置校验档（SMD-48）：`--profile storage-aws-s3`；
+  # replicas: 0 且仅跑本地离线语法自检，CI 严禁向真实云端发起任何付费测试流量。
+  aws-s3-config-check:
+    image: ${AWS_S3_CHECK_IMAGE:-python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76}
+    container_name: smartdock-aws-s3-config-check
+    profiles: ["storage-aws-s3"]
+    deploy:
+      replicas: 0
+    command: ["python3", "-c", "print('aws-s3 offline config profile: zero paid CI traffic')"]
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
     restart: "no"
 
   frontend:

@@ -513,6 +513,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"e7 upgrade gates check failed (exit {proc.returncode})")
         ran.append("e7-upgrade-gates")
 
+    storage_d_script = repo_root / "scripts" / "check_storage_d_profiles.py"
+    if storage_d_script.is_file():
+        proc = _run_cmd([sys.executable, str(storage_d_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"storage D profiles check failed (exit {proc.returncode})")
+        ran.append("storage-d-profiles")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 
