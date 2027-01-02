@@ -32,6 +32,7 @@
 
 | 批次 | 内容 |
 |---|---|
+| 对象存储迁移 G：按存储桶与业务用途的租户级 Profile 注册表、启动校验与 `/oss/` 路由（2027-01-02） | 落地 `StorageProfileRegistry`、`StorageBindingRegistry`、`CredentialRefResolver`、`StorageRegistryValidator` 与 `PublicOssReadRouter`（含 `SysOssPublicReadController`），支持同一租户下 `attachments`/`avatars`/`backups` 同时绑定不同 S3 后端、启动期能力与迁移目标端强校验（E12–E15）、存量 `sys_oss_config` 自动合成默认 `minio` 兼容 Profile 及 CI 门禁 `scripts/check_storage_g_profiles.py`。 |
 | 对象存储迁移 E：rclone 数据迁移、五重校验、切流观察期与回滚工具链（2027-01-02） | 落地 `scripts/storage_migration_e.py`、`deploy/scripts/migrate-storage.sh`、后端短时写冻结守卫 `StorageWriteFreezeGuard`、门禁 `scripts/check_storage_e_migration.py` 与操作手册 `docs/storage-migration/v_draft_e_data_migration_runbook.md`（覆盖初量/增量 `rclone sync --checksum`、写冻结终态同步、五重校验、切流清 Redis 缓存与 nginx upstream、≥7 天源桶只读观察期及回滚增量回拷）。 |
 | `v2.0.0-i18n` 三语更新日志、跨栈版本号对齐与标签发布准备（2027-01-01） | 发布 `CHANGELOG.md` / `CHANGELOG.en.md` / `CHANGELOG.tr.md` 三语里程碑更新日志，统一 `VERSION`、Maven `<revision>`、`smartdock.market.app-version`、`frontend/package.json` 与 `deploy/scripts/package.sh` 至 `2.0.0-i18n`，并落地 `scripts/check_v2_release.py` 发布准备门禁与三语标签发布规程 `docs/decisions/v2-0-0-i18n-release.{md,en.md,tr.md}`。 |
 | Epic E7 平台与依赖特性采纳门禁及 RuoYi-Vue-Plus 6.x 不采纳 ADR（2027-01-01） | 落地三语 `docs/decisions/e7-platform-upgrade-roadmap.{md,en.md,tr.md}`、声明式清单 `docs/decisions/e7-upgrade-gates.yml` 与 `scripts/check_e7_upgrade_gates.py`（已接入 `scripts/ci_gate.py`），固化 RuoYi-Vue-Plus 6.x 排除不采纳（保留多租户）、核心链顺序（Java 25 -> Spring Boot 4.2 -> Spring AI 2.1.1）与独立轨道（PostgreSQL 18 / Redis 8 / Vite 8）门禁。 |
