@@ -39,8 +39,12 @@ def test_regressed_fork_settings_nonempty_admin_urls_or_missing_trilingual_docs_
         shutil.copy2(src, dst)
 
     (tmp_path / "features/backlog/smd_57.feature").write_text("Feature: incomplete\n", encoding="utf-8")
-    (tmp_path / "deploy/docker-compose.yml").write_text("services:\n  postgres:\n    image: postgres:17\n", encoding="utf-8")
+    (tmp_path / "deploy/docker-compose.yml").write_text(
+        "services:\n  postgres:\n    image: postgres:17\n    volumes:\n      - ./sql:/docker-entrypoint-initdb.d/05_demo_data.optional.sql\n",
+        encoding="utf-8",
+    )
     (tmp_path / "deploy/.env.example").write_text("HTTP_PORT=80\n", encoding="utf-8")
+    (tmp_path / "deploy/frontend/Dockerfile").write_text("FROM nginx:1.27-alpine\n", encoding="utf-8")
     (tmp_path / "frontend/.env.development").write_text(
         "VITE_APP_MONITOR_ADMIN = 'http://localhost:9100'\nVITE_APP_SNAILJOB_ADMIN = 'http://localhost:8800'\n",
         encoding="utf-8",
@@ -50,20 +54,26 @@ def test_regressed_fork_settings_nonempty_admin_urls_or_missing_trilingual_docs_
         encoding="utf-8",
     )
     (tmp_path / "frontend/vite.config.ts").write_text("export default {};\n", encoding="utf-8")
-    (tmp_path / "docs/deploy.tr.md").write_text("# Incomplete TR deploy doc\n", encoding="utf-8")
+    (tmp_path / "docs/deploy.tr.md").write_text("# Incomplete TR deploy doc 演示\n", encoding="utf-8")
     (tmp_path / "docs/decisions/upstream-deploy-config-assessment.tr.md").write_text(
         "# Incomplete TR decision\n", encoding="utf-8"
     )
-    (tmp_path / "frontend/README.tr.md").write_text("# Incomplete TR frontend README\n", encoding="utf-8")
+    (tmp_path / "frontend/README.tr.md").write_text("# Incomplete TR frontend README 端口\n", encoding="utf-8")
+    (tmp_path / "docs/decisions/README.tr.md").write_text("# Incomplete TR index\n", encoding="utf-8")
 
     errors = gate.validate_smd57_deploy_config(tmp_path)
     assert any("smd_57.feature missing" in err for err in errors)
     assert any("docker-compose.yml missing" in err for err in errors)
+    assert any("must not mount 05_demo_data.optional.sql into initdb" in err for err in errors)
     assert any("deploy/.env.example missing" in err for err in errors)
+    assert any("deploy/frontend/Dockerfile missing @sha256:" in err for err in errors)
     assert any("frontend/.env.development must keep VITE_APP_MONITOR_ADMIN empty" in err for err in errors)
     assert any("frontend/.env.production must keep VITE_APP_SNAILJOB_ADMIN empty" in err for err in errors)
     assert any("vite.config.ts missing" in err for err in errors)
     assert any("docs/deploy.tr.md missing" in err for err in errors)
+    assert any("docs/deploy.tr.md contains untranslated CJK" in err for err in errors)
     assert any("upstream-deploy-config-assessment.tr.md missing" in err for err in errors)
     assert any("frontend/README.tr.md missing" in err for err in errors)
+    assert any("frontend/README.tr.md contains untranslated CJK" in err for err in errors)
+    assert any("docs/decisions/README.tr.md missing index link" in err for err in errors)
     assert gate.main(["--repo-root", str(tmp_path)]) == 1

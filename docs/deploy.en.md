@@ -406,3 +406,37 @@ It covers default secret values, container health, PostgreSQL table inventory/ti
 docker compose ps                    # Healthcheck status for each service
 docker logs -f smartdock-backend --tail 200   # Backend has no standalone health probe; inspect startup logs, GC, and exceptions
 ```
+
+## 9. External Admin Console URLs, Demo Mode, and Multi-Lane Dev Ports
+
+For the full architectural record and post-sync verification matrix, see [Post-Sync Upstream Deployment & Configuration Assessment](decisions/upstream-deploy-config-assessment.en.md).
+
+### 9.1 Monitor & Job Scheduler Console URLs (`VITE_APP_MONITOR_ADMIN` / `VITE_APP_SNAILJOB_ADMIN`)
+
+- Both `frontend/.env.development` and `frontend/.env.production` keep `VITE_APP_MONITOR_ADMIN = ''` and `VITE_APP_SNAILJOB_ADMIN = ''` empty by default.
+- The standard `deploy/docker-compose.yml` stack does not deploy standalone Spring Boot Admin or SnailJob servers (`SPRING_BOOT_ADMIN_CLIENT_ENABLED: "false"`). Leaving both variables empty renders a clean `<el-empty>` guidance state under Operations Monitoring instead of broken `403` iframes.
+- Per-environment configuration (`import.meta.env.VITE_*` values are statically inlined by Vite at build time):
+  - **Local development**: set `VITE_APP_MONITOR_ADMIN='http://127.0.0.1:<port>'` and/or `VITE_APP_SNAILJOB_ADMIN='http://127.0.0.1:<port>'` in gitignored `frontend/.env.development.local`.
+  - **Staging / production**: only when standalone Spring Boot Admin or SnailJob consoles are deployed behind authenticated HTTPS endpoints, pass `VITE_APP_MONITOR_ADMIN` / `VITE_APP_SNAILJOB_ADMIN` via build-time environment variables or gitignored `frontend/.env.production.local` before running `npm run build:prod`, then rebuild the `smartdock-frontend` image.
+
+### 9.2 Live Demo Mode (`demo.enabled`) vs `05_demo_data.optional.sql`
+
+- **Live Demo Mode (`demo.enabled`)**: Controlled by `sys_config` key `demo.enabled` (default `'false'`, with environment fallbacks `DEMO_MODE=false` and `DEMO_USERNAME=demo`). Toggling it in **System → System Settings** takes effect immediately without restarting the backend:
+  - Enables passwordless one-click entry on the login screen (`POST /auth/demo-login`);
+  - Applies only when all four conditions hold (`000000` default tenant + `demo` username + `demo_member` role + non-super-admin);
+  - Locks 5 self-service account-mutation paths (password change, profile edit, email change, third-party binding, password reset);
+  - Scopes enterprise menus to Profile & Analytics, Mission Center, and AI Assistant, caps daily usage at `30` rounds + `10` web searches, and automatically resets `demo`-owned data daily at `04:00`.
+- **Distinction from `05_demo_data.optional.sql`**: `05_demo_data.optional.sql` (`admin` and `user001`–`user003` with public password `admin123`) is strictly an offline local development seed and must never be executed on production databases. Public or shared showcase deployments must leave `05_demo_data.optional.sql` unloaded and enable `demo.enabled` instead.
+
+### 9.3 Multi-Lane Parallel Local Development Ports (`5188–5197` / `8090–8099`)
+
+Single-instance local defaults remain frontend `5188` and backend `8090`. To run multiple worktrees in parallel on the same machine without editing tracked files, assign paired lane variables:
+
+```bash
+# Backend (Lane 2 example: 8091)
+SMARTDOCK_SERVER_PORT=8091 ./backend/script/bin/start-backend.sh
+
+# Frontend (Lane 2 example: 5189 -> http://localhost:8091)
+cd frontend
+VITE_APP_PORT=5189 VITE_API_PROXY_TARGET=http://localhost:8091 npx vite --port 5189 --host --strictPort
+```

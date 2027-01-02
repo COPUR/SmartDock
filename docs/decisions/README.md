@@ -24,6 +24,7 @@
 | 2027-01-01 | [Redis 7 -> 8 发行说明差异与特性采纳记录](redis-8-feature-adoption.md) | Redis 8 升级、`HEXPIRE`/`io-threads`/内置数据结构取舍、Redisson 3.52.0 兼容性验证 |
 | 2027-01-01 | [v2.0.0-i18n 三语更新日志、跨栈版本号对齐与标签发布规程](v2-0-0-i18n-release.md) | 三语 `CHANGELOG`、`2.0.0-i18n` 跨栈版本同步、GitHub Release 产物包与标签发布门禁 |
 | 2027-01-01 | [Epic E7：特性采纳门禁驱动的平台与依赖升级治理及 RuoYi-Vue-Plus 6.x 不采纳 ADR](e7-platform-upgrade-roadmap.md) | 排除 RuoYi-Vue-Plus 6.x 保留多租户、受控核心链（Java 25 -> Spring Boot 4.2 -> Spring AI 2.1.1）、独立升级轨道与 `e7-upgrade-gates.yml` 门禁 |
+| 2027-01-02 | [上游同步部署与配置变更评估记录：演示模式、监控与调度管理台地址、多路并行开发端口](upstream-deploy-config-assessment.md) | 分叉 Compose/Dockerfile/`.env.example` 完整性核验、`VITE_APP_MONITOR_ADMIN` / `VITE_APP_SNAILJOB_ADMIN` 默认留空决策、`demo.enabled` 与 `05_demo_data.optional.sql` 边界及多路开发端口口径 |
 
 ## 怎么读
 

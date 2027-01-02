@@ -534,6 +534,13 @@ def run_verify_stage(
             return StageResult("verify", False, f"storage I addressing check failed (exit {proc.returncode})")
         ran.append("storage-i-addressing")
 
+    smd57_script = repo_root / "scripts" / "check_smd57_deploy_config.py"
+    if smd57_script.is_file():
+        proc = _run_cmd([sys.executable, str(smd57_script)], cwd=repo_root)
+        if proc.returncode != 0:
+            return StageResult("verify", False, f"smd57 deploy config check failed (exit {proc.returncode})")
+        ran.append("smd57-deploy-config")
+
     return StageResult("verify", True, f"fallback verify passed ({', '.join(ran) or 'none'})")
 
 
