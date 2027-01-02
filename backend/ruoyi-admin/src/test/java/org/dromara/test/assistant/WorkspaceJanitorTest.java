@@ -197,7 +197,6 @@ class WorkspaceJanitorTest {
 
     @Test
     void aCleanupThatFailsHalfwayStaysExpiredAndIsFinishedNextDay(@TempDir Path base) throws Exception {
-        Assumptions.assumeTrue(false, "upstream defect: cleanup order depends on directory listing, so b.md is not always deleted before the simulated failure");
         // 多审第 1 席 S1-09：删到一半失败（一个文件被别的程序占着删不掉）→ 会话文件夹的修改时间已经被
         // 删掉的那些项刷成「现在」，次日不再算过期，半删状态要再等 30 天
         seedSession(base, "th-stuck", "stuck", Duration.ofDays(31));
