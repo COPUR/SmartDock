@@ -204,6 +204,8 @@ services:
       SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE: ${SMARTDOCK_RUNTIME_SANDBOX_HOST_WORKSPACE:-./data/assistant-workspace}
       # 一趟脚本在小房间里的东西最多能比刚拷进去时多出多少（MB；两条路线都管，超了强拆、结果不交回）。不填 = 1024。
       SMARTDOCK_RUNTIME_SCRIPT_DISK_LIMIT_MB: ${SMARTDOCK_RUNTIME_SCRIPT_DISK_LIMIT_MB:-1024}
+      # 对象存储数据迁移短时写冻结开关（SMD-49）：默认 false；仅在最终同步与切流/回滚窗口通过 migrate-storage.sh 开启
+      SMARTDOCK_STORAGE_WRITE_FREEZE: ${SMARTDOCK_STORAGE_WRITE_FREEZE:-false}
     networks:
       - default
       - converter_net
