@@ -1,0 +1,4 @@
+title = "SmartDock gitleaks configuration"
+
+[extend]
+useDefault = true
