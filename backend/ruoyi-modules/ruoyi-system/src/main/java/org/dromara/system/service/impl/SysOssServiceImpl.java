@@ -8,15 +8,12 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.constant.CacheNames;
 import org.dromara.common.core.domain.dto.OssDTO;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.service.OssService;
 import org.dromara.common.core.utils.DateUtils;
 import org.dromara.common.core.utils.MapstructUtils;
-
-import java.util.Date;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.core.utils.StreamUtils;
 import org.dromara.common.core.utils.StringUtils;
@@ -24,6 +21,8 @@ import org.dromara.common.core.utils.file.FileUtils;
 import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
+import org.dromara.common.oss.address.AddressMigrationState;
+import org.dromara.common.oss.address.OssAddressNormalizer;
 import org.dromara.common.oss.entity.UploadResult;
 import org.dromara.common.oss.enums.AccessPolicyType;
 import org.dromara.common.oss.factory.OssFactory;
@@ -33,6 +32,7 @@ import org.dromara.common.oss.port.ObjectStream;
 import org.dromara.common.oss.port.PutObjectCommand;
 import org.dromara.common.oss.port.StoredObject;
 import org.dromara.common.oss.profile.StorageBindingRegistry;
+import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.tenant.helper.TenantHelper;
 import org.dromara.system.domain.SysOss;
 import org.dromara.system.domain.SysOssExt;
@@ -44,11 +44,10 @@ import org.dromara.system.service.FileGuardChecker;
 import org.dromara.system.service.FileReviewGate;
 import org.dromara.system.service.ISysOssService;
 import org.dromara.system.service.StorageWriteFreezeGuard;
-import org.dromara.common.satoken.utils.LoginHelper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -61,8 +60,10 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 文件上传 服务层实现
@@ -72,6 +73,8 @@ import java.util.Map;
 @AllArgsConstructor
 @Service
 public class SysOssServiceImpl implements ISysOssService, OssService {
+
+    private static final int LEGACY_SERVICE_MAX_LEN = 20;
 
     private final SysOssMapper baseMapper;
 
@@ -93,6 +96,9 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
     /** 多桶/多用途 Profile 绑定注册表（SMD-51；显式装配时优先按 bizSource 路由到对应后端，未配置时回落 OssFactory） */
     private final ObjectProvider<StorageBindingRegistry> storageBindingRegistryProvider;
 
+    /** 地址无关 URL 解析器（SMD-53；供 URL 搜索过滤将完整 URL 解析为 storage_profile + object_key） */
+    private final ObjectProvider<OssAddressNormalizer> addressNormalizerProvider;
+
     public SysOssServiceImpl(
         SysOssMapper baseMapper,
         TransactionTemplate transactionTemplate,
@@ -108,39 +114,42 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
             fileReviewGateProvider,
             fileGuardCheckerProvider,
             storageWriteFreezeGuardProvider,
+            null,
             null
         );
     }
 
-    /**
-     * 查询OSS对象存储列表
-     *
-     * @param bo        OSS对象存储分页查询对象
-     * @param pageQuery 分页查询实体类
-     * @return 结果
-     */
+    public SysOssServiceImpl(
+        SysOssMapper baseMapper,
+        TransactionTemplate transactionTemplate,
+        ApplicationEventPublisher eventPublisher,
+        ObjectProvider<FileReviewGate> fileReviewGateProvider,
+        ObjectProvider<FileGuardChecker> fileGuardCheckerProvider,
+        ObjectProvider<StorageWriteFreezeGuard> storageWriteFreezeGuardProvider,
+        ObjectProvider<StorageBindingRegistry> storageBindingRegistryProvider
+    ) {
+        this(
+            baseMapper,
+            transactionTemplate,
+            eventPublisher,
+            fileReviewGateProvider,
+            fileGuardCheckerProvider,
+            storageWriteFreezeGuardProvider,
+            storageBindingRegistryProvider,
+            null
+        );
+    }
+
     @Override
     public TableDataInfo<SysOssVo> queryPageList(SysOssBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<SysOss> lqw = buildQueryWrapper(bo);
         Page<SysOssVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         List<SysOssVo> filterResult = StreamUtils.toList(result.getRecords(), this::matchingUrl);
-        // 12b 审查修复：oss 管理列表同样过审核闸门——被拦文件 url 置空串，
-        // 防待审文件直链经本端点外泄给仅持 system:oss:list 的角色
         applyReviewMask(filterResult);
         result.setRecords(filterResult);
         return TableDataInfo.build(result);
     }
 
-    /**
-     * 根据一组 ossIds 获取对应的 SysOssVo 列表
-     *
-     * <p>12b：尾部经审核闸门批量判定，被拦截文件替换为占位副本（保留 ossId/originalName，
-     * url 置空串非 null，带 reviewStatus/rejectReason，合同#10）。必须新建副本而非原地改——
-     * getById 返回的是 SYS_OSS 缓存同一实例，原地改会把"审核中"状态泄漏给其他用户。</p>
-     *
-     * @param ossIds 一组文件在数据库中的唯一标识集合
-     * @return 包含 SysOssVo 对象的列表
-     */
     @Override
     public List<SysOssVo> listByIds(Collection<Long> ossIds) {
         List<SysOssVo> list = new ArrayList<>();
@@ -151,7 +160,6 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
                 try {
                     list.add(this.matchingUrl(vo));
                 } catch (Exception ignored) {
-                    // 如果oss异常无法连接则将数据直接返回
                     list.add(vo);
                 }
             }
@@ -160,13 +168,6 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         return list;
     }
 
-    /**
-     * 12b 审核遮蔽（listByIds / queryPageList 共用尾部）：
-     * 被拦截文件替换为占位副本（保留 ossId/originalName，url 置空串非 null，带
-     * reviewStatus/rejectReason，合同#10）；上传人本人单保留 url 仅补状态供前端打标。
-     * 必须新建副本而非原地改——getById 返回的是 SYS_OSS 缓存同一实例，
-     * 原地改会把"审核中"状态泄漏给其他用户。
-     */
     private void applyReviewMask(List<SysOssVo> list) {
         FileReviewGate gate = fileReviewGateProvider.getIfAvailable();
         if (gate == null || list.isEmpty()) {
@@ -181,24 +182,18 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
                 list.set(i, buildReviewPlaceholder(vo, b));
             }
         }
-        // 上传人自见标记：本人 PENDING/REJECTED 文件对本人可见（url 保留），仅补状态供前端打标——
-        // 同样换副本，不改缓存实例
         Map<Long, FileReviewGate.ReviewBlock> owned = gate.uploaderStatusMap(idList);
         for (int i = 0; i < list.size(); i++) {
             SysOssVo vo = list.get(i);
             FileReviewGate.ReviewBlock b = owned.get(vo.getOssId());
             if (b != null && vo.getReviewStatus() == null) {
                 SysOssVo marked = buildReviewPlaceholder(vo, b);
-                // 与被拦占位的差异：本人文件可见，保留预签名 url
                 marked.setUrl(vo.getUrl());
                 list.set(i, marked);
             }
         }
     }
 
-    /**
-     * 构建被拦截文件的占位副本（不改缓存实例；字段契约见合同#10）
-     */
     private SysOssVo buildReviewPlaceholder(SysOssVo vo, FileReviewGate.ReviewBlock b) {
         SysOssVo placeholder = new SysOssVo();
         placeholder.setOssId(vo.getOssId());
@@ -206,26 +201,18 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         placeholder.setOriginalName(vo.getOriginalName());
         placeholder.setFileSuffix(vo.getFileSuffix());
         placeholder.setService(vo.getService());
+        placeholder.setStorageProfile(vo.getStorageProfile());
+        placeholder.setObjectKey(vo.getObjectKey());
+        placeholder.setAddressState(vo.getAddressState());
         placeholder.setCreateTime(vo.getCreateTime());
         placeholder.setCreateBy(vo.getCreateBy());
         placeholder.setCreateByName(vo.getCreateByName());
-        // url 置空串（非 null/undefined），前端按 reviewStatus 打"审核中/已驳回"标记
         placeholder.setUrl("");
         placeholder.setReviewStatus(b.status());
         placeholder.setRejectReason(b.reason());
         return placeholder;
     }
 
-    /**
-     * 根据一组 ossIds 获取对应文件的 URL 列表
-     *
-     * <p>⚠️ 红线（12b）：本方法不过文件审核闸门，直接出预签名 URL。当前唯一调用方
-     * OssUrlTranslationImpl 无人使用（全仓 VO 未挂 OSS 翻译注解）。任何新 VO 想挂
-     * OSS_ID_TO_URL 翻译前必须先接入闸门，否则成为待审文件内容泄露旁路。</p>
-     *
-     * @param ossIds 以逗号分隔的 ossId 字符串
-     * @return 以逗号分隔的文件 URL 字符串
-     */
     @Override
     public String selectUrlByIds(String ossIds) {
         List<String> list = new ArrayList<>();
@@ -236,7 +223,6 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
                 try {
                     list.add(this.matchingUrl(vo).getUrl());
                 } catch (Exception ignored) {
-                    // 如果oss异常无法连接则将数据直接返回
                     list.add(vo.getUrl());
                 }
             }
@@ -254,7 +240,6 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
                     vo.setUrl(this.matchingUrl(vo).getUrl());
                     list.add(BeanUtil.toBean(vo, OssDTO.class));
                 } catch (Exception ignored) {
-                    // 如果oss异常无法连接则将数据直接返回
                     list.add(BeanUtil.toBean(vo, OssDTO.class));
                 }
             }
@@ -262,7 +247,7 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         return list;
     }
 
-    private LambdaQueryWrapper<SysOss> buildQueryWrapper(SysOssBo bo) {
+    LambdaQueryWrapper<SysOss> buildQueryWrapper(SysOssBo bo) {
         Map<String, Object> params = bo.getParams();
         Date beginCreateTime = DateUtils.parseDate(params.get("beginCreateTime"));
         Date endCreateTime = DateUtils.parseDate(params.get("endCreateTime"));
@@ -270,7 +255,24 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         lqw.like(StringUtils.isNotBlank(bo.getFileName()), SysOss::getFileName, bo.getFileName());
         lqw.like(StringUtils.isNotBlank(bo.getOriginalName()), SysOss::getOriginalName, bo.getOriginalName());
         lqw.eq(StringUtils.isNotBlank(bo.getFileSuffix()), SysOss::getFileSuffix, bo.getFileSuffix());
-        lqw.eq(StringUtils.isNotBlank(bo.getUrl()), SysOss::getUrl, bo.getUrl());
+
+        // SMD-53 (v_sketch §12.3): URL search/filtering resolves incoming URLs to canonical storage_profile + object_key
+        if (StringUtils.isNotBlank(bo.getUrl())) {
+            Optional<ObjectRef> resolvedRef = tryResolveSearchUrl(bo.getUrl(), bo.getService());
+            if (resolvedRef.isPresent()) {
+                ObjectRef ref = resolvedRef.get();
+                lqw.and(w -> w
+                    .and(inner -> inner.eq(SysOss::getStorageProfile, ref.profile()).eq(SysOss::getObjectKey, ref.key()))
+                    .or()
+                    .eq(SysOss::getUrl, bo.getUrl())
+                );
+            } else {
+                lqw.eq(SysOss::getUrl, bo.getUrl());
+            }
+        }
+
+        lqw.eq(StringUtils.isNotBlank(bo.getStorageProfile()), SysOss::getStorageProfile, bo.getStorageProfile());
+        lqw.eq(StringUtils.isNotBlank(bo.getObjectKey()), SysOss::getObjectKey, bo.getObjectKey());
         lqw.between(beginCreateTime != null && endCreateTime != null,
             SysOss::getCreateTime, beginCreateTime, endCreateTime);
         lqw.eq(ObjectUtil.isNotNull(bo.getCreateBy()), SysOss::getCreateBy, bo.getCreateBy());
@@ -279,22 +281,23 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         return lqw;
     }
 
-    /**
-     * 根据 ossId 从缓存或数据库中获取 SysOssVo 对象
-     *
-     * @param ossId 文件在数据库中的唯一标识
-     * @return SysOssVo 对象，包含文件信息
-     */
+    private Optional<ObjectRef> tryResolveSearchUrl(String rawUrl, String serviceHint) {
+        if (addressNormalizerProvider == null) {
+            return Optional.empty();
+        }
+        OssAddressNormalizer normalizer = addressNormalizerProvider.getIfAvailable();
+        if (normalizer == null) {
+            return Optional.empty();
+        }
+        return normalizer.tryResolveUrl(rawUrl, serviceHint);
+    }
+
     @Cacheable(cacheNames = CacheNames.SYS_OSS, key = "#ossId")
     @Override
     public SysOssVo getById(Long ossId) {
         return baseMapper.selectVoById(ossId);
     }
 
-    // 复审P0修正(批三 2026-09-22): 缓存管理器是事务感知装饰器(PlusSpringCacheManager
-    // transactionAware=true), @CacheEvict 的 evict 本就自动推迟到提交后执行(回滚则跳过),
-    // 无需也不应手工注册 afterCommit——在 afterCommit 回调里再走装饰器 evict 会被二次
-    // 推迟注册而丢弃(快照已取), 改名后旧名滞留 30 天缓存。此前"evict 早于提交"的判断是误报。
     @CacheEvict(cacheNames = CacheNames.SYS_OSS, key = "#ossId")
     @Override
     public boolean updateOriginalName(Long ossId, String originalName) {
@@ -307,13 +310,6 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
                 .eq(SysOss::getOssId, ossId)) > 0;
     }
 
-
-    /**
-     * 文件下载方法，支持一次性下载完整文件
-     *
-     * @param ossId    OSS对象ID
-     * @param response HttpServletResponse对象，用于设置响应头和向客户端发送文件内容
-     */
     @Override
     public void download(Long ossId, HttpServletResponse response) throws IOException {
         checkReviewVisible(ossId);
@@ -321,10 +317,11 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         if (ObjectUtil.isNull(sysOss)) {
             throw new ServiceException("文件数据不存在!");
         }
+        ObjectRef ref = resolveCanonicalObjectRefForRead(sysOss);
         FileUtils.setAttachmentResponseHeader(response, sysOss.getOriginalName());
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE + "; charset=UTF-8");
-        ObjectStoragePort storage = resolvePortForService(sysOss.getService());
-        try (ObjectStream stream = storage.get(ObjectRef.of(sysOss.getService(), sysOss.getFileName()))) {
+        ObjectStoragePort storage = resolvePortForService(ref.profile());
+        try (ObjectStream stream = storage.get(ref)) {
             if (stream.contentLength() >= 0) {
                 response.setContentLengthLong(stream.contentLength());
             }
@@ -332,13 +329,6 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         }
     }
 
-    /**
-     * 文件预览方法，以正确的 Content-Type 流式输出到 response
-     * 与 download 的区别：不设 attachment 头、Content-Type 用真实 MIME，便于浏览器内联预览
-     *
-     * @param ossId    OSS对象ID
-     * @param response HttpServletResponse对象
-     */
     @Override
     public void preview(Long ossId, HttpServletResponse response) throws IOException {
         checkReviewVisible(ossId);
@@ -346,7 +336,7 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         if (ObjectUtil.isNull(sysOss)) {
             throw new ServiceException("文件数据不存在!");
         }
-        // 优先用上传时存的 contentType，读不到则按后缀推断
+        ObjectRef ref = resolveCanonicalObjectRefForRead(sysOss);
         String contentType = null;
         SysOssExt ext = parseExt(sysOss.getExt1());
         if (ext != null && StringUtils.isNotBlank(ext.getContentType())) {
@@ -356,8 +346,8 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
             contentType = FileUtils.getMimeType(sysOss.getFileSuffix());
         }
         response.setContentType(contentType);
-        ObjectStoragePort storage = resolvePortForService(sysOss.getService());
-        try (ObjectStream stream = storage.get(ObjectRef.of(sysOss.getService(), sysOss.getFileName()))) {
+        ObjectStoragePort storage = resolvePortForService(ref.profile());
+        try (ObjectStream stream = storage.get(ref)) {
             if (stream.contentLength() >= 0) {
                 response.setContentLengthLong(stream.contentLength());
             }
@@ -365,9 +355,6 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         }
     }
 
-    /**
-     * 解析 SysOss.ext1（JSON 字符串）为 SysOssExt，解析失败返回 null
-     */
     private SysOssExt parseExt(String ext1) {
         if (StringUtils.isBlank(ext1)) {
             return null;
@@ -379,39 +366,17 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         }
     }
 
-    /**
-     * 上传 MultipartFile 到对象存储服务，并保存文件信息到数据库（来源埋点 OTHER）
-     *
-     * @param file 要上传的 MultipartFile 对象
-     * @return 上传成功后的 SysOssVo 对象，包含文件信息
-     * @throws ServiceException 如果上传过程中发生异常，则抛出 ServiceException 异常
-     */
     @Override
     public SysOssVo upload(MultipartFile file) {
         return upload(file, "OTHER", null);
     }
 
-    /**
-     * 上传 MultipartFile 到对象存储服务，并保存文件信息到数据库（12b 带审核埋点）
-     *
-     * <p>事务边界：OSS HTTP 上传在事务外（慢操作不占连接）；sys_oss 插入与 dcs 审核建单
-     * 通过 TransactionTemplate + 同步事件收进同一短事务；事务失败则补偿删除已上传对象
-     * （fail-closed，不留孤儿对象，合同#1）。</p>
-     *
-     * @param file      要上传的 MultipartFile 对象
-     * @param bizSource 来源埋点（仅展示，不作为免审依据）
-     * @param missionId 关联任务ID（可空）
-     * @return 上传成功后的 SysOssVo 对象，reviewStatus=PENDING/SKIPPED
-     */
     @Override
     public SysOssVo upload(MultipartFile file, String bizSource, Long missionId) {
         assertStorageWritable("upload");
         if (ObjectUtil.isNull(file) || file.isEmpty()) {
             throw new ServiceException("上传文件不能为空");
         }
-        // file-guard 前置检测（批二，Q2=C 分层混合）：拒传(DENY)以异常抛出，必须发生在
-        // 对象落 MinIO 之前；强制进审(REVIEW)信号经 OssFileUploadedEvent.guardReason
-        // 传给 dcs 监听器建单。dcs 未装配(guard=null)时零行为变化。
         FileGuardChecker guard = fileGuardCheckerProvider.getIfAvailable();
         String guardRisk = guard != null ? guard.checkUpload(file) : null;
         String originalfileName = file.getOriginalFilename();
@@ -441,33 +406,20 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         SysOssVo vo;
         try {
             vo = transactionTemplate.execute(st -> {
-                // sys_oss 插入（雪花ID回填）→ 同步事件让 dcs 监听器同事务建审核单
                 SysOssVo v = buildResultEntity(originalfileName, suffix, storage.profileName(), uploadResult, ext1);
                 event.setOssId(v.getOssId());
                 eventPublisher.publishEvent(event);
                 return v;
             });
         } catch (Exception e) {
-            // 建单失败=整体失败：补偿删除已上传的 OSS 对象，防"对象在库无记录"的孤儿
             storage.delete(objectRef);
             throw e;
         }
-        // 监听器未改写（dcs 未装配/直通）按 SKIPPED 兜底，前端统一按"免审"处理
         String reviewStatus = StringUtils.isBlank(event.getReviewStatus()) ? "SKIPPED" : event.getReviewStatus();
         vo.setReviewStatus(reviewStatus);
         return vo;
     }
 
-    /**
-     * 上传文件到对象存储服务，并保存文件信息到数据库
-     *
-     * <p>⚠️ 红线（12b + file-guard）：本路径不发布 OssFileUploadedEvent、不接 FileGuardChecker
-     * 安全检测，绕过审核建单与拒传/进审；当前全仓库无调用方。若未来启用，必须先接入
-     * 审核事件与 file-guard 前置检测，否则成为免审+免检旁路。</p>
-     *
-     * @param file 要上传的文件对象
-     * @return 上传成功后的 SysOssVo 对象，包含文件信息
-     */
     @Override
     public SysOssVo upload(File file) {
         assertStorageWritable("upload");
@@ -493,28 +445,57 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
             .build();
         SysOssExt ext1 = new SysOssExt();
         ext1.setFileSize(length);
-        // 保存文件信息
         return buildResultEntity(originalfileName, suffix, storage.profileName(), uploadResult, ext1);
     }
 
     @NotNull
-    private SysOssVo buildResultEntity(String originalfileName, String suffix, String configKey, UploadResult uploadResult, SysOssExt ext1) {
+    private SysOssVo buildResultEntity(
+        String originalfileName,
+        String suffix,
+        String profileName,
+        UploadResult uploadResult,
+        SysOssExt ext1
+    ) {
         SysOss oss = new SysOss();
+        // Expand phase (v_sketch §12.3): write canonical storage_profile + object_key AND transitional compatibility columns
+        oss.setStorageProfile(profileName);
+        oss.setObjectKey(uploadResult.getFilename());
+        oss.setAddressState(AddressMigrationState.MIGRATED.name());
         oss.setUrl(uploadResult.getUrl());
         oss.setFileSuffix(suffix);
         oss.setFileName(uploadResult.getFilename());
         oss.setOriginalName(originalfileName);
-        oss.setService(configKey);
+        oss.setService(truncateLegacyServiceAlias(profileName));
         oss.setExt1(JsonUtils.toJsonString(ext1));
         baseMapper.insert(oss);
+
         SysOssVo sysOssVo = MapstructUtils.convert(oss, SysOssVo.class);
+        if (sysOssVo == null) {
+            sysOssVo = new SysOssVo();
+            sysOssVo.setOssId(oss.getOssId());
+            sysOssVo.setFileName(oss.getFileName());
+            sysOssVo.setOriginalName(oss.getOriginalName());
+            sysOssVo.setFileSuffix(oss.getFileSuffix());
+            sysOssVo.setUrl(oss.getUrl());
+            sysOssVo.setExt1(oss.getExt1());
+            sysOssVo.setService(oss.getService());
+            sysOssVo.setStorageProfile(oss.getStorageProfile());
+            sysOssVo.setObjectKey(oss.getObjectKey());
+            sysOssVo.setAddressState(oss.getAddressState());
+        }
         return this.matchingUrl(sysOssVo);
     }
 
-    /**
-     * 12b 审核可见性拦截：dcs 闸门判定不可见即拒（无闸门/功能关=直通）。
-     * 放在 getById 之前——先审后可见，缓存元数据都不必取。
-     */
+    private static String truncateLegacyServiceAlias(String profileName) {
+        if (profileName == null || profileName.isBlank()) {
+            return "minio";
+        }
+        String trimmed = profileName.trim();
+        return trimmed.length() <= LEGACY_SERVICE_MAX_LEN
+            ? trimmed
+            : trimmed.substring(0, LEGACY_SERVICE_MAX_LEN);
+    }
+
     private void checkReviewVisible(Long ossId) {
         FileReviewGate gate = fileReviewGateProvider.getIfAvailable();
         if (gate != null && !gate.isVisibleToCurrentUser(ossId)) {
@@ -533,40 +514,34 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
     }
 
     /**
-     * 删除OSS对象存储
-     *
-     * <p>12b：删除同事务级联闭单（PENDING 审核单置 REJECTED，reason='源文件已删除'，
-     * 合同#11）+ 逐 id 清 SYS_OSS 缓存（防删后仍从 30 天缓存读出旧记录）。</p>
-     *
-     * @param ids     OSS对象ID串
-     * @param isValid 判断是否需要校验
-     * @return 结果
+     * 删除OSS对象存储（SMD-53 / v_sketch §12.3 &amp; E9 / E24）：
+     * 仅按规范 {@code ObjectRef(storageProfile, objectKey)}（或尚未迁移行的可信 {@code service + fileName}）删除，
+     * 彻底移除从完整 {@code sys_oss.url} 剥离前缀猜 key 的脆弱逻辑；
+     * 若记录处于 {@code QUARANTINED} 状态或缺少规范对象键，则拒绝删除直至人工修复，绝不误删或漏删。
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         assertStorageWritable("delete");
-        if (isValid) {
-            // 做一些业务上的校验,判断是否需要校验
-        }
         List<SysOss> list = baseMapper.selectByIds(ids);
         for (SysOss sysOss : list) {
-            ObjectStoragePort storage = resolvePortForService(sysOss.getService());
-            String key = StringUtils.isNotBlank(sysOss.getFileName())
-                ? sysOss.getFileName()
-                : storage.resolveKey(sysOss.getUrl());
-            storage.delete(ObjectRef.of(sysOss.getService(), key));
+            if (AddressMigrationState.QUARANTINED.name().equalsIgnoreCase(sysOss.getAddressState())) {
+                throw new ServiceException(
+                    "E24: 对象记录(ossId=" + sysOss.getOssId() + ")处于地址隔离(QUARANTINED)状态，修复前拒绝删除"
+                );
+            }
+            if (AddressMigrationState.EXTERNAL.name().equalsIgnoreCase(sysOss.getAddressState())) {
+                // E25: 外部第三方链接不属于本系统对象存储，仅删除数据库引用记录，不向对象存储发删除请求
+                continue;
+            }
+            ObjectRef ref = resolveCanonicalObjectRefForDelete(sysOss);
+            ObjectStoragePort storage = resolvePortForService(ref.profile());
+            storage.delete(ref);
         }
-        // 级联闭单：闸门方法不看开关（存量待审单照样闭，Q4-A）
         FileReviewGate gate = fileReviewGateProvider.getIfAvailable();
         if (gate != null) {
             gate.onOssDeleted(new ArrayList<>(ids));
         }
-        // 逐 id 清缓存：须经 AOP 代理调用才生效（自调用绕过代理）。
-        // 复审P1修正(批三 2026-09-22): 原先手工注册 afterCommit 再调注解 evict 是空转——
-        // afterCommit 回调里同步上下文仍活跃, 事务感知装饰器会把 evict 二次推迟注册而被丢弃,
-        // 删除后旧记录滞留 30 天缓存成幽灵行。缓存管理器 transactionAware=true, 直接走注解
-        // evict 本就自动推迟到提交后执行(回滚跳过), 并发 getById 的灌回也会被随后的 evict 清掉。
         List<Long> evictIds = List.copyOf(ids);
         SysOssServiceImpl evictProxy = SpringUtils.getAopProxy(this);
         boolean deleted = baseMapper.deleteByIds(ids) > 0;
@@ -576,23 +551,69 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
         return deleted;
     }
 
-    /**
-     * SYS_OSS 单条缓存清除（仅供代理调用；方法体故意为空，清缓存动作由注解完成）
-     */
+    private static ObjectRef resolveCanonicalObjectRefForDelete(SysOss sysOss) {
+        String profile = StringUtils.isNotBlank(sysOss.getStorageProfile())
+            ? sysOss.getStorageProfile().trim()
+            : (StringUtils.isNotBlank(sysOss.getService()) ? sysOss.getService().trim() : null);
+        String key = StringUtils.isNotBlank(sysOss.getObjectKey())
+            ? sysOss.getObjectKey().trim()
+            : (StringUtils.isNotBlank(sysOss.getFileName()) ? sysOss.getFileName().trim() : null);
+
+        if (profile == null || key == null
+            || key.startsWith("http://") || key.startsWith("https://")) {
+            throw new ServiceException(
+                "E9/E24: 对象记录(ossId=" + sysOss.getOssId()
+                    + ")缺少规范 storage_profile / object_key，禁止从遗留完整 URL 猜测删除"
+            );
+        }
+        return ObjectRef.of(profile, key);
+    }
+
+    private static ObjectRef resolveCanonicalObjectRefForRead(SysOssVo sysOss) {
+        if (AddressMigrationState.QUARANTINED.name().equalsIgnoreCase(sysOss.getAddressState())) {
+            throw new ServiceException("E24: 对象记录处于地址隔离状态，修复前暂不可读取");
+        }
+        if (AddressMigrationState.EXTERNAL.name().equalsIgnoreCase(sysOss.getAddressState())) {
+            throw new ServiceException("E25: 外部 URL 记录不支持通过内部对象存储流直接下载");
+        }
+        String profile = StringUtils.isNotBlank(sysOss.getStorageProfile())
+            ? sysOss.getStorageProfile().trim()
+            : sysOss.getService();
+        String key = StringUtils.isNotBlank(sysOss.getObjectKey())
+            ? sysOss.getObjectKey().trim()
+            : sysOss.getFileName();
+        return ObjectRef.of(profile, key);
+    }
+
     @CacheEvict(cacheNames = CacheNames.SYS_OSS, key = "#ossId")
     public void evictOssCache(Long ossId) {
     }
 
     /**
-     * 桶类型为 private 的URL 修改为临时URL时长为120s
-     *
-     * @param oss OSS对象
-     * @return oss 匹配Url的OSS对象
+     * 读取时从活跃 Profile 动态生成返回 URL（v_sketch §12.3 / SMD-53）：
+     * EXTERNAL 原样保留；QUARANTINED 不猜测动态地址；受管记录按 {@code ObjectRef(profile, key)}
+     * 在公开桶生成活跃 Profile 公开地址、在私有或不支持匿名读桶生成 120 秒预签名 GET 地址。
      */
-    private SysOssVo matchingUrl(SysOssVo oss) {
-        ObjectStoragePort storage = resolvePortForService(oss.getService());
+    SysOssVo matchingUrl(SysOssVo oss) {
+        if (AddressMigrationState.EXTERNAL.name().equalsIgnoreCase(oss.getAddressState())
+            || AddressMigrationState.QUARANTINED.name().equalsIgnoreCase(oss.getAddressState())) {
+            return oss;
+        }
+        String profile = StringUtils.isNotBlank(oss.getStorageProfile())
+            ? oss.getStorageProfile().trim()
+            : oss.getService();
+        String key = StringUtils.isNotBlank(oss.getObjectKey())
+            ? oss.getObjectKey().trim()
+            : oss.getFileName();
+        if (StringUtils.isBlank(profile) || StringUtils.isBlank(key)) {
+            return oss;
+        }
+        ObjectStoragePort storage = resolvePortForService(profile);
+        ObjectRef ref = ObjectRef.of(profile, key);
         if (AccessPolicyType.PRIVATE == storage.accessPolicy() || !storage.capabilities().anonymousRead()) {
-            oss.setUrl(storage.presignGet(ObjectRef.of(oss.getService(), oss.getFileName()), Duration.ofSeconds(120)).url());
+            oss.setUrl(storage.presignGet(ref, Duration.ofSeconds(120)).url());
+        } else {
+            oss.setUrl(storage.publicUrl(ref));
         }
         return oss;
     }
@@ -618,9 +639,13 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
             if (bindingRegistry != null) {
                 String tenantId = StringUtils.blankToDefault(TenantHelper.getTenantId(), "000000");
                 try {
-                    return bindingRegistry.resolve(tenantId, serviceOrProfile).port();
+                    return bindingRegistry.resolvePortForProfileName(tenantId, serviceOrProfile);
                 } catch (Exception ignored) {
-                    // 旧记录按 config_key 回落 OssFactory
+                    try {
+                        return bindingRegistry.resolve(tenantId, serviceOrProfile).port();
+                    } catch (Exception ignoredToo) {
+                        // 旧记录按 config_key 回落 OssFactory
+                    }
                 }
             }
         }

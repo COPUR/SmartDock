@@ -38,7 +38,7 @@ public class SysOss extends TenantEntity {
     private String fileSuffix;
 
     /**
-     * URL地址
+     * URL地址（兼容过渡字段；规范地址为 storageProfile + objectKey，SMD-53）
      */
     private String url;
 
@@ -48,8 +48,28 @@ public class SysOss extends TenantEntity {
     private String ext1;
 
     /**
-     * 服务商
+     * 服务商（20 字符旧别名兼容列；新 Profile 名写入 storageProfile）
      */
     private String service;
+
+    /**
+     * 规范存储 Profile 名称（varchar 64，v_sketch §12.3 / SMD-53）
+     */
+    private String storageProfile;
+
+    /**
+     * 规范对象键（varchar 1024，v_sketch §12.3 / SMD-53）
+     */
+    private String objectKey;
+
+    /**
+     * 地址迁移状态：PENDING / MIGRATED / EXTERNAL / QUARANTINED（SMD-53）
+     */
+    private String addressState;
+
+    /**
+     * 地址隔离原因（E23 / E24 冲突或未知前缀时记录原因，未解决前拒绝删除）
+     */
+    private String quarantineReason;
 
 }

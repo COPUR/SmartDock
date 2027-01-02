@@ -146,6 +146,7 @@ WITH expected(t) AS (VALUES
   ('public.sys_notice_read'),
   ('public.sys_oper_log'),
   ('public.sys_oss'),
+  ('public.sys_oss_address_mapping'),
   ('public.sys_oss_config'),
   ('public.sys_post'),
   ('public.sys_role'),

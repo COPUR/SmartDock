@@ -597,7 +597,7 @@ class StorageMigrationDTest {
             assertThat(ossClient.getIsHttps()).isEqualTo("http://");
             assertThat(ossClient.getAccessPolicy()).isEqualTo(AccessPolicyType.PUBLIC);
             assertThat(ossClient.checkPropertiesSame(props)).isTrue();
-            assertThat(ossClient.removeBaseUrl("http://127.0.0.1/oss/smartdock/a/b.txt")).isEqualTo("a/b.txt");
+            assertThat(adapter.resolveKey("http://127.0.0.1/oss/smartdock/a/b.txt")).isEqualTo("a/b.txt");
 
             UploadResult suffixBytes = ossClient.uploadSuffix(payload, ".txt", "text/plain");
             assertThat(suffixBytes.getUrl()).contains("/oss/smartdock/");
@@ -623,7 +623,7 @@ class StorageMigrationDTest {
 
             assertThat(ossClient.createPresignedGetUrl("a/b.txt", Duration.ofSeconds(60))).contains("sig=1");
             assertThat(ossClient.createPresignedPutUrl("a/b.txt", Duration.ofSeconds(60), Map.of())).contains("put=1");
-            ossClient.delete("http://127.0.0.1/oss/smartdock/a/b.txt");
+            ossClient.delete("a/b.txt");
         }
 
         // Non-multipart + unsupported presign adapter branch + custom port OssClient fallback

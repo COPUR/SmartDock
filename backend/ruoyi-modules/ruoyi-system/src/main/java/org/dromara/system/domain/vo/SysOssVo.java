@@ -43,7 +43,7 @@ public class SysOssVo implements Serializable {
     private String fileSuffix;
 
     /**
-     * URL地址
+     * URL地址（读取时由活跃 Profile 动态生成，SMD-53）
      */
     private String url;
 
@@ -74,6 +74,26 @@ public class SysOssVo implements Serializable {
     private String service;
 
     /**
+     * 规范存储 Profile 名称（SMD-53）
+     */
+    private String storageProfile;
+
+    /**
+     * 规范对象键（SMD-53）
+     */
+    private String objectKey;
+
+    /**
+     * 地址迁移状态（PENDING / MIGRATED / EXTERNAL / QUARANTINED，SMD-53）
+     */
+    private String addressState;
+
+    /**
+     * 地址隔离原因（SMD-53）
+     */
+    private String quarantineReason;
+
+    /**
      * 审核状态（12b，非库表字段）：PENDING 待审 / REJECTED 已驳回；被拦截回显时由 gate 填充
      */
     private String reviewStatus;
@@ -82,6 +102,5 @@ public class SysOssVo implements Serializable {
      * 驳回理由（12b，非库表字段）：REJECTED 时由 gate 填充，供前端展示"未通过原因"
      */
     private String rejectReason;
-
 
 }

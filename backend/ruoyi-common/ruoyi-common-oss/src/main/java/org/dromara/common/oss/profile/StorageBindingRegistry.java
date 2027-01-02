@@ -81,6 +81,26 @@ public class StorageBindingRegistry {
         return resolve(tenantId, purpose);
     }
 
+    /**
+     * Resolves a canonical {@code storage_profile} name (or migration target profile name) within {@code tenantId}
+     * to its bound {@link ObjectStoragePort} (or standalone profile port if not bound to a logical bucket),
+     * enforcing tenant isolation (v_sketch §12.3 / SMD-53).
+     */
+    public ObjectStoragePort resolvePortForProfileName(String tenantId, String profileName) {
+        if (tenantId == null || tenantId.isBlank() || profileName == null || profileName.isBlank()) {
+            throw new OssException("resolvePortForProfileName requires non-blank tenantId and profileName");
+        }
+        String normalizedTenant = tenantId.trim();
+        String normalizedProfile = profileName.trim();
+        for (StorageBindingDefinition binding : profileRegistry.bindingsForTenant(normalizedTenant)) {
+            if (normalizedProfile.equals(binding.profileName())
+                || normalizedProfile.equals(binding.migrationTargetProfileName())) {
+                return toResolved(binding).port();
+            }
+        }
+        return profileRegistry.portForProfile(normalizedTenant, normalizedProfile);
+    }
+
     private ResolvedStorageBinding toResolved(StorageBindingDefinition binding) {
         StorageProfileDefinition profile = profileRegistry.findProfile(binding.tenantId(), binding.profileName())
             .orElseThrow(() -> new OssException(

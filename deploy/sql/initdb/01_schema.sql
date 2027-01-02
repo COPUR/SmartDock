@@ -2596,14 +2596,18 @@ CREATE TABLE public.sys_oss (
     file_name character varying(255) DEFAULT ''::character varying NOT NULL,
     original_name character varying(255) DEFAULT ''::character varying NOT NULL,
     file_suffix character varying(10) DEFAULT ''::character varying NOT NULL,
-    url character varying(500) DEFAULT ''::character varying NOT NULL,
+    url character varying(500) DEFAULT ''::character varying,
     ext1 character varying(500) DEFAULT ''::character varying,
     create_dept bigint,
     create_by bigint,
     create_time timestamp(6) without time zone,
     update_by bigint,
     update_time timestamp(6) without time zone,
-    service character varying(20) DEFAULT 'minio'::character varying
+    service character varying(20) DEFAULT 'minio'::character varying,
+    storage_profile character varying(64),
+    object_key character varying(1024),
+    address_state character varying(20),
+    quarantine_reason character varying(500)
 );
 
 
@@ -6290,3 +6294,33 @@ COMMENT ON COLUMN public.assistant_conversation_share.revoked_at IS '撤销时�
 COMMENT ON COLUMN public.assistant_conversation_share.last_access_time IS '最近一次访问时间';
 COMMENT ON COLUMN public.assistant_conversation_share.access_count IS '累计访问/导入次数';
 COMMENT ON COLUMN public.assistant_conversation_share.create_time IS '创建时间';
+
+--
+-- 2027-01-02 对象存储地址无关化与一次性 URL 归一化（SMD-53 / Storage Migration Card I；与迁移 20270102_storage_address_independence.sql 同步）
+--
+CREATE INDEX idx_sys_oss_profile_key
+    ON public.sys_oss USING btree (tenant_id, storage_profile, object_key);
+
+CREATE TABLE public.sys_oss_address_mapping (
+    id bigint NOT NULL,
+    tenant_id character varying(20) DEFAULT '000000'::character varying NOT NULL,
+    oss_id bigint NOT NULL,
+    original_service character varying(20),
+    sanitized_original_url character varying(500),
+    resolved_profile character varying(64),
+    resolved_object_key character varying(1024),
+    resulting_state character varying(20) NOT NULL,
+    del_flag character(1) DEFAULT '0'::bpchar NOT NULL,
+    create_time timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_sys_oss_address_mapping PRIMARY KEY (id)
+);
+
+CREATE UNIQUE INDEX uk_sys_oss_address_mapping_oss_id
+    ON public.sys_oss_address_mapping USING btree (tenant_id, oss_id)
+    WHERE del_flag = '0';
+
+COMMENT ON COLUMN public.sys_oss.storage_profile IS '规范存储 Profile 名称（SMD-53 地址无关化；突破 service 20 字符限制）';
+COMMENT ON COLUMN public.sys_oss.object_key IS '规范对象键（SMD-53 地址无关化；删除与读取仅按 profile + key 寻址）';
+COMMENT ON COLUMN public.sys_oss.address_state IS '地址迁移状态：PENDING / MIGRATED / EXTERNAL / QUARANTINED（SMD-53）';
+COMMENT ON COLUMN public.sys_oss.quarantine_reason IS '地址隔离原因（E23 未知/歧义前缀或 E24 url 与 file_name 冲突，解决前拒绝删除）';
+COMMENT ON TABLE public.sys_oss_address_mapping IS '对象存储地址归一化观察期回滚映射表（SMD-53）：不存预签名密钥查询参数';
