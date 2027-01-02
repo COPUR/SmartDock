@@ -23,6 +23,9 @@ import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.oss.factory.OssFactory;
+import org.dromara.common.oss.port.ObjectRef;
+import org.dromara.common.oss.port.ObjectStoragePort;
+import org.dromara.common.oss.port.ObjectStream;
 import org.dromara.system.domain.vo.SysOssVo;
 import org.springframework.stereotype.Service;
 
@@ -78,7 +81,9 @@ public class OssTextExtractor {
         }
         byte[] bytes;
         boolean oversize;
-        try (InputStream in = OssFactory.instance(oss.getService()).getObjectContent(oss.getFileName())) {
+        ObjectStoragePort storage = OssFactory.port(oss.getService());
+        try (ObjectStream stream = storage.get(ObjectRef.of(oss.getService(), oss.getFileName()));
+             InputStream in = stream.inputStream()) {
             ReadOutcome outcome = readUpTo(in, capBytes);
             bytes = outcome.bytes();
             oversize = outcome.oversize();
@@ -117,7 +122,9 @@ public class OssTextExtractor {
             throw new ServiceException("文件不存在");
         }
         byte[] bytes;
-        try (InputStream in = OssFactory.instance(oss.getService()).getObjectContent(oss.getFileName())) {
+        ObjectStoragePort storage = OssFactory.port(oss.getService());
+        try (ObjectStream stream = storage.get(ObjectRef.of(oss.getService(), oss.getFileName()));
+             InputStream in = stream.inputStream()) {
             bytes = readCapped(in, maxBytes, overLimitMessage);
         } catch (ServiceException e) {
             throw e;

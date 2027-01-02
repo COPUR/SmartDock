@@ -224,6 +224,14 @@ smartdock:
     # 全新空库首次创建负责人口令（≥16 位）；外部 YAML 可覆盖 smartdock.bootstrap.token
     token: ${SMARTDOCK_BOOTSTRAP_TOKEN:}
 
+  # Vendor-neutral hexagonal object storage selection & capability reporting (SMD-45 / SMD-48)
+  storage:
+    backend: ${SMARTDOCK_STORAGE_BACKEND:seaweedfs}
+    path-style: ${SMARTDOCK_STORAGE_PATH_STYLE:}
+    required-capabilities: ${SMARTDOCK_STORAGE_REQUIRED_CAPABILITIES:}
+    startup-report-enabled: ${SMARTDOCK_STORAGE_STARTUP_REPORT_ENABLED:true}
+    aws-allow-public-bucket-policy: ${SMARTDOCK_STORAGE_AWS_ALLOW_PUBLIC_POLICY:false}
+
   # 演示模式（简化板 v2.0，2026-12-25 回执）：总开关优先读参数设置 demo.enabled（系统设置页网页改、不用重启），
   # 没配参数时回退这里的启动默认值。关着时登录页没有演示入口、演示登录接口一律拒绝。
   demo:
