@@ -53,7 +53,7 @@
         <!-- 面向运行时的D-ORM依赖 -->
         <anyline.version>8.7.3-20260319</anyline.version>
         <!-- 数据库配置 -->
-        <postgresql.version>42.7.3</postgresql.version>
+        <postgresql.version>42.7.15</postgresql.version>
         <!-- 跨线程上下文传播 (traceId MDC 跨 @Async/虚拟线程/MQ worker) -->
         <context-propagation.version>1.1.4</context-propagation.version>
         <!-- OpenTelemetry Spring Boot Starter BOM (SMD-6 / SMD-33) -->
@@ -595,6 +595,31 @@
                 <filtering>true</filtering>
             </resource>
         </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>enforce-supply-chain-hygiene</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>org.postgresql:postgresql:(,42.7.15)</exclude>
+                                        <exclude>org.apache.fory:fory-core</exclude>
+                                    </excludes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
     <repositories>
